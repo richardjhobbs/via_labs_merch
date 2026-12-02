@@ -143,3 +143,38 @@ test('languages and scripts of the people in a chat', () => {
   const r = run('wip-clean-en.xlsx', 'whatsapp-hinglish.txt');
   assert.equal(r.partyLang['Tiruppur Textiles'], 'hi-Latn');
 });
+
+test('drafts: the check refuses invented dates and markdown; the template passes it', async () => {
+  const { draftOk, partiesFor, templateDraft } = await import('./drafts');
+  const allowed = new Set(['2026-12-09', '2026-11-25', '2026-12-03']);
+  assert.ok(draftOk('Hi Rafiq, PO-5102 fabric was due 25/11, now 9/12. Please confirm by 3/12.', ['PO-5102'], allowed, T));
+  assert.ok(!draftOk('Hi Rafiq, PO-5102 fabric must arrive by 15/12.', ['PO-5102'], allowed, T));     // 15/12 is invented
+  assert.ok(!draftOk('Hi Rafiq, fabric was due 25/11.', ['PO-5102'], allowed, T));                     // PO not named
+  assert.ok(!draftOk('**PO-5102** due 25/11', ['PO-5102'], allowed, T));                               // markdown
+  assert.ok(draftOk('PO-5102 面料原定11月25日，现在12月9日', ['PO-5102'], allowed, T));
+  const r = run('wip-clean-en.xlsx', 'whatsapp-ios.txt');
+  const parties = partiesFor(r.pos, r.flags, r.partyLang, 'en');
+  assert.equal(new Set(parties.map((p) => p.party)).size, parties.length);
+  for (const p of parties) {
+    const d = templateDraft(p, r.pos, T);
+    const dates = new Set<string>(p.flags.flatMap((f) => [f.date, f.planned, f.forecast].filter(Boolean) as string[]));
+    dates.add('2026-12-03');
+    assert.ok(draftOk(d.text, d.pos, dates, T), d.text);
+  }
+});
+
+test('xlsx download: the visitor’s columns plus the flag columns, flagged cells coloured', async () => {
+  const { buildXlsx } = await import('./xlsx');
+  const ExcelJS = (await import('exceljs')).default;
+  const r = run('wip-messy-hk.xlsx');
+  const res = { v: 1 as const, today: T, tz: 'Asia/Hong_Kong', locale: 'zh', profile: 'hk_cn' as const, wip: { file: 'x.xlsx', sheets: r.maps, rows: r.rows.length }, table: r.table, pos: r.pos, flags: r.flags, drafts: [], chat: null, counts: r.counts, languages: [], notes: [] };
+  const buf = await buildXlsx(res);
+  const wb = new ExcelJS.Workbook(); await wb.xlsx.load(buf as unknown as ArrayBuffer);
+  const ws = wb.worksheets[0];
+  assert.equal(ws.getRow(1).getCell(1).value, '款號');
+  assert.equal(ws.getRow(1).getCell(19).value, 'VIA flags');
+  const hk51 = ws.getRow(2);
+  assert.equal(hk51.getCell(2).value, 'HK24051');
+  assert.match(String(hk51.getCell(19).value), /Ex-factory at risk/);
+  assert.equal((hk51.getCell(9).fill as { fgColor?: { argb?: string } }).fgColor?.argb, 'FFFFC7CE'); // fabric plan cell, late
+});

@@ -104,3 +104,39 @@ export async function deepseekToolLoop(opts: { system: string; messages: { role:
   }
   return { text, usage: usage(), error };
 }
+
+// ---------------------------------------------------------------- model profiles (Phase 10, minimum for the WIP fixer)
+// 'standard' runs on Claude; 'hk_cn' (visitors and companies in Hong Kong or mainland China, where Claude is not
+// offered) runs on DeepSeek and never falls back to Anthropic. Callers pass the profile; the visitor never picks it.
+export type Profile = 'standard' | 'hk_cn';
+export type ProviderUsage = Usage & { provider: 'anthropic' | 'deepseek' };
+export const profileForCountry = (country: string | null | undefined): Profile => (['HK', 'CN', 'MO'].includes((country || '').toUpperCase()) ? 'hk_cn' : 'standard');
+export const profileReady = (p: Profile) => (p === 'hk_cn' ? hasDeepseek() : hasLlm());
+
+// One JSON answer from the profile's model. Images are data URLs (screenshots scaled down in the browser).
+// 'small' is for reading (column mapping, chat events, screenshots), 'large' for writing (chase drafts).
+export async function jsonCall(opts: { profile: Profile; size: 'small' | 'large'; system: string; user: string; images?: string[]; maxTokens?: number }): Promise<{ data: unknown; usage: ProviderUsage; error?: string }> {
+  const maxTokens = opts.maxTokens || 4000;
+  if (opts.profile === 'hk_cn') {
+    if (!hasDeepseek()) throw new Error('DEEPSEEK_API_KEY is not set, so the hk_cn profile cannot run (it never falls back to Claude).');
+    const model = opts.images?.length ? DEEPSEEK_VISION_MODEL : DEEPSEEK_MODEL;
+    const content: string | DsPart[] = opts.images?.length ? [...opts.images.map((url) => ({ type: 'image_url' as const, image_url: { url } })), { type: 'text', text: opts.user }] : opts.user;
+    const res = await fetch('https://api.deepseek.com/chat/completions', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.DEEPSEEK_API_KEY}` }, body: JSON.stringify({ model, messages: [{ role: 'system', content: opts.system }, { role: 'user', content }], temperature: 0.1, max_tokens: maxTokens, response_format: { type: 'json_object' } }) });
+    if (!res.ok) return { data: null, usage: { provider: 'deepseek', model, tokensIn: 0, tokensOut: 0, cost: 0 }, error: `deepseek ${res.status} ${(await res.text()).slice(0, 200)}` };
+    const j = await res.json() as { choices: { message: { content: string } }[]; usage?: { prompt_tokens: number; completion_tokens: number } };
+    const tokensIn = j.usage?.prompt_tokens || 0, tokensOut = j.usage?.completion_tokens || 0;
+    return { data: parseJson(j.choices[0]?.message?.content || ''), usage: { provider: 'deepseek', model, tokensIn, tokensOut, cost: costOf(model, tokensIn, tokensOut) } };
+  }
+  const model = opts.size === 'large' ? MODEL : SMALL_MODEL;
+  const content: Anthropic.ContentBlockParam[] = [
+    ...(opts.images || []).map((url) => { const m = url.match(/^data:(image\/(?:png|jpeg|webp));base64,(.+)$/); return m ? { type: 'image' as const, source: { type: 'base64' as const, media_type: m[1] as 'image/png' | 'image/jpeg' | 'image/webp', data: m[2] } } : null; }).filter((x): x is NonNullable<typeof x> => !!x),
+    { type: 'text', text: opts.user },
+  ];
+  const r = await anthropic().messages.create({ model, max_tokens: maxTokens, output_config: { effort: 'low' }, system: opts.system + '\nAnswer with one JSON object and nothing else.', messages: [{ role: 'user', content }] });
+  const text = r.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
+  return { data: parseJson(text), usage: { provider: 'anthropic', model, tokensIn: r.usage.input_tokens, tokensOut: r.usage.output_tokens, cost: costOf(model, r.usage.input_tokens, r.usage.output_tokens) } };
+}
+function parseJson(s: string): unknown {
+  const t = s.trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
+  try { return JSON.parse(t); } catch { const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch { /* fall through */ } } return null; }
+}
