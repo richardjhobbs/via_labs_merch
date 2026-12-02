@@ -10,7 +10,7 @@ export function asciiDigits(s: string): string {
 }
 
 // direction marks and other invisible characters WhatsApp puts in exports
-export const stripMarks = (s: string) => s.replace(/[---]/g, '');
+export const stripMarks = (s: string) => s.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, '');
 
 // Vietnamese without diacritics ("Ngày xuất xưởng" → "ngay xuat xuong"); other scripts untouched
 export const foldLatin = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').normalize('NFC');
