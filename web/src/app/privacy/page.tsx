@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { LegalPage, type LegalSection } from '@/components/legal-page';
 
 export const metadata: Metadata = { title: 'Privacy policy · VIA Merch' };
-const UPDATED = '14 November 2026';
+const UPDATED = '2 December 2026';
 
 const S: LegalSection[] = [
   { h: 'Who we are', p: [
@@ -51,13 +51,17 @@ const S: LegalSection[] = [
 
     'A member can also let an agent they run themselves, in any tool that supports the Model Context Protocol (MCP), work in the workspace through a personal token issued in Settings. That agent reads what the member can read and can place drafts and reported dates in the approval queue; it cannot send messages, approve drafts, take sample decisions or read payment details. The token is stored as a hash, expires after 90 days, can be revoked by the member or a manager, and every call is recorded in the company\'s run log.',
   ] },
+  { h: 'The free WIP check (merch.getvia.xyz/fix)', p: [
+    'Anyone can try the WIP check without an account. Your WIP sheet and chat export are read in your own browser; what is sent to us is the text of the sheet\'s cells and of the chat messages from the last 90 days, and any screenshots you add, scaled down. We do not store the files. To read unclear columns and chat messages and to write the chase drafts, that text is sent to an AI model provider: Anthropic (Claude), or, for visitors in Hong Kong and mainland China, DeepSeek. The providers do not use it to train their models.',
+    'We keep the result of a check (the parsed rows, the flags, the chat messages quoted as evidence, and the drafts) for 7 days so that the link we email you works, and then delete it. If the check has to wait for capacity, the parsed text waits with it until it has run. If you ask for the full result, we keep your email address, name, company and role as a request for access, so that VIA Labs can follow up; we send you marketing only if you tick the box asking to see VIA Merch. To limit abuse we keep, for one day, a one-way code made from your network address and email address, never the addresses themselves.',
+  ] },
   { h: 'Who we share data with', p: [
     'We do not sell personal data. We share it only with the service providers that run VIA Merch for us, under contracts that limit their use of it to providing their service:',
     [
       'Supabase (database, sign-in and file storage, hosted in Singapore).',
       'Vercel (application hosting; our application runs in its Singapore region).',
       'Anthropic, and any other model provider named in a company\'s agreement (AI processing as described above).',
-      'DeepSeek (AI processing of support desk conversations, and of translations of messages and updates).',
+      'DeepSeek (AI processing of support desk conversations, of translations of messages and updates, and of WIP checks from Hong Kong and mainland China).',
       'Resend (delivery of sign-in codes, invitations and notifications by email, and receiving the messages a member forwards to their own VIA forwarding address).',
       'Google and Microsoft, when a person connects their account, to read and send the mail described above.',
       'Meta (WhatsApp Business Platform) and VNG (Zalo), when a company connects its own WhatsApp Business number or Zalo Official Account.',

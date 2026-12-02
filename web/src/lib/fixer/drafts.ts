@@ -30,7 +30,7 @@ export function partiesFor(pos: PoCard[], flags: Flag[], partyLang: Record<strin
 
 export const factLine = (f: Flag, card: PoCard | undefined) => {
   const what = f.milestone ? LABEL[f.milestone] : 'order';
-  const ref = `PO ${f.po}${card?.style ? ` (${card.style}${card.colour ? ', ' + card.colour : ''})` : ''}`;
+  const ref = `${poRef(f.po)}${card?.style ? ` (${card.style}${card.colour ? ', ' + card.colour : ''})` : ''}`;
   switch (f.kind) {
     case 'late': return `${ref}: ${what} was due ${f.date}, ${f.days} days ago, no actual date yet${f.detail ? ` (sheet says ${f.detail})` : ''}.`;
     case 'at_risk': return `${ref}: ${what} is due ${f.date}, in ${f.days} days, not yet confirmed.`;
@@ -55,19 +55,27 @@ export function draftOk(text: string, pos: string[], allowed: Set<string>, today
   return true;
 }
 
+export const poRef = (po: string) => (/^po\b/i.test(po) ? po : `PO ${po}`);
+
+// One line per PO (late steps, then ex-factory, then the open chat points), at most 10 POs, worst first.
 export function templateDraft(p: Party, pos: PoCard[], today: string): Draft {
   const by = replyBy(today);
-  const lines = p.flags.filter((f) => f.kind !== 'wip_out_of_date' && f.kind !== 'unanswered').map((f) => {
-    const card = pos.find((c) => c.id === f.poId);
-    const what = f.milestone ? LABEL[f.milestone] : 'Order';
-    const ref = `PO ${f.po}${card?.style ? ` (${card.style})` : ''}`;
-    if (f.kind === 'late') return `- ${ref}: ${what} was due ${fmt(f.date!).dm}. Please send the new date.`;
-    if (f.kind === 'at_risk') return `- ${ref}: ${what} is due ${fmt(f.date!).dm}. Please confirm it is on track.`;
-    if (f.kind === 'exf_risk') return `- ${ref}: ex-factory ${fmt(f.planned!).dm} is at risk. Please send a recovery plan.`;
-    return `- ${ref}: ${what}.`;
-  });
-  for (const f of p.flags.filter((x) => x.kind === 'unanswered' || x.kind === 'wip_out_of_date')) lines.push(`- PO ${f.po}: please reply on "${(f.quote?.text || '').slice(0, 80).replace(/\n/g, ' ')}"`);
-  const text = `Hi ${p.party}, please check these orders:\n${[...new Set(lines)].join('\n')}\nPlease reply by ${fmt(by).dm}. Thank you.`;
-  return { party: p.party, language: 'en', script: 'native', text, english: text, flagIds: p.flags.map((f) => f.id), pos: [...new Set(p.flags.map((f) => f.po))], source: 'template' };
+  const byPo = new Map<string, Flag[]>();
+  for (const f of p.flags) (byPo.get(f.po) || byPo.set(f.po, []).get(f.po)!).push(f);
+  const lines: string[] = [];
+  for (const [po, fs] of [...byPo].slice(0, 10)) {
+    const card = pos.find((c) => c.id === fs[0].poId);
+    const late = fs.filter((f) => f.kind === 'late').map((f) => `${LABEL[f.milestone!]} was due ${fmt(f.date!).dm}`);
+    const risk = late.length ? [] : fs.filter((f) => f.kind === 'at_risk').map((f) => `${LABEL[f.milestone!]} is due ${fmt(f.date!).dm}`);
+    const exf = fs.find((f) => f.kind === 'exf_risk');
+    const parts = [...late, ...risk, ...(exf ? [`ex-factory ${fmt(exf.planned!).dm} is at risk`] : [])];
+    const ask = late.length || exf ? 'Please send the new dates.' : risk.length ? 'Please confirm they are on track.' : '';
+    const open = fs.filter((f) => f.kind === 'unanswered' || f.kind === 'wip_out_of_date').map((f) => f.quote?.text.replace(/\s+/g, ' ').slice(0, 70)).filter(Boolean);
+    const tail = open.length ? ` Please reply on "${open[0]}${(open[0]!.length >= 70) ? '...' : ''}".` : '';
+    if (!parts.length && !tail) continue;
+    lines.push(`- ${poRef(po)}${card?.style ? ` (${card.style})` : ''}: ${parts.join('; ')}${parts.length ? '. ' + ask : ''}${tail}`.replace(/\s+$/, ''));
+  }
+  const text = `Hi ${p.party}, please check these orders:\n${lines.join('\n')}\nPlease reply by ${fmt(by).dm}. Thank you.`;
+  return { party: p.party, language: 'en', script: 'native', text, english: text, flagIds: p.flags.map((f) => f.id), pos: [...byPo.keys()].slice(0, 10), source: 'template' };
 }
 

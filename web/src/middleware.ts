@@ -7,7 +7,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
 const IDLE_MINUTES = 120;
-const PUBLIC = [/^\/$/, /^\/login/, /^\/auth\//, /^\/invite\//, /^\/request-access/, /^\/trust/, /^\/privacy/, /^\/terms/, /^\/api\/(webhooks|jobs|mcp|health)/, /^\/legal/];
+const PUBLIC = [/^\/$/, /^\/login/, /^\/auth\//, /^\/invite\//, /^\/request-access/, /^\/trust/, /^\/privacy/, /^\/terms/, /^\/api\/(webhooks|jobs|mcp|health)/, /^\/legal/, /^\/fix(\/|$)/, /^\/api\/fix\//, /^\/fix-samples\//, /^\/149e9513-01fa-4fb0-aad4-566afd725d1b\// /* Vercel BotID challenge and proxy (botid/next/config) */];
 
 export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;

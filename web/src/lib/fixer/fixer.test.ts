@@ -178,3 +178,15 @@ test('xlsx download: the visitor’s columns plus the flag columns, flagged cell
   assert.match(String(hk51.getCell(19).value), /Ex-factory at risk/);
   assert.equal((hk51.getCell(9).fill as { fgColor?: { argb?: string } }).fgColor?.argb, 'FFFFC7CE'); // fabric plan cell, late
 });
+
+test('a mapping fix re-reads the stored table, never the file', async () => {
+  const { reanalyse } = await import('./pipeline');
+  const r = run('wip-clean-en.xlsx', 'whatsapp-ios.txt');
+  const res = { v: 1 as const, today: T, tz: 'UTC', locale: 'en', profile: 'standard' as const, wip: { file: 'x', sheets: r.maps, rows: r.rows.length }, table: r.table, pos: r.pos, flags: r.flags, drafts: [], chat: { platform: 'whatsapp', messages: 9, people: ['Ayesha Lam', 'Rafiq Ahmed (Dhaka Knit)'], events: r.events, languages: ['en'] }, counts: r.counts, languages: ['en'], notes: [] };
+  const same = reanalyse(res, 'WIP', 1, 'po');
+  assert.equal(same.counts.late, r.counts.late);
+  assert.equal(same.counts.chatNotInWip, r.counts.chatNotInWip);
+  assert.equal(same.counts.unanswered, r.counts.unanswered);
+  const moved = reanalyse(res, 'WIP', 16, 'ignore');                 // drop "Ex-Factory (Revised)"
+  assert.ok(moved.pos.find((p) => p.po === 'PO-5405')!.milestones.find((m) => m.key === 'exf')!.revised === null);
+});
