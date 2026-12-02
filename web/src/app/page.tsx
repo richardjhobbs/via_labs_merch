@@ -7,8 +7,10 @@ import { RequestAccessForm } from './request-access-form';
 import { LangSwitch } from '@/components/lang-switch';
 import { Switchboard, ConnectorBanner } from '@/components/switchboard';
 
-export default async function Landing() {
-  const [t, user, locale] = await Promise.all([getTranslations(), currentUser(), getLocale()]);
+export default async function Landing({ searchParams }: { searchParams: Promise<{ name?: string; email?: string; company?: string }> }) {
+  const [t, user, locale, sp] = await Promise.all([getTranslations(), currentUser(), getLocale(), searchParams]);
+  // the WIP fixer's "Run this every morning" button arrives here with the visitor's details filled in
+  const prefill = { name: (sp.name || '').slice(0, 80), email: (sp.email || '').slice(0, 120), company: (sp.company || '').slice(0, 120) };
   return (
     <main className="min-h-screen" style={{ background: 'var(--paper)' }}>
       <header className="flex items-center justify-between px-6 py-4 max-w-5xl mx-auto">
@@ -29,7 +31,7 @@ export default async function Landing() {
         <div id="request" className="card">
           <h2 style={{ fontSize: 18 }}>{t('landing.request.title')}</h2>
           <p className="muted small mt-1 mb-4">{t('landing.request.intro')}</p>
-          <RequestAccessForm />
+          <RequestAccessForm prefill={prefill} />
         </div>
       </section>
       <section className="max-w-5xl mx-auto px-6 pb-12">

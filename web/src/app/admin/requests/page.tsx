@@ -2,13 +2,14 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { updateRequest } from '../actions';
+import { sign } from '@/lib/fixer/token';
 
 // One card per request: who asked, what they wrote, then the actions. No table: the message and the
 // buttons need room, and the list is short. Open requests first, then provisioned and declined.
 export default async function Requests({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
   const t = await getTranslations();
   const { saved, error } = await searchParams;
-  const { data } = await supabaseAdmin().from('access_requests').select('*, tenants(id, name)').order('created_at', { ascending: false }).limit(200);
+  const { data } = await supabaseAdmin().from('access_requests').select('*, tenants(id, name), fixer_runs!access_requests_fixer_run_id_fkey(id, expires_at, status)').order('created_at', { ascending: false }).limit(200);
   const open = (data || []).filter((r) => r.status === 'new');
   const closed = (data || []).filter((r) => r.status !== 'new');
   const card = (r: NonNullable<typeof data>[number]) => {
@@ -18,11 +19,13 @@ export default async function Requests({ searchParams }: { searchParams: Promise
       <div key={r.id} className="card" style={{ opacity: r.status === 'declined' ? 0.6 : 1 }}>
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <b style={{ fontSize: 16 }}>{r.company}</b>
+          {r.source === 'fixer' && <span className="pill agent">{t('admin.fixerSource')}</span>}
           <span className="muted small">{r.kind?.replace('_', ' ')}{r.country ? ' · ' + r.country : ''}</span>
           <span className="muted small mono ml-auto">{new Date(r.created_at).toLocaleDateString('en-GB')}</span>
         </div>
         <div className="mt-2 small">{r.name} · <a href={`mailto:${r.email}`}>{r.email}</a>{site && <> · <a href={site} target="_blank" rel="noopener">{r.url}</a></>}</div>
         {r.message && <p className="mt-2 small" style={{ color: 'var(--fg2)', whiteSpace: 'pre-wrap' }}>{r.message}</p>}
+        {r.source === 'fixer' && <FixerLine r={r} t={t} />}
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {r.tenant_id
             ? <Link href={`/admin/tenants/${r.tenant_id}`} className="btn sm">{tenant?.name || t('admin.linked')} →</Link>
@@ -49,6 +52,21 @@ export default async function Requests({ searchParams }: { searchParams: Promise
         <div className="small font-medium muted mt-8" style={{ letterSpacing: '.08em', textTransform: 'uppercase', fontSize: 11 }}>{t('admin.closed')}</div>
         <div className="grid gap-3 mt-3">{closed.map(card)}</div>
       </>}
+    </div>
+  );
+}
+
+// A lead from the WIP fixer: role, what was in their WIP, and the result while it lives (7 days).
+function FixerLine({ r, t }: { r: { role?: string | null; marketing_consent?: boolean; fixer_stats?: { pos?: number; factories?: number; flags?: number; languages?: string[] } | null; fixer_runs?: unknown }; t: Awaited<ReturnType<typeof getTranslations>> }) {
+  const run = r.fixer_runs as { id: string; expires_at: string; status: string } | null;
+  const s = r.fixer_stats || {};
+  const live = run && new Date(run.expires_at) > new Date() && run.status === 'done';
+  return (
+    <div className="mt-2 small flex flex-wrap items-center gap-x-3 gap-y-1">
+      {r.role && <span>{r.role}</span>}
+      <span className="muted">{t('admin.fixerStats', { pos: s.pos ?? 0, factories: s.factories ?? 0, flags: s.flags ?? 0 })}{s.languages?.length ? ` · ${s.languages.join(', ')}` : ''}</span>
+      {r.marketing_consent && <span className="pill">{t('admin.fixerConsent')}</span>}
+      {live ? <a href={`/fix/r/${sign('r', run!.id, new Date(run!.expires_at))}`} target="_blank" rel="noopener">{t('admin.fixerResult')} →</a> : run ? <span className="muted">{t('admin.fixerGone')}</span> : null}
     </div>
   );
 }

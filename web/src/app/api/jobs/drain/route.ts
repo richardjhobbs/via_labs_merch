@@ -22,6 +22,8 @@ import { capAllows, type Work } from '@/lib/agents/learning-rules';
 import { hoursOf, isWorkingTime } from '@/lib/work-hours';
 import { notifyShipped } from '@/lib/helpdesk/shipped';
 import { notifyStuck } from '@/lib/helpdesk/stuck';
+import { runQueued } from '@/lib/fixer/queue';
+import { purgeExpired } from '@/lib/fixer/store';
 
 export const maxDuration = 55;
 const BUDGET_MS = 40_000;
@@ -88,6 +90,12 @@ export async function POST(req: NextRequest) {
     const briefed = new Set<string>();
     for (const job of (jobs || []) as { msg_id: number; read_ct: number; message: { type: string; tenant_id: string; order_id?: string; reason?: string } & Partial<Omit<LessonJob, 'type' | 'tenant_id'>> }[]) {
       if (left() < (job.message.type === 'brief' ? 12_000 : 20_000)) break;
+      // WIP fixer: a queued run (lib/fixer/queue.ts); left in the queue while the day's fixer cap is spent
+      if (job.message.type === 'fixer') {
+        try { if (left() > 30_000 && await runQueued(String((job.message as { run_id?: string }).run_id || ''), left() - 8_000)) { await sb.rpc('q_delete', { p_queue: 'merch_agent_runs', p_id: job.msg_id }); done.fixer = (done.fixer || 0) + 1; } }
+        catch (e) { done.failed++; errors.push(`fixer: ${e instanceof Error ? e.message : String(e)}`); if (job.read_ct >= 3) await sb.rpc('q_delete', { p_queue: 'merch_agent_runs', p_id: job.msg_id }); }
+        continue;
+      }
       try {
         if (job.message.type === 'proactive') { await runProactive(job.message.tenant_id, { force: true }); done.proactive++; }
         // several events on one order in the same minute need one update: the update reads everything new since the last version
@@ -138,6 +146,8 @@ export async function POST(req: NextRequest) {
   // once an hour: decisions open past the company's limit move up one layer (desk, then Mira's owners and managers)
   if (new Date().getUTCMinutes() === 29 && left() > 10_000) { try { done.risen = await riseAll(sb, t0 + BUDGET_MS); } catch (e) { done.failed++; errors.push(`rise: ${e instanceof Error ? e.message : String(e)}`); } }
   // once an hour: delete customers and suppliers archived more than 183 days ago
+  // WIP fixer results live 7 days; the email link stops working with them
+  if (new Date().getUTCMinutes() % 10 === 3 && left() > 5_000) { try { const n = await purgeExpired(); if (n) done.fixer_expired = n; } catch (e) { done.failed++; errors.push(`fixer purge: ${e instanceof Error ? e.message : String(e)}`); } }
   if (new Date().getUTCMinutes() === 17 && left() > 10_000) { try { done.purged = await purgeArchived(sb, t0 + BUDGET_MS); } catch (e) { done.failed++; errors.push(`purge: ${e instanceof Error ? e.message : String(e)}`); } }
   const { data: depth } = await sb.rpc('queue_depth');
   return NextResponse.json({ ok: true, at: new Date().toISOString(), ms: Date.now() - t0, done, errors: errors.slice(0, 3), llm: hasLlm(), depth });
