@@ -44,7 +44,7 @@ const CLEAN_HEAD = ['Customer', 'PO No', 'Style', 'Colour', 'Qty', 'Factory', 'F
 async function cleanWip() {
   const wb = new ExcelJS.Workbook(); const ws = wb.addWorksheet('WIP');
   ws.addRow(CLEAN_HEAD);
-  for (const r of clean) ws.addRow(r.map((v, i) => i === 5 ? FACT[v] : (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? d(v) : v)));
+  for (const r0 of clean) { const r = [r0[1], r0[0], ...r0.slice(2)]; ws.addRow(r.map((v, i) => i === 5 ? FACT[v] : (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) ? d(v) : v))); }
   ws.getRow(1).font = { bold: true };
   ws.columns.forEach((c, i) => { c.width = i < 7 ? 16 : 14; if (i >= 7 && i <= 17) c.numFmt = 'dd-mmm-yy'; });
   await wb.xlsx.writeFile(path.join(OUT, 'wip-clean-en.xlsx'));
