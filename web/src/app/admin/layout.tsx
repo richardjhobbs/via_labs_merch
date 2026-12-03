@@ -23,7 +23,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <nav className="flex gap-4 small order-3 w-full sm:order-none sm:w-auto"><Link href="/admin">{t('admin.tenants')}</Link><Link href="/admin/requests">{t('admin.requests')}</Link><Link href="/admin/support">{t('admin.supportDesk')}</Link><Link href="/admin/updates">{t('admin.updates')}{drafts ? ` (${drafts})` : ''}</Link></nav>
         <div className="ml-auto flex items-center gap-3 small"><NotifyBell items={items} label="Support tickets" empty="Nothing new." /><span className="muted hidden sm:inline">{m.user.email}</span><LangSwitch compact /><form action="/auth/signout" method="post"><button className="btn sm">{t('nav.signout')}</button></form></div>
       </header>
-      <main className="p-4 md:p-6 max-w-5xl mx-auto min-w-0">{children}</main>
+      <main className="p-4 md:p-6 max-w-7xl mx-auto min-w-0">{children}</main>
     </div>
   );
 }
