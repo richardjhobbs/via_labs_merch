@@ -72,7 +72,9 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
   const run = (text: string, history: ChatTurn[]) => {
     start(async () => {
       const r = await askAgent(slug, history, text, lang, screen === 'order' ? `PO ${po}` : screen);
-      setTurns((t) => [...t, { role: 'assistant', text: r.text || (r.error ? `(${r.error})` : ''), calls: r.calls, drafts: r.drafts, error: r.error }]);
+      // a known model failure shows the translated sentence, never the raw API error
+      const err = r.errorKind ? labels[{ key: 'aiKey', busy: 'aiBusy', down: 'aiDown' }[r.errorKind]] : r.error;
+      setTurns((t) => [...t, { role: 'assistant', text: r.text || (err ? (r.errorKind ? err : `(${err})`) : ''), calls: r.calls, drafts: r.drafts, error: err }]);
       if (r.nav) {
         const to = r.nav.screen === 'day' ? base : r.nav.screen === 'order' && r.nav.id ? `${base}/orders/${encodeURIComponent(r.nav.id)}` : r.nav.screen === 'style' && r.nav.id ? `${base}/styles/${encodeURIComponent(r.nav.id)}` : `${base}/${r.nav.screen}`;
         if (to !== path) router.push(to);

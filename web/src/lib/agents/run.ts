@@ -1,6 +1,6 @@
 // The agent loop: Claude Sonnet with the company's tools, logged to agent_runs and usage_daily.
 import type Anthropic from '@anthropic-ai/sdk';
-import { anthropic, MODEL, SMALL_MODEL, costOfUsage, recordUsage, modelErrorText } from '@/lib/llm';
+import { anthropic, MODEL, SMALL_MODEL, costOfUsage, recordUsage, modelErrorKind, type ModelErrorKind } from '@/lib/llm';
 
 const ALLOWED = [MODEL, SMALL_MODEL];
 import { supabaseAdmin } from '@/lib/supabase/server';
@@ -20,7 +20,7 @@ export type RunInput = {
   extraSystem?: string;
 };
 
-export type RunResult = { text: string; calls: AgentCtx['calls']; drafts: DraftRef[]; nav: AgentCtx['nav']; runId: string | null; usage: { tokensIn: number; tokensOut: number; cost: number }; error?: string };
+export type RunResult = { text: string; calls: AgentCtx['calls']; drafts: DraftRef[]; nav: AgentCtx['nav']; runId: string | null; usage: { tokensIn: number; tokensOut: number; cost: number }; error?: string; errorKind?: ModelErrorKind };
 
 export async function runAgent(input: RunInput): Promise<RunResult> {
   const sb = supabaseAdmin();
@@ -66,7 +66,7 @@ ${track === 'development' ? '' : `- You are the merchandising manager agent. Eve
   ];
 
   const client = anthropic();
-  let tokensIn = 0, tokensOut = 0, text = '', error: string | undefined, shown: string | undefined;
+  let tokensIn = 0, tokensOut = 0, text = '', error: string | undefined, errorKind: ModelErrorKind | undefined;
   const u = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };
   try {
     const runner = client.beta.messages.toolRunner({
@@ -94,11 +94,11 @@ ${track === 'development' ? '' : `- You are the merchandising manager agent. Eve
     text = (last?.content || []).filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text').map((b) => b.text).join('\n').trim();
   } catch (e) {
     error = e instanceof Error ? e.message : String(e);
-    shown = modelErrorText(e);
+    errorKind = modelErrorKind(e);
   }
   const model = ALLOWED.includes(agent?.model || '') ? agent!.model : MODEL;
   const cost = costOfUsage(model, u);
   const { data: run } = await sb.from('agent_runs').insert({ tenant_id: tenant.id, agent_id: ctx.agentId, user_id: ctx.userId, trigger: input.trigger, model, input: { track, messages: input.messages.slice(-2), cache: { read: u.cacheRead, write: u.cacheWrite, uncached: u.input } }, tools_called: ctx.calls, output: text || null, tokens_in: tokensIn, tokens_out: tokensOut, cost_usd: cost, ms: Date.now() - t0, error: error || null }).select('id').single();
   await recordUsage(tenant.id, { runs: 1, tokensIn, tokensOut, cost });
-  return { text, calls: ctx.calls, drafts: ctx.drafts, nav: ctx.nav, runId: run?.id || null, usage: { tokensIn, tokensOut, cost }, error: shown || error };
+  return { text, calls: ctx.calls, drafts: ctx.drafts, nav: ctx.nav, runId: run?.id || null, usage: { tokensIn, tokensOut, cost }, error, errorKind };
 }

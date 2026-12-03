@@ -18,14 +18,15 @@ export function anthropic() {
   return new Anthropic();
 }
 
-// What a person sees when a model call fails. The raw error stays in agent_runs; the panel gets one plain sentence.
-export function modelErrorText(e: unknown): string {
+// Why a model call failed, in a form the UI can translate (assistant.aiKey / aiBusy / aiDown). The raw error stays in agent_runs.
+export type ModelErrorKind = 'key' | 'busy' | 'down';
+export function modelErrorKind(e: unknown): ModelErrorKind | undefined {
   const raw = e instanceof Error ? e.message : String(e);
   const status = (e as { status?: number })?.status;
-  if (status === 401 || status === 403 || /authentication_error|invalid x-api-key|permission_error/.test(raw)) return 'The AI service rejected this workspace\'s key, so the agent cannot answer right now. VIA Labs is alerted automatically.';
-  if (status === 429 || /rate_limit/.test(raw)) return 'The AI service is busy. Try again in a minute.';
-  if (status === 529 || (status && status >= 500) || /overloaded|api_error/.test(raw)) return 'The AI service did not respond. Try again in a minute.';
-  return raw.length > 200 ? `${raw.slice(0, 200)}…` : raw;
+  if (status === 401 || status === 403 || isKeyError(raw)) return 'key';
+  if (status === 429 || /rate_limit/.test(raw)) return 'busy';
+  if (status === 529 || (status && status >= 500) || /overloaded|api_error/.test(raw)) return 'down';
+  return undefined;
 }
 export const isKeyError = (raw: string | null | undefined) => /authentication_error|invalid x-api-key|permission_error/.test(raw || '');
 
