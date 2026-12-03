@@ -48,7 +48,7 @@ because you cannot see something the app checks for you.
    own words and the plan; no company name, person's name or email.
    `update merch.change_proposals set plan = …, scope = …, github_issue = … where id = …;`
 3. **Build** on branch `support/p<number>-<slug>` from the latest `main`.
-   - A changed UI string lands in all six `messages/*.json`. A change to anything
+   - A changed UI string lands in all seven app `messages/*.json` (en, de, bn, zh, vi, es, ja). A change to anything
      `web/src/lib/helpdesk/knowledge.ts` states updates that file too.
    - A migration the change needs: the next free number in `supabase/migrations/`, additive only (new tables,
      columns, indexes, functions; RLS on every new table, following `CLAUDE.md`). Apply it with the Supabase

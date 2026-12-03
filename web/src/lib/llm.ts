@@ -74,7 +74,7 @@ export async function translate(text: string, to: string, from?: string): Promis
   return { text: out || text, usage: { model: SMALL_MODEL, tokensIn: r.usage.input_tokens, tokensOut: r.usage.output_tokens, cost: costOf(SMALL_MODEL, r.usage.input_tokens, r.usage.output_tokens) } };
 }
 
-export const LANG_NAMES: Record<string, string> = { en: 'English', de: 'German', bn: 'Bangla', zh: 'Chinese (Simplified)', vi: 'Vietnamese', es: 'Spanish', tr: 'Turkish', pt: 'Portuguese', ur: 'Urdu', ta: 'Tamil', hi: 'Hindi', fr: 'French', it: 'Italian' };
+export const LANG_NAMES: Record<string, string> = { en: 'English', de: 'German', bn: 'Bangla', zh: 'Chinese (Simplified)', vi: 'Vietnamese', es: 'Spanish', ja: 'Japanese', tr: 'Turkish', pt: 'Portuguese', ur: 'Urdu', ta: 'Tamil', hi: 'Hindi', fr: 'French', it: 'Italian' };
 
 // DeepSeek with tools, for agents that run on it (the support desk): the same runnable tools the Claude tool
 // runner takes (name, description, input_schema, parse, run), driven through OpenAI-compatible tool calling.

@@ -56,6 +56,12 @@ export function Flag({ locale, size = 20 }: { locale: Locale; size?: number }) {
           <rect width="30" height="20" fill="#DA251D" /><polygon points={star(15, 10.5, 6)} fill="#FFFF00" />
         </svg>
       );
+    case 'ja':
+      return (
+        <svg {...box} viewBox="0 0 30 20" aria-hidden="true">
+          <rect width="30" height="20" fill="#FFFFFF" /><circle cx="15" cy="10" r="6" fill="#BC002D" />
+        </svg>
+      );
     case 'es':
       return (
         <svg {...box} viewBox="0 0 30 20" aria-hidden="true">

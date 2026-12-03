@@ -16,7 +16,7 @@ VIA Merch gives a merchandising team (buying office, brand, factory, trading com
 - To show the support desk a screenshot, paste it into the message box (Ctrl+V or Cmd+V), drop it on the box, or use Add screenshot. Up to 3 images per message (PNG, JPEG, WebP or GIF), 5 MB each.
 
 ## Languages
-- The interface is available in English, German, Bangla, Chinese, Vietnamese and Spanish. Change it with the flag picker.
+- The interface is available in English, German, Bangla, Chinese, Vietnamese, Spanish and Japanese. Change it with the flag picker.
 - The agent replies in the language you write in. Messages to a customer or supplier are drafted in their language with an English rendering.
 
 ## Roles

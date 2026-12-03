@@ -31,7 +31,7 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
   const [micError, setMicError] = useState('');
   const recRef = useRef<Rec | null>(null);
   useEffect(() => { const w = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown }; setCanSpeak(!!(w.SpeechRecognition || w.webkitSpeechRecognition)); }, []);
-  const SPEECH_LANG: Record<string, string> = { en: 'en-GB', de: 'de-DE', bn: 'bn-BD', zh: 'zh-CN', vi: 'vi-VN', es: 'es-ES' };
+  const SPEECH_LANG: Record<string, string> = { en: 'en-GB', de: 'de-DE', bn: 'bn-BD', zh: 'zh-CN', vi: 'vi-VN', es: 'es-ES', ja: 'ja-JP' };
   function stopDictation() { recRef.current?.stop(); }
   // on send: drop the recogniser without letting its last result refill the box after it was cleared
   function endDictationForSend() { const r = recRef.current; if (!r) return; r.onresult = null; r.onerror = null; r.abort(); }
