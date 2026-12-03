@@ -5,32 +5,33 @@ import { dateOrder, findDate } from './dates';
 import { asciiDigits, foldLatin, toSimplified } from './text';
 import type { Chat, ChatEvent, ChatMessage, MilestoneKey } from './types';
 
-// milestone words as people write them in chats (folded: lower case, Simplified, no Vietnamese marks)
+// milestone words as people write them in chats (folded: lower case, Simplified, no Vietnamese marks; Japanese
+// words are written folded too, so 縫製 is 缝製 and 承認 is 承认)
 const WORDS: [MilestoneKey, RegExp][] = [
-  ['labdip', /lab ?dip|\bl\/?d\b|色卡|色样|打色|duyet mau|lab dip|ল্যাব ডিপ|লেবডিপ|लैब डिप|shade card/],
-  ['pp_approved', /\bpp\b|pp sample|pre.?production|产前|批办|mau pp|পিপি|पीपी/],
-  ['fabric_booking', /fabric booking|booking|订布|面料下单|dat vai/],
-  ['fabric_in', /fabric|面料|大货布|到布|\bvai\b|ফেব্রিক|কাপড়|फैब्रिक|kapda|kapra|কাপড/],
-  ['trims_in', /trims?|accessor|button|zip|label|辅料|纽扣|拉链|phu lieu|nut|বোতাম|ট্রিম|बटन|button/],
-  ['cutting', /cutting|\bcut\b|开裁|裁床|\bcat\b|কাটিং|कटिंग/],
-  ['sewing', /sewing|stitching|inline|中查|上线|车缝|\bmay\b|সেলাই|सिलाई/],
-  ['final', /final|inspection|\bfri\b|\baql\b|尾查|验货|kiem hang|ফাইনাল|ইন্সপেকশন|फाइनल|inspection/],
-  ['exf', /ex.?fact|ex.?fty|\bexf\b|x.?fty|走货|出货|交期|xuat xuong|xuat hang|এক্স ফ্যাক্টরি|एक्स फैक्ट्री|shipped|已经出货/],
-  ['etd', /\betd\b|vessel|sailing|船期|开船|bl\b|提单/],
+  ['labdip', /lab ?dip|\bl\/?d\b|色卡|色样|打色|duyet mau|lab dip|ল্যাব ডিপ|লেবডিপ|लैब डिप|shade card|ビーカー|ラボディップ|色出し/],
+  ['pp_approved', /\bpp\b|pp sample|pre.?production|产前|批办|mau pp|পিপি|पीपी|先上げ|量産前/],
+  ['fabric_booking', /fabric booking|booking|订布|面料下单|dat vai|生地手配|生地発注/],
+  ['fabric_in', /fabric|面料|大货布|到布|\bvai\b|ফেব্রিক|কাপড়|फैब्रिक|kapda|kapra|কাপড|生地/],
+  ['trims_in', /trims?|accessor|button|zip|label|辅料|纽扣|拉链|phu lieu|nut|বোতাম|ট্রিম|बटन|button|付属|ボタン|ファスナー|ネーム/],
+  ['cutting', /cutting|\bcut\b|开裁|裁床|\bcat\b|কাটিং|कटिंग|裁断/],
+  ['sewing', /sewing|stitching|inline|中查|上线|车缝|\bmay\b|সেলাই|सिलाई|缝製|ライン投入/],
+  ['final', /final|inspection|\bfri\b|\baql\b|尾查|验货|kiem hang|ফাইনাল|ইন্সপেকশন|फाइनल|inspection|検品/],
+  ['exf', /ex.?fact|ex.?fty|\bexf\b|x.?fty|走货|出货|交期|xuat xuong|xuat hang|এক্স ফ্যাক্টরি|एक्स फैक्ट्री|shipped|已经出货|出荷|納期/],
+  ['etd', /\betd\b|vessel|sailing|船期|开船|bl\b|提单|船積|出港/],
 ];
-const DONE = /\b(sent|dispatched|received|arrived|approved|done|completed|shipped|in house|inhouse|passed|ok)\b|已经|已寄|已到|已出|通过|批了|mil gaya|ho gaya|aa gaya|bhej diya|start|da gui|da ve|da duyet|da xong|হয়েছে|পাঠিয়েছি|এসেছে|हो गया|भेज दिया|आ गया/;
-const FUTURE = /\b(will|by|latest|plan|expected|eta|can you|when|tomorrow|next)\b|将|会|预计|大概|推迟|改到|改为|jayega|hoga|tak|du kien|হবে|পাঠাবো|होगा|जाएगा/;
+const DONE = /\b(sent|dispatched|received|arrived|approved|done|completed|shipped|in house|inhouse|passed|ok)\b|已经|已寄|已到|已出|通过|批了|mil gaya|ho gaya|aa gaya|bhej diya|start|da gui|da ve|da duyet|da xong|হয়েছে|পাঠিয়েছি|এসেছে|हो गया|भेज दिया|आ गया|しました|済み|完了|承认|届き|入荷し/;
+const FUTURE = /\b(will|by|latest|plan|expected|eta|can you|when|tomorrow|next)\b|将|会|预计|大概|推迟|改到|改为|jayega|hoga|tak|du kien|হবে|পাঠাবো|होगा|जाएगा|予定|見込み|までに|頃/;
 const PROBLEM: [string, RegExp][] = [
-  ['shade', /shade|colou?r (not|issue|problem)|色差|颜色不对|lab ?dip.*(fail|reject)|mau chua dat|chua dat|রং মেলেনি/],
-  ['shrinkage', /shrink|缩水|co rut/],
+  ['shade', /shade|colou?r (not|issue|problem)|色差|颜色不对|lab ?dip.*(fail|reject)|mau chua dat|chua dat|রং মেলেনি|色ブレ|色違い/],
+  ['shrinkage', /shrink|缩水|co rut|縮み|収縮/],
   ['fabric delay', /fabric.*(delay|late)|(delay|late).*fabric|面料.*(推迟|延误|晚)|织厂排期|vai.*(tre|cham)|giao tre|ফেব্রিক.*দেরি|fabric.*late hua|dispatch late/],
-  ['quality fail', /qc fail|failed|reject|不合格|返工|khong dat|ফেল|फेल|re.?dye|nhuom lai|重新/],
-  ['delay', /\bdelay|\blate\b|延误|推迟|晚一|tre\b|cham|দেরি|देर|late hua/],
+  ['quality fail', /qc fail|failed|reject|不合格|返工|khong dat|ফেল|फेल|不良|不合格|やり直し|re.?dye|nhuom lai|重新/],
+  ['delay', /\bdelay|\blate\b|延误|推迟|晚一|tre\b|cham|দেরি|देर|late hua|遅れ|遅延/],
 ];
-const QUESTION = /[?？]|\b(when|please confirm|can you|kab|kya|kobe)|什么时候|吗|嗎|能否|是否|khi nao|bao gio|chua a|chưa ạ|কবে|কখন|कब|क्या/;
+const QUESTION = /[?？]|\b(when|please confirm|can you|kab|kya|kobe)|什么时候|吗|嗎|能否|是否|khi nao|bao gio|chua a|chưa ạ|কবে|কখন|कब|क्या|いつ|でしょうか|ですか|确认お願い/;
 
-const SENT = /\b(sent|send|sending|dispatch|courier|dhl|fedex)\b|寄|gui|পাঠা|bhej|भेज/;
-const TODAY = /\btoday\b|今天|hom nay|আজ|\baaj\b|आज/;
+const SENT = /\b(sent|send|sending|dispatch|courier|dhl|fedex)\b|寄|gui|পাঠা|bhej|भेज|送付|発送|送り/;
+const TODAY = /\btoday\b|今天|hom nay|আজ|\baaj\b|आज|今日|本日/;
 const sentences = (t: string) => t.split(/(?<=[.!?。！？;；।])\s*|\n+/).map((x) => x.trim()).filter(Boolean);
 
 export const fold = (s: string) => toSimplified(foldLatin(asciiDigits(s))).toLowerCase();

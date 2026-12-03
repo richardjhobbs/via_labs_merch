@@ -1,5 +1,5 @@
 'use client';
-// Language picker for /fix: the app's six languages plus Hindi. Sets the same merch_locale cookie as the app picker.
+// Language picker for /fix: the app's seven languages plus Hindi. Sets the same merch_locale cookie as the app picker.
 import { useLocale } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { Flag } from '@/components/lang-switch';

@@ -10,6 +10,7 @@ import { deterministic } from './pipeline';
 import { dateOrder, findDate, fromWeek, parseCell, workingDaysBetween } from './dates';
 import { fieldOf } from './headers';
 import { detectLang } from './lang';
+import { milestoneIn } from './events';
 import { asciiDigits, chineseScript } from './text';
 import type { Grid } from './types';
 
@@ -48,6 +49,25 @@ test('headers in Chinese, Vietnamese, US English', () => {
   assert.equal(fieldOf('PP Approved Date').field, 'pp_approved.actual');
   assert.equal(fieldOf('Ex-Factory (Revised)').field, 'exf.revised');
   assert.equal(fieldOf('Fabric ETA').field, 'fabric_in.plan');
+});
+
+test('headers in Japanese', () => {
+  assert.equal(fieldOf('品番').field, 'style');
+  assert.equal(fieldOf('発注番号').field, 'po');
+  assert.equal(fieldOf('縫製工場').field, 'factory');
+  assert.equal(fieldOf('生地メーカー').field, 'fabric_supplier');
+  assert.equal(fieldOf('工場出荷予定日').field, 'exf.plan');
+  assert.equal(fieldOf('生地入荷 実績').field, 'fabric_in.actual');
+  assert.equal(fieldOf('先上げ承認 変更').field, 'pp_approved.revised');
+  assert.equal(fieldOf('備考').field, 'remarks');
+  assert.ok(fieldOf('縫製').confidence >= 0.95);
+});
+
+test('Japanese chats: language and milestones', () => {
+  assert.deepEqual(detectLang('PO 48812 の生地は12月6日に入荷予定です'), { code: 'ja', script: 'native' });
+  assert.deepEqual(detectLang('面料推迟到12月6日到厂'), { code: 'zh-Hans', script: 'native' });
+  assert.equal(milestoneIn('48812 の縫製は来週から開始します'), 'sewing');
+  assert.equal(milestoneIn('最終検品は12/16です'), 'final');
 });
 
 test('file checks: wrong extension and signature are refused', () => {

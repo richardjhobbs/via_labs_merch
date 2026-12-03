@@ -1,5 +1,5 @@
 // Finding the header row(s) of a WIP sheet and mapping columns to canonical fields with the words merchandisers
-// use in English, Chinese (either script), Vietnamese (with or without marks), Bangla and Hindi. Pure.
+// use in English, Chinese (either script), Japanese, Vietnamese (with or without marks), Bangla and Hindi. Pure.
 // This dictionary pass maps most sheets on its own; the model is asked only about columns it leaves unsure.
 import { dateOrder } from './dates';
 import { headerKey } from './text';
@@ -42,6 +42,40 @@ const KIND: Record<'plan' | 'revised' | 'actual', string[]> = {
   actual: ['actual', 'act', 'done', 'date done', 'completed', 'approved date', 'date approved', 'received', 'rcvd', 'sent date', '实际', '完成', '已', 'thuc te', 'হয়েছে', 'वास्तविक'],
 };
 
+// Japanese words, written as people type them and folded here (some kanji share a Traditional form, 縫 → 缝)
+const JA_IDENT: Record<IdentityField, string[]> = {
+  po: ['発注番号', '発注no', '注文番号', 'オーダー番号', 'オーダーno', '発注書', 'po番号'],
+  style: ['品番', '品番号', 'スタイル', 'スタイル番号', '型番'],
+  customer: ['得意先', '取引先', '客先', '顧客', 'ブランド'],
+  colour: ['カラー', '色番', '色名'],
+  qty: ['数量', '枚数', '発注数', '発注数量', '合計数'],
+  factory: ['工場', '縫製工場', '生産工場', 'メーカー', '仕入先'],
+  fabric_supplier: ['生地メーカー', '生地屋', '生地仕入先', '機屋'],
+  trims_supplier: ['付属メーカー', '付属仕入先', '資材メーカー'],
+  remarks: ['備考', 'コメント', 'メモ', '状況', 'ステータス', '進捗'],
+};
+const JA_MILE: Record<MilestoneKey, string[]> = {
+  labdip: ['ビーカー', 'ラボディップ', 'ビーカー承認', '色出し'],
+  fabric_booking: ['生地手配', '生地発注', '生地オーダー'],
+  fabric_in: ['生地入荷', '生地納期', '生地', '本生地', '生地着'],
+  trims_in: ['付属', '付属入荷', '資材', '付属納期'],
+  pp_sent: ['先上げ送付', 'pp送付', '先上げ発送'],
+  pp_approved: ['先上げ', '先上げサンプル', '量産前サンプル', '先上げ承認', 'pp承認'],
+  cutting: ['裁断', '裁断日', '裁断開始'],
+  sewing: ['縫製', '縫製開始', 'ライン投入', '中間検品'],
+  finishing: ['仕上げ', '梱包', 'プレス', '洗い'],
+  final: ['検品', '最終検品', '出荷検品', '本検品'],
+  exf: ['工場出荷', '出荷', '出荷日', '納期', '工場納期', '出荷予定日'],
+  etd: ['船積', '船積日', '出港', '出港日', '本船'],
+  eta: ['入港', '到着', '店頭', '入荷日'],
+};
+const JA_KIND: Record<'plan' | 'revised' | 'actual', string[]> = {
+  plan: ['予定', '計画', '当初'], revised: ['変更', '修正', '最新', '見込'], actual: ['実績', '実際', '完了', '済'],
+};
+for (const [m, ws] of [[IDENT, JA_IDENT], [MILE, JA_MILE], [KIND, JA_KIND]] as [Record<string, string[]>, Record<string, string[]>][]) {
+  for (const k of Object.keys(ws)) m[k].push(...ws[k].map(headerKey));
+}
+
 const LATIN = /^[a-z0-9 ]+$/;
 function hit(key: string, kw: string): boolean {
   if (!LATIN.test(kw)) return key.includes(kw);
@@ -61,7 +95,7 @@ export function fieldOf(label: string): { field: Field; confidence: number } {
     const kp = longest(key, KIND.plan), kr = longest(key, KIND.revised), ka = longest(key, KIND.actual);
     // "PP Sample Approved (Plan)" is a plan; "PP Approved Date" with no plan word is the actual
     const kind = kp ? 'plan' : ka ? 'actual' : kr ? 'revised' : (/approved date|date approved/.test(key) ? 'actual' : 'plan');
-    const conf = mlen >= 6 || MILE[mile].includes(key) || /[ঀ-৿ऀ-ॿ一-鿿]/.test(key) ? 0.95 : mlen >= 3 ? 0.85 : 0.6;
+    const conf = mlen >= 6 || MILE[mile].includes(key) || /[ঀ-৿ऀ-ॿ一-鿿ぁ-ヿ]/.test(key) ? 0.95 : mlen >= 3 ? 0.85 : 0.6;
     return { field: `${mile}.${kind}` as Field, confidence: conf };
   }
   if (!len) return { field: 'ignore', confidence: 0 };

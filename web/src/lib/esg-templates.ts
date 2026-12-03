@@ -185,8 +185,9 @@ import bn from './esg-templates-i18n/bn.json';
 import zh from './esg-templates-i18n/zh.json';
 import vi from './esg-templates-i18n/vi.json';
 import es from './esg-templates-i18n/es.json';
+import ja from './esg-templates-i18n/ja.json';
 type Overlay = Record<string, { name: string; summary: string; status?: string; reqs: { title: string; instruction: string; evidence?: string }[] }>;
-const OVERLAYS: Record<string, Overlay> = { de, bn, zh, vi, es };
+const OVERLAYS: Record<string, Overlay> = { de, bn, zh, vi, es, ja };
 
 export function localizeTemplate(tpl: Template, locale: string): Template {
   const o = OVERLAYS[locale]?.[tpl.id];

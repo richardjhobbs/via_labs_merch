@@ -42,7 +42,7 @@ A customer programme's per-order rules apply to that customer's orders by defaul
 - **Partners.** An owner or manager invites people at a customer or supplier from that party's page (role `partner`, scoped to the party; migration 0011). They sign in to a portal that shows only the compliance tasks for their company and the programmes their company set, with approved reports. They supply figures, documents and certificates themselves; the submission is checked by the compliance lead like any other. The database enforces the scope: `merch.my_tenants()` excludes partners, so every member policy shuts them out, and `partner_task_ok()` opens only their records. They also get reminder emails for what their company owes.
 - **Destination.** Orders carry a destination country (import column `Destination`, the buyer's country on a document, editable on the order). Market rules filter by it: the EU template applies to EU and EEA destinations, the US template to US ones.
 - **Reading evidence.** On a task, upload a bill, meter log, test report, certificate or licence; the agent reads the figure and validity dates into the form, flags mismatches, and the file is attached as evidence. The person checks and submits.
-- **Templates in six languages**, added in the reader's language.
+- **Templates in seven languages**, added in the reader's language.
 - **Ledger guard.** `ledger_append` accepts only members of the company (or a support grant), with the actor id equal to the caller.
 
 ## Not covered yet

@@ -1,4 +1,4 @@
-// The fixer's language: the six app locales plus Hindi, which so far exists for /fix only (messages/hi.json holds
+// The fixer's language: the seven app locales plus Hindi, which so far exists for /fix only (messages/hi.json holds
 // the fixer namespace). Same order as src/i18n/request.ts: the merch_locale cookie, then the visitor's country,
 // then Accept-Language, then English.
 import { cookies, headers } from 'next/headers';
@@ -7,7 +7,7 @@ import type en from '../../../messages/en.json';
 import { isFixLocale, type FixLocale } from './locale-names';
 
 export { FIX_LOCALES, FIX_LOCALE_NAMES, isFixLocale, type FixLocale } from './locale-names';
-const BY_COUNTRY: Record<string, FixLocale> = { BD: 'bn', IN: 'hi', CN: 'zh', HK: 'zh', MO: 'zh', TW: 'zh', VN: 'vi', DE: 'de', AT: 'de', CH: 'de', ES: 'es', MX: 'es', CO: 'es', AR: 'es', PE: 'es', CL: 'es', GT: 'es' };
+const BY_COUNTRY: Record<string, FixLocale> = { BD: 'bn', IN: 'hi', CN: 'zh', HK: 'zh', MO: 'zh', TW: 'zh', VN: 'vi', JP: 'ja', DE: 'de', AT: 'de', CH: 'de', ES: 'es', MX: 'es', CO: 'es', AR: 'es', PE: 'es', CL: 'es', GT: 'es' };
 
 export async function fixLocale(): Promise<FixLocale> {
   const c = (await cookies()).get('merch_locale')?.value;

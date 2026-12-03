@@ -10,6 +10,7 @@ const BY_COUNTRY: Record<string, Locale> = {
   BD: 'bn',
   CN: 'zh', HK: 'zh', MO: 'zh', TW: 'zh',
   VN: 'vi',
+  JP: 'ja',
   ES: 'es', MX: 'es', GT: 'es', HN: 'es', SV: 'es', NI: 'es', CR: 'es', PA: 'es', CU: 'es', DO: 'es', PR: 'es',
   CO: 'es', VE: 'es', EC: 'es', PE: 'es', BO: 'es', CL: 'es', AR: 'es', UY: 'es', PY: 'es',
 };

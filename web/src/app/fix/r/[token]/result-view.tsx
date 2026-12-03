@@ -55,7 +55,7 @@ export function ResultView({ r, token }: { r: FixResult; token: string }) {
                   <div className="flex items-baseline justify-between gap-2 mt-3"><span className="small muted">{t('english')}</span><CopyButton text={d.english} label={t('copy')} done={t('copied')} /></div>
                   <pre className="small" style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit', margin: 0, color: 'var(--fg2)' }}>{d.english}</pre>
                 </>}
-                {['bn', 'hi', 'vi'].includes(d.language) && <p className="small muted mt-2">{t('native')}</p>}
+                {['bn', 'hi', 'vi', 'ja'].includes(d.language) && <p className="small muted mt-2">{t('native')}</p>}
               </div>
             ))}
           </div>
