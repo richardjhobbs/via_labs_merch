@@ -967,7 +967,10 @@
     "micService": "The speech service didn't respond. This browser or window may block it: Brave, Guest and Incognito windows and some ad blockers do. Try a normal Chrome or Edge window.",
     "micDevice": "No microphone found, or Windows is blocking it. Check Settings → Privacy → Microphone.",
     "micSilence": "No speech heard. Click the mic and speak again.",
-    "sendHint": "Enter adds a new line · {keys} sends"
+    "sendHint": "Enter adds a new line · {keys} sends",
+    "aiKey": "The AI service rejected this workspace's key, so the agent can't answer right now. VIA Labs is alerted automatically.",
+    "aiBusy": "The AI service is busy. Try again in a minute.",
+    "aiDown": "The AI service didn't respond. Try again in a minute."
   },
   "viewas": {
     "label": "View as",

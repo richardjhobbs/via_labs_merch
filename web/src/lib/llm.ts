@@ -18,6 +18,18 @@ export function anthropic() {
   return new Anthropic();
 }
 
+// Why a model call failed, in a form the UI can translate (assistant.aiKey / aiBusy / aiDown). The raw error stays in agent_runs.
+export type ModelErrorKind = 'key' | 'busy' | 'down';
+export function modelErrorKind(e: unknown): ModelErrorKind | undefined {
+  const raw = e instanceof Error ? e.message : String(e);
+  const status = (e as { status?: number })?.status;
+  if (status === 401 || status === 403 || isKeyError(raw)) return 'key';
+  if (status === 429 || /rate_limit/.test(raw)) return 'busy';
+  if (status === 529 || (status && status >= 500) || /overloaded|api_error/.test(raw)) return 'down';
+  return undefined;
+}
+export const isKeyError = (raw: string | null | undefined) => /authentication_error|invalid x-api-key|permission_error/.test(raw || '');
+
 export function costOf(model: string, tokensIn: number, tokensOut: number) {
   const [i, o] = PRICE[model] || [2, 10];
   return (tokensIn * i + tokensOut * o) / 1e6;

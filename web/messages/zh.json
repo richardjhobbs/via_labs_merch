@@ -967,7 +967,10 @@
     "micService": "语音服务没有响应。此浏览器或窗口可能阻止了它：Brave、访客和无痕窗口以及部分广告拦截器会这样。请在普通的 Chrome 或 Edge 窗口中重试。",
     "micDevice": "未找到麦克风，或 Windows 阻止了它。请检查 设置 → 隐私 → 麦克风。",
     "micSilence": "没有听到语音。请点击麦克风后再说一次。",
-    "sendHint": "Enter 换行 · {keys} 发送"
+    "sendHint": "Enter 换行 · {keys} 发送",
+    "aiKey": "AI 服务拒绝了此工作区的密钥，因此助手暂时无法回答。系统已自动通知 VIA Labs。",
+    "aiBusy": "AI 服务繁忙，请一分钟后再试。",
+    "aiDown": "AI 服务没有响应，请一分钟后再试。"
   },
   "viewas": {
     "label": "查看身份",
