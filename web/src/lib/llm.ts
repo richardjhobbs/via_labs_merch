@@ -18,6 +18,17 @@ export function anthropic() {
   return new Anthropic();
 }
 
+// What a person sees when a model call fails. The raw error stays in agent_runs; the panel gets one plain sentence.
+export function modelErrorText(e: unknown): string {
+  const raw = e instanceof Error ? e.message : String(e);
+  const status = (e as { status?: number })?.status;
+  if (status === 401 || status === 403 || /authentication_error|invalid x-api-key|permission_error/.test(raw)) return 'The AI service rejected this workspace\'s key, so the agent cannot answer right now. VIA Labs is alerted automatically.';
+  if (status === 429 || /rate_limit/.test(raw)) return 'The AI service is busy. Try again in a minute.';
+  if (status === 529 || (status && status >= 500) || /overloaded|api_error/.test(raw)) return 'The AI service did not respond. Try again in a minute.';
+  return raw.length > 200 ? `${raw.slice(0, 200)}…` : raw;
+}
+export const isKeyError = (raw: string | null | undefined) => /authentication_error|invalid x-api-key|permission_error/.test(raw || '');
+
 export function costOf(model: string, tokensIn: number, tokensOut: number) {
   const [i, o] = PRICE[model] || [2, 10];
   return (tokensIn * i + tokensOut * o) / 1e6;

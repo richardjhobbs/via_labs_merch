@@ -22,6 +22,7 @@ import { capAllows, type Work } from '@/lib/agents/learning-rules';
 import { hoursOf, isWorkingTime } from '@/lib/work-hours';
 import { notifyShipped } from '@/lib/helpdesk/shipped';
 import { notifyStuck } from '@/lib/helpdesk/stuck';
+import { checkModelKey } from '@/lib/model-health';
 import { runQueued } from '@/lib/fixer/queue';
 import { purgeExpired } from '@/lib/fixer/store';
 
@@ -55,6 +56,7 @@ export async function POST(req: NextRequest) {
 
   // support desk: a change that has gone live is announced once to the person who asked and to VIA Labs
   try { const n = await notifyShipped(); if (n) done.shipped = n; } catch (e) { done.failed++; errors.push(`shipped: ${e instanceof Error ? e.message : String(e)}`); }
+  if (new Date().getUTCMinutes() === 9) { try { if (await checkModelKey()) done.model_key_alert = 1; } catch (e) { done.failed++; errors.push(`model key: ${e instanceof Error ? e.message : String(e)}`); } }
   try { const n = await notifyStuck(); if (n) done.stuck = n; } catch (e) { done.failed++; errors.push(`stuck: ${e instanceof Error ? e.message : String(e)}`); }
 
   // 0. connected mailboxes (Gmail, Microsoft 365): new mail in, approved replies out (about 20 s at most)
