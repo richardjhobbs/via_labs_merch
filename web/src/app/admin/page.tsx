@@ -18,19 +18,19 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const { count: newRequests } = await sb.from('access_requests').select('id', { count: 'exact', head: true }).eq('status', 'new');
   const { data: addonReqs } = await sb.from('addon_requests').select('id, tenant_id, requested_by_name, requested_at, tenants(name)').eq('status', 'requested').order('requested_at');
   return (
-    <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_320px]">
-      <div>
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="min-w-0">
         <h1>{t('admin.tenants')}</h1>
         {!!newRequests && <Link href="/admin/requests" className="notice block mt-3">{newRequests} {t('admin.requests').toLowerCase()}</Link>}
         {(addonReqs || []).map((r) => <Link key={r.id} href={`/admin/tenants/${r.tenant_id}`} className="notice warn block mt-3">ESG &amp; compliance requested by {r.requested_by_name} at {(r.tenants as unknown as { name: string } | null)?.name} · {new Date(r.requested_at).toLocaleDateString('en-GB')}</Link>)}
-        <div className="card mt-4 tw" style={{ padding: 0 }}>
+        <div className="card mt-4 tw cq" style={{ padding: 0 }}>
           <table className="t stack"><thead><tr><th>{t('admin.name')}</th><th>{t('admin.kind')}</th><th>{t('admin.plan')}</th><th>{t('admin.members')}</th><th>{t('admin.pending')}</th><th>{t('admin.created')}</th></tr></thead>
             <tbody>{(tenants || []).map((x) => (
               <tr key={x.id}><td><Link href={`/admin/tenants/${x.id}`}><b>{x.name}</b></Link><div className="muted mono">{x.slug}</div></td><td data-l={t('admin.kind')}>{t(`landing.kinds.${x.kind}` as never)}</td><td data-l={t('admin.plan')}>{x.plan}</td><td data-l={t('admin.members')}>{(x.memberships as unknown as { count: number }[])[0]?.count ?? 0}</td><td data-l={t('admin.pending')}>{(x.invites as unknown as { count: number }[])[0]?.count ?? 0}</td><td className="muted" data-l={t('admin.created')}>{new Date(x.created_at).toLocaleDateString('en-GB')}</td></tr>
             ))}{!tenants?.length && <tr><td colSpan={6} className="muted">{t('common.none')}</td></tr>}</tbody></table>
         </div>
       </div>
-      <form action={createTenant} className="card self-start min-w-0">
+      <form action={createTenant} className="card self-start min-w-0 lg:sticky lg:top-4">
         <h2>{t('admin.newTenant')}</h2>
         {error && <div className="notice crit mt-2">{error}</div>}
         {pre && req && <div className="notice mt-2">{t('admin.fromRequest', { name: req.name, company: req.company })}</div>}

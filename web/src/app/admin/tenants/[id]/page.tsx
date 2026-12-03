@@ -36,8 +36,8 @@ export default async function TenantAdmin({ params, searchParams }: { params: Pr
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2"><h1>{tenant.name}</h1><span className="pill">{tenant.kind.replace('_', ' ')}</span><span className="pill">{tenant.plan}</span><span className="muted small mono">{tenant.slug}</span>{grant && <><form action={loadSampleAction} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><button className="btn sm" title="Loads the Meridian sample world: 5 customers, 17 suppliers, 38 POs. Only into an empty company.">Load sample data</button></form><form action={loadSampleThreadsAction}><input type="hidden" name="tenant_id" value={id} /><button className="btn sm" title="Loads the sample order files: conversations with factories, mills, forwarder, lab and each customer function.">Load sample conversations</button></form><Link className="btn sm" href={`/app/${tenant.slug}`}>Open workspace →</Link></>}</div>
       {error && <div className="notice crit mt-3">{error}</div>}
       {sent && <div className="notice mt-3">{sent === 'support request' ? 'Support access requested. The owners and managers have been emailed.' : `Invite emailed to ${sent}.`}</div>}
-      <div className="grid gap-6 mt-5 md:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="grid gap-5">
+      <div className="grid gap-6 mt-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid gap-5 min-w-0">
           <div className="card" style={{ borderColor: grant ? 'var(--accent)' : undefined }}>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><h2>{t('admin.support')}</h2>{grant ? <span className="pill ok">until {when(grant.expires_at)}</span> : pending ? <span className="pill warn">requested {when(pending.requested_at)}</span> : <span className="pill">no access</span>}</div>
             <p className="muted small mt-2">{grant ? t('admin.supportActive', { who: grant.decided_by_name || 'the company', when: when(grant.expires_at) }) : pending ? t('admin.supportPending') : t('admin.supportNone')}</p>
@@ -50,10 +50,10 @@ export default async function TenantAdmin({ params, searchParams }: { params: Pr
             {!!history.length && <details className="mt-3 small"><summary className="muted">History</summary><ul className="mt-2 grid gap-1">{history.map((h) => <li key={h.id} className="muted">{when(h.requested_at)} · {h.status}{h.expires_at ? ` until ${when(h.expires_at)}` : ''}{h.decided_by_name ? ` · ${h.decided_by_name}` : ''} · {h.reason}</li>)}</ul></details>}
           </div>
           {grant && <InboundSim slug={tenant.slug} live={!!process.env.ANTHROPIC_API_KEY} parties={(customersAll || []).map((p) => ({ id: p.id, name: p.name, kind: p.kind }))} labels={{ title: 'Test: inject an inbound message', sub: 'VIA staff only. Runs the inbound pipeline on a pasted message as if it had arrived on a channel: logged, linked to the party and PO, dates captured, reply queued for the company.', from: 'From (name)', party: 'Customer or supplier', channel: 'Channel', subject: 'Subject', text: 'Message', run: 'Run the pipeline', result: 'Result', openQueue: 'Open the company queue', thinking: 'Working...' }} />}
-          <div className="card tw" style={{ padding: 0 }}><div className="p-4 pb-2"><h2>{t('admin.members')}</h2></div>
+          <div className="card tw cq" style={{ padding: 0 }}><div className="p-4 pb-2"><h2>{t('admin.members')}</h2></div>
             <table className="t stack"><thead><tr><th>Email</th><th>{t('admin.name')}</th><th>{t('admin.role')}</th><th>{t('admin.scope')}</th></tr></thead><tbody>
               {(members || []).map((m) => { const sc = ((m.scopes as { parties?: string[] })?.parties) || []; return (<tr key={m.id}><td>{emailOf(m.user_id)}<div className="muted small">{new Date(m.created_at).toLocaleDateString('en-GB')}</div></td><td data-l={t('admin.name')}>{m.display_name}</td><td data-l={t('admin.role')}><span className="pill">{t(`roles.${m.role}`)}</span></td><td>
-                <form action={setMemberScope} className="grid gap-1"><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="id" value={m.id} />
+                <form action={setMemberScope} className="grid gap-1" style={{ minWidth: 220 }}><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="id" value={m.id} />
                   <input className="input sm" name="title" defaultValue={m.title || ''} placeholder={t('admin.jobTitle')} />
                   <div className="flex gap-3 small"><label className="flex items-center gap-1"><input type="checkbox" name="tracks" value="production" defaultChecked={(m.tracks || ['production']).includes('production')} />Production</label><label className="flex items-center gap-1"><input type="checkbox" name="tracks" value="development" defaultChecked={(m.tracks || []).includes('development')} disabled={!(tenant.settings as { tracks?: { development?: boolean } })?.tracks?.development} />Development</label></div>
                   {grant ? <select className="input sm" name="parties" multiple defaultValue={sc} size={Math.min(5, Math.max(2, (customers || []).length))} title={t('admin.scopeHint')}>{(customers || []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select> : <span className="muted small">{sc.length ? `${sc.length} customers (names need support access)` : t('admin.allCustomers')}</span>}
@@ -61,21 +61,21 @@ export default async function TenantAdmin({ params, searchParams }: { params: Pr
                 </form></td></tr>); })}
               {!members?.length && <tr><td colSpan={4} className="muted">{t('common.none')}</td></tr>}
             </tbody></table></div>
-          <div className="card tw" style={{ padding: 0 }}><div className="p-4 pb-2"><h2>{t('admin.pending')}</h2></div>
+          <div className="card tw cq" style={{ padding: 0 }}><div className="p-4 pb-2"><h2>{t('admin.pending')}</h2></div>
             <table className="t stack"><thead><tr><th>Email</th><th>{t('admin.role')}</th><th>Sent</th><th>Expires</th><th></th></tr></thead><tbody>
-              {(invites || []).map((i) => <tr key={i.id}><td>{i.email}<div className="muted small">{i.display_name}</div></td><td data-l={t('admin.role')}><span className="pill">{t(`roles.${i.role}`)}</span></td><td className="muted" data-l="Sent">{new Date(i.created_at).toLocaleDateString('en-GB')}</td><td className="muted" data-l="Expires">{new Date(i.expires_at).toLocaleDateString('en-GB')}</td><td><form action={resendInvite}><input type="hidden" name="id" value={i.id} /><button className="btn sm">Resend</button></form></td></tr>)}
+              {(invites || []).map((i) => <tr key={i.id}><td>{i.email}<div className="muted small">{i.display_name}</div></td><td data-l={t('admin.role')}><span className="pill">{t(`roles.${i.role}`)}</span></td><td className="muted whitespace-nowrap" data-l="Sent">{new Date(i.created_at).toLocaleDateString('en-GB')}</td><td className="muted whitespace-nowrap" data-l="Expires">{new Date(i.expires_at).toLocaleDateString('en-GB')}</td><td className="text-right"><form action={resendInvite}><input type="hidden" name="id" value={i.id} /><button className="btn sm">Resend</button></form></td></tr>)}
               {!invites?.length && <tr><td colSpan={5} className="muted">{t('common.none')}</td></tr>}
             </tbody></table></div>
           <div className="card">
             <div className="flex items-baseline gap-3"><h2>Tracks</h2></div>
-            <div className="flex items-center gap-3 mt-3 small"><b>Development</b>{(tenant.settings as { tracks?: { development?: boolean } })?.tracks?.development ? <span className="pill ok">on</span> : <span className="pill">off</span>}
-              <span className="muted">Briefs, tech packs, materials and sample rounds before a PO exists, as a second track beside production. Owners and managers get it at once; tick it per person below for everyone else.</span>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-3 small"><b>Development</b>{(tenant.settings as { tracks?: { development?: boolean } })?.tracks?.development ? <span className="pill ok">on</span> : <span className="pill">off</span>}
+              <span className="muted" style={{ flex: '1 1 320px' }}>Briefs, tech packs, materials and sample rounds before a PO exists, as a second track beside production. Owners and managers get it at once; tick it per person below for everyone else.</span>
               <form action={setDevelopmentTrack} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="on" value={(tenant.settings as { tracks?: { development?: boolean } })?.tracks?.development ? '0' : '1'} /><button className="btn sm">{(tenant.settings as { tracks?: { development?: boolean } })?.tracks?.development ? 'Switch off' : 'Switch on'}</button></form></div>
           </div>
           <div className="card">
             <div className="flex items-baseline gap-3"><h2>Add-ons</h2></div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-3 small"><b>ESG &amp; compliance</b>{(tenant.settings as { addons?: { esg?: boolean } })?.addons?.esg ? <span className="pill ok">on</span> : <span className="pill">off</span>}
-              <span className="muted">Lender, fund, customer and certifier requirements turned into dated tasks, reminders, evidence and reports.</span>
+              <span className="muted" style={{ flex: '1 1 320px' }}>Lender, fund, customer and certifier requirements turned into dated tasks, reminders, evidence and reports.</span>
               {addonReq && <span className="pill warn">requested</span>}
               <form action={setAddon} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="addon" value="esg" /><input type="hidden" name="on" value={(tenant.settings as { addons?: { esg?: boolean } })?.addons?.esg ? '0' : '1'} /><button className="btn sm">{(tenant.settings as { addons?: { esg?: boolean } })?.addons?.esg ? 'Switch off' : 'Switch on'}</button></form></div>
             {addonReq && <div className="notice warn small mt-3"><b>Requested by {addonReq.requested_by_name} · {when(addonReq.requested_at)}</b>{addonReq.note && <div className="mt-1">{addonReq.note}</div>}
@@ -85,20 +85,20 @@ export default async function TenantAdmin({ params, searchParams }: { params: Pr
             <div className="flex items-baseline gap-3"><h2>Features</h2></div>
             {!FEATURES.length && <p className="muted small mt-2">No switchable features yet. An enhancement for some companies only is added to the feature list in the code, then switched on here per company.</p>}
             {FEATURES.map((f) => { const on = !!(tenant.settings as { features?: Record<string, boolean> })?.features?.[f.key]; return (
-              <div key={f.key} className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-3 small"><b>{f.name}</b>{on ? <span className="pill ok">on</span> : <span className="pill">off</span>}<span className="muted">{f.description}</span>
+              <div key={f.key} className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-3 small"><b>{f.name}</b>{on ? <span className="pill ok">on</span> : <span className="pill">off</span>}<span className="muted" style={{ flex: '1 1 320px' }}>{f.description}</span>
                 <form action={setFeature} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="feature" value={f.key} /><input type="hidden" name="on" value={on ? '0' : '1'} /><button className="btn sm">{on ? 'Switch off' : 'Switch on'}</button></form></div>
             ); })}
           </div>
-          <div className="card tw" style={{ padding: 0 }}><div className="p-4 pb-2"><h2>Autonomy by stream</h2></div>
+          <div className="card tw cq" style={{ padding: 0 }}><div className="p-4 pb-2"><h2>Autonomy by stream</h2></div>
             <table className="t"><thead><tr><th>Stream</th><th>Level</th><th>Cap</th></tr></thead><tbody>
               {(gates || []).map((g) => <tr key={g.stream}><td>{g.stream}</td><td><span className={`pill ${g.level >= 2 ? 'ok' : g.level === 0 ? '' : 'warn'}`}>L{g.level}</span></td><td className="muted">{g.locked !== null ? `capped at L${g.locked}` : ''}</td></tr>)}
             </tbody></table></div>
-          {grant && <div className="card tw" style={{ padding: 0 }}><div className="p-4 pb-2"><h2>Ledger (latest 20)</h2></div>
+          {grant && <div className="card tw cq" style={{ padding: 0 }}><div className="p-4 pb-2"><h2>Ledger (latest 20)</h2></div>
             <table className="t stack"><thead><tr><th>When</th><th>Who</th><th>What</th><th>Gate</th></tr></thead><tbody>
               {(ledger || []).map((r) => <tr key={r.id}><td className="muted mono">{new Date(r.at).toLocaleString('en-GB')}</td><td data-l="Who">{r.actor}</td><td>{r.what}</td><td data-l="Gate"><span className="pill warn">{r.gate}</span></td></tr>)}
             </tbody></table></div>}
         </div>
-        <form action={inviteMember} className="card self-start">
+        <form action={inviteMember} className="card self-start order-first lg:order-none lg:sticky lg:top-4">
           <h2>{t('admin.invite')}</h2>
           <input type="hidden" name="tenant_id" value={id} />
           <label className="f mt-3"><span>Email</span><input className="input" name="email" type="email" required /></label>
