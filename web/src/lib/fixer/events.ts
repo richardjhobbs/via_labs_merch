@@ -1,7 +1,7 @@
 // Events in a chat tied to a PO: a date given or changed, something done, a problem, a question. Pure.
 // This rules pass runs on every chat (and alone when the model step is skipped). The model pass adds what the
 // rules miss; both keep the message index so every event quotes the sender, time and original text.
-import { dateOrder, findDate } from './dates';
+import { dateOrder, findDate, habitOrder } from './dates';
 import { asciiDigits, foldLatin, toSimplified } from './text';
 import type { Chat, ChatEvent, ChatMessage, MilestoneKey } from './types';
 
@@ -61,7 +61,8 @@ export function ruleEvents(chat: Chat, pos: string[], styles: Map<string, string
   const out: ChatEvent[] = [];
   let lastRefs: string[] = [];
   // people type d/m or m/d in their messages whatever the phone's export format is: decided from the texts
-  const order = dateOrder(chat.messages.map((m) => m.text), 'dm');
+  const texts = chat.messages.map((m) => m.text);
+  const order = dateOrder(texts, habitOrder(texts));
   for (const m of chat.messages) {
     let refs = refsIn(m.text, pos, styles);
     // a short follow-up ("Sorry for this", "fabric 5/12 tak aa jayega") keeps the PO of the message just before it

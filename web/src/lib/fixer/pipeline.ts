@@ -1,16 +1,20 @@
 // The deterministic part of a run: grid → mapping → rows, chat → events, then the analysis. Pure.
 // The run route wraps this with the model steps (mapping of unsure columns, chat events the rules miss, drafts).
 import { analyse } from './analysis';
+import { habitOrder } from './dates';
 import { ruleEvents } from './events';
 import { mapSheet } from './headers';
 import { allRows, rowsOf } from './wip';
 import type { Chat, ChatEvent, ColumnMap, FixResult, Grid, Sheet, SheetMap } from './types';
 
 export function mapGrid(grid: Grid, overrides: Record<string, ColumnMap[]> = {}): SheetMap[] {
-  const first = grid.sheets.map((s) => mapSheet(s)).filter(Boolean) as SheetMap[];
+  // a Japanese workbook (kana in its top rows) writes m/d when no date can tell
+  const habit = habitOrder(grid.sheets.flatMap((s) => s.rows.slice(0, 15).flat().map((c) => c.t)));
+  const first = grid.sheets.map((s) => mapSheet(s, { fallbackOrder: habit })).filter(Boolean) as SheetMap[];
   // one date order for the workbook when a sheet cannot tell on its own
   const votes = first.map((m) => m.dateOrder);
-  const fallback = votes.filter((v) => v === 'md').length > votes.filter((v) => v === 'dm').length ? 'md' : 'dm';
+  const md = votes.filter((v) => v === 'md').length, dm = votes.filter((v) => v === 'dm').length;
+  const fallback = md > dm ? 'md' : dm > md ? 'dm' : habit;
   const maps = grid.sheets.map((s) => mapSheet(s, { fallbackOrder: fallback })).filter(Boolean) as SheetMap[];
   for (const m of maps) {
     const o = overrides[m.sheet]; if (!o) continue;

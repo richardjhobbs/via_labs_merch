@@ -7,7 +7,7 @@ import path from 'node:path';
 import { gridFromBytes, sniff } from './grid';
 import { parseChat, parseWeChat, parseWhatsApp } from './chat';
 import { deterministic } from './pipeline';
-import { dateOrder, findDate, fromWeek, parseCell, workingDaysBetween } from './dates';
+import { dateOrder, findDate, fromWeek, habitOrder, parseCell, workingDaysBetween } from './dates';
 import { fieldOf } from './headers';
 import { detectLang } from './lang';
 import { milestoneIn } from './events';
@@ -68,6 +68,10 @@ test('Japanese chats: language and milestones', () => {
   assert.deepEqual(detectLang('面料推迟到12月6日到厂'), { code: 'zh-Hans', script: 'native' });
   assert.equal(milestoneIn('48812 の縫製は来週から開始します'), 'sewing');
   assert.equal(milestoneIn('最終検品は12/16です'), 'final');
+  const ja = ['PO 48812 の生地は12/6に入荷予定です'];
+  assert.equal(dateOrder(ja, habitOrder(ja)), 'md');
+  assert.equal(findDate(ja[0], dateOrder(ja, habitOrder(ja)), '2026-11-26')?.iso, '2026-12-06');
+  assert.equal(habitOrder(['fabric 6/12 tak aa jayega']), 'dm');
 });
 
 test('file checks: wrong extension and signature are refused', () => {

@@ -61,6 +61,13 @@ export function monthOf(word: string): number | null {
   return null;
 }
 
+// The slash-date habit of a text when nothing else decides: Japanese (any real share of kana) writes m/d,
+// HK, China, South Asia and Vietnam write d/m.
+export function habitOrder(texts: string[]): 'dm' | 'md' {
+  const t = texts.join('\n');
+  return (t.match(/[ぁ-ゟァ-ヿ]/g) || []).length >= 4 ? 'md' : 'dm';
+}
+
 // Which order a column's slash dates use: any first number over 12 means d/m, any second over 12 means m/d;
 // otherwise the fallback (the workbook's order, else d/m, the habit in HK, China, South Asia and Vietnam).
 export function dateOrder(values: string[], fallback: 'dm' | 'md' = 'dm'): 'dm' | 'md' {
