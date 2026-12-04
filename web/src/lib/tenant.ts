@@ -2,7 +2,7 @@
 import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { supabaseServer, supabaseAdmin } from './supabase/server';
+import { supabaseServer, supabaseAdmin, requestUser } from './supabase/server';
 import { activeSupportGrant } from './support';
 
 export type Role = 'owner' | 'manager' | 'merchandiser' | 'qc' | 'compliance' | 'logistics' | 'viewer' | 'partner';
@@ -10,8 +10,7 @@ export type Membership = { id: string; tenant_id: string; role: Role; display_na
 
 // cache(): layout and page both call this; one lookup per request.
 export const me = cache(async function me() {
-  const sb = await supabaseServer();
-  const { data: { user } } = await sb.auth.getUser();
+  const [sb, user] = await Promise.all([supabaseServer(), requestUser()]);
   if (!user) return null;
   const [{ data: memberships }, { data: admin }] = await Promise.all([
     sb.from('memberships').select('id, tenant_id, role, display_name, initials, title, locale, scopes, phone, avatar_path, tracks, tenants(id, slug, name, kind, locale, tz, currency, logo_path)').eq('user_id', user.id),
