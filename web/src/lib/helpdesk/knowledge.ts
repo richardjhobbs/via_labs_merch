@@ -43,7 +43,8 @@ VIA Merch gives a merchandising team (buying office, brand, factory, trading com
 - Add orders one at a time, import a spreadsheet (xlsx or csv), or add from a document: upload a proforma, invoice or PO (spreadsheet, PDF or photo, up to 4 MB), check the review form, then save. Nothing is written until a person has checked the form. The original file is not stored.
 - With Google Drive connected you can pick a Google Sheet or Doc instead of uploading.
 - PO numbers are unique per customer. Two customers can use the same PO number; the import flags duplicates with an amber note.
-- The critical path is counted back from the ETD. When a supplier or customer states a new date, the agent records it and the forecast for later milestones moves.
+- The critical path is counted back from the ETD. When a PO comes in (from a document or a spreadsheet), the agent drafts a provisional path: dates the PO states, the ETD, and the factory's closures (closures the factory states in its profile, else holidays such as Chinese New Year, Tet and China's National Day week). Milestones that fall in a closure are moved where they fit, and anything that does not fit is flagged. A merchandiser reviews the plan dates on the order page and confirms the path. When a supplier or customer states a new date, the agent records it and the forecast for later milestones moves.
+- Tick boxes and buttons marked Demo for syncing with or importing from a company's PLM or ERP show where those systems plug in. No PLM or ERP is connected yet, so they send and import nothing.
 - You can export your data as xlsx, csv or json at any time.
 
 ## Drafts, gates and autonomy
@@ -75,7 +76,7 @@ VIA Merch gives a merchandising team (buying office, brand, factory, trading com
 
 ## Development track (styles before a PO)
 - A company switch, turned on by VIA Labs. Owners and managers get the track; others are ticked per person in Settings, Team. People with both tracks see a Develop / Produce switch.
-- The anchor is the style (code, customer, season). Files on a style: tech packs, briefs, costings, photos, 3D models (up to 30 MB each).
+- The anchor is the style (code, customer, season). A style can be started by hand or from its tech pack: upload the tech pack under Styles, "Start from a tech pack", and the style opens with its code, name, season, customer and targets taken from the reading, for a person to check. Files on a style: tech packs, briefs, costings, photos, 3D models (up to 30 MB each).
 - A tech pack is read after upload and shown for review. A version counts only once a person confirms it. A new version shows what changed against the previous one.
 - Samples: one row per round with dates, measurements against the spec and tolerance, and the decision. A sample approval, approval with comments or rejection is always a person's action. The agent can record sent, received and due dates, never a decision.
 - Materials: the BOM lines from the confirmed tech pack, with sourcing status and supplier.

@@ -16,6 +16,13 @@ import { ALL_STREAMS, type Track } from '@/lib/tracks';
 import { styleTools } from './style-tools';
 import type { Masker } from '@/lib/private-members-core';
 
+// The critical path's standing for the agent: provisional (drafted on receipt of the PO, awaiting a merchandiser) or confirmed.
+function pathStatus(meta: Record<string, unknown> | null) {
+  const p = (meta as { path?: { status: string; by: string; notes?: { kind: string; text: string }[]; closures?: { name: string; from: string; to: string; source: string }[]; confirmed_by?: string } } | null)?.path;
+  if (!p) return null;
+  return { status: p.status, drafted_by: p.by, confirmed_by: p.confirmed_by || null, closures: p.closures || [], points: (p.notes || []).filter((n) => n.kind !== 'stated').map((n) => n.text) };
+}
+
 export type AgentCtx = {
   tenantId: string; agentId: string | null; agentName: string;
   track: Track;                    // development or production: streams, gates and drafts follow it
@@ -111,7 +118,8 @@ export function toolsFor(ctx: AgentCtx) {
       const agentBrief = briefForAgent(await latestBrief(sb, o.id));
       const hv = (o.meta?.handover || null) as { tech_pack_version?: number | null; at?: string } | null;
       return { order_agent_brief: agentBrief, development: o.dev_style ? { style: o.dev_style.code, style_id: o.dev_style.id, name: o.dev_style.name, handed_over_at: hv?.at || null, tech_pack_version: hv?.tech_pack_version || null, note: 'Use get_style, get_samples and get_materials with this style for the tech pack, fit history and approved materials behind the PO.' } : null, ...orderBrief(o), composition: o.composition, category: o.category, sizes: o.sizes, colours: o.colours, incoterm: o.incoterm, route: `${o.pol || '?'} → ${o.pod || '?'}`, destination_country: o.destination, in_store: o.instore_date, season: o.season, supply_chain: { factory: o.factory?.name, mill: o.mill?.name, fibre: o.fibre?.name },
-        critical_path: MILESTONES.map((k) => h.p[k]).filter(Boolean).map((m) => ({ milestone: LABELS[m.key], key: m.key, owner: m.owner, plan: d(m.plan), forecast: d(m.status === 'done' ? m.actual : m.f), reported_expected: d(m.expected), actual: d(m.actual), status: m.status, slip_days: m.status === 'done' ? 0 : m.slip })),
+        critical_path_status: pathStatus(o.meta),
+        critical_path: MILESTONES.map((k) => h.p[k]).filter(Boolean).map((m) => ({ milestone: LABELS[m.key], key: m.key, owner: m.owner, plan: d(m.plan), note: o.milestones.find((r) => r.key === m.key)?.note || null, forecast: d(m.status === 'done' ? m.actual : m.f), reported_expected: d(m.expected), actual: d(m.actual), status: m.status, slip_days: m.status === 'done' ? 0 : m.slip })),
         exception: ex ? { severity: ex.sev, title: ex.title, exposure_usd: ex.exposure, chain: ex.chain.map((c) => c.t), options: ex.opts.map((o) => ({ option: o[0], consequence: o[1] })) } : null };
     }),
   });

@@ -53,6 +53,11 @@ export default async function StylePage({ params, searchParams }: { params: Prom
       <Link href={`/app/${slug}/styles`} className="small">← {t('title')}</Link>
       <div className="flex items-baseline gap-3 mt-2 flex-wrap"><h1>{s.code}</h1>{s.name && <span style={{ fontSize: 18 }}>{s.name}</span>}<span className={`pill ${STATUS_PILL[s.status]}`}>{t(`status.${s.status}`)}</span><span className="muted small">{[s.customer?.name, s.season, s.category].filter(Boolean).join(' · ')}</span>
         {canEdit && !q.edit && <Link className="btn sm ml-auto" href={`${base}?edit=1`}>{t('edit')}</Link>}</div>
+      {(() => { const m = (s.meta || {}) as { provisional?: boolean; from_file?: string; duplicate_of?: string; customer_name?: string }; return <>
+        {m.provisional && <div className="notice warn mt-3 small">{t('provisionalStyle', { file: m.from_file || '' })}</div>}
+        {m.duplicate_of && <div className="notice warn mt-3 small">{t('duplicateStyle')} <Link href={`/app/${slug}/styles/${m.duplicate_of}`}>{t('openOther')}</Link></div>}
+        {m.customer_name && !s.customer && <div className="notice mt-3 small">{t('customerNotOnFile', { name: m.customer_name })}</div>}
+      </>; })()}
       {q.saved && <div className="notice mt-3">{t('saved')}</div>}{q.error && <div className="notice crit mt-3">{q.error}</div>}
       {q.edit && canEdit && (
         <form action={updateStyle} className="card mt-4 grid gap-4"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} />

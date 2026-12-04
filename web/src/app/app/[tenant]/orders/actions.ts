@@ -7,7 +7,9 @@ import { COLS, H, num, toIso } from '@/lib/import-parse';
 import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { pickedFile } from '@/lib/connectors/drive';
 import { requireTenant } from '@/lib/tenant';
-import { LABELS, MILESTONES, OWNERS, planFromEtd, type MilestoneKey } from '@/lib/core/path';
+import { LABELS, MILESTONES, type MilestoneKey } from '@/lib/core/path';
+import { draftPath } from '@/lib/path-draft';
+import type { PathMeta } from '@/lib/core/provisional-path';
 import { queueBrief } from '@/lib/agents/order-agent';
 
 // A person reports a revised or actual date. The forecast downstream is recomputed
@@ -18,13 +20,36 @@ export async function setMilestone(form: FormData) {
   const sb = await supabaseServer();
   const { data: o } = await sb.from('orders').select('po').eq('id', orderId).eq('tenant_id', tenant.id).maybeSingle();
   if (!o || !MILESTONES.includes(key) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) redirect(`/app/${slug}/orders`);
-  const patch = field === 'actual' ? { actual_date: date } : { expected_date: date, actual_date: null };
+  // a plan date can be changed only while the agent's path is provisional, as part of the merchandiser's review
+  const { data: om } = await sb.from('orders').select('meta').eq('id', orderId).maybeSingle();
+  const provisional = (om?.meta as { path?: PathMeta } | null)?.path?.status === 'provisional';
+  if (field === 'plan' && !provisional) redirect(`/app/${slug}/orders/${orderId}`);
+  const patch = field === 'actual' ? { actual_date: date } : field === 'plan' ? { plan_date: date } : { expected_date: date, actual_date: null };
   const { error } = await sb.from('milestones').update({ ...patch, updated_by: user.id }).eq('order_id', orderId).eq('key', key);
   if (error) redirect(`/app/${slug}/orders/${orderId}?error=${encodeURIComponent(error.message)}`);
   await sb.rpc('ledger_append', { p_tenant: tenant.id, p_channel: 'Console', p_actor: membership.display_name || user.email, p_actor_user: user.id, p_counterparty: null, p_stream: 'Production status', p_order: orderId, p_what: `${LABELS[key]} ${field} date set to ${date}`, p_gate: 'Logged', p_gated: false, p_ref: { key, field, date } });
   await queueBrief(supabaseAdmin(), tenant.id, orderId, 'milestone');
   revalidatePath(`/app/${slug}/orders`);
   redirect(`/app/${slug}/orders/${orderId}?saved=1`);
+}
+
+// The merchandiser has reviewed the agent's provisional critical path: it becomes the plan. Owners, managers and
+// merchandisers only; a ledger row records who confirmed it.
+export async function confirmPath(form: FormData) {
+  const slug = String(form.get('tenant')), orderId = String(form.get('order_id'));
+  const { tenant, membership, user } = await requireTenant(slug);
+  const back = `/app/${slug}/orders/${orderId}`;
+  if (!['owner', 'manager', 'merchandiser'].includes(membership.role) || membership.id === 'admin') redirect(back);
+  const sb = await supabaseServer();
+  const { data: o } = await sb.from('orders').select('po, meta').eq('id', orderId).eq('tenant_id', tenant.id).maybeSingle();
+  const meta = (o?.meta as Record<string, unknown> & { path?: PathMeta }) || {};
+  if (!o || meta.path?.status !== 'provisional') redirect(back);
+  const who = membership.display_name || user.email || 'member';
+  await sb.from('orders').update({ meta: { ...meta, path: { ...meta.path, status: 'confirmed', confirmed_by: who, confirmed_at: new Date().toISOString() } } }).eq('id', orderId).eq('tenant_id', tenant.id);
+  await sb.rpc('ledger_append', { p_tenant: tenant.id, p_channel: 'Console', p_actor: who, p_actor_user: user.id, p_counterparty: null, p_stream: 'Production status', p_order: orderId, p_what: `Critical path for PO ${o.po} reviewed and confirmed (drafted by ${meta.path.by})`, p_gate: 'PERSON', p_gated: true, p_ref: { path: 'confirmed' } });
+  await queueBrief(supabaseAdmin(), tenant.id, orderId, 'path confirmed');
+  revalidatePath(back);
+  redirect(`${back}?saved=1`);
 }
 
 // Import orders from a spreadsheet. Expected headers (case-insensitive):
@@ -79,9 +104,9 @@ export async function importOrders(_prev: ImportState, form: FormData): Promise<
     const qty = num(H(r, ...COLS.qty)), fob = num(H(r, ...COLS.fob));
     const { data: o, error } = await sb.from('orders').insert({ tenant_id: tenant.id, po, destination, customer_id: customer?.id || null, factory_id: factory?.id || null, mill_id: mill?.id || null, fibre_id: fibre?.id || null, owner_user_id: user.id, style: String(H(r, ...COLS.style) || '') || null, description: String(H(r, ...COLS.description) || '') || null, category: String(H(r, 'Category') || '') || null, composition: String(H(r, 'Composition', 'Fabric') || '') || null, qty, fob, currency: String(H(r, 'Currency') || 'USD').toUpperCase().slice(0, 3), incoterm: String(H(r, 'Incoterm') || 'FOB'), pol: String(H(r, 'POL', 'Port of loading') || '') || null, pod: String(H(r, 'POD', 'Port of discharge', 'Destination') || '') || null, instore_date: toIso(H(r, 'In-store', 'Instore', 'In store')), season: String(H(r, 'Season') || '') || null, source: 'import' }).select('id').single();
     if (error || !o) { const dup = !!error?.message.includes('duplicate'); if (dup) dups.push(po); problems.push(dup ? t('rowDup', { row: i + 2, po }) : `${i + 2} (${po}): ${error?.message}`); skipped++; continue; }
-    const plan = planFromEtd(etd, factory?.country);
-    const ms = MILESTONES.map((k) => { const given = toIso(H(r, LABELS[k], k)); return { tenant_id: tenant.id, order_id: o.id, key: k, owner_kind: OWNERS[k], plan_date: given || plan[k] }; });
-    await sb.from('milestones').insert(ms);
+    // dates the file gives are kept as stated; the agent drafts the rest from the ETD and the factory's closures
+    const stated = Object.fromEntries(MILESTONES.map((k) => [k, toIso(H(r, LABELS[k], k))]).filter(([, v]) => v)) as Partial<Record<MilestoneKey, string>>;
+    await draftPath(sb, { tenantId: tenant.id, orderId: o.id, po, etd, factoryId: factory?.id || null, stated, source: file.name });
     created++;
   }
   await sb.rpc('ledger_append', { p_tenant: tenant.id, p_channel: 'Console', p_actor: membership.display_name || user.email, p_actor_user: user.id, p_counterparty: null, p_stream: 'Setup', p_order: null, p_what: `Imported ${created} POs from ${file.name}${driveId ? ' (Google Drive)' : ''}${skipped ? ` (${skipped} skipped)` : ''}`, p_gate: 'Logged', p_gated: false, p_ref: { file: file.name, created, skipped } });

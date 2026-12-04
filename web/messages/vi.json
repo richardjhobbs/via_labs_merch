@@ -370,7 +370,13 @@
     "dropSub": ".xlsx, .xls hoặc .csv, mỗi PO một dòng, tối đa 4 MB",
     "dropChosen": "{kb} KB, sẵn sàng nhập. Bấm để chọn tệp khác.",
     "poShared": "PO {po} được {n} khách hàng sử dụng. Hãy chọn đơn hàng.",
-    "noCustomer": "Không có khách hàng"
+    "noCustomer": "Không có khách hàng",
+    "pathProvisional": "Tạm thời",
+    "pathDraftedBy": "{agent} đã lập đường găng này từ các ngày trên PO, ETD và thời gian nghỉ của nhà máy.",
+    "pathStated": "Ngày theo PO: {list}.",
+    "pathReview": "Kiểm tra các ngày kế hoạch (chọn Kế hoạch ở mục Cập nhật để đổi), sau đó xác nhận.",
+    "pathConfirm": "Xác nhận đường găng",
+    "pathConfirmed": "Đường găng do {agent} lập, {who} đã xác nhận."
   },
   "parties": {
     "title": "Khách hàng & nhà cung cấp",
@@ -469,7 +475,11 @@
       "checkParties": "Hãy kiểm tra khách hàng và nhà cung cấp: tên cần có ít nhất hai ký tự.",
       "nothing": "Không có gì để lưu. Hãy đánh dấu ít nhất một ô.",
       "orDrive": "hoặc",
-      "introProfile": "Hồ sơ nhà máy hoặc nhà cung cấp cũng được: hồ sơ sẽ thành một nhà cung cấp kèm người liên hệ."
+      "introProfile": "Hồ sơ nhà máy hoặc nhà cung cấp cũng được: hồ sơ sẽ thành một nhà cung cấp kèm người liên hệ.",
+      "closures": "Thời gian nghỉ nhà máy nêu",
+      "closuresNote": "Được lưu trong hồ sơ nhà máy. Đường găng của mọi PO mới với nhà máy này sẽ tránh các ngày đó.",
+      "statedDates": "Ngày trên tài liệu",
+      "pathHint": "Khi lưu, agent sẽ lập đường găng tạm thời từ các ngày này, ETD và thời gian nghỉ của nhà máy (do nhà máy nêu, hoặc ngày lễ như Tết Nguyên đán). Bạn kiểm tra và xác nhận trên trang đơn hàng."
     },
     "bank": {
       "title": "Thông tin ngân hàng",
@@ -1886,7 +1896,15 @@
     "model": {
       "loading": "Đang tải trình xem 3D…",
       "openIn": "Mở bằng {tool}."
-    }
+    },
+    "fromTechPack": "Bắt đầu từ tech pack",
+    "fromTechPackNote": "Tải tech pack lên và VIA sẽ mở mã hàng cho bạn: mã, tên, mùa, khách hàng và các mục tiêu lấy từ kết quả đọc. Hãy kiểm tra và sửa trên trang mã hàng.",
+    "fromTechPackBtn": "Tải lên và tạo mã hàng",
+    "orByHand": "Hoặc nhập mã hàng thủ công",
+    "provisionalStyle": "Mã hàng này được mở từ {file}. Mã, tên, mùa và khách hàng sẽ được điền khi tech pack đọc xong; hãy sửa nếu có gì sai.",
+    "duplicateStyle": "Mã hàng trên tech pack đã được dùng cho khách hàng và mùa này, nên mã hàng này giữ mã tạm.",
+    "openOther": "Mở mã hàng kia",
+    "customerNotOnFile": "Khách hàng trên tech pack: {name}. Chưa có trong hồ sơ, hãy thêm ở Khách hàng & nhà cung cấp rồi đặt khách hàng tại đây."
   },
   "samples": {
     "title": "Các vòng mẫu",
@@ -2426,5 +2444,14 @@
       "foot": "VIA Merch chạy việc này trên công việc của bạn mỗi sáng.",
       "footLink": "Đăng ký dùng thử"
     }
+  },
+  "systemSync": {
+    "syncStyle": "Đồng thời tạo mã hàng này trong PLM hoặc ERP của công ty",
+    "syncPo": "Đồng thời tạo PO này trong ERP hoặc PLM của công ty",
+    "demo": "Demo",
+    "syncNote": "Chưa có PLM hoặc ERP nào được kết nối nên không có gì được gửi. Khi đã kết nối, VIA sẽ tạo bản ghi ở đó và giữ hai bên đồng bộ.",
+    "importStyles": "Nhập từ PLM của khách hàng",
+    "importOrders": "Nhập từ ERP của khách hàng",
+    "importNote": "Chưa kết nối. Đây là nơi PLM hoặc ERP của khách hàng được nối vào, để mã hàng và PO đến mà không phải nhập liệu hai lần. Hãy nhờ VIA Labs kết nối."
   }
 }

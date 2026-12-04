@@ -12,10 +12,10 @@ export const STATUS_PILL: Record<StyleStatus, string> = { brief: '', developing:
 
 export type StyleRow = {
   id: string; code: string; name: string | null; season: string | null; category: string | null; status: StyleStatus; description: string | null;
-  target_price: number | null; currency: string; target_delivery: string | null; plm_ref: string | null; owner_user_id: string | null; created_at: string; updated_at: string;
+  target_price: number | null; currency: string; target_delivery: string | null; plm_ref: string | null; owner_user_id: string | null; created_at: string; updated_at: string; meta: Record<string, unknown> | null;
   customer: { id: string; name: string; short: string | null; lang: string } | null;
 };
-const SELECT = 'id, code, name, season, category, status, description, target_price, currency, target_delivery, plm_ref, owner_user_id, created_at, updated_at, customer:parties!styles_customer_id_fkey(id, name, short, lang)';
+const SELECT = 'id, code, name, season, category, status, description, target_price, currency, target_delivery, plm_ref, owner_user_id, created_at, updated_at, meta, customer:parties!styles_customer_id_fkey(id, name, short, lang)';
 
 export async function listStyles(tenantId: string, opts: { customers?: string[] | null; status?: string; season?: string } = {}, client?: Client): Promise<StyleRow[]> {
   const sb = client || await supabaseServer();

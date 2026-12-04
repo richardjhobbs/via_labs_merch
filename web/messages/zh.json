@@ -370,7 +370,13 @@
     "dropSub": ".xlsx、.xls 或 .csv，每行一个 PO，最大 4 MB",
     "dropChosen": "{kb} KB，可以导入。点击可选择其他文件。",
     "poShared": "PO {po} 被 {n} 个客户使用。请选择订单。",
-    "noCustomer": "无客户"
+    "noCustomer": "无客户",
+    "pathProvisional": "临时",
+    "pathDraftedBy": "{agent} 根据 PO 上的日期、ETD 和工厂停工期起草了此关键路径。",
+    "pathStated": "按 PO 所写的日期：{list}。",
+    "pathReview": "请核对计划日期（在“更新”中选择“计划”可修改），然后确认。",
+    "pathConfirm": "确认关键路径",
+    "pathConfirmed": "关键路径由 {agent} 起草，{who} 已确认。"
   },
   "parties": {
     "title": "客户与供应商",
@@ -469,7 +475,11 @@
       "checkParties": "请核对客户和供应商：名称至少需要两个字符。",
       "nothing": "没有可保存的内容。请至少勾选一项。",
       "orDrive": "或",
-      "introProfile": "工厂或供应商简介也可以：会作为供应商连同联系人一起添加。"
+      "introProfile": "工厂或供应商简介也可以：会作为供应商连同联系人一起添加。",
+      "closures": "工厂注明的停工期",
+      "closuresNote": "已保存在工厂档案中。今后与该工厂的每个新 PO 的关键路径都会避开这些日期。",
+      "statedDates": "文件上的日期",
+      "pathHint": "保存后，代理会根据这些日期、ETD 和工厂停工期（工厂自报的，或春节等假期）起草临时关键路径。你在订单页面核对并确认。"
     },
     "bank": {
       "title": "银行信息",
@@ -1886,7 +1896,15 @@
     "model": {
       "loading": "正在加载 3D 查看器…",
       "openIn": "在 {tool} 中打开。"
-    }
+    },
+    "fromTechPack": "从工艺单开始",
+    "fromTechPackNote": "上传工艺单，VIA 会为你建立款式：款号、名称、季节、客户和目标值都来自读取结果。请在款式页面核对并更正。",
+    "fromTechPackBtn": "上传并建立款式",
+    "orByHand": "或手动录入款式",
+    "provisionalStyle": "此款式由 {file} 建立。工艺单读取完成后会填入款号、名称、季节和客户；如有错误请更正。",
+    "duplicateStyle": "工艺单上的款号已用于该客户和季节，因此此款式保留临时款号。",
+    "openOther": "打开另一个款式",
+    "customerNotOnFile": "工艺单上的客户：{name}。尚未建档，请在客户与供应商中添加，然后在此设置客户。"
   },
   "samples": {
     "title": "样品轮次",
@@ -2426,5 +2444,14 @@
       "foot": "VIA Merch 每天早上在你的工作中运行这项检查。",
       "footLink": "申请试用"
     }
+  },
+  "systemSync": {
+    "syncStyle": "同时在公司的 PLM 或 ERP 中建立此款式",
+    "syncPo": "同时在公司的 ERP 或 PLM 中建立此 PO",
+    "demo": "演示",
+    "syncNote": "尚未连接 PLM 或 ERP，因此不会发送任何内容。连接后，VIA 会在其中建立记录并保持两边同步。",
+    "importStyles": "从客户的 PLM 导入",
+    "importOrders": "从客户的 ERP 导入",
+    "importNote": "尚未连接。客户的 PLM 或 ERP 在这里接入，款式和 PO 无需重复录入即可进入。请联系 VIA Labs 进行连接。"
   }
 }

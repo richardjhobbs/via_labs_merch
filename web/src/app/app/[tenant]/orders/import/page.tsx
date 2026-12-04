@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant } from '@/lib/tenant';
 import { ImportForm } from './import-form';
+import { ImportFromSystem } from '@/components/system-sync';
 
 export default async function ImportPage({ params }: { params: Promise<{ tenant: string }> }) {
   const { tenant: slug } = await params;
@@ -10,7 +11,7 @@ export default async function ImportPage({ params }: { params: Promise<{ tenant:
   return (
     <div className="max-w-3xl">
       <Link href={`/app/${slug}/orders`} className="small">← {t('title')}</Link>
-      <h1 className="mt-2">{t('import')}</h1>
+      <div className="flex items-start justify-between gap-3 flex-wrap mt-2"><h1>{t('import')}</h1><ImportFromSystem kind="orders" /></div>
       <p className="muted mt-1">{t('importIntro')}</p>
       <div className="card mt-4"><ImportForm tenant={slug} /></div>
       <div className="notice mt-4 small">{t('docHint')} <Link href={`/app/${slug}/parties/document`}>{t('docLink')}</Link></div>

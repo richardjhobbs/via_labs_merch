@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { DrivePicker } from '@/components/drive-picker';
 import { prepareUpload, readUploaded, readFromDrive } from '../actions';
+import { SyncToSystem } from '@/components/system-sync';
 
 const KINDS = ['auto', 'tech_pack', 'brief', 'spec', 'bom', 'costing', 'model_3d', 'photo', 'reference', 'other'] as const;
 
@@ -46,6 +47,7 @@ export function UploadForm({ tenant, styleId, live }: { tenant: string; styleId:
           <button className="btn primary" disabled={state !== 'idle'}>{state === 'uploading' ? t('uploading') : state === 'reading' ? t('reading') : t('readIt')}</button>
         </div>
         <div className="muted small">{t('fileNote')}</div>
+        <SyncToSystem kind="style" />
       </form>
       <form ref={driveForm} action={readFromDrive} className="mt-2 flex gap-2 items-center flex-wrap">
         <input type="hidden" name="tenant" value={tenant} /><input type="hidden" name="style" value={styleId} /><input type="hidden" name="kind" value={kind} /><input type="hidden" name="drive_file_id" value={driveId} />
