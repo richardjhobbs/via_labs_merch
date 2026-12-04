@@ -118,11 +118,19 @@ export function toolsFor(ctx: AgentCtx) {
       const agentBrief = briefForAgent(await latestBrief(sb, o.id));
       const hv = (o.meta?.handover || null) as { tech_pack_version?: number | null; at?: string } | null;
       return { order_agent_brief: agentBrief, development: o.dev_style ? { style: o.dev_style.code, style_id: o.dev_style.id, name: o.dev_style.name, handed_over_at: hv?.at || null, tech_pack_version: hv?.tech_pack_version || null, note: 'Use get_style, get_samples and get_materials with this style for the tech pack, fit history and approved materials behind the PO.' } : null, ...orderBrief(o), composition: o.composition, category: o.category, sizes: o.sizes, colours: o.colours, incoterm: o.incoterm, route: `${o.pol || '?'} → ${o.pod || '?'}`, destination_country: o.destination, in_store: o.instore_date, season: o.season, supply_chain: { factory: o.factory?.name, mill: o.mill?.name, fibre: o.fibre?.name },
+        factory_proposal: factoryProposalOf(o),
         critical_path_status: pathStatus(o.meta),
         critical_path: MILESTONES.map((k) => h.p[k]).filter(Boolean).map((m) => ({ milestone: LABELS[m.key], key: m.key, owner: m.owner, plan: d(m.plan), note: o.milestones.find((r) => r.key === m.key)?.note || null, forecast: d(m.status === 'done' ? m.actual : m.f), reported_expected: d(m.expected), actual: d(m.actual), status: m.status, slip_days: m.status === 'done' ? 0 : m.slip })),
         exception: ex ? { severity: ex.sev, title: ex.title, exposure_usd: ex.exposure, chain: ex.chain.map((c) => c.t), options: ex.opts.map((o) => ({ option: o[0], consequence: o[1] })) } : null };
     }),
   });
+
+  // a PO with no factory: the agent's proposal, until a merchandiser places the order on the order page
+  function factoryProposalOf(o: { factory?: { name: string } | null; meta?: Record<string, unknown> | null }) {
+    const p = (o.meta?.factory_proposal || null) as { name: string | null; reasons: string[]; by: string; placed?: { name: string; by: string } } | null;
+    if (o.factory || !p) return p?.placed ? { placed_with: p.placed.name, by: p.placed.by, proposed: p.name } : null;
+    return { status: 'no factory yet: the company is the vendor; a merchandiser places the PO with a factory on the order page', proposed: p.name, proposed_by: p.by, reasons: p.reasons };
+  }
 
   const get_exceptions = betaZodTool({
     name: 'get_exceptions',

@@ -22,6 +22,7 @@ export const DocSchema = z.object({
   bank: z.object({ beneficiary: S, bank_name: S, bank_address: S, account_no: S, swift: S, bank_code: S, branch_code: S, currency: S }).describe('all empty if the document shows no payment details'),
   milestones: z.array(z.object({ key: S.describe(`one of ${MILESTONES.join(', ')}`), date: S.describe('YYYY-MM-DD') })).describe('production dates the document states: lab dip, fit, PP sample, fabric in, cut, inline or final inspection, ex-factory, ETD, ETA; empty if none'),
   closures: z.array(z.object({ from: S.describe('YYYY-MM-DD'), to: S.describe('YYYY-MM-DD'), name: S })).describe('periods the company states it is closed or not producing, such as a holiday shutdown; empty if none'),
+  products: S.describe('company profile only: what the company makes (product types, fabrics, customers served) and its monthly capacity, one short line in English; empty otherwise'),
 });
 type Raw = z.infer<typeof DocSchema>;
 type Party = { name: string | null; address: string | null; city: string | null; country: string | null; contact_name: string | null; email: string | null; phone: string | null; lang: string | null };
@@ -30,7 +31,7 @@ export type ReadDoc = {
   lines: { description: string; qty: number | null; unit_price: number | null; amount: number | null }[];
   freight: number | null; total: number | null; incoterm: string | null; payment_terms: string | null; lead_time_days: number | null; hs_code: string | null;
   bank: { beneficiary: string | null; bank_name: string | null; bank_address: string | null; account_no: string | null; swift: string | null; bank_code: string | null; branch_code: string | null; currency: string | null } | null;
-  milestones: Partial<Record<MilestoneKey, string>>; closures: Closure[];
+  milestones: Partial<Record<MilestoneKey, string>>; closures: Closure[]; products: string | null;
 };
 const str = (v: string) => (v && v.trim() ? v.trim() : null);
 const num = (v: string) => { const n = Number(String(v || '').replace(/[, ]/g, '')); return v && v.trim() && isFinite(n) ? n : null; };
@@ -52,6 +53,7 @@ export function normalizeDoc(r: Raw): ReadDoc {
     freight: num(r.freight), total: num(r.total), incoterm: str(r.incoterm), payment_terms: str(r.payment_terms), lead_time_days: num(r.lead_time_days), hs_code: str(r.hs_code),
     milestones: Object.fromEntries((r.milestones || []).map((m) => [milestoneKey(m.key), m.date] as const).filter(([k, d]) => k && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d)))),
     closures: (r.closures || []).map(cleanClosure).filter((c): c is Closure => !!c).slice(0, 6),
+    products: str(r.products || '')?.slice(0, 300) || null,
     bank: str(b.account_no) ? { beneficiary: str(b.beneficiary), bank_name: str(b.bank_name), bank_address: str(b.bank_address), account_no: str(b.account_no), swift: str(b.swift), bank_code: str(b.bank_code), branch_code: str(b.branch_code), currency: str(b.currency) } : null,
   };
 }

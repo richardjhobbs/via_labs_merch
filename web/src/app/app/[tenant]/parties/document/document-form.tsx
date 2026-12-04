@@ -65,7 +65,7 @@ function Review({ tenant, draft, existing, canBank, onReset }: { tenant: string;
   const money = (n: number | null) => (n == null ? '' : `${doc.currency || ''} ${n.toLocaleString('en', { maximumFractionDigits: 4 })}`.trim());
   const qty = doc.lines.reduce((a, l) => a + (l.qty || 0), 0);
   const single = doc.lines.length === 1 ? doc.lines[0] : null;
-  const meta = { type: doc.type, number: doc.number, date: doc.date, lines: doc.lines, freight: doc.freight, total: doc.total, payment_terms: doc.payment_terms, lead_time_days: doc.lead_time_days, hs_code: doc.hs_code, milestones: doc.milestones, closures: doc.closures };
+  const meta = { type: doc.type, number: doc.number, date: doc.date, lines: doc.lines, freight: doc.freight, total: doc.total, payment_terms: doc.payment_terms, lead_time_days: doc.lead_time_days, hs_code: doc.hs_code, milestones: doc.milestones, closures: doc.closures, products: doc.products };
   return (
     <form action={action}>
       <input type="hidden" name="tenant" value={tenant} /><input type="hidden" name="file_name" value={draft.file} /><input type="hidden" name="doc_meta" value={JSON.stringify(meta)} />

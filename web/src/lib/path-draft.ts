@@ -8,6 +8,7 @@ type Client = SupabaseClient<any, 'merch', any>; // eslint-disable-line @typescr
 import { MILESTONES, OWNERS, type MilestoneKey } from './core/path';
 import { provisionalPath, milestoneNote, type PathMeta } from './core/provisional-path';
 import { cleanClosure, type Closure } from './core/holidays';
+import { pickFactory, type FactoryCandidate } from './core/factory-pick';
 import { queueBrief } from './agents/order-agent';
 import { supabaseAdmin } from './supabase/server';
 
@@ -38,6 +39,46 @@ export async function draftPath(sb: Client, o: { tenantId: string; orderId: stri
   await sb.from('orders').update({ meta: { ...((cur?.meta as Record<string, unknown>) || {}), path } }).eq('id', o.orderId);
   const risks = p.notes.filter((n) => n.kind !== 'stated');
   await sb.rpc('ledger_append', { p_tenant: o.tenantId, p_channel: 'Agent', p_actor: agent, p_actor_user: null, p_counterparty: f?.name || null, p_stream: 'Production status', p_order: o.orderId, p_what: `Provisional critical path for PO ${o.po} from ${o.source}: ETD ${o.etd}${p.stated.length ? `, ${p.stated.length} dates as the PO states` : ''}${risks.length ? `. ${risks.map((n) => n.text).join('. ')}` : ''}. Awaiting a merchandiser's review`.slice(0, 1500), p_gate: 'AUTO · draft', p_gated: false, p_ref: { path: 'provisional', closures: p.closures.length } });
+  // a PO with no factory (the company is the vendor and places the work itself): the agent proposes one
+  if (!o.factoryId) await proposeFactory(sb, { tenantId: o.tenantId, orderId: o.orderId, po: o.po, etd: o.etd, agent });
   await queueBrief(supabaseAdmin(), o.tenantId, o.orderId, 'new PO');
+  return p;
+}
+
+// orders.meta.factory_proposal: the agent's pick for a PO with no factory, until a person places the order
+export type FactoryProposal = { party_id: string | null; name: string | null; reasons: string[]; considered: number; by: string; at: string; placed?: { party_id: string; name: string; by: string; at: string } };
+
+export async function proposeFactory(sb: Client, o: { tenantId: string; orderId: string; po: string; etd: string; agent?: string }) {
+  const agent = o.agent || await agentNameOf(o.tenantId);
+  const [{ data: ord }, { data: fs }] = await Promise.all([
+    sb.from('orders').select('description, category, meta').eq('id', o.orderId).eq('tenant_id', o.tenantId).maybeSingle(),
+    sb.from('parties').select('id, name, country, tier, meta').eq('tenant_id', o.tenantId).eq('kind', 'factory').is('archived_at', null),
+  ]);
+  if (!ord) return null;
+  const list = (fs || []).filter((f) => f.tier == null || f.tier === 1);
+  const { data: open } = list.length ? await sb.from('orders').select('factory_id').eq('tenant_id', o.tenantId).eq('status', 'open').in('factory_id', list.map((f) => f.id)) : { data: [] };
+  const cands: FactoryCandidate[] = list.map((f) => ({ id: f.id, name: f.name, country: f.country, products: ((f.meta as { products?: string } | null)?.products || null), closures: closuresOf(f.meta), openOrders: (open || []).filter((x) => x.factory_id === f.id).length }));
+  const r = pickFactory({ description: ord.description, category: ord.category, etd: o.etd }, cands);
+  const proposal: FactoryProposal = { party_id: r.pick?.id || null, name: r.pick?.name || null, reasons: r.reasons, considered: r.considered, by: agent, at: new Date().toISOString() };
+  await sb.from('orders').update({ meta: { ...((ord.meta as Record<string, unknown>) || {}), factory_proposal: proposal } }).eq('id', o.orderId).eq('tenant_id', o.tenantId);
+  await sb.rpc('ledger_append', { p_tenant: o.tenantId, p_channel: 'Agent', p_actor: agent, p_actor_user: null, p_counterparty: r.pick?.name || null, p_stream: 'Production status', p_order: o.orderId, p_what: (r.pick ? `Proposed ${r.pick.name} as the factory for PO ${o.po}: ${r.reasons.join(' ')} Awaiting a merchandiser` : `No factory proposed for PO ${o.po}: ${r.reasons.join(' ')}`).slice(0, 1500), p_gate: 'AUTO · draft', p_gated: false, p_ref: { factory_proposal: r.pick?.id || null } });
+  return proposal;
+}
+
+// Once a person places a PO with a factory, a path that is still provisional is redrawn with that factory's country
+// and closures (dates the PO states stay as they are). A confirmed path is left alone.
+export async function redraftPath(sb: Client, o: { tenantId: string; orderId: string; factoryId: string }) {
+  const [{ data: ord }, { data: ms }, { data: f }] = await Promise.all([
+    sb.from('orders').select('meta').eq('id', o.orderId).eq('tenant_id', o.tenantId).maybeSingle(),
+    sb.from('milestones').select('key, plan_date').eq('order_id', o.orderId).eq('tenant_id', o.tenantId),
+    sb.from('parties').select('country, meta').eq('id', o.factoryId).eq('tenant_id', o.tenantId).maybeSingle(),
+  ]);
+  const meta = (ord?.meta as Record<string, unknown> & { path?: PathMeta }) || {};
+  const etd = (ms || []).find((m) => m.key === 'etd')?.plan_date as string | undefined;
+  if (meta.path?.status !== 'provisional' || !etd) return null;
+  const stated = Object.fromEntries((ms || []).filter((m) => meta.path!.stated.includes(m.key as MilestoneKey)).map((m) => [m.key, m.plan_date])) as Partial<Record<MilestoneKey, string>>;
+  const p = provisionalPath({ etd, country: f?.country, stated, closures: closuresOf(f?.meta) });
+  await Promise.all(MILESTONES.map((k) => sb.from('milestones').update({ plan_date: p.plan[k], note: milestoneNote(p, k) }).eq('order_id', o.orderId).eq('tenant_id', o.tenantId).eq('key', k)));
+  await sb.from('orders').update({ meta: { ...meta, path: { ...meta.path, at: new Date().toISOString(), notes: p.notes, closures: p.closures, stated: p.stated } } }).eq('id', o.orderId).eq('tenant_id', o.tenantId);
   return p;
 }

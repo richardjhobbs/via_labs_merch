@@ -8,7 +8,7 @@ import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { pickedFile } from '@/lib/connectors/drive';
 import { requireTenant } from '@/lib/tenant';
 import { LABELS, MILESTONES, type MilestoneKey } from '@/lib/core/path';
-import { draftPath } from '@/lib/path-draft';
+import { draftPath, redraftPath, type FactoryProposal } from '@/lib/path-draft';
 import type { PathMeta } from '@/lib/core/provisional-path';
 import { queueBrief } from '@/lib/agents/order-agent';
 
@@ -49,6 +49,33 @@ export async function confirmPath(form: FormData) {
   await sb.rpc('ledger_append', { p_tenant: tenant.id, p_channel: 'Console', p_actor: who, p_actor_user: user.id, p_counterparty: null, p_stream: 'Production status', p_order: orderId, p_what: `Critical path for PO ${o.po} reviewed and confirmed (drafted by ${meta.path.by})`, p_gate: 'PERSON', p_gated: true, p_ref: { path: 'confirmed' } });
   await queueBrief(supabaseAdmin(), tenant.id, orderId, 'path confirmed');
   revalidatePath(back);
+  redirect(`${back}?saved=1`);
+}
+
+// A person places a PO that has no factory with one (usually the agent's proposal, or another factory on file).
+// A provisional critical path is redrawn with that factory's closures; the ledger says whether it was the proposal.
+export async function placeWithFactory(form: FormData) {
+  const slug = String(form.get('tenant')), orderId = String(form.get('order_id')), partyId = String(form.get('factory_id') || '');
+  const { tenant, membership, user } = await requireTenant(slug);
+  const back = `/app/${slug}/orders/${orderId}`;
+  if (!['owner', 'manager', 'merchandiser'].includes(membership.role) || membership.id === 'admin' || !partyId) redirect(back);
+  const sb = await supabaseServer();
+  const [{ data: o }, { data: f }] = await Promise.all([
+    sb.from('orders').select('po, factory_id, meta').eq('id', orderId).eq('tenant_id', tenant.id).maybeSingle(),
+    sb.from('parties').select('id, name').eq('id', partyId).eq('tenant_id', tenant.id).eq('kind', 'factory').is('archived_at', null).maybeSingle(),
+  ]);
+  if (!o || !f || o.factory_id) redirect(back);
+  const who = membership.display_name || user.email || 'member';
+  const meta = (o.meta as Record<string, unknown> & { factory_proposal?: FactoryProposal }) || {};
+  const prop = meta.factory_proposal;
+  const placed = { party_id: f.id, name: f.name, by: who, at: new Date().toISOString() };
+  const { error } = await sb.from('orders').update({ factory_id: f.id, meta: { ...meta, ...(prop ? { factory_proposal: { ...prop, placed } } : {}) } }).eq('id', orderId).eq('tenant_id', tenant.id).is('factory_id', null);
+  if (error) redirect(`${back}?error=${encodeURIComponent(error.message)}`);
+  const p = await redraftPath(sb, { tenantId: tenant.id, orderId, factoryId: f.id });
+  const how = !prop ? 'chosen by hand' : prop.party_id === f.id ? `as proposed by ${prop.by}` : prop.name ? `instead of ${prop.by}'s proposal (${prop.name})` : 'chosen by hand';
+  await sb.rpc('ledger_append', { p_tenant: tenant.id, p_channel: 'Console', p_actor: who, p_actor_user: user.id, p_counterparty: f.name, p_stream: 'Production status', p_order: orderId, p_what: `PO ${o.po} placed with ${f.name}, ${how}${p ? '. Provisional critical path redrawn with the factory\'s closures' : ''}`, p_gate: 'PERSON', p_gated: true, p_ref: { factory: f.id } });
+  await queueBrief(supabaseAdmin(), tenant.id, orderId, 'factory placed');
+  revalidatePath(back); revalidatePath(`/app/${slug}/orders`);
   redirect(`${back}?saved=1`);
 }
 

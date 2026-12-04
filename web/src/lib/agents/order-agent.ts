@@ -84,6 +84,11 @@ function pathLine(meta: Record<string, unknown> | null): string {
   const risks = (p.notes || []).filter((n) => n.kind !== 'stated').map((n) => `- ${n.text}`);
   return `Critical path: PROVISIONAL, drafted by ${p.by} on receipt of the PO and awaiting a merchandiser's review on the order page.${risks.length ? `\nPoints raised in the draft:\n${risks.join('\n')}` : ''}`;
 }
+function factoryLine(meta: Record<string, unknown> | null, hasFactory: boolean): string {
+  const f = (meta as { factory_proposal?: { name: string | null; by: string; reasons: string[] } } | null)?.factory_proposal;
+  if (hasFactory || !f) return '';
+  return `Factory: NONE YET (the company is the vendor). ${f.name ? `${f.by} proposed ${f.name}: ${f.reasons.join(' ')}` : f.reasons.join(' ')} A merchandiser places the PO with a factory on the order page.`;
+}
 
 const day = (s: string | null | undefined) => (s ? s.slice(0, 10) : '');
 const clip = (s: string | null | undefined, n: number) => { const t = (s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n) + '…' : t; };
@@ -113,6 +118,7 @@ export async function updateBrief(tenantId: string, orderId: string, reason = 'e
     `PO ${o.po}: ${o.style || ''} ${o.description || ''}. Customer ${o.customer?.name || '?'}; factory ${o.factory?.name || '?'}${o.mill ? `; mill ${o.mill.name}` : ''}. ${o.qty ?? '?'} units at ${o.currency} ${o.fob ?? '?'} ${o.incoterm || ''}; ${o.pol || '?'} to ${o.pod || '?'}; in store ${o.instore_date || '?'}. Health: ${o.health.state}${o.health.etdSlip > 0 ? `, ETD +${o.health.etdSlip}d` : ''}. Today ${new Date().toISOString().slice(0, 10)}.`,
     `Milestones:\n${ms.join('\n')}`,
     pathLine(o.meta),
+    factoryLine(o.meta, !!o.factory),
     msgs?.length ? `Messages${prev ? ' since the last brief' : ''} (newest first):\n${msgs.map((m) => `[m:${m.id}] ${day(m.received_at || m.created_at)} ${m.direction === 'in' ? `from ${m.sender_name || (m.parties as unknown as { name: string } | null)?.name || 'them'}` : `us to ${(m.parties as unknown as { name: string } | null)?.name || 'them'}`}: ${clip(m.text_en || m.text, 600)}`).join('\n')}` : '',
     led?.length ? `Ledger${prev ? ' since the last brief' : ''} (newest first):\n${led.map((l) => `[l:${l.id}] ${day(l.at)} ${l.actor}: ${clip(l.what, 240)} (${l.gate})`).join('\n')}` : '',
     drafts?.length ? `Drafts:\n${drafts.map((d) => `[d:${d.id}] ${day(d.created_at)} ${d.status} · ${d.stream} · to ${(d.parties as unknown as { name: string } | null)?.name || '?'}: ${clip(d.title, 160)}`).join('\n')}` : '',

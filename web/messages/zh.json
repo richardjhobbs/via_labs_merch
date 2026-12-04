@@ -376,7 +376,15 @@
     "pathStated": "按 PO 所写的日期：{list}。",
     "pathReview": "请核对计划日期（在“更新”中选择“计划”可修改），然后确认。",
     "pathConfirm": "确认关键路径",
-    "pathConfirmed": "关键路径由 {agent} 起草，{who} 已确认。"
+    "pathConfirmed": "关键路径由 {agent} 起草，{who} 已确认。",
+    "factoryTitle": "工厂",
+    "factoryNone": "此 PO 尚未指定工厂：你是供应商，负责下单给工厂。",
+    "factoryProposes": "{agent} 建议由 {factory} 生产",
+    "factoryProposed": "建议",
+    "factoryAdd": "从文件添加工厂（工厂简介即可）",
+    "factoryPlace": "下单给此工厂",
+    "factoryPlaceNote": "将工厂设到此 PO 上，并按其停工期重新起草临时关键路径。不会向工厂发送任何内容。",
+    "pathNoFactory": "尚未指定工厂，因此此路径不含工厂停工期。PO 下单给工厂后会重新起草。"
   },
   "parties": {
     "title": "客户与供应商",

@@ -12,6 +12,8 @@ import type { PathMeta } from '@/lib/core/provisional-path';
 import { ComplianceCard } from '@/components/compliance-card';
 import { OrderBrief } from '@/components/order-brief';
 import { DevHistory } from '@/components/dev-history';
+import { FactoryCard } from '@/components/factory-card';
+import type { FactoryProposal } from '@/lib/path-draft';
 
 export default async function OrderDetail({ params, searchParams }: { params: Promise<{ tenant: string; po: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
   const { tenant: slug, po } = await params; const { saved, error } = await searchParams;
@@ -53,6 +55,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
                 <div className="flex items-center gap-2 flex-wrap"><span className="pill warn">{t('pathProvisional')}</span><span>{t('pathDraftedBy', { agent: path.by })}</span></div>
                 {path.notes.some((n) => n.kind !== 'stated') && <ul className="mt-2 grid gap-1" style={{ paddingLeft: 18 }}>{path.notes.filter((n) => n.kind !== 'stated').map((n, i) => <li key={i} style={{ color: n.kind === 'risk' ? 'var(--crit)' : undefined }}>{n.text}</li>)}</ul>}
                 {path.stated.length > 0 && <p className="mt-2 muted">{t('pathStated', { list: path.stated.map((k) => LABELS[k]).join(', ') })}</p>}
+                {!o.factory && <p className="mt-2">{t('pathNoFactory')}</p>}
                 <p className="mt-2">{t('pathReview')}</p>
                 {canConfirm && <form action={confirmPath} className="mt-2"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={o.id} /><button className="btn primary sm">{t('pathConfirm')}</button></form>}
               </div>}
@@ -73,6 +76,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             <div className="mt-3 grid gap-2">{ex.opts.map((op, j) => <div key={j} className="small" style={{ padding: '8px 10px', border: '1px solid var(--line2)', borderRadius: 6 }}><b>{op[0]}</b>{j === 0 && <span className="pill agent ml-2">Mira recommends</span>}<div className="muted">{op[1]}</div></div>)}</div></div>}
         </div>
         <div className="grid gap-4 self-start">
+          {!o.factory && <FactoryCard slug={slug} tenantId={tenant.id} orderId={o.id} proposal={(o.meta as { factory_proposal?: FactoryProposal } | null)?.factory_proposal || null} canPlace={canConfirm} />}
           <OrderBrief slug={slug} tenantId={tenant.id} orderId={o.id} tz={tenant.tz} />
           <DevHistory slug={slug} tenantId={tenant.id} order={{ id: o.id, po: o.po, style: o.style, style_id: o.style_id, meta: o.meta, dev_style: o.dev_style }} canEdit={canEdit} tz={tenant.tz} />
           <ComplianceCard slug={slug} tenantId={tenant.id} orderId={o.id} />
