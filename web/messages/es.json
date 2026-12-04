@@ -370,7 +370,13 @@
     "dropSub": ".xlsx, .xls o .csv, una fila por PO, hasta 4 MB",
     "dropChosen": "{kb} KB, listo para importar. Haz clic para elegir otro archivo.",
     "poShared": "El PO {po} lo usan {n} clientes. Elija el pedido.",
-    "noCustomer": "Sin cliente"
+    "noCustomer": "Sin cliente",
+    "pathProvisional": "Provisional",
+    "pathDraftedBy": "{agent} preparó esta ruta crítica a partir de las fechas de la PO, la ETD y los cierres de la fábrica.",
+    "pathStated": "Fechas según la PO: {list}.",
+    "pathReview": "Revisa las fechas plan (elige Plan en Actualizar para cambiar una) y luego confirma.",
+    "pathConfirm": "Confirmar ruta crítica",
+    "pathConfirmed": "Ruta crítica preparada por {agent}, confirmada por {who}."
   },
   "parties": {
     "title": "Clientes y proveedores",
@@ -469,7 +475,11 @@
       "checkParties": "Revise el cliente y el proveedor: cada uno necesita un nombre de al menos dos caracteres.",
       "nothing": "No hay nada que guardar. Marque al menos una casilla.",
       "orDrive": "o",
-      "introProfile": "También sirve el perfil de una fábrica o proveedor: se añade como proveedor con su persona de contacto."
+      "introProfile": "También sirve el perfil de una fábrica o proveedor: se añade como proveedor con su persona de contacto.",
+      "closures": "Cierres que indica la fábrica",
+      "closuresNote": "Se guardan en la ficha de la fábrica. La ruta crítica de cada nueva PO con esta fábrica los tiene en cuenta.",
+      "statedDates": "Fechas del documento",
+      "pathHint": "Al guardar, el agente prepara una ruta crítica provisional con estas fechas, la ETD y los cierres de la fábrica (los suyos o festivos como el Año Nuevo chino). Tú la revisas y confirmas en el pedido."
     },
     "bank": {
       "title": "Datos bancarios",
@@ -1886,7 +1896,15 @@
     "model": {
       "loading": "Cargando el visor 3D…",
       "openIn": "Se abre en {tool}."
-    }
+    },
+    "fromTechPack": "Empezar desde una ficha técnica",
+    "fromTechPackNote": "Sube la ficha técnica y VIA abre el estilo por ti: código, nombre, temporada, cliente y objetivos salen de la lectura. Revísalos y corrígelos en el estilo.",
+    "fromTechPackBtn": "Subir y crear estilo",
+    "orByHand": "O introduce el estilo a mano",
+    "provisionalStyle": "Este estilo se abrió desde {file}. Su código, nombre, temporada y cliente se completan cuando se lee la ficha técnica; corrige lo que no esté bien.",
+    "duplicateStyle": "El código de estilo de la ficha técnica ya se usa para este cliente y temporada, así que este estilo mantiene un código provisional.",
+    "openOther": "Abrir el otro estilo",
+    "customerNotOnFile": "Cliente en la ficha técnica: {name}. Aún no está registrado: añádelo en Clientes y proveedores y asigna el cliente aquí."
   },
   "samples": {
     "title": "Rondas de muestras",
@@ -2426,5 +2444,14 @@
       "foot": "VIA Merch hace esto en tu equipo cada mañana.",
       "footLink": "Solicitar acceso"
     }
+  },
+  "systemSync": {
+    "syncStyle": "Crear también este estilo en el PLM o ERP de la empresa",
+    "syncPo": "Crear también esta PO en el ERP o PLM de la empresa",
+    "demo": "Demo",
+    "syncNote": "Aún no hay ningún PLM o ERP conectado, así que no se envía nada. Cuando haya uno, VIA crea el registro allí y mantiene ambos sincronizados.",
+    "importStyles": "Importar desde el PLM del cliente",
+    "importOrders": "Importar desde el ERP del cliente",
+    "importNote": "Aún no conectado. Aquí se conecta el PLM o ERP de un cliente, para que estilos y POs lleguen sin introducir datos dos veces. Pide a VIA Labs que conecte uno."
   }
 }

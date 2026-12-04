@@ -370,7 +370,13 @@
     "dropSub": ".xlsx, .xls or .csv, one row per PO, up to 4 MB",
     "dropChosen": "{kb} KB, ready to import. Click to choose another file.",
     "poShared": "PO {po} is used by {n} customers. Choose the order.",
-    "noCustomer": "No customer"
+    "noCustomer": "No customer",
+    "pathProvisional": "Provisional",
+    "pathDraftedBy": "{agent} drafted this critical path from the PO's dates, the ETD and the factory's closures.",
+    "pathStated": "Dates as the PO states: {list}.",
+    "pathReview": "Check the plan dates (choose Plan under Update to change one), then confirm.",
+    "pathConfirm": "Confirm critical path",
+    "pathConfirmed": "Critical path drafted by {agent}, confirmed by {who}."
   },
   "parties": {
     "title": "Customers & suppliers",
@@ -469,7 +475,11 @@
       "checkParties": "Check the customer and supplier: each needs a name of at least two characters.",
       "nothing": "Nothing to save. Tick at least one box.",
       "orDrive": "or",
-      "introProfile": "A factory or supplier profile works too: it becomes a supplier with its contact person."
+      "introProfile": "A factory or supplier profile works too: it becomes a supplier with its contact person.",
+      "closures": "Closures the factory states",
+      "closuresNote": "Kept on the factory record. The critical path of every new PO with this factory plans around them.",
+      "statedDates": "Dates on the document",
+      "pathHint": "On saving, the agent drafts a provisional critical path from these dates, the ETD and the factory's closures (its own, or holidays such as Chinese New Year). You review and confirm it on the order."
     },
     "bank": {
       "title": "Bank details",
@@ -1886,7 +1896,15 @@
     "model": {
       "loading": "Loading the 3D viewer…",
       "openIn": "Opens in {tool}."
-    }
+    },
+    "fromTechPack": "Start from a tech pack",
+    "fromTechPackNote": "Upload the tech pack and VIA opens the style for you: code, name, season, customer and targets come from the reading. Check and correct them on the style.",
+    "fromTechPackBtn": "Upload and create style",
+    "orByHand": "Or enter the style by hand",
+    "provisionalStyle": "This style was opened from {file}. Its code, name, season and customer fill in once the tech pack is read; correct anything that is wrong.",
+    "duplicateStyle": "The style code on the tech pack is already used for this customer and season, so this style keeps a placeholder code.",
+    "openOther": "Open the other style",
+    "customerNotOnFile": "Customer on the tech pack: {name}. Not on file yet, so add them under Customers & suppliers and set the customer here."
   },
   "samples": {
     "title": "Sample rounds",
@@ -2426,5 +2444,14 @@
       "foot": "VIA Merch runs this on your desk every morning.",
       "footLink": "Request access"
     }
+  },
+  "systemSync": {
+    "syncStyle": "Also create this style in the company's PLM or ERP",
+    "syncPo": "Also create this PO in the company's ERP or PLM",
+    "demo": "Demo",
+    "syncNote": "No PLM or ERP is connected yet, so nothing is sent. Once one is connected, VIA creates the record there and keeps both in step.",
+    "importStyles": "Import from the client's PLM",
+    "importOrders": "Import from the client's ERP",
+    "importNote": "Not connected yet. This is where a client's PLM or ERP plugs in, so styles and POs arrive without double data entry. Ask VIA Labs to connect one."
   }
 }

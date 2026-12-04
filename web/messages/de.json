@@ -370,7 +370,13 @@
     "dropSub": ".xlsx, .xls oder .csv, eine Zeile pro PO, bis 4 MB",
     "dropChosen": "{kb} KB, bereit zum Import. Klicken, um eine andere Datei zu wählen.",
     "poShared": "PO {po} wird von {n} Kunden verwendet. Wählen Sie den Auftrag.",
-    "noCustomer": "Kein Kunde"
+    "noCustomer": "Kein Kunde",
+    "pathProvisional": "Vorläufig",
+    "pathDraftedBy": "{agent} hat diesen kritischen Pfad aus den Daten der PO, der ETD und den Schließzeiten der Fabrik entworfen.",
+    "pathStated": "Daten laut PO: {list}.",
+    "pathReview": "Prüfen Sie die Plandaten (unter Aktualisieren „Plan“ wählen, um eines zu ändern) und bestätigen Sie dann.",
+    "pathConfirm": "Kritischen Pfad bestätigen",
+    "pathConfirmed": "Kritischer Pfad entworfen von {agent}, bestätigt von {who}."
   },
   "parties": {
     "title": "Kunden & Lieferanten",
@@ -469,7 +475,11 @@
       "checkParties": "Prüfen Sie Kunde und Lieferant: Beide brauchen einen Namen mit mindestens zwei Zeichen.",
       "nothing": "Nichts zu speichern. Setzen Sie mindestens ein Häkchen.",
       "orDrive": "oder",
-      "introProfile": "Ein Fabrik- oder Lieferantenprofil geht auch: daraus wird ein Lieferant mit seiner Kontaktperson."
+      "introProfile": "Ein Fabrik- oder Lieferantenprofil geht auch: daraus wird ein Lieferant mit seiner Kontaktperson.",
+      "closures": "Schließzeiten laut Fabrik",
+      "closuresNote": "Am Fabrikdatensatz gespeichert. Der kritische Pfad jeder neuen PO mit dieser Fabrik plant um sie herum.",
+      "statedDates": "Daten im Dokument",
+      "pathHint": "Beim Speichern entwirft der Agent einen vorläufigen kritischen Pfad aus diesen Daten, der ETD und den Schließzeiten der Fabrik (eigene oder Feiertage wie das chinesische Neujahr). Sie prüfen und bestätigen ihn an der Order."
     },
     "bank": {
       "title": "Bankdaten",
@@ -1886,7 +1896,15 @@
     "model": {
       "loading": "3D-Ansicht wird geladen…",
       "openIn": "Öffnet sich in {tool}."
-    }
+    },
+    "fromTechPack": "Mit einem Tech Pack beginnen",
+    "fromTechPackNote": "Laden Sie das Tech Pack hoch, und VIA legt den Style für Sie an: Code, Name, Saison, Kunde und Zielwerte kommen aus dem Auslesen. Prüfen und korrigieren Sie sie am Style.",
+    "fromTechPackBtn": "Hochladen und Style anlegen",
+    "orByHand": "Oder den Style von Hand erfassen",
+    "provisionalStyle": "Dieser Style wurde aus {file} angelegt. Code, Name, Saison und Kunde werden ergänzt, sobald das Tech Pack ausgelesen ist; korrigieren Sie, was nicht stimmt.",
+    "duplicateStyle": "Der Style-Code aus dem Tech Pack wird für diesen Kunden und diese Saison bereits verwendet, daher behält dieser Style einen Platzhalter-Code.",
+    "openOther": "Den anderen Style öffnen",
+    "customerNotOnFile": "Kunde laut Tech Pack: {name}. Noch nicht angelegt: Fügen Sie ihn unter Kunden & Lieferanten hinzu und setzen Sie den Kunden hier."
   },
   "samples": {
     "title": "Musterrunden",
@@ -2426,5 +2444,14 @@
       "foot": "VIA Merch erledigt das jeden Morgen auf Ihrem Schreibtisch.",
       "footLink": "Zugang anfragen"
     }
+  },
+  "systemSync": {
+    "syncStyle": "Diesen Style auch im PLM oder ERP des Unternehmens anlegen",
+    "syncPo": "Diese PO auch im ERP oder PLM des Unternehmens anlegen",
+    "demo": "Demo",
+    "syncNote": "Es ist noch kein PLM oder ERP verbunden, daher wird nichts gesendet. Sobald eines verbunden ist, legt VIA den Datensatz dort an und hält beide synchron.",
+    "importStyles": "Aus dem PLM des Kunden importieren",
+    "importOrders": "Aus dem ERP des Kunden importieren",
+    "importNote": "Noch nicht verbunden. Hier wird das PLM oder ERP eines Kunden angebunden, damit Styles und POs ohne doppelte Dateneingabe ankommen. Bitten Sie VIA Labs, eines zu verbinden."
   }
 }

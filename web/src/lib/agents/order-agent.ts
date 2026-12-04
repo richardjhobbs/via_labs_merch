@@ -76,6 +76,15 @@ export async function queueBrief(sb: Client, tenantId: string, orderId: string |
   await sb.rpc('q_send', { p_queue: 'merch_agent_runs', p_msg: { type: 'brief', tenant_id: tenantId, order_id: orderId, reason } });
 }
 
+// The critical path's standing: provisional (drafted by the agent, awaiting a merchandiser) or confirmed.
+function pathLine(meta: Record<string, unknown> | null): string {
+  const p = (meta as { path?: { status: string; by: string; notes?: { kind: string; text: string }[]; confirmed_by?: string } } | null)?.path;
+  if (!p) return '';
+  if (p.status === 'confirmed') return `Critical path: confirmed by ${p.confirmed_by || 'a merchandiser'} (drafted by ${p.by}).`;
+  const risks = (p.notes || []).filter((n) => n.kind !== 'stated').map((n) => `- ${n.text}`);
+  return `Critical path: PROVISIONAL, drafted by ${p.by} on receipt of the PO and awaiting a merchandiser's review on the order page.${risks.length ? `\nPoints raised in the draft:\n${risks.join('\n')}` : ''}`;
+}
+
 const day = (s: string | null | undefined) => (s ? s.slice(0, 10) : '');
 const clip = (s: string | null | undefined, n: number) => { const t = (s || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n) + '…' : t; };
 
@@ -103,6 +112,7 @@ export async function updateBrief(tenantId: string, orderId: string, reason = 'e
   const evidence = [
     `PO ${o.po}: ${o.style || ''} ${o.description || ''}. Customer ${o.customer?.name || '?'}; factory ${o.factory?.name || '?'}${o.mill ? `; mill ${o.mill.name}` : ''}. ${o.qty ?? '?'} units at ${o.currency} ${o.fob ?? '?'} ${o.incoterm || ''}; ${o.pol || '?'} to ${o.pod || '?'}; in store ${o.instore_date || '?'}. Health: ${o.health.state}${o.health.etdSlip > 0 ? `, ETD +${o.health.etdSlip}d` : ''}. Today ${new Date().toISOString().slice(0, 10)}.`,
     `Milestones:\n${ms.join('\n')}`,
+    pathLine(o.meta),
     msgs?.length ? `Messages${prev ? ' since the last brief' : ''} (newest first):\n${msgs.map((m) => `[m:${m.id}] ${day(m.received_at || m.created_at)} ${m.direction === 'in' ? `from ${m.sender_name || (m.parties as unknown as { name: string } | null)?.name || 'them'}` : `us to ${(m.parties as unknown as { name: string } | null)?.name || 'them'}`}: ${clip(m.text_en || m.text, 600)}`).join('\n')}` : '',
     led?.length ? `Ledger${prev ? ' since the last brief' : ''} (newest first):\n${led.map((l) => `[l:${l.id}] ${day(l.at)} ${l.actor}: ${clip(l.what, 240)} (${l.gate})`).join('\n')}` : '',
     drafts?.length ? `Drafts:\n${drafts.map((d) => `[d:${d.id}] ${day(d.created_at)} ${d.status} · ${d.stream} · to ${(d.parties as unknown as { name: string } | null)?.name || '?'}: ${clip(d.title, 160)}`).join('\n')}` : '',

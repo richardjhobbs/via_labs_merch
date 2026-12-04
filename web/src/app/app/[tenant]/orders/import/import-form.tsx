@@ -6,6 +6,7 @@ import { useActionState, useRef, useState } from 'react';
 import { DrivePicker } from '@/components/drive-picker';
 import { useTranslations } from 'next-intl';
 import { importOrders, type ImportState } from '../actions';
+import { SyncToSystem } from '@/components/system-sync';
 
 export function ImportForm({ tenant }: { tenant: string }) {
   const t = useTranslations('orders');
@@ -40,6 +41,7 @@ export function ImportForm({ tenant }: { tenant: string }) {
       {state.message && <div className={`notice ${tone === 'ok' ? '' : tone} mb-3`}>{state.message}
         {!!state.existing?.length && <span className="ml-1">{state.existing.map((po, i) => <span key={po}>{i ? ', ' : ''}<Link href={`/app/${tenant}/orders/${encodeURIComponent(po)}`}>PO {po}</Link></span>)}.</span>}
         {' '}<Link href={`/app/${tenant}/orders`}>{t('viewOrders')}</Link></div>}
+      <div className="mb-3"><SyncToSystem kind="po" /></div>
       <button className="btn primary" disabled={pending || (!file && !picked.id)}>{pending ? t('importing') : t('importBtn')}</button>
     </form>
   );

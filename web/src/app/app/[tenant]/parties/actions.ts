@@ -6,7 +6,9 @@ import { z } from 'zod';
 import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { requireTenant } from '@/lib/tenant';
 import { extract, hasLlm, recordUsage } from '@/lib/llm';
-import { MILESTONES, OWNERS, planFromEtd } from '@/lib/core/path';
+import { draftPath } from '@/lib/path-draft';
+import { cleanClosure, type Closure } from '@/lib/core/holidays';
+import type { MilestoneKey } from '@/lib/core/path';
 import { bankFrom, canAddBank, maskAccount, sameAccount } from '@/lib/bank';
 import { pickedFile } from '@/lib/connectors/drive';
 import { activityOf, deleteParty, purgeDate } from '@/lib/party-lifecycle';
@@ -73,6 +75,7 @@ Seller is the party issuing a proforma or invoice (the letterhead and beneficiar
 If the document instead describes one company (a company or factory profile, supplier registration form, questionnaire or business card), type is company_profile: put that company in seller when it makes or supplies goods (factory, mill, trading company, supplier), or in buyer when it is a brand, retailer or importer; leave the other party, the lines, the amounts and the order number empty. Its contact person, email and phone go with that company. Names may be in Chinese and English: use the English name as written, and copy spelling mistakes as they are.
 Copy names as written. country is the ISO 3166 two-letter code, inferred from the address if not stated, otherwise empty. city is the city only, without district or province. contact_name is a named person, such as a signature next to "THE SELLER"; never a company. Leave a field empty for anything the document does not show; never guess figures. Numbers are plain digits without currency symbols or thousands separators.
 Dates are YYYY-MM-DD. Amounts are plain numbers and currency is the ISO code. lead_time_days is the production or delivery time in days if stated as a number of days.
+milestones are production dates the document itself states (lab dip, fit, PP sample, fabric in, cut, inline or final inspection, ex-factory, ETD, ETA), each with its key; leave out a date given only as a range or a month, and an in-warehouse or in-store delivery date, which is not ETA. closures are periods the company says it is shut or not producing (for example a Chinese New Year or Tet holiday), with both dates. lang is the language each party writes in, judged from its own text (a French buyer writing French and English is fr); empty if the document does not show it.
 bank is the beneficiary's payment details if the document shows them, otherwise all its fields are empty. Copy every digit and letter exactly; never correct or complete them. If several SWIFT codes are shown, copy them all as written. A person checks these outside the document before they are trusted.`;
 
 // Step 1: read the upload and return a draft for a person to check. Nothing is written.
@@ -108,7 +111,7 @@ export async function readDocument(_prev: ReadState, form: FormData): Promise<Re
   const sellerMatch = findParty(list, doc.seller.name);
   const { data: confirmed } = sellerMatch ? await sb.from('party_bank_accounts').select('account_no').eq('party_id', sellerMatch).eq('tenant_id', tenant.id).eq('status', 'confirmed') : { data: [] };
   const days = doc.lead_time_days, from = doc.date && !isNaN(Date.parse(doc.date)) ? doc.date : null;
-  const etd = from && days ? new Date(Date.parse(from) + days * 86_400_000).toISOString().slice(0, 10) : '';
+  const etd = doc.milestones.etd || (from && days ? new Date(Date.parse(from) + days * 86_400_000).toISOString().slice(0, 10) : '');
   return { draft: { file: file.name, doc, etd, buyerMatch: findParty(list, doc.buyer.name), sellerMatch, buyerIsUs: isUs(doc.buyer.name), sellerIsUs: isUs(doc.seller.name), sellerConfirmed: (confirmed || []).map((c) => c.account_no) } };
 }
 
@@ -135,15 +138,25 @@ export async function saveDocument(_prev: ReadState, form: FormData): Promise<Re
   if (bank && !bank.success) return { error: (await getTranslations('parties.bank'))('checkBank') };
   const log = (counterparty: string | null, what: string, order: string | null) => sb.rpc('ledger_append', { p_tenant: tenant.id, p_channel: 'Console', p_actor: membership.display_name || user.email, p_actor_user: user.id, p_counterparty: counterparty, p_stream: 'Setup', p_order: order, p_what: what, p_gate: 'Logged', p_gated: false, p_ref: { file } });
 
-  // Link to a record already on file (left as it is), or create one from the checked fields.
+  let extra: Record<string, unknown> = {};
+  try { extra = JSON.parse(String(form.get('doc_meta') || '{}')); } catch { /* the summary is optional */ }
+  const docClosures = extra.type === 'purchase_order' ? [] : (Array.isArray(extra.closures) ? extra.closures : []).map(cleanClosure).filter((c): c is Closure => !!c).slice(0, 6);
+  // Link to a record already on file (left as it is apart from stated closures), or create one from the checked fields.
   const side = async (prefix: string): Promise<{ id: string; country: string | null } | 'bad' | null> => {
     if (form.get(prefix + 'use') !== 'on') return null;
     const existing = String(form.get(prefix + 'existing') || '');
-    if (existing) { const { data } = await sb.from('parties').select('id, country').eq('id', existing).eq('tenant_id', tenant.id).maybeSingle(); return data || 'bad'; }
+    if (existing) {
+      const { data } = await sb.from('parties').select('id, country, meta').eq('id', existing).eq('tenant_id', tenant.id).maybeSingle();
+      if (!data) return 'bad';
+      // closures a factory states (its profile) are kept on its record for the critical path; a later document replaces them
+      if (prefix === 's_' && docClosures.length) await sb.from('parties').update({ meta: { ...((data.meta as Record<string, unknown>) || {}), closures: docClosures } }).eq('id', data.id).eq('tenant_id', tenant.id);
+      return { id: data.id, country: data.country };
+    }
     const p = partyFrom(form, prefix);
     if (!p.success) return 'bad';
     const d = p.data;
-    const { data, error } = await sb.from('parties').insert({ tenant_id: tenant.id, ...row(d), short: d.name.split(/\s+/)[0], meta: { source: 'document', file, ...(d.address ? { address: d.address } : {}) } }).select('id, country').single();
+    const closures = prefix === 's_' ? docClosures : [];
+    const { data, error } = await sb.from('parties').insert({ tenant_id: tenant.id, ...row(d), short: d.name.split(/\s+/)[0], meta: { source: 'document', file, ...(d.address ? { address: d.address } : {}), ...(closures.length ? { closures } : {}) } }).select('id, country').single();
     if (error || !data) return 'bad';
     if (contactName(d)) await sb.from('contacts').insert({ tenant_id: tenant.id, party_id: data.id, name: contactName(d), email: d.contact_email || null, phone: d.contact_phone || null, lang: d.lang || null, is_primary: true });
     await log(d.name, `Added ${d.kind.replace('_', ' ')} ${d.name} from ${file}`, null);
@@ -168,13 +181,12 @@ export async function saveDocument(_prev: ReadState, form: FormData): Promise<Re
 
   if (makeOrder && o.success) {
     const d = o.data;
-    let extra: Record<string, unknown> = {};
-    try { extra = JSON.parse(String(form.get('doc_meta') || '{}')); } catch { /* the summary is optional */ }
     const { data: order, error } = await sb.from('orders').insert({ tenant_id: tenant.id, po: d.po, destination: buyer?.country?.toUpperCase() || null, customer_id: buyer?.id || null, factory_id: seller?.id || null, owner_user_id: user.id, description: d.description || null, qty: Math.round(Number(d.qty)) || null, fob: Number(d.fob) || null, currency: (d.currency || 'USD').toUpperCase(), incoterm: d.incoterm || null, source: 'document', meta: { document: { file, ...extra } } }).select('id').single();
     if (error || !order) return { error: error?.message || t('nothing') };
-    const plan = planFromEtd(d.etd, seller?.country);
-    await sb.from('milestones').insert(MILESTONES.map((k) => ({ tenant_id: tenant.id, order_id: order.id, key: k, owner_kind: OWNERS[k], plan_date: plan[k] })));
     await log(null, `Created PO ${d.po} from ${file}`, order.id);
+    // the agent drafts the critical path from the PO's own dates, the ETD and the factory's closures; a person confirms it
+    const stated = (extra.milestones && typeof extra.milestones === 'object' ? extra.milestones : {}) as Partial<Record<MilestoneKey, string>>;
+    await draftPath(sb, { tenantId: tenant.id, orderId: order.id, po: d.po, etd: d.etd, factoryId: seller?.id || null, stated, source: file || 'a document' });
     revalidatePath(`/app/${slug}/parties`); revalidatePath(`/app/${slug}/orders`);
     redirect(after(`/app/${slug}/orders/${order.id}`));
   }

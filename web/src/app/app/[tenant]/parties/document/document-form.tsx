@@ -7,6 +7,8 @@ import { readDocument, saveDocument, type ReadState } from '../actions';
 import { PartyFields, type PartyDefaults } from '../party-fields';
 import { maskAccount } from '@/lib/bank';
 import type { DocDraft, ReadDoc } from '@/lib/documents';
+import { LABELS, type MilestoneKey } from '@/lib/core/path';
+import { SyncToSystem } from '@/components/system-sync';
 
 type Existing = { id: string; name: string };
 
@@ -14,7 +16,7 @@ function Side({ prefix, title, party, kind, match, isUs, existing, children }: {
   const t = useTranslations('parties.doc');
   const [use, setUse] = useState(!isUs && !!party.name);   // a side the document does not show starts unticked
   const [link, setLink] = useState(match || '');
-  const defaults: PartyDefaults = { name: party.name, kind, country: party.country, city: party.city, address: party.address, contact_name: party.contact_name, contact_email: party.email, contact_phone: party.phone };
+  const defaults: PartyDefaults = { name: party.name, kind, country: party.country, city: party.city, address: party.address, contact_name: party.contact_name, contact_email: party.email, contact_phone: party.phone, lang: party.lang };
   return (
     <div className="card self-start">
       <h2>{title}</h2>
@@ -63,14 +65,17 @@ function Review({ tenant, draft, existing, canBank, onReset }: { tenant: string;
   const money = (n: number | null) => (n == null ? '' : `${doc.currency || ''} ${n.toLocaleString('en', { maximumFractionDigits: 4 })}`.trim());
   const qty = doc.lines.reduce((a, l) => a + (l.qty || 0), 0);
   const single = doc.lines.length === 1 ? doc.lines[0] : null;
-  const meta = { type: doc.type, number: doc.number, date: doc.date, lines: doc.lines, freight: doc.freight, total: doc.total, payment_terms: doc.payment_terms, lead_time_days: doc.lead_time_days, hs_code: doc.hs_code };
+  const meta = { type: doc.type, number: doc.number, date: doc.date, lines: doc.lines, freight: doc.freight, total: doc.total, payment_terms: doc.payment_terms, lead_time_days: doc.lead_time_days, hs_code: doc.hs_code, milestones: doc.milestones, closures: doc.closures };
   return (
     <form action={action}>
       <input type="hidden" name="tenant" value={tenant} /><input type="hidden" name="file_name" value={draft.file} /><input type="hidden" name="doc_meta" value={JSON.stringify(meta)} />
       <p className="notice">{t('review', { file: draft.file })}</p>
       <div className="grid gap-4 mt-4 md:grid-cols-2">
         <Side prefix="b_" title={t('buyer')} party={doc.buyer} kind="brand" match={draft.buyerMatch} isUs={draft.buyerIsUs} existing={existing} />
-        <Side prefix="s_" title={t('seller')} party={doc.seller} kind="factory" match={draft.sellerMatch} isUs={draft.sellerIsUs} existing={existing}>{canBank && doc.bank?.account_no && <Bank bank={doc.bank} confirmed={draft.sellerConfirmed} />}</Side>
+        <Side prefix="s_" title={t('seller')} party={doc.seller} kind="factory" match={draft.sellerMatch} isUs={draft.sellerIsUs} existing={existing}>
+          {doc.type !== 'purchase_order' && doc.closures.length > 0 && <div className="mt-3 small"><h3>{t('closures')}</h3><ul className="mt-1" style={{ paddingLeft: 18 }}>{doc.closures.map((c, i) => <li key={i}>{c.name}: {c.from} – {c.to}</li>)}</ul><p className="muted mt-1">{t('closuresNote')}</p></div>}
+          {canBank && doc.bank?.account_no && <Bank bank={doc.bank} confirmed={draft.sellerConfirmed} />}
+        </Side>
       </div>
       <div className="card mt-4">
         <h2>{t('order')}</h2>
@@ -86,6 +91,9 @@ function Review({ tenant, draft, existing, canBank, onReset }: { tenant: string;
           </div>
           <label className="f"><span>{t('description')}</span><textarea className="input" name="description" rows={2} maxLength={2000} defaultValue={doc.lines.map((l) => l.description).join('; ')} /></label>
           <p className="muted small">{t('etdHelp')}</p>
+          {Object.keys(doc.milestones).length > 0 && <div className="small mt-3"><h3>{t('statedDates')}</h3><ul className="mt-1" style={{ paddingLeft: 18 }}>{(Object.entries(doc.milestones) as [MilestoneKey, string][]).map(([k, d]) => <li key={k}>{LABELS[k]}: {d}</li>)}</ul></div>}
+          <p className="notice small mt-3">{t('pathHint')}</p>
+          <div className="mt-3"><SyncToSystem kind="po" /></div>
           <dl className="small mt-3 grid gap-1" style={{ gridTemplateColumns: 'max-content 1fr', columnGap: 12 }}>
             {([['freight', money(doc.freight)], ['total', money(doc.total)], ['terms', doc.payment_terms], ['hs', doc.hs_code]] as const).filter(([, v]) => v).map(([k, v]) => <div key={k} style={{ display: 'contents' }}><dt className="muted">{t(k)}</dt><dd>{v}</dd></div>)}
           </dl>

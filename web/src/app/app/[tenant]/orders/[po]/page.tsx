@@ -7,7 +7,8 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { LABELS, MILESTONES, isoOf } from '@/lib/core/path';
 import { OrderFile } from '@/components/order-file';
 import { MsCell, HealthPill } from '@/components/milestones';
-import { setMilestone, setDestination } from '../actions';
+import { setMilestone, setDestination, confirmPath } from '../actions';
+import type { PathMeta } from '@/lib/core/provisional-path';
 import { ComplianceCard } from '@/components/compliance-card';
 import { OrderBrief } from '@/components/order-brief';
 import { DevHistory } from '@/components/dev-history';
@@ -36,6 +37,9 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
   }
   const ex = exceptionsOf([o])[0];
   const canEdit = membership.role !== 'viewer';
+  const path = (o.meta as { path?: PathMeta } | null)?.path || null;
+  const provisional = path?.status === 'provisional';
+  const canConfirm = ['owner', 'manager', 'merchandiser'].includes(membership.role) && membership.id !== 'admin';
   return (
     <div className="max-w-5xl">
       <Link href={`/app/${slug}/orders`} className="small">← {t('title')}</Link>
@@ -44,14 +48,23 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
       <div className="split mt-4" style={{ '--side': '300px' } as React.CSSProperties}>
         <div className="grid gap-4">
           <div className="card tw" style={{ padding: 0 }}>
-            <div className="p-4 pb-2"><h2>{t('criticalPath')}</h2><p className="muted small">{t('pathNote')}</p></div>
+            <div className="p-4 pb-2"><h2>{t('criticalPath')}</h2><p className="muted small">{t('pathNote')}</p>
+              {provisional && path && <div className="notice warn mt-3 small">
+                <div className="flex items-center gap-2 flex-wrap"><span className="pill warn">{t('pathProvisional')}</span><span>{t('pathDraftedBy', { agent: path.by })}</span></div>
+                {path.notes.some((n) => n.kind !== 'stated') && <ul className="mt-2 grid gap-1" style={{ paddingLeft: 18 }}>{path.notes.filter((n) => n.kind !== 'stated').map((n, i) => <li key={i} style={{ color: n.kind === 'risk' ? 'var(--crit)' : undefined }}>{n.text}</li>)}</ul>}
+                {path.stated.length > 0 && <p className="mt-2 muted">{t('pathStated', { list: path.stated.map((k) => LABELS[k]).join(', ') })}</p>}
+                <p className="mt-2">{t('pathReview')}</p>
+                {canConfirm && <form action={confirmPath} className="mt-2"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={o.id} /><button className="btn primary sm">{t('pathConfirm')}</button></form>}
+              </div>}
+              {path?.status === 'confirmed' && <p className="small muted mt-2">{t('pathConfirmed', { agent: path.by, who: path.confirmed_by || '' })}</p>}
+            </div>
             <table className="t stack"><thead><tr><th>{t('milestone')}</th><th>{t('owner')}</th><th>{t('plan')}</th><th>{t('forecast')}</th><th>{t('status')}</th><th>{t('reported')}</th>{canEdit && <th>{t('update')}</th>}</tr></thead><tbody>
               {MILESTONES.filter((k) => o.health.p[k]).map((k) => { const m = o.health.p[k]; const row = o.milestones.find((r) => r.key === k)!; return (
                 <tr key={k} id={`ms-${k}`}><td><b>{LABELS[k]}</b> <span className="muted md:hidden">· {m.owner}</span></td><td className="muted hidden md:table-cell">{m.owner}</td><td className="mono" data-l={t('plan')}>{isoOf(m.plan)}</td><td data-l={t('forecast')}><MsCell m={m} />{m.slip > 0 && m.status !== 'done' && <span className="small" style={{ color: 'var(--warn)' }}> +{m.slip}d</span>}</td><td data-l={t('status')}><span className={`pill ${m.status === 'done' ? 'ok' : m.status === 'late' ? 'crit' : m.status === 'risk' ? 'warn' : ''}`}>{m.status}</span></td>
                   <td className="small muted">{row.actual_date ? `actual ${row.actual_date}` : row.expected_date ? `expected ${row.expected_date}` : ''}{row.note ? ` · ${row.note}` : ''}</td>
                   {canEdit && <td className="pt-2 md:pt-0"><form action={setMilestone} className="flex gap-1 items-center flex-wrap md:flex-nowrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={o.id} /><input type="hidden" name="key" value={k} />
-                    <select name="field" className="input" style={{ width: 'auto', padding: '3px 6px' }} defaultValue="expected"><option value="expected">{t('expected')}</option><option value="actual">{t('actual')}</option></select>
-                    <input type="date" name="date" className="input" style={{ width: 'auto', padding: '3px 6px' }} defaultValue={row.actual_date || row.expected_date || ''} /><button className="btn sm">{t('save')}</button></form></td>}
+                    <select name="field" className="input" style={{ width: 'auto', padding: '3px 6px' }} defaultValue={provisional ? 'plan' : 'expected'}>{provisional && <option value="plan">{t('plan')}</option>}<option value="expected">{t('expected')}</option><option value="actual">{t('actual')}</option></select>
+                    <input type="date" name="date" className="input" style={{ width: 'auto', padding: '3px 6px' }} defaultValue={row.actual_date || row.expected_date || (provisional ? row.plan_date : '') || ''} /><button className="btn sm">{t('save')}</button></form></td>}
                 </tr>); })}
             </tbody></table>
           </div>

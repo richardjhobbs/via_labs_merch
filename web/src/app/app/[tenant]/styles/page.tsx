@@ -6,6 +6,9 @@ import { requireTenant, scopeOf } from '@/lib/tenant';
 import { supabaseServer } from '@/lib/supabase/server';
 import { listStyles, styleSignals, STYLE_STATUSES, STATUS_PILL } from '@/lib/styles';
 import { RowLink } from '@/components/row-link';
+import { ImportFromSystem } from '@/components/system-sync';
+import { hasLlm } from '@/lib/llm';
+import { StartFromTechPack } from './start-from-tech-pack';
 
 export default async function Styles({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ status?: string; customer?: string; season?: string }> }) {
   const { tenant: slug } = await params; const f = await searchParams;
@@ -29,8 +32,9 @@ export default async function Styles({ params, searchParams }: { params: Promise
     <div>
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div><h1>{t('title')}</h1><p className="muted small mt-1" style={{ maxWidth: '70ch' }}>{t('sub')}</p></div>
-        {canAdd && <Link className="btn primary sm" href={`${base}/new`}>{t('new')}</Link>}
+        <div className="flex gap-2 items-start flex-wrap"><ImportFromSystem kind="styles" />{canAdd && <Link className="btn primary sm" href={`${base}/new`}>{t('new')}</Link>}</div>
       </div>
+      {canAdd && <div className="mt-4"><StartFromTechPack tenant={slug} live={hasLlm()} /></div>}
       <div className="grid gap-3 mt-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
         <div className="kpi"><div className="n">{live.length}</div><div className="l">{t('kpiLive')}</div></div>
         <div className={`kpi ${pending ? 'warn' : 'ok'}`}><div className="n">{pending}</div><div className="l">{t('kpiPending')}</div></div>

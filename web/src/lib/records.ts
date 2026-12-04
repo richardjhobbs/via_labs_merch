@@ -225,6 +225,40 @@ export function diffTechPack(prev: TechPack | null, next: TechPack | null): Chan
   return out;
 }
 
+// A style started from a tech pack upload (styles.meta.provisional) takes its code, name, season, customer and
+// targets from the first reading. The customer is linked only when the name matches a customer on file; a code
+// already used for that customer and season keeps the placeholder code and says so (meta.duplicate_of).
+const CUSTOMER_KINDS = ['brand', 'retailer', 'store', 'buying_office', 'trading'];
+export async function adoptStyleFromTechPack(tenantId: string, styleId: string | null, recordId: string, tp: TechPack) {
+  if (!styleId) return;
+  const admin = supabaseAdmin();
+  const { data: s } = await admin.from('styles').select('id, code, meta').eq('id', styleId).eq('tenant_id', tenantId).maybeSingle();
+  const meta = (s?.meta as Record<string, unknown>) || {};
+  if (!s || !meta.provisional) return;
+  const { findParty } = await import('./documents');
+  const { data: parties } = await admin.from('parties').select('id, name').eq('tenant_id', tenantId).is('archived_at', null).in('kind', CUSTOMER_KINDS);
+  const customer_id = findParty(parties || [], tp.customer);
+  const code = (tp.style_code || '').trim().slice(0, 60) || s.code;
+  const season = tp.season?.slice(0, 40) || null;
+  let clash: string | null = null;
+  if (code !== s.code) {
+    let q = admin.from('styles').select('id').eq('tenant_id', tenantId).eq('code', code).neq('id', styleId).limit(1);
+    q = customer_id ? q.eq('customer_id', customer_id) : q.is('customer_id', null);
+    q = season ? q.eq('season', season) : q.is('season', null);
+    clash = (await q).data?.[0]?.id || null;
+  }
+  const iso = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
+  const patch = {
+    code: clash ? s.code : code, name: tp.style_name?.slice(0, 200) || null, season, category: tp.category?.slice(0, 80) || null, customer_id,
+    description: tp.description?.slice(0, 2000) || null, target_price: tp.target_price, target_delivery: iso(tp.target_delivery),
+    ...(tp.currency && /^[A-Z]{3}$/.test(tp.currency.toUpperCase()) ? { currency: tp.currency.toUpperCase() } : {}),
+    meta: { ...meta, provisional: false, from_tech_pack: recordId, ...(tp.customer && !customer_id ? { customer_name: tp.customer.slice(0, 120) } : {}), ...(clash ? { duplicate_of: clash } : {}) },
+  };
+  const { error } = await admin.from('styles').update(patch).eq('id', styleId).eq('tenant_id', tenantId);
+  if (error) { console.error('[records] style adopt failed', styleId, error.message); return; }
+  await admin.rpc('ledger_append', { p_tenant: tenantId, p_channel: 'Console', p_actor: 'VIA', p_actor_user: null, p_counterparty: tp.customer, p_stream: 'Design briefs', p_order: null, p_what: `Style ${patch.code}${patch.name ? ` ${patch.name}` : ''}${season ? ` (${season})` : ''} set up from its tech pack${tp.customer && !customer_id ? `; customer ${tp.customer} is not on file yet` : ''}${clash ? `; code ${code} is already used for this customer and season, so the placeholder code stays` : ''}`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: recordId, style_id: styleId }, p_track: 'development', p_style: styleId });
+}
+
 // Read a stored record's file with the model and keep the result on the row (read_status done or failed).
 // Runs after the upload has been acknowledged (next/server after()), never inside the request the browser waits on.
 export async function readRecordJob(recordId: string) {
@@ -257,6 +291,7 @@ export async function readRecordJob(recordId: string) {
     const parsed = normalizeTechPack(data);
     const kind = r.kind === 'tech_pack' && parsed.kind !== 'other' && parsed.kind !== 'tech_pack' ? parsed.kind : r.kind;
     await admin.from('records').update({ parsed, kind, lang: parsed.lang || null, title: parsed.version_label ? `${r.filename} (${parsed.version_label})` : r.filename, read_status: 'done' }).eq('id', r.id);
+    await adoptStyleFromTechPack(r.tenant_id, r.style_id, r.id, parsed);
     await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: 'VIA', p_actor_user: null, p_counterparty: null, p_stream: 'Tech packs and specs', p_order: null, p_what: `${kind.replace('_', ' ')} read: ${r.filename} (${parsed.bom.length} BOM lines, ${parsed.poms.length} points of measure, ${parsed.construction.length} construction notes), awaiting a check`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: r.id, model: usage.model }, p_track: 'development', p_style: r.style_id });
   } catch (e) { await fail(e instanceof Error ? e.message : String(e)); }
 }

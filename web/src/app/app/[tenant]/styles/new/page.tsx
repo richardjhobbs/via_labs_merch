@@ -5,6 +5,8 @@ import { requireTenant } from '@/lib/tenant';
 import { supabaseServer } from '@/lib/supabase/server';
 import { createStyle } from '../actions';
 import { StyleFields } from '../style-fields';
+import { StartFromTechPack } from '../start-from-tech-pack';
+import { hasLlm } from '@/lib/llm';
 
 const CUSTOMER = ['brand', 'retailer', 'store', 'buying_office', 'trading'];
 
@@ -21,6 +23,8 @@ export default async function NewStyle({ params, searchParams }: { params: Promi
       <h1 className="mt-2">{t('new')}</h1>
       <p className="muted mt-1 mb-4" style={{ maxWidth: '70ch' }}>{t('newIntro')}</p>
       {error && <div className="notice crit mb-4">{error}</div>}
+      <div className="mb-4"><StartFromTechPack tenant={slug} live={hasLlm()} /></div>
+      <h2 className="mb-2">{t('orByHand')}</h2>
       <form action={createStyle} className="card grid gap-4">
         <input type="hidden" name="tenant" value={slug} />
         <StyleFields customers={parties || []} currency={tenant.currency} />
