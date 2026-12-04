@@ -1,12 +1,15 @@
 // Refreshes the Supabase session on every request and enforces the idle rule:
 // a session that has not been seen for IDLE_MINUTES is signed out, and the
 // person asks for a new code. Public routes pass through.
+// VIA Labs platform admins (merch.platform_admins) are exempt (founder, 4 Dec 2026): no idle sign-out,
+// and their auth cookies persist across browser restarts (ADMIN_COOKIE_DAYS). Everyone else keeps the rule.
 // Latency note: functions and this middleware are pinned to sin1 (vercel.json) because the
 // database is in ap-southeast-1; from iad1 every query cost a 230 ms round trip.
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
 const IDLE_MINUTES = 120;
+const ADMIN_COOKIE_DAYS = 400;
 const PUBLIC = [/^\/$/, /^\/login/, /^\/auth\//, /^\/invite\//, /^\/request-access/, /^\/trust/, /^\/privacy/, /^\/terms/, /^\/api\/(webhooks|jobs|mcp|health)/, /^\/legal/, /^\/fix(\/|$)/, /^\/api\/fix\//, /^\/fix-samples\//, /^\/149e9513-01fa-4fb0-aad4-566afd725d1b\// /* Vercel BotID challenge and proxy (botid/next/config) */];
 
 export async function middleware(req: NextRequest) {
@@ -31,6 +34,14 @@ export async function middleware(req: NextRequest) {
 
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return redirectToLogin(req, path);
+
+  // platform admins: no idle rule, persistent auth cookies (RLS lets a person read only their own admin row)
+  const { data: admin } = await sb.from('platform_admins').select('user_id').eq('user_id', user.id).maybeSingle();
+  if (admin) {
+    const keep = { path: '/', sameSite: 'lax' as const, secure: process.env.NODE_ENV === 'production', httpOnly: true, maxAge: ADMIN_COOKIE_DAYS * 86_400 };
+    for (const c of req.cookies.getAll()) if (c.name.startsWith('sb-')) res.cookies.set(c.name, c.value, keep);
+    return res;
+  }
 
   // idle check against merch.sessions (one row per Supabase session id)
   const { data: { session } } = await sb.auth.getSession();
