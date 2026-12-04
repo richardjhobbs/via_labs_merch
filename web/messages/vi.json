@@ -970,6 +970,7 @@
     "micService": "Dịch vụ giọng nói không phản hồi. Trình duyệt hoặc cửa sổ này có thể đang chặn: Brave, cửa sổ Khách và Ẩn danh, và một số trình chặn quảng cáo. Hãy thử cửa sổ Chrome hoặc Edge thông thường.",
     "micDevice": "Không tìm thấy micrô, hoặc Windows đang chặn. Kiểm tra Cài đặt → Quyền riêng tư → Micrô.",
     "micSilence": "Không nghe thấy giọng nói. Bấm vào micrô và nói lại.",
+    "micKeyboard": "Trình duyệt này không thể đọc chính tả ở đây. Hãy chạm vào micrô trên bàn phím để nói.",
     "sendHint": "Enter để xuống dòng · {keys} để gửi",
     "aiKey": "Dịch vụ AI đã từ chối khóa của không gian làm việc này, nên trợ lý tạm thời không thể trả lời. VIA Labs đã được thông báo tự động.",
     "aiBusy": "Dịch vụ AI đang bận. Vui lòng thử lại sau một phút.",

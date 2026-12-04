@@ -17,6 +17,7 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
   const [q, setQ] = useState('');
   const [pending, start] = useTransition();
   const logRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLTextAreaElement>(null);
   const [mac, setMac] = useState(false);
   useEffect(() => { setMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)); }, []);
@@ -27,10 +28,11 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
   // The button only shows where the browser supports it; Chrome sends the audio to Google to transcribe.
   type Rec = { lang: string; continuous: boolean; interimResults: boolean; start: () => void; stop: () => void; abort: () => void; onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error: string }) => void) | null };
   const [canSpeak, setCanSpeak] = useState(false);
+  const [touch, setTouch] = useState(false);
   const [listening, setListening] = useState(false);
   const [micError, setMicError] = useState('');
   const recRef = useRef<Rec | null>(null);
-  useEffect(() => { const w = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown }; setCanSpeak(!!(w.SpeechRecognition || w.webkitSpeechRecognition)); }, []);
+  useEffect(() => { const w = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown }; setCanSpeak(!!(w.SpeechRecognition || w.webkitSpeechRecognition)); setTouch(window.matchMedia('(hover: none)').matches); }, []);
   const SPEECH_LANG: Record<string, string> = { en: 'en-GB', de: 'de-DE', bn: 'bn-BD', zh: 'zh-CN', vi: 'vi-VN', es: 'es-ES', ja: 'ja-JP' };
   function stopDictation() { recRef.current?.stop(); }
   // on send: drop the recogniser without letting its last result refill the box after it was cleared
@@ -39,7 +41,8 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
     if (listening) return stopDictation();
     const w = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
     const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
-    if (!Ctor) return;
+    // Chrome, Edge and Firefox on iPhone have no speech recognition: point to the keyboard's own mic instead
+    if (!Ctor) { setMicError(labels.micKeyboard); boxRef.current?.focus(); return; }
     const rec = new Ctor();
     rec.lang = SPEECH_LANG[lang] || lang; rec.continuous = true; rec.interimResults = true;
     const before = q.trim() ? q.replace(/\s+$/, '') + ' ' : '';
@@ -51,13 +54,23 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
     };
     rec.onerror = (e) => {
       // say what went wrong: some browsers (Brave, Guest or Incognito windows, some blockers) refuse the speech service silently
-      const msg = e.error === 'not-allowed' ? labels.micDenied : e.error === 'service-not-allowed' || e.error === 'network' ? labels.micService : e.error === 'audio-capture' ? labels.micDevice : e.error === 'no-speech' ? labels.micSilence : e.error === 'aborted' ? '' : `${labels.micService} (${e.error})`;
+      const msg = e.error === 'not-allowed' ? labels.micDenied : e.error === 'service-not-allowed' || e.error === 'network' ? (touch ? labels.micKeyboard : labels.micService) : e.error === 'audio-capture' ? labels.micDevice : e.error === 'no-speech' ? labels.micSilence : e.error === 'aborted' ? '' : `${labels.micService} (${e.error})`;
       setMicError(msg);
     };
     rec.onend = () => { setListening(false); recRef.current = null; };
     setMicError(''); recRef.current = rec; rec.start(); setListening(true);
   }
   useEffect(() => () => recRef.current?.stop(), []);
+
+  // On a phone the panel fills the screen. The on-screen keyboard shrinks only the visual viewport
+  // (iOS never resizes the page for it), so fit the panel to what is visible and keep the box above the keys.
+  useEffect(() => {
+    const vv = window.visualViewport, el = panelRef.current;
+    if (!open || !vv || !el) return;
+    const fit = () => { el.style.setProperty('--asst-h', `${vv.height}px`); el.style.setProperty('--asst-top', `${vv.offsetTop}px`); logRef.current?.scrollTo({ top: 1e6 }); };
+    fit(); vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit);
+    return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); };
+  }, [open]);
 
   useEffect(() => { try { const s = sessionStorage.getItem(key); if (s) setTurns(JSON.parse(s)); setOpen(sessionStorage.getItem(key + '_open') === '1'); } catch {} }, [key]);
   useEffect(() => { try { sessionStorage.setItem(key, JSON.stringify(turns.slice(-30))); } catch {} ; logRef.current?.scrollTo({ top: 1e6 }); }, [turns, key]);
@@ -107,7 +120,7 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
   if (!open) return <button className="asst-fab" onClick={() => setOpen(true)} aria-label={labels.open.replace('{name}', agentName)}><span className="pill" style={{ background: 'var(--on-accent)', color: 'var(--accent)', border: 0 }}>{agentName.slice(0, 1)}</span>{labels.open.replace('{name}', agentName)}</button>;
 
   return (
-    <div className="asst" role="dialog" aria-label={agentName}>
+    <div className="asst" ref={panelRef} role="dialog" aria-label={agentName}>
       <div className="hd">
         <span className="pill agent">{agentName.slice(0, 1)}</span>
         <b style={{ fontSize: 14 }}>{agentName}</b>
@@ -145,7 +158,7 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
         {/* Enter adds a line; Ctrl+Enter (Cmd+Enter on a Mac) or Send sends */}
         <textarea ref={boxRef} rows={1} className="input flex-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder={listening ? labels.listening : labels.placeholder} disabled={!live} autoFocus aria-describedby="asst-hint"
           onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
-        {canSpeak && live && (
+        {(canSpeak || touch) && live && (
           <button type="button" className="btn" onClick={toggleDictation} aria-pressed={listening} aria-label={listening ? labels.micStop : labels.mic} title={listening ? labels.micStop : labels.mic} style={listening ? { borderColor: 'var(--crit)', color: 'var(--crit)' } : undefined}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{listening ? <rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" /> : <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></>}</svg>
           </button>
