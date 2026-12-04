@@ -20,7 +20,7 @@ export const DocSchema = z.object({
   lead_time_days: S.describe('plain number of days or empty'),
   hs_code: S,
   bank: z.object({ beneficiary: S, bank_name: S, bank_address: S, account_no: S, swift: S, bank_code: S, branch_code: S, currency: S }).describe('all empty if the document shows no payment details'),
-  milestones: z.array(z.object({ key: z.enum(MILESTONES), date: S.describe('YYYY-MM-DD') })).describe('production dates the document states: lab dip, fit, PP sample, fabric in, cut, inline or final inspection, ex-factory, ETD, ETA; empty if none'),
+  milestones: z.array(z.object({ key: S.describe(`one of ${MILESTONES.join(', ')}`), date: S.describe('YYYY-MM-DD') })).describe('production dates the document states: lab dip, fit, PP sample, fabric in, cut, inline or final inspection, ex-factory, ETD, ETA; empty if none'),
   closures: z.array(z.object({ from: S.describe('YYYY-MM-DD'), to: S.describe('YYYY-MM-DD'), name: S })).describe('periods the company states it is closed or not producing, such as a holiday shutdown; empty if none'),
 });
 type Raw = z.infer<typeof DocSchema>;
@@ -35,13 +35,22 @@ export type ReadDoc = {
 const str = (v: string) => (v && v.trim() ? v.trim() : null);
 const num = (v: string) => { const n = Number(String(v || '').replace(/[, ]/g, '')); return v && v.trim() && isFinite(n) ? n : null; };
 const party = (p: Raw['seller']): Party => ({ name: str(p.name), address: str(p.address), city: str(p.city), country: str(p.country), contact_name: str(p.contact_name), email: str(p.email), phone: str(p.phone), lang: /^[a-z]{2}$/.test((p.lang || '').trim().toLowerCase()) ? p.lang.trim().toLowerCase() : null });
+// The model names a milestone in its own words now and then ("lab_dip", "PP sample", "final inspection"):
+// map it to a key, and drop anything that is not a production milestone (an in-store date, a payment date).
+const MS_WORDS: [RegExp, MilestoneKey][] = [[/lab ?dip/, 'labdip'], [/fit/, 'fit'], [/\bpp\b|pre ?production/, 'pp'], [/fabric/, 'fabric'], [/\bcut/, 'cut'], [/inline|in line|during production/, 'inline'], [/final|pre ?shipment|\bfri\b/, 'final'], [/ex ?f(actory)?\b|x ?factory|exf/, 'exf'], [/\betd\b|departure|ship(ment)? date/, 'etd'], [/\beta\b|arrival/, 'eta']];
+export function milestoneKey(raw: string): MilestoneKey | null {
+  const k = (raw || '').trim().toLowerCase();
+  if ((MILESTONES as readonly string[]).includes(k)) return k as MilestoneKey;
+  const w = k.replace(/[_-]+/g, ' ');
+  return MS_WORDS.find(([re]) => re.test(w))?.[1] ?? null;
+}
 export function normalizeDoc(r: Raw): ReadDoc {
   const b = r.bank;
   return {
     type: r.type, number: str(r.number), date: str(r.date), currency: str(r.currency), seller: party(r.seller), buyer: party(r.buyer),
     lines: r.lines.map((l) => ({ description: l.description, qty: num(l.qty), unit_price: num(l.unit_price), amount: num(l.amount) })),
     freight: num(r.freight), total: num(r.total), incoterm: str(r.incoterm), payment_terms: str(r.payment_terms), lead_time_days: num(r.lead_time_days), hs_code: str(r.hs_code),
-    milestones: Object.fromEntries((r.milestones || []).filter((m) => /^\d{4}-\d{2}-\d{2}$/.test(m.date) && !isNaN(Date.parse(m.date))).map((m) => [m.key, m.date])),
+    milestones: Object.fromEntries((r.milestones || []).map((m) => [milestoneKey(m.key), m.date] as const).filter(([k, d]) => k && /^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(Date.parse(d)))),
     closures: (r.closures || []).map(cleanClosure).filter((c): c is Closure => !!c).slice(0, 6),
     bank: str(b.account_no) ? { beneficiary: str(b.beneficiary), bank_name: str(b.bank_name), bank_address: str(b.bank_address), account_no: str(b.account_no), swift: str(b.swift), bank_code: str(b.bank_code), branch_code: str(b.branch_code), currency: str(b.currency) } : null,
   };
