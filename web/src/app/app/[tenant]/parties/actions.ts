@@ -75,7 +75,7 @@ Seller is the party issuing a proforma or invoice (the letterhead and beneficiar
 If the document instead describes one company (a company or factory profile, supplier registration form, questionnaire or business card), type is company_profile: put that company in seller when it makes or supplies goods (factory, mill, trading company, supplier), or in buyer when it is a brand, retailer or importer; leave the other party, the lines, the amounts and the order number empty. Its contact person, email and phone go with that company. Names may be in Chinese and English: use the English name as written, and copy spelling mistakes as they are.
 Copy names as written. country is the ISO 3166 two-letter code, inferred from the address if not stated, otherwise empty. city is the city only, without district or province. contact_name is a named person, such as a signature next to "THE SELLER"; never a company. Leave a field empty for anything the document does not show; never guess figures. Numbers are plain digits without currency symbols or thousands separators.
 Dates are YYYY-MM-DD. Amounts are plain numbers and currency is the ISO code. lead_time_days is the production or delivery time in days if stated as a number of days.
-milestones are production dates the document itself states (lab dip, fit, PP sample, fabric in, cut, inline or final inspection, ex-factory, ETD, ETA), each with its key; leave out a date given only as a range or a month, and an in-warehouse or in-store delivery date, which is not ETA. closures are periods the company says it is shut or not producing (for example a Chinese New Year or Tet holiday), with both dates. lang is the language each party writes in, judged from its own text (a French buyer writing French and English is fr); empty if the document does not show it.
+milestones are production dates the document itself states (lab dip, fit, PP sample, fabric in, cut, inline or final inspection, ex-factory, ETD, ETA), each with its key; leave out a date given only as a range or a month, and an in-warehouse or in-store delivery date, which is not ETA. closures are periods the company says it is shut or not producing (for example a Chinese New Year or Tet holiday), with both dates. lang is the language each party writes in, judged from its own text (a French buyer writing French and English is fr); empty if the document does not show it. products, for a company profile only, is one short English line on what the company makes (product types, fabrics, the customers or markets it serves) and its monthly capacity.
 bank is the beneficiary's payment details if the document shows them, otherwise all its fields are empty. Copy every digit and letter exactly; never correct or complete them. If several SWIFT codes are shown, copy them all as written. A person checks these outside the document before they are trusted.`;
 
 // Step 1: read the upload and return a draft for a person to check. Nothing is written.
@@ -141,6 +141,8 @@ export async function saveDocument(_prev: ReadState, form: FormData): Promise<Re
   let extra: Record<string, unknown> = {};
   try { extra = JSON.parse(String(form.get('doc_meta') || '{}')); } catch { /* the summary is optional */ }
   const docClosures = extra.type === 'purchase_order' ? [] : (Array.isArray(extra.closures) ? extra.closures : []).map(cleanClosure).filter((c): c is Closure => !!c).slice(0, 6);
+  // what a factory says it makes (its profile), kept on its record so the agent can propose it for a PO
+  const docProducts = extra.type === 'company_profile' && typeof extra.products === 'string' ? extra.products.slice(0, 300) : '';
   // Link to a record already on file (left as it is apart from stated closures), or create one from the checked fields.
   const side = async (prefix: string): Promise<{ id: string; country: string | null } | 'bad' | null> => {
     if (form.get(prefix + 'use') !== 'on') return null;
@@ -149,14 +151,14 @@ export async function saveDocument(_prev: ReadState, form: FormData): Promise<Re
       const { data } = await sb.from('parties').select('id, country, meta').eq('id', existing).eq('tenant_id', tenant.id).maybeSingle();
       if (!data) return 'bad';
       // closures a factory states (its profile) are kept on its record for the critical path; a later document replaces them
-      if (prefix === 's_' && docClosures.length) await sb.from('parties').update({ meta: { ...((data.meta as Record<string, unknown>) || {}), closures: docClosures } }).eq('id', data.id).eq('tenant_id', tenant.id);
+      if (prefix === 's_' && (docClosures.length || docProducts)) await sb.from('parties').update({ meta: { ...((data.meta as Record<string, unknown>) || {}), ...(docClosures.length ? { closures: docClosures } : {}), ...(docProducts ? { products: docProducts } : {}) } }).eq('id', data.id).eq('tenant_id', tenant.id);
       return { id: data.id, country: data.country };
     }
     const p = partyFrom(form, prefix);
     if (!p.success) return 'bad';
     const d = p.data;
-    const closures = prefix === 's_' ? docClosures : [];
-    const { data, error } = await sb.from('parties').insert({ tenant_id: tenant.id, ...row(d), short: d.name.split(/\s+/)[0], meta: { source: 'document', file, ...(d.address ? { address: d.address } : {}), ...(closures.length ? { closures } : {}) } }).select('id, country').single();
+    const closures = prefix === 's_' ? docClosures : [], products = prefix === 's_' ? docProducts : '';
+    const { data, error } = await sb.from('parties').insert({ tenant_id: tenant.id, ...row(d), short: d.name.split(/\s+/)[0], meta: { source: 'document', file, ...(d.address ? { address: d.address } : {}), ...(closures.length ? { closures } : {}), ...(products ? { products } : {}) } }).select('id, country').single();
     if (error || !data) return 'bad';
     if (contactName(d)) await sb.from('contacts').insert({ tenant_id: tenant.id, party_id: data.id, name: contactName(d), email: d.contact_email || null, phone: d.contact_phone || null, lang: d.lang || null, is_primary: true });
     await log(d.name, `Added ${d.kind.replace('_', ' ')} ${d.name} from ${file}`, null);

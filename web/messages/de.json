@@ -376,7 +376,15 @@
     "pathStated": "Daten laut PO: {list}.",
     "pathReview": "Prüfen Sie die Plandaten (unter Aktualisieren „Plan“ wählen, um eines zu ändern) und bestätigen Sie dann.",
     "pathConfirm": "Kritischen Pfad bestätigen",
-    "pathConfirmed": "Kritischer Pfad entworfen von {agent}, bestätigt von {who}."
+    "pathConfirmed": "Kritischer Pfad entworfen von {agent}, bestätigt von {who}.",
+    "factoryTitle": "Fabrik",
+    "factoryNone": "Diese PO hat noch keine Fabrik: Sie sind der Lieferant und vergeben die Produktion.",
+    "factoryProposes": "{agent} schlägt {factory} vor",
+    "factoryProposed": "vorgeschlagen",
+    "factoryAdd": "Eine Fabrik aus einem Dokument hinzufügen (ein Fabrikprofil genügt)",
+    "factoryPlace": "Order an diese Fabrik vergeben",
+    "factoryPlaceNote": "Setzt die Fabrik an der PO und zeichnet den vorläufigen kritischen Pfad um ihre Schließzeiten neu. An die Fabrik wird nichts gesendet.",
+    "pathNoFactory": "Noch keine Fabrik, daher enthält dieser Pfad keine Schließzeiten einer Fabrik. Er wird neu gezeichnet, sobald die PO an eine Fabrik vergeben ist."
   },
   "parties": {
     "title": "Kunden & Lieferanten",

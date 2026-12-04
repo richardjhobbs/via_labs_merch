@@ -376,7 +376,15 @@
     "pathStated": "Ngày theo PO: {list}.",
     "pathReview": "Kiểm tra các ngày kế hoạch (chọn Kế hoạch ở mục Cập nhật để đổi), sau đó xác nhận.",
     "pathConfirm": "Xác nhận đường găng",
-    "pathConfirmed": "Đường găng do {agent} lập, {who} đã xác nhận."
+    "pathConfirmed": "Đường găng do {agent} lập, {who} đã xác nhận.",
+    "factoryTitle": "Nhà máy",
+    "factoryNone": "PO này chưa có nhà máy: bạn là nhà cung cấp và giao việc sản xuất.",
+    "factoryProposes": "{agent} đề xuất {factory}",
+    "factoryProposed": "đề xuất",
+    "factoryAdd": "Thêm nhà máy từ tài liệu (hồ sơ nhà máy là đủ)",
+    "factoryPlace": "Đặt đơn hàng với nhà máy này",
+    "factoryPlaceNote": "Gán nhà máy cho PO và vẽ lại lộ trình tới hạn tạm thời theo các đợt nghỉ của nhà máy. Không gửi gì cho nhà máy.",
+    "pathNoFactory": "Chưa có nhà máy nên lộ trình này chưa tính các đợt nghỉ của nhà máy. Lộ trình sẽ được vẽ lại khi PO được đặt với một nhà máy."
   },
   "parties": {
     "title": "Khách hàng & nhà cung cấp",

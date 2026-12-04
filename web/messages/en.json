@@ -376,7 +376,15 @@
     "pathStated": "Dates as the PO states: {list}.",
     "pathReview": "Check the plan dates (choose Plan under Update to change one), then confirm.",
     "pathConfirm": "Confirm critical path",
-    "pathConfirmed": "Critical path drafted by {agent}, confirmed by {who}."
+    "pathConfirmed": "Critical path drafted by {agent}, confirmed by {who}.",
+    "factoryTitle": "Factory",
+    "factoryNone": "This PO has no factory yet: you are the vendor and place the work.",
+    "factoryProposes": "{agent} proposes {factory}",
+    "factoryProposed": "proposed",
+    "factoryAdd": "Add a factory from a document (a factory profile works)",
+    "factoryPlace": "Place the order with this factory",
+    "factoryPlaceNote": "Sets the factory on the PO and redraws a provisional critical path around its closures. Nothing is sent to the factory.",
+    "pathNoFactory": "No factory yet, so no factory closures are in this path. It is redrawn when the PO is placed with a factory."
   },
   "parties": {
     "title": "Customers & suppliers",

@@ -376,7 +376,15 @@
     "pathStated": "Fechas según la PO: {list}.",
     "pathReview": "Revisa las fechas plan (elige Plan en Actualizar para cambiar una) y luego confirma.",
     "pathConfirm": "Confirmar ruta crítica",
-    "pathConfirmed": "Ruta crítica preparada por {agent}, confirmada por {who}."
+    "pathConfirmed": "Ruta crítica preparada por {agent}, confirmada por {who}.",
+    "factoryTitle": "Fábrica",
+    "factoryNone": "Esta PO aún no tiene fábrica: tú eres el proveedor y asignas la producción.",
+    "factoryProposes": "{agent} propone {factory}",
+    "factoryProposed": "propuesta",
+    "factoryAdd": "Añadir una fábrica desde un documento (sirve un perfil de fábrica)",
+    "factoryPlace": "Asignar el pedido a esta fábrica",
+    "factoryPlaceNote": "Asigna la fábrica a la PO y vuelve a trazar la ruta crítica provisional según sus cierres. No se envía nada a la fábrica.",
+    "pathNoFactory": "Aún no hay fábrica, así que esta ruta no incluye cierres de fábrica. Se vuelve a trazar cuando la PO se asigna a una fábrica."
   },
   "parties": {
     "title": "Clientes y proveedores",

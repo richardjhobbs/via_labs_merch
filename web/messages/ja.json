@@ -376,7 +376,15 @@
     "pathStated": "PO に記載の日付：{list}。",
     "pathReview": "計画日を確認し（変更するには「更新」で「計画」を選択）、確定してください。",
     "pathConfirm": "クリティカルパスを確定",
-    "pathConfirmed": "クリティカルパスは {agent} が作成し、{who} が確定しました。"
+    "pathConfirmed": "クリティカルパスは {agent} が作成し、{who} が確定しました。",
+    "factoryTitle": "工場",
+    "factoryNone": "この PO にはまだ工場がありません。貴社が仕入先として生産を発注します。",
+    "factoryProposes": "{agent} は {factory} を提案しています",
+    "factoryProposed": "提案",
+    "factoryAdd": "書類から工場を追加（工場プロフィールで可）",
+    "factoryPlace": "この工場に発注する",
+    "factoryPlaceNote": "PO に工場を設定し、その休業期間に合わせて仮のクリティカルパスを引き直します。工場には何も送信されません。",
+    "pathNoFactory": "工場が未定のため、このパスには工場の休業期間が含まれていません。PO を工場に発注すると引き直されます。"
   },
   "parties": {
     "title": "顧客とサプライヤー",
