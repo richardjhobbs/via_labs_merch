@@ -34,7 +34,10 @@
     },
     "samples": "Muster",
     "materials": "Materialien",
-    "help": "Hilfe und Support"
+    "help": "Hilfe und Support",
+    "errorTitle": "Diese Seite wurde nicht geladen",
+    "errorBody": "Die Verbindung wurde unterbrochen oder der Server hat zu lange gebraucht. Ihre Arbeit ist gespeichert.",
+    "errorRetry": "Erneut versuchen"
   },
   "landing": {
     "kicker": "Für Einkaufsbüros, Marken, Fabriken und Handelshäuser",

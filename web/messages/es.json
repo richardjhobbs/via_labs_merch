@@ -34,7 +34,10 @@
     },
     "samples": "Muestras",
     "materials": "Materiales",
-    "help": "Ayuda y soporte"
+    "help": "Ayuda y soporte",
+    "errorTitle": "Esta página no se cargó",
+    "errorBody": "Se perdió la conexión o el servidor tardó demasiado. Tu trabajo está guardado.",
+    "errorRetry": "Reintentar"
   },
   "landing": {
     "kicker": "Para oficinas de compras, marcas, fábricas y empresas comercializadoras",

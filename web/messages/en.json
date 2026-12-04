@@ -34,7 +34,10 @@
     },
     "samples": "Samples",
     "materials": "Materials",
-    "help": "Help and support"
+    "help": "Help and support",
+    "errorTitle": "This page didn't load",
+    "errorBody": "The connection dropped or the server took too long. Your work is saved.",
+    "errorRetry": "Try again"
   },
   "landing": {
     "kicker": "For buying offices, brands, factories and trading companies",

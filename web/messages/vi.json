@@ -34,7 +34,10 @@
     },
     "samples": "Mẫu",
     "materials": "Nguyên phụ liệu",
-    "help": "Trợ giúp và hỗ trợ"
+    "help": "Trợ giúp và hỗ trợ",
+    "errorTitle": "Trang này chưa tải được",
+    "errorBody": "Kết nối bị gián đoạn hoặc máy chủ phản hồi quá lâu. Công việc của bạn đã được lưu.",
+    "errorRetry": "Thử lại"
   },
   "landing": {
     "kicker": "Dành cho văn phòng mua hàng, thương hiệu, nhà máy và công ty thương mại",

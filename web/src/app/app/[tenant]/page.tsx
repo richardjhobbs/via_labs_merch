@@ -23,7 +23,7 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
   const scope = scopeOf(membership), manager = ['owner', 'manager'].includes(membership.role);
   const { track } = await trackFor(sb, slug, tenant.id, membership);
   if (track === 'development') return <DevelopmentDay slug={slug} tenant={tenant} membership={membership} scope={scope} saved={q.saved} error={q.error} />;
-  const [{ data: queuedRows }, { count: approvedToday }, orders, { data: scopeNames }, { data: tnRow }, esgAll, { data: alertRows }] = await Promise.all([
+  const [{ data: queuedRows }, { count: approvedToday }, orders, { data: scopeNames }, { data: tnRow }, esgAll, { data: alertRows }, lp, { data: agent }] = await Promise.all([
     sb.from('drafts').select('id, seq, priority, stream, title, impact, body, lang, gate_level, created_at, party_id, orders(po, customer_id), parties(name), source:messages!drafts_source_message_id_fkey(thread_id)').eq('tenant_id', tenant.id).eq('track', 'production').in('status', ['queued', 'escalated']).order('priority').order('seq'),
     sb.from('drafts').select('id', { count: 'exact', head: true }).eq('tenant_id', tenant.id).eq('track', 'production').eq('status', 'sent').gte('decided_at', new Date(new Date().setHours(0, 0, 0, 0)).toISOString()),
     listOrders(tenant.id, { status: 'open', customers: scope }),
@@ -31,6 +31,8 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
     sb.from('tenants').select('settings').eq('id', tenant.id).single(),
     esgSnapshot(tenant.id, sb),
     sb.from('alerts').select('id, kind, order_id, party_id, milestone, due_date, detail, assignee_user_id, created_at, escalated_at').eq('tenant_id', tenant.id).eq('track', 'production').eq('status', 'open').order('created_at', { ascending: false }).limit(50),
+    lastPass(tenant.id),
+    sb.from('agents').select('name').eq('tenant_id', tenant.id).eq('scope_kind', 'tenant').limit(1).maybeSingle(),
   ]);
   // the safety net: mine first; managers see everyone's; scoped people see their customers' orders
   const orderIds = new Set(orders.map((o) => o.id));
@@ -39,8 +41,6 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
   const esgDue = esgOn ? esgAll.filter((x) => ['overdue', 'due', 'returned'].includes(x.state) && (manager || isMine(x, user.id, membership.role))) : [];
   const prepared = (queuedRows || []).filter((d) => !scope || (d.party_id && scope.includes(d.party_id)) || scope.includes((d.orders as unknown as { customer_id: string } | null)?.customer_id || ''));
   const queued = prepared.length;
-  const lp = await lastPass(tenant.id);
-  const { data: agent } = await sb.from('agents').select('name').eq('tenant_id', tenant.id).eq('scope_kind', 'tenant').limit(1).maybeSingle();
   const agentName = agent?.name || 'Mira';
   const ex = exceptionsOf(orders), off = orders.filter((o) => o.health.state !== 'green');
   const h = Number(new Date().toLocaleString('en-GB', { hour: 'numeric', hour12: false, timeZone: tenant.tz }));
