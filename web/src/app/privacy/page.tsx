@@ -19,7 +19,7 @@ const S: LegalSection[] = [
     'Connected channels: messages and files from the mailboxes and services a person chooses to connect, as described in the next sections.',
     'Agent activity: the questions people ask the agent, the drafts it prepares, the approvals and rejections people make, and an append-only ledger of these actions.',
     'Support conversations: what you write to the support desk, any screenshot you attach, your name, email address and role, and the replies of the support agent and of VIA Labs staff.',
-    'Technical data: a browser-session cookie that keeps you signed in, the last time each session was active (sessions end after 2 hours idle), cookies with your language choice and your day or night view, and standard server logs from our hosting provider.',
+    'Technical data: a browser-session cookie that keeps you signed in, the last time each session was active (sessions end after 2 hours idle; the only exception is the VIA Labs staff accounts that run the service, which stay signed in), cookies with your language choice and your day or night view, and standard server logs from our hosting provider.',
   ]] },
   { h: 'Google user data', p: [
     'A person can connect their own Gmail mailbox, and Google Drive files, by signing in with Google. VIA Merch asks only for these permissions:',
