@@ -62,11 +62,12 @@ const S: LegalSection[] = [
       'Vercel (application hosting; our application runs in its Singapore region).',
       'Anthropic, and any other model provider named in a company\'s agreement (AI processing as described above).',
       'DeepSeek (AI processing of support desk conversations, of translations of messages and updates, and of WIP checks from Hong Kong and mainland China).',
+      'OpenAI and Mistral, through Vercel\'s AI Gateway (writing down voice input from the Ask box where the browser cannot).',
       'Resend (delivery of sign-in codes, invitations and notifications by email, and receiving the messages a member forwards to their own VIA forwarding address).',
       'Google and Microsoft, when a person connects their account, to read and send the mail described above.',
       'Meta (WhatsApp Business Platform) and VNG (Zalo), when a company connects its own WhatsApp Business number or Zalo Official Account.',
     ],
-    'We may also disclose data where the law requires it, or to protect the rights and safety of our users or of VIA Labs. Dictation in the Ask box uses your browser\'s own speech recognition; in Chrome and Edge the audio goes to the browser maker to be transcribed, not to VIA Labs.',
+    'We may also disclose data where the law requires it, or to protect the rights and safety of our users or of VIA Labs. Dictation in the Ask box uses your browser\'s own speech recognition where it works (in Chrome and Edge the audio goes to the browser maker to be transcribed). Elsewhere the browser records what you say and VIA Merch sends the recording through Vercel\'s AI Gateway to OpenAI, or Mistral if OpenAI is unavailable, to be written down; the recording is not stored, and only the text goes into the Ask box.',
   ] },
   { h: 'Where data is kept, and for how long', p: [
     'Company data is stored in Singapore. Some providers above may process data in other countries; where they do, they do so under their contractual and legal safeguards.',

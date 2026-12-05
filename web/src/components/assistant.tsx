@@ -24,25 +24,47 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
   // the box grows with what is typed (or dictated), up to a cap, then scrolls
   useEffect(() => { const el = boxRef.current; if (!el) return; el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 240)}px`; el.style.overflowY = el.scrollHeight > 240 ? 'auto' : 'hidden'; }, [q, open]);
 
-  // Dictation: the browser's own speech recognition (Chrome, Edge, Safari), in the interface language.
-  // The button only shows where the browser supports it; Chrome sends the audio to Google to transcribe.
+  // Dictation, two ways. Fast path: the browser's own speech recognition (Chrome, Edge, Safari), with live text.
+  // Everywhere else, or the moment that service fails (Shift, Brave, Arc, Opera and others ship the API without
+  // Google's servers), the browser records and /api/transcribe writes it down. Never tell a person to change browser.
   type Rec = { lang: string; continuous: boolean; interimResults: boolean; start: () => void; stop: () => void; abort: () => void; onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error: string }) => void) | null };
   const [canSpeak, setCanSpeak] = useState(false);
+  const [canRecord, setCanRecord] = useState(false);
   const [touch, setTouch] = useState(false);
   const [listening, setListening] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
   const [micError, setMicError] = useState('');
   const recRef = useRef<Rec | null>(null);
-  useEffect(() => { const w = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown }; setCanSpeak(!!(w.SpeechRecognition || w.webkitSpeechRecognition)); setTouch(window.matchMedia('(hover: none)').matches); }, []);
+  const mediaRef = useRef<MediaRecorder | null>(null);
+  const discardRef = useRef(false);
+  const fallbackRef = useRef(false);
+  const capRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const SPEECH_BROKEN = 'merch_speech_broken';
+  const speechBroken = () => { try { return localStorage.getItem(SPEECH_BROKEN) === '1'; } catch { return false; } };
+  useEffect(() => {
+    const w = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown; MediaRecorder?: unknown };
+    setCanSpeak(!!(w.SpeechRecognition || w.webkitSpeechRecognition));
+    setCanRecord(!!(navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function" && w.MediaRecorder));
+    setTouch(window.matchMedia('(hover: none)').matches);
+  }, []);
   const SPEECH_LANG: Record<string, string> = { en: 'en-GB', de: 'de-DE', bn: 'bn-BD', zh: 'zh-CN', vi: 'vi-VN', es: 'es-ES', ja: 'ja-JP' };
-  function stopDictation() { recRef.current?.stop(); }
-  // on send: drop the recogniser without letting its last result refill the box after it was cleared
-  function endDictationForSend() { const r = recRef.current; if (!r) return; r.onresult = null; r.onerror = null; r.abort(); }
+  function stopDictation() { recRef.current?.stop(); if (mediaRef.current?.state === 'recording') mediaRef.current.stop(); }
+  // on send: drop the recogniser or recording without letting its last result refill the box after it was cleared
+  function endDictationForSend() {
+    const r = recRef.current; if (r) { r.onresult = null; r.onerror = null; fallbackRef.current = false; r.abort(); }
+    const m = mediaRef.current; if (m?.state === 'recording') { discardRef.current = true; m.stop(); }
+  }
   function toggleDictation() {
     if (listening) return stopDictation();
+    if (transcribing) return;
+    if (canSpeak && !speechBroken()) return startSpeech();
+    if (canRecord) return void startRecording();
+    setMicError(labels.micKeyboard); boxRef.current?.focus();
+  }
+  function startSpeech() {
     const w = window as unknown as { SpeechRecognition?: new () => Rec; webkitSpeechRecognition?: new () => Rec };
     const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
-    // Chrome, Edge and Firefox on iPhone have no speech recognition: point to the keyboard's own mic instead
-    if (!Ctor) { setMicError(labels.micKeyboard); boxRef.current?.focus(); return; }
+    if (!Ctor) return;
     const rec = new Ctor();
     rec.lang = SPEECH_LANG[lang] || lang; rec.continuous = true; rec.interimResults = true;
     const before = q.trim() ? q.replace(/\s+$/, '') + ' ' : '';
@@ -53,14 +75,50 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
       setQ(before + (finals + interim).replace(/\s+/g, ' ').trimStart());
     };
     rec.onerror = (e) => {
-      // say what went wrong: some browsers (Brave, Guest or Incognito windows, some blockers) refuse the speech service silently
-      const msg = e.error === 'not-allowed' ? labels.micDenied : e.error === 'service-not-allowed' || e.error === 'network' ? (touch ? labels.micKeyboard : labels.micService) : e.error === 'audio-capture' ? labels.micDevice : e.error === 'no-speech' ? labels.micSilence : e.error === 'aborted' ? '' : `${labels.micService} (${e.error})`;
+      // the browser has the API but no working speech service: remember that, and record instead, silently
+      if ((e.error === 'network' || e.error === 'service-not-allowed' || e.error === 'language-not-supported') && canRecord) {
+        try { localStorage.setItem(SPEECH_BROKEN, '1'); } catch {}
+        fallbackRef.current = true; setMicError(''); return;
+      }
+      const msg = e.error === 'not-allowed' ? labels.micDenied : e.error === 'audio-capture' ? labels.micDevice : e.error === 'no-speech' ? labels.micSilence : e.error === 'aborted' ? '' : labels.micService;
       setMicError(msg);
     };
-    rec.onend = () => { setListening(false); recRef.current = null; };
+    rec.onend = () => {
+      setListening(false); recRef.current = null;
+      if (fallbackRef.current) { fallbackRef.current = false; void startRecording(); }
+    };
     setMicError(''); recRef.current = rec; rec.start(); setListening(true);
   }
-  useEffect(() => () => recRef.current?.stop(), []);
+  async function startRecording() {
+    setMicError('');
+    let stream: MediaStream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+    catch (e) { setMicError((e as DOMException)?.name === 'NotAllowedError' ? labels.micDenied : labels.micDevice); return; }
+    const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find((t) => MediaRecorder.isTypeSupported?.(t));
+    const mr = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+    const chunks: Blob[] = [];
+    mr.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    mr.onstop = async () => {
+      stream.getTracks().forEach((t) => t.stop()); clearTimeout(capRef.current);
+      setListening(false); mediaRef.current = null;
+      if (discardRef.current) { discardRef.current = false; return; }
+      const blob = new Blob(chunks, { type: mr.mimeType || type || 'audio/webm' });
+      if (blob.size < 1200) { setMicError(labels.micSilence); return; }
+      setTranscribing(true);
+      try {
+        const fd = new FormData(); fd.append('slug', slug); fd.append('audio', blob, 'voice');
+        const r = await fetch('/api/transcribe', { method: 'POST', body: fd });
+        const j = r.ok ? await r.json().catch(() => null) as { text?: string } | null : null;
+        const text = (j?.text || '').trim();
+        if (text) setQ((prev) => (prev.trim() ? prev.replace(/\s+$/, '') + ' ' : '') + text);
+        else setMicError(j ? labels.micSilence : labels.micFailed);
+      } catch { setMicError(labels.micFailed); }
+      finally { setTranscribing(false); boxRef.current?.focus(); }
+    };
+    mediaRef.current = mr; mr.start(); setListening(true);
+    capRef.current = setTimeout(() => { if (mr.state === 'recording') mr.stop(); }, 120_000); // two minutes a take
+  }
+  useEffect(() => () => { recRef.current?.stop(); const m = mediaRef.current; if (m?.state === 'recording') { discardRef.current = true; m.stop(); } }, []);
 
   // On a phone the panel fills the screen. The on-screen keyboard shrinks only the visual viewport
   // (iOS never resizes the page for it), so fit the panel to what is visible and keep the box above the keys.
@@ -156,10 +214,10 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
       {micError && <div className="small px-3" style={{ color: 'var(--crit)' }}>{micError}</div>}
       <form onSubmit={(e) => { e.preventDefault(); if (!q.trim()) return; endDictationForSend(); ask(q); }}>
         {/* Enter adds a line; Ctrl+Enter (Cmd+Enter on a Mac) or Send sends */}
-        <textarea ref={boxRef} rows={1} className="input flex-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder={listening ? labels.listening : labels.placeholder} disabled={!live} autoFocus aria-describedby="asst-hint"
+        <textarea ref={boxRef} rows={1} className="input flex-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder={transcribing ? labels.transcribing : listening ? labels.listening : labels.placeholder} disabled={!live} autoFocus aria-describedby="asst-hint"
           onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
-        {(canSpeak || touch) && live && (
-          <button type="button" className="btn" onClick={toggleDictation} aria-pressed={listening} aria-label={listening ? labels.micStop : labels.mic} title={listening ? labels.micStop : labels.mic} style={listening ? { borderColor: 'var(--crit)', color: 'var(--crit)' } : undefined}>
+        {(canSpeak || canRecord || touch) && live && (
+          <button type="button" className="btn" onClick={toggleDictation} disabled={transcribing} aria-busy={transcribing} aria-pressed={listening} aria-label={listening ? labels.micStop : labels.mic} title={listening ? labels.micStop : labels.mic} style={listening ? { borderColor: 'var(--crit)', color: 'var(--crit)' } : undefined}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{listening ? <rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" /> : <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></>}</svg>
           </button>
         )}
