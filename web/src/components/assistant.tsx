@@ -21,6 +21,8 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
   const boxRef = useRef<HTMLTextAreaElement>(null);
   const [mac, setMac] = useState(false);
   useEffect(() => { setMac(/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)); }, []);
+  // wide screens give the open panel its own strip (globals.css, html[data-asst])
+  useEffect(() => { document.documentElement.dataset.asst = open ? 'open' : ''; return () => { delete document.documentElement.dataset.asst; }; }, [open]);
   // the box grows with what is typed (or dictated), up to a cap, then scrolls
   useEffect(() => { const el = boxRef.current; if (!el) return; el.style.height = 'auto'; el.style.height = `${Math.min(el.scrollHeight, 240)}px`; el.style.overflowY = el.scrollHeight > 240 ? 'auto' : 'hidden'; }, [q, open]);
 
