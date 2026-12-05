@@ -5,7 +5,6 @@ import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import type { z } from 'zod';
 import { supabaseAdmin } from '@/lib/supabase/server';
-import { getVercelOidcToken } from '@vercel/oidc';
 
 export const MODEL = 'claude-sonnet-5-5';
 export const SMALL_MODEL = 'claude-haiku-5-5';
@@ -154,24 +153,22 @@ function parseJson(s: string): unknown {
   try { return JSON.parse(t); } catch { const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch { /* fall through */ } } return null; }
 }
 
-// Voice input in the Ask box: speech to text through Vercel AI Gateway, so dictation never depends on the
-// browser's own speech service (missing in Shift, Brave, Arc, Opera and Chrome on iPhone). On Vercel the
-// project's OIDC token authenticates; AI_GATEWAY_API_KEY overrides it. The audio is not stored.
-export const STT_MODELS = ['openai/gpt-4o-mini-transcribe', 'mistral/voxtral-mini-transcribe-3'];
+// Voice input in the Ask box: speech to text through Deepgram (the provider VIA App already uses), so dictation
+// never depends on the browser's own speech service (missing in Shift, Brave, Arc, Opera and Chrome on iPhone).
+// Key: DEEPGRAM_API_KEY. The language is detected from the audio. The audio is not stored.
+export const STT_MODEL = process.env.DEEPGRAM_MODEL || 'nova-3';
 export async function transcribe(audio: Uint8Array, mediaType: string): Promise<{ text: string; usage: Usage }> {
-  const token = process.env.AI_GATEWAY_API_KEY || await getVercelOidcToken();
-  const body = JSON.stringify({ audio: Buffer.from(audio).toString('base64'), mediaType: mediaType.split(';')[0] || 'audio/webm' });
-  let last = '';
-  for (const model of STT_MODELS) {
-    const res = await fetch('https://ai-gateway.vercel.sh/v4/ai/transcription-model', {
-      method: 'POST',
-      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', 'ai-gateway-protocol-version': '0.0.1', 'ai-transcription-model-specification-version': '4', 'ai-model-id': model },
-      body,
-    });
-    if (!res.ok) { last = `${model} ${res.status}: ${(await res.text()).slice(0, 300)}`; if (res.status === 401 || res.status === 403) break; continue; }
-    const j = await res.json() as { text?: string; durationInSeconds?: number };
-    const seconds = j.durationInSeconds || 0;
-    return { text: (j.text || '').trim(), usage: { model, tokensIn: 0, tokensOut: 0, cost: seconds * 0.0001 } };
-  }
-  throw new Error(`transcription failed: ${last}`);
+  const key = process.env.DEEPGRAM_API_KEY;
+  if (!key) throw new Error('transcription failed: DEEPGRAM_API_KEY is not set');
+  const url = `https://api.deepgram.com/v1/listen?model=${encodeURIComponent(STT_MODEL)}&smart_format=true&punctuate=true&detect_language=true`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { Authorization: `Token ${key}`, 'Content-Type': mediaType.split(';')[0] || 'audio/webm' },
+    body: Buffer.from(audio),
+  });
+  if (!res.ok) throw new Error(`transcription failed: Deepgram ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  const j = await res.json() as { metadata?: { duration?: number }; results?: { channels?: Array<{ alternatives?: Array<{ transcript?: string }> }> } };
+  const seconds = j.metadata?.duration || 0;
+  // nova-3 pre-recorded is $0.0043 a minute
+  return { text: (j.results?.channels?.[0]?.alternatives?.[0]?.transcript || '').trim(), usage: { model: `deepgram/${STT_MODEL}`, tokensIn: 0, tokensOut: 0, cost: seconds / 60 * 0.0043 } };
 }
