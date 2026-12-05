@@ -67,6 +67,7 @@ table.t th { text-align: left; font-size: 11px; letter-spacing: .06em; text-tran
 table.t td { padding: 8px 10px; border-bottom: 1px solid var(--line2); vertical-align: top; }
 table.t tr.click { cursor: pointer; } table.t tr.click:hover td { background: var(--paper); }
 .tw { overflow-x: auto; }
+.nowrap { white-space: nowrap; }
 /* .cq: a .stack table inside stacks by the width of its card, not the screen (admin cards beside a sidebar). */
 .cq { container-type: inline-size; }
 @container (max-width: 640px) {
@@ -104,6 +105,8 @@ table.t tr.click { cursor: pointer; } table.t tr.click:hover td { background: va
 .asst form { display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px 4px; border-top: 1px solid var(--line); }
 .asst form textarea { resize: none; min-height: 38px; line-height: 1.45; overflow-y: hidden; }
 .asst-hint { font-size: 11px; padding: 0 12px 8px; }
+/* on a wide desktop the open panel takes its own strip instead of covering the page */
+@media (min-width: 2200px) { html[data-asst='open'] .app-main { padding-right: 460px; } }
 @media (hover: none) { .asst-hint { display: none; } }
 
 /* file drop area (order import): looks like a place to put a file, not a form field */

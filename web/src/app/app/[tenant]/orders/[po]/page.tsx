@@ -43,11 +43,11 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
   const provisional = path?.status === 'provisional';
   const canConfirm = ['owner', 'manager', 'merchandiser'].includes(membership.role) && membership.id !== 'admin';
   return (
-    <div className="max-w-5xl">
+    <div className="max-w-[1760px]">
       <Link href={`/app/${slug}/orders`} className="small">← {t('title')}</Link>
       <div className="flex items-baseline gap-3 mt-2 flex-wrap"><h1 className="mono">{o.po}</h1><HealthPill h={o.health} /><span className="muted">{o.style} · {o.description}</span></div>
       {saved && <div className="notice mt-3">{t('saved')}</div>}{error && <div className="notice crit mt-3">{error}</div>}
-      <div className="split mt-4" style={{ '--side': '300px' } as React.CSSProperties}>
+      <div className="split mt-4" style={{ '--side': '340px' } as React.CSSProperties}>
         <div className="grid gap-4">
           <div className="card tw" style={{ padding: 0 }}>
             <div className="p-4 pb-2"><h2>{t('criticalPath')}</h2><p className="muted small">{t('pathNote')}</p>
@@ -63,9 +63,9 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             </div>
             <table className="t stack"><thead><tr><th>{t('milestone')}</th><th>{t('owner')}</th><th>{t('plan')}</th><th>{t('forecast')}</th><th>{t('status')}</th><th>{t('reported')}</th>{canEdit && <th>{t('update')}</th>}</tr></thead><tbody>
               {MILESTONES.filter((k) => o.health.p[k]).map((k) => { const m = o.health.p[k]; const row = o.milestones.find((r) => r.key === k)!; return (
-                <tr key={k} id={`ms-${k}`}><td><b>{LABELS[k]}</b> <span className="muted md:hidden">· {m.owner}</span></td><td className="muted hidden md:table-cell">{m.owner}</td><td className="mono" data-l={t('plan')}>{isoOf(m.plan)}</td><td data-l={t('forecast')}><MsCell m={m} />{m.slip > 0 && m.status !== 'done' && <span className="small" style={{ color: 'var(--warn)' }}> +{m.slip}d</span>}</td><td data-l={t('status')}><span className={`pill ${m.status === 'done' ? 'ok' : m.status === 'late' ? 'crit' : m.status === 'risk' ? 'warn' : ''}`}>{m.status}</span></td>
-                  <td className="small muted">{row.actual_date ? `actual ${row.actual_date}` : row.expected_date ? `expected ${row.expected_date}` : ''}{row.note ? ` · ${row.note}` : ''}</td>
-                  {canEdit && <td className="pt-2 md:pt-0"><form action={setMilestone} className="flex gap-1 items-center flex-wrap md:flex-nowrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={o.id} /><input type="hidden" name="key" value={k} />
+                <tr key={k} id={`ms-${k}`}><td><b>{LABELS[k]}</b> <span className="muted md:hidden">· {m.owner}</span></td><td className="muted hidden md:table-cell">{m.owner}</td><td className="mono nowrap" data-l={t('plan')}>{isoOf(m.plan)}</td><td className="nowrap" data-l={t('forecast')}><MsCell m={m} />{m.slip > 0 && m.status !== 'done' && <span className="small" style={{ color: 'var(--warn)' }}> +{m.slip}d</span>}</td><td data-l={t('status')}><span className={`pill ${m.status === 'done' ? 'ok' : m.status === 'late' ? 'crit' : m.status === 'risk' ? 'warn' : ''}`}>{m.status}</span></td>
+                  <td className="small muted" style={{ minWidth: 180 }}>{row.actual_date ? `actual ${row.actual_date}` : row.expected_date ? `expected ${row.expected_date}` : ''}{row.note ? ` · ${row.note}` : ''}</td>
+                  {canEdit && <td className="pt-2 md:pt-0"><form action={setMilestone} className="flex gap-1 items-center flex-wrap min-[1600px]:flex-nowrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={o.id} /><input type="hidden" name="key" value={k} />
                     <select name="field" className="input" style={{ width: 'auto', padding: '3px 6px' }} defaultValue="expected">{provisional && <option value="plan">{t('plan')}</option>}<option value="expected">{t('expected')}</option><option value="actual">{t('actual')}</option></select>
                     <input type="date" name="date" className="input" style={{ width: 'auto', padding: '3px 6px' }} defaultValue={row.actual_date || row.expected_date || ''} /><button className="btn sm">{t('save')}</button></form></td>}
                 </tr>); })}
