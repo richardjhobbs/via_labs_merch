@@ -108,7 +108,7 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
       if (blob.size < 1200) { setMicError(labels.micSilence); return; }
       setTranscribing(true);
       try {
-        const fd = new FormData(); fd.append('slug', slug); fd.append('audio', blob, 'voice');
+        const fd = new FormData(); fd.append('slug', slug); fd.append('lang', lang); fd.append('audio', blob, 'voice');
         const r = await fetch('/api/transcribe', { method: 'POST', body: fd });
         const j = r.ok ? await r.json().catch(() => null) as { text?: string } | null : null;
         const text = (j?.text || '').trim();
