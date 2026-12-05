@@ -142,7 +142,7 @@ table.t tr.click { cursor: pointer; } table.t tr.click:hover td { background: va
   .kpi { padding: 10px 12px; }
   .kpi .n { font-size: 21px; overflow-wrap: anywhere; }
   .asst-fab { right: 14px; bottom: calc(68px + env(safe-area-inset-bottom)); padding: 10px 14px; }
-  .asst { inset: 0; width: 100%; height: 100%; height: 100dvh; border-radius: 0; border: 0; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+  .asst { inset: auto 0 auto 0; top: var(--asst-top, 0px); width: 100%; height: 100%; height: var(--asst-h, 100dvh); border-radius: 0; border: 0; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
   /* A table marked .stack becomes one card per row; each cell shows its column name from data-l. */
   table.t.stack, table.t.stack tbody, table.t.stack tr, table.t.stack td { display: block; width: 100%; }
   table.t.stack thead { display: none; }
