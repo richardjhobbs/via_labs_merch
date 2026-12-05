@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pickOrder, fuzzyPo, type PoMatch } from './orders';
+import { pickOrder, type PoMatch } from './orders';
 
 const m = (id: string, name: string | null, short: string | null = null): PoMatch => ({ id, po: '1', customer: name ? { id: `c-${id}`, name, short } : null, factory: null });
 
@@ -18,16 +18,6 @@ test('a PO two customers share needs the customer', () => {
 
 test('no order gives a plain error', () => {
   assert.match((pickOrder([], '9') as { error: string }).error, /No PO 9/);
-});
-
-test('fuzzyPo finds a PO as spoken', () => {
-  const rows = [{ po: 'PO-CRV-27-0042' }, { po: 'PO-CRV-27-0043' }, { po: '48812' }];
-  assert.deepEqual(fuzzyPo(rows, '270042').map((r) => r.po), ['PO-CRV-27-0042']);
-  assert.deepEqual(fuzzyPo(rows, '0042').map((r) => r.po), ['PO-CRV-27-0042']);
-  assert.deepEqual(fuzzyPo(rows, 'crv 27 0042').map((r) => r.po), ['PO-CRV-27-0042']);
-  assert.deepEqual(fuzzyPo(rows, 'po-crv-27-0042').map((r) => r.po), ['PO-CRV-27-0042']);
-  assert.deepEqual(fuzzyPo(rows, '27-004').map((r) => r.po), ['PO-CRV-27-0042', 'PO-CRV-27-0043']);
-  assert.deepEqual(fuzzyPo(rows, '9999'), []);
 });
 
 test('pickOrder lists several matching POs', () => {

@@ -1,4 +1,5 @@
 // Reads for the workspace, under the signed-in person's RLS.
+import { rankOrders, clearWinner, suggestOrders, type OrderCand } from './order-resolve';
 import { supabaseServer } from './supabase/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -48,34 +49,28 @@ export function pickOrder(matches: PoMatch[], po: string, customer?: string | nu
   return { error: L.length ? `PO ${pos[0]} exists for more than one customer (${who}). Say which customer.` : `PO ${pos[0]} is not on file for ${customer}. It exists for: ${who}.` };
 }
 
-// A PO as a person says or types it: "270042", "0042" or "crv 27 0042" all mean PO-CRV-27-0042.
-// Exact first, then the same letters and digits, then a PO that ends with (or holds) what was said.
-export const poKey = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-export function fuzzyPo<R extends { po: string }>(rows: R[], said: string): R[] {
-  const k = poKey(said), digits = said.replace(/\D/g, '');
-  if (!k) return [];
-  let L = rows.filter((r) => poKey(r.po) === k);
-  if (!L.length) L = rows.filter((r) => poKey(r.po).endsWith(k));
-  if (!L.length && k.length >= 3) L = rows.filter((r) => poKey(r.po).includes(k));
-  if (!L.length && digits.length >= 3) L = rows.filter((r) => r.po.replace(/\D/g, '').endsWith(digits));
-  return L;
-}
+export { poKey } from './order-resolve';
 
-// What the agent's tools use: an order id, an exact PO, or a PO as spoken.
-export async function findOrders(sb: Client, tenantId: string, ref: string): Promise<PoMatch[]> {
-  const sel = 'id, po, customer:parties!orders_customer_id_fkey(id, name, short), factory:parties!orders_factory_id_fkey(name)';
-  const r = ref.trim().replace(/^po\s*[:#]?\s*(?=\d)/i, '');
-  if (/^[0-9a-f-]{36}$/i.test(r)) { const { data } = await sb.from('orders').select(sel).eq('tenant_id', tenantId).eq('id', r).limit(1); return (data || []) as unknown as PoMatch[]; }
-  const exact = await ordersByPo(sb, tenantId, ref);
-  if (exact.length) return exact;
-  // every order of the company, in pages, so a spoken PO is never resolved against a subset
-  const all: PoMatch[] = [];
+// What the agent's tools use: an order id, an exact PO, or anything a person says about an order
+// (lib/order-resolve.ts ranks every order of the company and returns a clear winner or the closest few).
+export type Resolved = { id: string; po: string } | { error: string; closest?: { po: string; order: string }[]; tell_the_person?: string };
+export async function resolveOrder(sb: Client, tenantId: string, ref: string, customer?: string | null): Promise<Resolved> {
+  const r = ref.trim();
+  if (/^[0-9a-f-]{36}$/i.test(r)) { const { data } = await sb.from('orders').select('id, po').eq('tenant_id', tenantId).eq('id', r).maybeSingle(); if (data) return { id: data.id, po: data.po }; }
+  const exact = r ? await ordersByPo(sb, tenantId, r) : [];
+  if (exact.length) return pickOrder(exact, r, customer);
+  const sel = 'id, po, style, description, qty, status, created_at, customer:parties!orders_customer_id_fkey(id, name, short), factory:parties!orders_factory_id_fkey(name)';
+  // every order of the company, in pages, so a reference is never resolved against a subset
+  const all: OrderCand[] = [];
   for (let from = 0; ; from += 1000) {
     const { data } = await sb.from('orders').select(sel).eq('tenant_id', tenantId).order('id').range(from, from + 999);
-    all.push(...((data || []) as unknown as PoMatch[]));
+    all.push(...((data || []) as unknown as OrderCand[]));
     if (!data || data.length < 1000) break;
   }
-  return fuzzyPo(all, r);
+  const said = [r, customer || ''].join(' ').trim();
+  const ranked = rankOrders(all, said);
+  const win = clearWinner(ranked);
+  return win ? { id: win.id, po: win.po } : suggestOrders(all, ranked, said);
 }
 
 // The order page and the agent pass a PO number or an order id; a PO that several customers share returns null.

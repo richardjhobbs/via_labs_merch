@@ -4,7 +4,8 @@
 import { betaZodTool } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/supabase/server';
-import { listOrders, getOrderById, exceptionsOf, findOrders, pickOrder, poKey } from '@/lib/orders';
+import { listOrders, getOrderById, exceptionsOf, resolveOrder } from '@/lib/orders';
+import { rankOrders, suggestOrders } from '@/lib/order-resolve';
 import { LABELS, MILESTONES, isoOf, type MilestoneKey } from '@/lib/core/path';
 import { orderFile, orderSummary, recordOutbound } from '@/lib/threads';
 import { searchMailboxes } from '@/lib/connectors/search';
@@ -89,12 +90,17 @@ export function toolsFor(ctx: AgentCtx) {
 
   const search_orders = betaZodTool({
     name: 'search_orders',
-    description: 'List POs with customer, factory, qty, plan and forecast ETD and health (red/amber/green). Filter by free text, customer, factory, or off_plan only.',
+    description: 'List POs with customer, factory, qty, plan and forecast ETD and health (red/amber/green). query takes anything the person said about the orders (PO fragments, spoken digits, style, product, customer, quantity); results come best match first.',
     inputSchema: z.object({ query: z.string().optional().describe('PO, style or description text'), customer: z.string().optional().describe('customer name or code'), factory: z.string().optional().describe('factory name or code'), off_plan: z.boolean().optional() }),
     run: wrap('search_orders', async (a) => {
       let L = await listOrders(T, { customers: ctx.scope }, sb);
       const q = (a.query || '').toLowerCase();
-      if (q) { const k = poKey(q); L = L.filter((o) => `${o.po} ${o.style || ''} ${o.description || ''}`.toLowerCase().includes(q) || (k.length >= 3 && poKey(o.po).includes(k))); }
+      if (q) {
+        // ranked like every other order reference; nothing close returns the open orders to offer
+        const ranked = rankOrders(L, a.query!);
+        if (!ranked.length) return suggestOrders(L, ranked, a.query!);
+        L = ranked.map((r) => r.order);
+      }
       if (a.customer) { const p = await partyByRef(T, a.customer); L = L.filter((o) => o.customer?.id === p?.id || o.customer?.name.toLowerCase().includes(a.customer!.toLowerCase())); }
       if (a.factory) { const p = await partyByRef(T, a.factory); L = L.filter((o) => o.factory?.id === p?.id || o.factory?.name.toLowerCase().includes(a.factory!.toLowerCase())); }
       if (a.off_plan) L = L.filter((o) => o.health.state !== 'green');
@@ -103,12 +109,12 @@ export function toolsFor(ctx: AgentCtx) {
   });
 
   // a PO number is unique per customer; when two customers share one the tool asks which
-  const orderOf = async (po: string, customer?: string) => pickOrder(await findOrders(sb, T, po), po.trim(), customer);
+  const orderOf = (po: string, customer?: string) => resolveOrder(sb, T, po, customer);
 
   const get_order = betaZodTool({
     name: 'get_order',
     description: 'Full record for one PO: critical path with plan, forecast and status per milestone, supply chain (factory, mill, fibre), route, sizes, colours, the open exception if any, and the order agent\'s brief (open asks, commitments, risks, last contact, next action). Read the brief before the raw messages.',
-    inputSchema: z.object({ po: z.string().describe('PO number as written or said (e.g. PO-CRV-27-0042, 270042 or 0042), or the order id'), customer: z.string().optional().describe('customer name or code; needed only when two customers use the same PO number') }),
+    inputSchema: z.object({ po: z.string().describe('the order as the person referred to it: a PO in any form (PO-CRV-27-0042, 270042, 0042), or words about it (customer, factory, style, product, quantity). If the result has "closest", offer those to the person by PO, customer and product.'), customer: z.string().optional().describe('customer name or code; needed only when two customers use the same PO number') }),
     run: wrap('get_order', async ({ po, customer }) => {
       const ref = await orderOf(po, customer);
       if ('error' in ref) return ref;
