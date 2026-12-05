@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { askAgent, decideFromAssistant, type ChatTurn, type AskResult } from '@/app/app/[tenant]/assistant-actions';
 import type { DraftRef } from '@/lib/agents/tools';
+import { preloadLocalStt, transcribeLocally } from '@/lib/local-stt';
 
 type Turn = ChatTurn & { queued?: boolean; calls?: AskResult['calls']; drafts?: (DraftRef & { decided?: 'approved' | 'rejected' })[]; error?: string };
 type Labels = Record<string, string>;
@@ -42,6 +43,9 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
   const fallbackRef = useRef(false);
   const capRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const SPEECH_BROKEN = 'merch_speech_broken';
+  const STT_DOWN = 'merch_stt_server_down';
+  const serverSttDown = () => { try { return sessionStorage.getItem(STT_DOWN) === '1'; } catch { return false; } };
+  const markServerSttDown = () => { try { sessionStorage.setItem(STT_DOWN, '1'); } catch {} };
   const speechBroken = () => { try { return localStorage.getItem(SPEECH_BROKEN) === '1'; } catch { return false; } };
   useEffect(() => {
     const w = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown; MediaRecorder?: unknown };
@@ -107,17 +111,25 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
       const blob = new Blob(chunks, { type: mr.mimeType || type || 'audio/webm' });
       if (blob.size < 1200) { setMicError(labels.micSilence); return; }
       setTranscribing(true);
-      try {
-        const fd = new FormData(); fd.append('slug', slug); fd.append('audio', blob, 'voice');
-        const r = await fetch('/api/transcribe', { method: 'POST', body: fd });
-        const j = r.ok ? await r.json().catch(() => null) as { text?: string } | null : null;
-        const text = (j?.text || '').trim();
-        if (text) setQ((prev) => (prev.trim() ? prev.replace(/\s+$/, '') + ' ' : '') + text);
-        else setMicError(j ? labels.micSilence : labels.micFailed);
-      } catch { setMicError(labels.micFailed); }
-      finally { setTranscribing(false); boxRef.current?.focus(); }
+      // server first (fast, accurate); if it is down, Whisper in the browser, remembered for this session
+      let text = '', heard = false;
+      if (!serverSttDown()) {
+        try {
+          const fd = new FormData(); fd.append('slug', slug); fd.append('audio', blob, 'voice');
+          const r = await fetch('/api/transcribe', { method: 'POST', body: fd });
+          const j = r.ok ? await r.json().catch(() => null) as { text?: string } | null : null;
+          if (j) { heard = true; text = (j.text || '').trim(); } else markServerSttDown();
+        } catch { markServerSttDown(); }
+      }
+      if (!heard) {
+        try { text = await transcribeLocally(blob, lang); heard = true; } catch (e) { console.error('[voice] local transcription failed', e); }
+      }
+      if (text) setQ((prev) => (prev.trim() ? prev.replace(/\s+$/, '') + ' ' : '') + text);
+      else setMicError(heard ? labels.micSilence : labels.micFailed);
+      setTranscribing(false); boxRef.current?.focus();
     };
     mediaRef.current = mr; mr.start(); setListening(true);
+    if (serverSttDown()) preloadLocalStt().catch(() => {}); // fetch the in-browser model while the person speaks
     capRef.current = setTimeout(() => { if (mr.state === 'recording') mr.stop(); }, 120_000); // two minutes a take
   }
   useEffect(() => () => { recRef.current?.stop(); const m = mediaRef.current; if (m?.state === 'recording') { discardRef.current = true; m.stop(); } }, []);
