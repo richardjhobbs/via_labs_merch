@@ -8,6 +8,7 @@ import { decideDraft } from '@/lib/drafts';
 import type { DraftRef } from '@/lib/agents/tools';
 import { supabaseServer } from '@/lib/supabase/server';
 import { memberTracks, currentTrack } from '@/lib/tracks';
+import { getOrder } from '@/lib/orders';
 
 export type ChatTurn = { role: 'user' | 'assistant'; text: string };
 export type AskResult = { text: string; calls: { name: string; ok: boolean; ms: number }[]; drafts: DraftRef[]; nav: { screen: string; id?: string } | null; error?: string; errorKind?: ModelErrorKind };
@@ -19,7 +20,14 @@ export async function askAgent(slug: string, history: ChatTurn[], question: stri
   const sb = await supabaseServer();
   const { data: tn } = await sb.from('tenants').select('settings').eq('id', tenant.id).single();
   const track = await currentTrack(slug, memberTracks(membership, tn?.settings as { tracks?: { development?: boolean } }));
-  const r = await runAgent({ tenantId: tenant.id, trigger: 'chat', track, userId: user.id, userName: membership.display_name || user.email, userEmail: user.email, userLang: lang, role: membership.role, scope: scopeOf(membership), messages, extraSystem: `The person is looking at: ${page}.` });
+  // on an order page the URL holds the order id: name the real PO so "this order" and a spoken PO resolve to it
+  let where = `The person is looking at: ${page}.`;
+  const ref = /^PO (.+)$/.exec(page)?.[1];
+  if (ref) {
+    const o = await getOrder(tenant.id, ref, sb).catch(() => null);
+    if (o) where = `The person has order ${o.po}${o.customer ? ` (${o.customer.name})` : ''} open on screen. "This order", "the current order", "the order" or a PO number close to ${o.po} mean this order: pass "${o.po}" as po to the tools without asking.`;
+  }
+  const r = await runAgent({ tenantId: tenant.id, trigger: 'chat', track, userId: user.id, userName: membership.display_name || user.email, userEmail: user.email, userLang: lang, role: membership.role, scope: scopeOf(membership), messages, extraSystem: where });
   if (r.drafts.length) { revalidatePath(`/app/${slug}/queue`); revalidatePath(`/app/${slug}`); }
   return { text: r.text, calls: r.calls.map((c) => ({ name: c.name, ok: c.ok, ms: c.ms })), drafts: r.drafts, nav: r.nav, error: r.error, errorKind: r.errorKind };
 }

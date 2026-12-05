@@ -42,8 +42,34 @@ export function pickOrder(matches: PoMatch[], po: string, customer?: string | nu
   const q = customer?.trim().toLowerCase();
   if (q && L.length > 1) L = L.filter((m) => m.customer && (m.customer.id === q || m.customer.name.toLowerCase() === q || (m.customer.short || '').toLowerCase() === q || m.customer.name.toLowerCase().includes(q)));
   if (L.length === 1) return { id: L[0].id };
+  const pos = [...new Set((L.length ? L : matches).map((m) => m.po))];
+  if (pos.length > 1) return { error: `Several POs match ${po}: ${pos.slice(0, 8).join(', ')}. Say which one.` };
   const who = (L.length ? L : matches).map((m) => m.customer?.name || 'no customer').join(', ');
-  return { error: L.length ? `PO ${po} exists for more than one customer (${who}). Say which customer.` : `PO ${po} is not on file for ${customer}. It exists for: ${who}.` };
+  return { error: L.length ? `PO ${pos[0]} exists for more than one customer (${who}). Say which customer.` : `PO ${pos[0]} is not on file for ${customer}. It exists for: ${who}.` };
+}
+
+// A PO as a person says or types it: "270042", "0042" or "crv 27 0042" all mean PO-CRV-27-0042.
+// Exact first, then the same letters and digits, then a PO that ends with (or holds) what was said.
+export const poKey = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+export function fuzzyPo<R extends { po: string }>(rows: R[], said: string): R[] {
+  const k = poKey(said), digits = said.replace(/\D/g, '');
+  if (!k) return [];
+  let L = rows.filter((r) => poKey(r.po) === k);
+  if (!L.length) L = rows.filter((r) => poKey(r.po).endsWith(k));
+  if (!L.length && k.length >= 3) L = rows.filter((r) => poKey(r.po).includes(k));
+  if (!L.length && digits.length >= 3) L = rows.filter((r) => r.po.replace(/\D/g, '').endsWith(digits));
+  return L;
+}
+
+// What the agent's tools use: an order id, an exact PO, or a PO as spoken.
+export async function findOrders(sb: Client, tenantId: string, ref: string): Promise<PoMatch[]> {
+  const sel = 'id, po, customer:parties!orders_customer_id_fkey(id, name, short), factory:parties!orders_factory_id_fkey(name)';
+  const r = ref.trim().replace(/^po\s*[:#]?\s*(?=\d)/i, '');
+  if (/^[0-9a-f-]{36}$/i.test(r)) { const { data } = await sb.from('orders').select(sel).eq('tenant_id', tenantId).eq('id', r).limit(1); return (data || []) as unknown as PoMatch[]; }
+  const exact = await ordersByPo(sb, tenantId, ref);
+  if (exact.length) return exact;
+  const { data } = await sb.from('orders').select(sel).eq('tenant_id', tenantId).limit(5000);
+  return fuzzyPo((data || []) as unknown as PoMatch[], r);
 }
 
 // The order page and the agent pass a PO number or an order id; a PO that several customers share returns null.
