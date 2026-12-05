@@ -155,17 +155,21 @@ function parseJson(s: string): unknown {
 
 // Voice input in the Ask box: speech to text through Deepgram (the provider VIA App already uses), so dictation
 // never depends on the browser's own speech service (missing in Shift, Brave, Arc, Opera and Chrome on iPhone).
-// Key: DEEPGRAM_API_KEY. The language is detected from the audio. The audio is not stored.
+// Key: DEEPGRAM_API_KEY. The app language is the hint: Bengali only exists in nova-3's multilingual mode, so bn
+// goes as language=multi; if Deepgram refuses a language, the request is retried with detection. Audio is not stored.
 export const STT_MODEL = process.env.DEEPGRAM_MODEL || 'nova-3';
-export async function transcribe(audio: Uint8Array, mediaType: string): Promise<{ text: string; usage: Usage }> {
+export async function transcribe(audio: Uint8Array, mediaType: string, lang = ''): Promise<{ text: string; usage: Usage }> {
   const key = process.env.DEEPGRAM_API_KEY;
   if (!key) throw new Error('transcription failed: DEEPGRAM_API_KEY is not set');
-  const url = `https://api.deepgram.com/v1/listen?model=${encodeURIComponent(STT_MODEL)}&smart_format=true&punctuate=true&detect_language=true`;
-  const res = await fetch(url, {
+  const base = `https://api.deepgram.com/v1/listen?model=${encodeURIComponent(STT_MODEL)}&smart_format=true&punctuate=true`;
+  const hint = lang === 'bn' ? 'language=multi' : /^[a-z]{2}$/.test(lang) ? `language=${lang}` : 'detect_language=true';
+  const call = (q: string) => fetch(`${base}&${q}`, {
     method: 'POST',
     headers: { Authorization: `Token ${key}`, 'Content-Type': mediaType.split(';')[0] || 'audio/webm' },
     body: Buffer.from(audio),
   });
+  let res = await call(hint);
+  if (res.status === 400 && hint !== 'detect_language=true') res = await call('detect_language=true');
   if (!res.ok) throw new Error(`transcription failed: Deepgram ${res.status}: ${(await res.text()).slice(0, 300)}`);
   const j = await res.json() as { metadata?: { duration?: number }; results?: { channels?: Array<{ alternatives?: Array<{ transcript?: string }> }> } };
   const seconds = j.metadata?.duration || 0;
