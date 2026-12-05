@@ -36,12 +36,12 @@ export async function ordersByPo(sb: Client, tenantId: string, po: string): Prom
 }
 
 // One order from a PO and, when several customers share the number, the customer's name, code or id.
-export function pickOrder(matches: PoMatch[], po: string, customer?: string | null): { id: string } | { error: string } {
+export function pickOrder(matches: PoMatch[], po: string, customer?: string | null): { id: string; po: string } | { error: string } {
   if (!matches.length) return { error: `No PO ${po} in this company` };
   let L = matches;
   const q = customer?.trim().toLowerCase();
   if (q && L.length > 1) L = L.filter((m) => m.customer && (m.customer.id === q || m.customer.name.toLowerCase() === q || (m.customer.short || '').toLowerCase() === q || m.customer.name.toLowerCase().includes(q)));
-  if (L.length === 1) return { id: L[0].id };
+  if (L.length === 1) return { id: L[0].id, po: L[0].po };
   const pos = [...new Set((L.length ? L : matches).map((m) => m.po))];
   if (pos.length > 1) return { error: `Several POs match ${po}: ${pos.slice(0, 8).join(', ')}. Say which one.` };
   const who = (L.length ? L : matches).map((m) => m.customer?.name || 'no customer').join(', ');
@@ -68,8 +68,14 @@ export async function findOrders(sb: Client, tenantId: string, ref: string): Pro
   if (/^[0-9a-f-]{36}$/i.test(r)) { const { data } = await sb.from('orders').select(sel).eq('tenant_id', tenantId).eq('id', r).limit(1); return (data || []) as unknown as PoMatch[]; }
   const exact = await ordersByPo(sb, tenantId, ref);
   if (exact.length) return exact;
-  const { data } = await sb.from('orders').select(sel).eq('tenant_id', tenantId).limit(5000);
-  return fuzzyPo((data || []) as unknown as PoMatch[], r);
+  // every order of the company, in pages, so a spoken PO is never resolved against a subset
+  const all: PoMatch[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data } = await sb.from('orders').select(sel).eq('tenant_id', tenantId).order('id').range(from, from + 999);
+    all.push(...((data || []) as unknown as PoMatch[]));
+    if (!data || data.length < 1000) break;
+  }
+  return fuzzyPo(all, r);
 }
 
 // The order page and the agent pass a PO number or an order id; a PO that several customers share returns null.
