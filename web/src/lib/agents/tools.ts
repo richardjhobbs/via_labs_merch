@@ -4,7 +4,8 @@
 import { betaZodTool } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/supabase/server';
-import { listOrders, getOrderById, exceptionsOf, ordersByPo, pickOrder } from '@/lib/orders';
+import { listOrders, getOrderById, exceptionsOf, resolveOrder } from '@/lib/orders';
+import { rankOrders, suggestOrders } from '@/lib/order-resolve';
 import { LABELS, MILESTONES, isoOf, type MilestoneKey } from '@/lib/core/path';
 import { orderFile, orderSummary, recordOutbound } from '@/lib/threads';
 import { searchMailboxes } from '@/lib/connectors/search';
@@ -89,12 +90,17 @@ export function toolsFor(ctx: AgentCtx) {
 
   const search_orders = betaZodTool({
     name: 'search_orders',
-    description: 'List POs with customer, factory, qty, plan and forecast ETD and health (red/amber/green). Filter by free text, customer, factory, or off_plan only.',
+    description: 'List POs with customer, factory, qty, plan and forecast ETD and health (red/amber/green). query takes anything the person said about the orders (PO fragments, spoken digits, style, product, customer, quantity); results come best match first.',
     inputSchema: z.object({ query: z.string().optional().describe('PO, style or description text'), customer: z.string().optional().describe('customer name or code'), factory: z.string().optional().describe('factory name or code'), off_plan: z.boolean().optional() }),
     run: wrap('search_orders', async (a) => {
       let L = await listOrders(T, { customers: ctx.scope }, sb);
       const q = (a.query || '').toLowerCase();
-      if (q) L = L.filter((o) => `${o.po} ${o.style || ''} ${o.description || ''}`.toLowerCase().includes(q));
+      if (q) {
+        // ranked like every other order reference; nothing close returns the open orders to offer
+        const ranked = rankOrders(L, a.query!);
+        if (!ranked.length) return suggestOrders(L, ranked, a.query!);
+        L = ranked.map((r) => r.order);
+      }
       if (a.customer) { const p = await partyByRef(T, a.customer); L = L.filter((o) => o.customer?.id === p?.id || o.customer?.name.toLowerCase().includes(a.customer!.toLowerCase())); }
       if (a.factory) { const p = await partyByRef(T, a.factory); L = L.filter((o) => o.factory?.id === p?.id || o.factory?.name.toLowerCase().includes(a.factory!.toLowerCase())); }
       if (a.off_plan) L = L.filter((o) => o.health.state !== 'green');
@@ -103,12 +109,12 @@ export function toolsFor(ctx: AgentCtx) {
   });
 
   // a PO number is unique per customer; when two customers share one the tool asks which
-  const orderOf = async (po: string, customer?: string) => pickOrder(await ordersByPo(sb, T, po), po.trim(), customer);
+  const orderOf = (po: string, customer?: string) => resolveOrder(sb, T, po, customer);
 
   const get_order = betaZodTool({
     name: 'get_order',
     description: 'Full record for one PO: critical path with plan, forecast and status per milestone, supply chain (factory, mill, fibre), route, sizes, colours, the open exception if any, and the order agent\'s brief (open asks, commitments, risks, last contact, next action). Read the brief before the raw messages.',
-    inputSchema: z.object({ po: z.string().describe('PO number, e.g. 48812'), customer: z.string().optional().describe('customer name or code; needed only when two customers use the same PO number') }),
+    inputSchema: z.object({ po: z.string().describe('the order as the person referred to it: a PO in any form (PO-CRV-27-0042, 270042, 0042), or words about it (customer, factory, style, product, quantity). If the result has "closest", offer those to the person by PO, customer and product.'), customer: z.string().optional().describe('customer name or code; needed only when two customers use the same PO number') }),
     run: wrap('get_order', async ({ po, customer }) => {
       const ref = await orderOf(po, customer);
       if ('error' in ref) return ref;
@@ -205,7 +211,7 @@ export function toolsFor(ctx: AgentCtx) {
       const { data: contact } = p ? await sb.from('contacts').select('id').eq('party_id', p.id).order('is_primary', { ascending: false }).limit(1).maybeSingle() : { data: null };
       const { data: dr, error } = await sb.from('drafts').insert({ tenant_id: T, agent_id: ctx.agentId, role: 'merchandiser', priority: a.priority || 2, stream: a.stream, track: ctx.track, style_id: st?.id || null, order_id: o?.id || null, party_id: p?.id || null, contact_id: contact?.id || null, source_message_id: ctx.sourceMessageId || null, title: a.title, impact: a.impact || null, body: a.body, body_en, lang, gate_level: g.level }).select('id, seq').single();
       if (error || !dr) throw new Error(error?.message || 'draft failed');
-      ctx.drafts.push({ id: dr.id, seq: dr.seq, title: a.title, stream: a.stream, gate_level: g.level, party: p?.name || null, po: a.po || null, style: st?.code || null });
+      ctx.drafts.push({ id: dr.id, seq: dr.seq, title: a.title, stream: a.stream, gate_level: g.level, party: p?.name || null, po: ref && !('error' in ref) ? ref.po : null, style: st?.code || null });
       await sb.rpc('ledger_append', { p_tenant: T, p_channel: 'Draft', p_actor: actorOf(ctx), p_actor_user: ctx.userId, p_counterparty: p?.name || a.party, p_stream: a.stream, p_order: o?.id || null, p_what: `Draft Q-${dr.seq}: ${a.title}`, p_gate: `L${g.level}${g.locked != null ? ' · capped' : ''}`, p_gated: true, p_ref: { draft_id: dr.id }, p_track: ctx.track, p_style: st?.id || null });
       // inbound and scheduled drafts on a production order go through the layers: the lowest agent allowed approves, else a person decides.
       // Chat and MCP drafts never route: a person asked, so a person decides (docs/mcp.md).
@@ -262,7 +268,7 @@ export function toolsFor(ctx: AgentCtx) {
       const o = await orderOf(po, customer);
       if ('error' in o) return o;
       const [file, sum] = await Promise.all([orderFile(T, o.id), orderSummary(T, o.id)]);
-      return { po, summary: sum.summary, threads: file.map((t) => ({ party: t.party?.name, kind: t.party?.kind, subject: t.subject, channel: t.channel, messages: t.messages.slice(-12) })) };
+      return { po: o.po, summary: sum.summary, threads: file.map((t) => ({ party: t.party?.name, kind: t.party?.kind, subject: t.subject, channel: t.channel, messages: t.messages.slice(-12) })) };
     }),
   });
 
