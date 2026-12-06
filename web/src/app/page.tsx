@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
-import { LOCALES, LOCALE_NAMES } from '@/i18n/locales';
 import { currentUser } from '@/lib/supabase/server';
 import { RequestAccessForm } from './request-access-form';
 import { LandingAgents } from './landing-agents';
+import { LandingVideo } from './landing-video';
 import { PublicNav, PublicFoot } from '@/components/public-frame';
 import { Switchboard, ConnectorBanner } from '@/components/switchboard';
 
@@ -67,17 +67,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
 
       <section id="video" className="lp-wide lp-sec">
         {/* Captions in every locale (public/video/via-merch-intro.<locale>.vtt); the page's language is on by default. Keyed on locale so a language change reloads the tracks. */}
-        <video
-          key={locale}
-          className="lp-video"
-          controls
-          playsInline
-          preload="metadata"
-          poster="/video/via-merch-intro.jpg"
-          src="/video/via-merch-intro.mp4"
-        >
-          {LOCALES.map((l) => <track key={l} kind="captions" srcLang={l} label={LOCALE_NAMES[l]} src={`/video/via-merch-intro.${l}.vtt`} default={l === locale} />)}
-        </video>
+        <LandingVideo key={locale} locale={locale} />
         <div className="lp-video-cap"><b>{t('landing.video.title')}</b><span>{t('landing.video.note')}</span></div>
       </section>
 
