@@ -1,11 +1,10 @@
-import { Logo } from '@/components/logo';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { LOCALES, LOCALE_NAMES } from '@/i18n/locales';
 import { currentUser } from '@/lib/supabase/server';
 import { RequestAccessForm } from './request-access-form';
 import { LandingAgents } from './landing-agents';
-import { LangSwitch } from '@/components/lang-switch';
+import { PublicNav, PublicFoot } from '@/components/public-frame';
 import { Switchboard, ConnectorBanner } from '@/components/switchboard';
 
 // Line icons for the four points and the three confidentiality statements (24 px grid, 1.6 stroke).
@@ -29,22 +28,12 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
   const prefill = { name: (sp.name || '').slice(0, 80), email: (sp.email || '').slice(0, 120), company: (sp.company || '').slice(0, 120) };
   return (
     <main className="lp min-h-screen">
-      <header className="lp-nav">
-        <div className="lp-wrap lp-nav-in">
-          <Link href="/" aria-label="VIA Merch"><Logo merch h={40} /></Link>
-          <nav className="lp-links">
-            <a href="#video">{t('landing.video.title')}</a>
-            <a href="#works-with">{t('landing.worksWith')}</a>
-            <a href="#agents">{t('landing.agents.kicker')}</a>
-            <a href="#trust">{t('landing.trust.kicker')}</a>
-          </nav>
-          <div className="lp-nav-r">
-            <LangSwitch />
-            <Link className="lp-signin" href={user ? '/app' : '/login'}>{user ? t('nav.day') : t('landing.login')}</Link>
-            <a className="lp-btn primary lp-nav-cta" href="#request">{t('landing.cta')}</a>
-          </div>
-        </div>
-      </header>
+      <PublicNav signedIn={!!user} home>
+        <a href="#video">{t('landing.video.title')}</a>
+        <a href="#works-with">{t('landing.worksWith')}</a>
+        <a href="#agents">{t('landing.agents.kicker')}</a>
+        <a href="#trust">{t('landing.trust.kicker')}</a>
+      </PublicNav>
 
       <section className="lp-wrap lp-hero">
         <div>
@@ -140,16 +129,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
           </div>
           <div className="lp-form"><RequestAccessForm prefill={prefill} /></div>
         </div>
-        <footer className="lp-wrap lp-foot">
-          <Logo merch h={36} tone="white" />
-          <nav>
-            <Link href="/trust">{t('landing.trust.footer')}</Link>
-            <Link href="/privacy">{t('legal.privacyLink')}</Link>
-            <Link href="/terms">{t('legal.termsLink')}</Link>
-            <Link href={user ? '/app' : '/login'}>{user ? t('nav.day') : t('landing.login')}</Link>
-          </nav>
-          <span className="lp-copy">© VIA Labs Pte Ltd · getvia.xyz</span>
-        </footer>
+        <PublicFoot signedIn={!!user} />
       </section>
     </main>
   );
