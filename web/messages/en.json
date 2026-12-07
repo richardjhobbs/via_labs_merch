@@ -85,6 +85,12 @@
       "link": "Read the confidentiality statement",
       "footer": "Confidentiality"
     },
+    "network": {
+      "kicker": "The VIA network",
+      "title": "Be found by brands and retailers who are looking",
+      "body": "Companies on VIA Merch can have an agent that represents them on the VIA network, where brands and retailers look for manufacturing and sourcing partners. It shows what you make, receives enquiries that match what you want, and passes them to your team. Every buyer is checked by VIA before it can send an enquiry, and nothing is answered without your approval.",
+      "note": "Optional, and coming for VIA Merch companies after set-up."
+    },
     "agents": {
       "kicker": "Multi-agent",
       "title": "One agent per merchandiser, one sub-agent per order",
