@@ -92,13 +92,13 @@
       "note": "Tùy chọn, sắp có cho các doanh nghiệp VIA Merch sau khi thiết lập."
     },
     "agents": {
-      "kicker": "Đa agent",
-      "title": "Mỗi merchandiser một agent, mỗi đơn hàng một agent phụ",
-      "personal": "Mỗi merchandiser có một agent cá nhân. Đây là agent duy nhất trao đổi với họ, và chỉ đưa đến họ những quyết định thực sự cần đến họ.",
-      "sub": "Agent cá nhân điều hành một agent phụ riêng cho từng khách hàng và từng đơn hàng. Mỗi agent phụ theo dõi chat, email, ERP và cập nhật từ forwarder của đơn hàng mình, nên không đơn nào lấn át đơn nào.",
-      "top": "Quản lý thấy mọi merchandiser và mọi đơn hàng trên một màn hình, trong một sổ ghi.",
-      "l1": "Agent cá nhân",
-      "l2": "Agent phụ theo đơn hàng",
+      "kicker": "Cách hoạt động",
+      "title": "Mỗi đơn hàng có agent riêng. Không sót việc nào.",
+      "personal": "Mỗi merchandiser có một desk agent. Agent này gom các đơn hàng của họ lại và đưa đến họ các phương án và những quyết định cần đưa ra.",
+      "sub": "Mỗi đơn hàng có agent riêng. Agent này theo dõi mọi mốc ngày, mẫu, thử nghiệm và lô hàng của đơn đó, qua chat, email, ERP và cập nhật từ forwarder.",
+      "top": "Mọi đơn hàng và mọi merchandiser trên một màn hình, trong một sổ ghi.",
+      "l1": "Desk agent",
+      "l2": "Agent cho từng đơn hàng",
       "l3": "Góc nhìn tổng"
     }
   },

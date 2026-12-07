@@ -92,13 +92,13 @@
       "note": "Optional und für VIA Merch Unternehmen nach der Einrichtung in Vorbereitung."
     },
     "agents": {
-      "kicker": "Multi-Agent",
-      "title": "Ein Agent pro Merchandiser, ein Sub-Agent pro Auftrag",
-      "personal": "Jeder Merchandiser bekommt einen persönlichen Agenten. Nur dieser Agent spricht mit ihm und legt ihm genau die Entscheidungen vor, die er treffen muss.",
-      "sub": "Der persönliche Agent führt für jeden Kunden und jeden Auftrag einen eigenen Sub-Agenten. Jeder verfolgt Chat, E-Mail, ERP und Spediteurmeldungen seines Auftrags, sodass kein Auftrag einen anderen verdrängt.",
-      "top": "Manager sehen alle Merchandiser und alle Aufträge in einer Ansicht, in einem Ledger.",
-      "l1": "Persönlicher Agent",
-      "l2": "Sub-Agent pro Auftrag",
+      "kicker": "So funktioniert es",
+      "title": "Jeder Auftrag bekommt seinen eigenen Agenten. Nichts geht unter.",
+      "personal": "Jeder Merchandiser bekommt einen Desk-Agenten. Er führt dessen Aufträge zusammen und legt ihm die Optionen und die anstehenden Entscheidungen vor.",
+      "sub": "Jeder Auftrag bekommt seinen eigenen Agenten. Er verfolgt jeden Termin, jedes Muster, jeden Test und jede Verschiffung dieses Auftrags, über Chat, E-Mail, ERP und Spediteurmeldungen hinweg.",
+      "top": "Alle Aufträge und alle Merchandiser auf einem Bildschirm, in einem Ledger.",
+      "l1": "Desk-Agent",
+      "l2": "Agent für jeden Auftrag",
       "l3": "Gesamtansicht"
     }
   },

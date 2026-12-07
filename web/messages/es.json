@@ -92,13 +92,13 @@
       "note": "Opcional, y próximamente para las empresas de VIA Merch tras la puesta en marcha."
     },
     "agents": {
-      "kicker": "Multiagente",
-      "title": "Un agente por merchandiser, un subagente por pedido",
-      "personal": "Cada merchandiser tiene un agente personal. Es el único agente que habla con él y solo le presenta las decisiones que requieren su intervención.",
-      "sub": "El agente personal gestiona un subagente independiente para cada cliente y cada pedido. Cada uno sigue el chat, el correo, el ERP y las actualizaciones del agente de carga de su pedido, para que ningún pedido desplace a otro.",
-      "top": "Los responsables ven a todos los merchandisers y todos los pedidos en una sola vista, en un solo registro.",
-      "l1": "Agente personal",
-      "l2": "Subagente por pedido",
+      "kicker": "Cómo funciona",
+      "title": "Cada pedido tiene su propio agente. Nada se escapa.",
+      "personal": "Cada merchandiser tiene un agente de mesa. Reúne sus pedidos y le presenta las opciones y las decisiones que hay que tomar.",
+      "sub": "Cada pedido tiene su propio agente. Sigue cada fecha, muestra, ensayo y envío de ese pedido, a través del chat, el correo, el ERP y las actualizaciones del agente de carga.",
+      "top": "Todos los pedidos y todos los merchandisers en una sola pantalla, en un solo registro.",
+      "l1": "Agente de mesa",
+      "l2": "Un agente en cada pedido",
       "l3": "Vista general"
     }
   },

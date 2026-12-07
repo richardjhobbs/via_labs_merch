@@ -92,13 +92,13 @@
       "note": "Optional, and coming for VIA Merch companies after set-up."
     },
     "agents": {
-      "kicker": "Multi-agent",
-      "title": "One agent per merchandiser, one sub-agent per order",
-      "personal": "Each merchandiser gets a personal agent. It is the only agent that talks to them, and it brings them just the decisions that need them.",
-      "sub": "The personal agent runs a separate sub-agent for each customer and order. Each one follows its own order's chat, email, ERP and forwarder updates, so no order crowds out another.",
-      "top": "Managers see every merchandiser and every order in one view, on one ledger.",
-      "l1": "Personal agent",
-      "l2": "Sub-agent per order",
+      "kicker": "How it works",
+      "title": "Every order gets its own agent. Nothing slips through.",
+      "personal": "Each merchandiser gets a desk agent. It pulls their orders together and brings them the options and decisions to be made.",
+      "sub": "Every order gets its own agent. It tracks every date, sample, test and shipment on that order, across chat, email, ERP and forwarder updates.",
+      "top": "Every order and every merchandiser on one screen, on one ledger.",
+      "l1": "Desk agent",
+      "l2": "Agent on every order",
       "l3": "Top view"
     }
   },
