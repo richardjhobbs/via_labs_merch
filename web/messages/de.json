@@ -85,6 +85,12 @@
       "link": "Vertraulichkeitserklärung lesen",
       "footer": "Vertraulichkeit"
     },
+    "network": {
+      "kicker": "Das VIA-Netzwerk",
+      "title": "Von Marken und Händlern gefunden werden, die suchen",
+      "body": "Unternehmen auf VIA Merch können einen Agenten erhalten, der sie im VIA-Netzwerk vertritt, wo Marken und Händler nach Produktions- und Beschaffungspartnern suchen. Er zeigt, was Sie herstellen, nimmt Anfragen entgegen, die zu Ihren Vorgaben passen, und gibt sie an Ihr Team weiter. Jeder Einkäufer wird von VIA geprüft, bevor er eine Anfrage senden kann, und nichts wird ohne Ihre Freigabe beantwortet.",
+      "note": "Optional und für VIA Merch Unternehmen nach der Einrichtung in Vorbereitung."
+    },
     "agents": {
       "kicker": "Multi-Agent",
       "title": "Ein Agent pro Merchandiser, ein Sub-Agent pro Auftrag",

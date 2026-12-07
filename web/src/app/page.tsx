@@ -109,6 +109,17 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
         </ul>
       </section>
 
+      <section id="network" className="lp-wrap lp-sec lp-two">
+        <div className="lp-head">
+          <div className="lp-kicker">{t('landing.network.kicker')}</div>
+          <h2>{t('landing.network.title')}</h2>
+        </div>
+        <div className="lp-net">
+          <p>{t('landing.network.body')}</p>
+          <p className="muted small mt-4">{t('landing.network.note')}</p>
+        </div>
+      </section>
+
       <section id="request" className="lp-dark">
         <span id="request-access" />
         <div className="lp-wrap lp-two lp-request">
