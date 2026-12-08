@@ -11,7 +11,7 @@ import { styleRecords, techPackVersions, costingVersions, diffTechPack, techPack
 import { TechPackView } from '@/components/tech-pack-view';
 import { CostingView } from '@/components/costing-view';
 import { ModelViewer } from '@/components/model-viewer';
-import { confirmRecord, discardRecord } from '../../../actions';
+import { ConfirmForm } from './confirm-form';
 
 export const maxDuration = 60;
 
@@ -54,7 +54,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
         </div>
         <div className="grid gap-4" style={{ alignContent: 'start' }}>
           {!r.confirmed_at && canEdit && r.read_status !== 'pending' && (
-            <form action={confirmRecord} className="card grid gap-3"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={id} /><input type="hidden" name="id" value={r.id} />
+            <ConfirmForm labels={{ confirm: t('confirm'), confirming: t('confirming'), discard: t('discard') }}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={id} /><input type="hidden" name="id" value={r.id} />
               <h2>{t('confirmTitle')}</h2>
               <label className="f"><span>{t('recordKind')}</span><select className="input" name="kind" defaultValue={r.kind}>{RECORD_KINDS.map((k) => <option key={k} value={k}>{t(`kinds.${k}`)}</option>)}</select></label>
               <label className="f"><span>{t('fTitle')}</span><input className="input" name="title" maxLength={200} defaultValue={r.title || r.filename || ''} /></label>
@@ -62,8 +62,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
               <label className="f"><span>{t('fLang')}</span><select className="input" name="lang" defaultValue={tp?.lang || cost?.lang || r.lang || 'en'}>{Object.entries(LANG_NAMES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
               <label className="f"><span>{t('fNote')}</span><input className="input" name="note" maxLength={500} placeholder={t('fNoteHint')} /></label>
               <p className="muted small">{versionsOfKind.length ? t('willBeVersion', { v: (versionsOfKind[0]?.version || 0) + 1, prev: versionsOfKind[0]?.version || 0 }) : t('willBeFirst')}</p>
-              <div className="flex gap-2 flex-wrap"><button className="btn primary">{t('confirm')}</button><button className="btn red" formAction={discardRecord}>{t('discard')}</button></div>
-            </form>
+            </ConfirmForm>
           )}
           {r.confirmed_at && <div className="card small"><h3>{t('details')}</h3><dl className="mt-2 grid gap-1" style={{ gridTemplateColumns: 'auto 1fr', columnGap: 12 }}><dt className="muted">{t('recordKind')}</dt><dd>{t(`kinds.${r.kind}`)}</dd><dt className="muted">{t('fTitle')}</dt><dd>{r.title}</dd><dt className="muted">{t('fLang')}</dt><dd>{r.lang ? LANG_NAMES[r.lang] || r.lang : '—'}</dd>{against && <><dt className="muted">{t('supersedes')}</dt><dd><Link href={`${base}/records/${against.id}`}>v{against.version}</Link></dd></>}</dl></div>}
         </div>

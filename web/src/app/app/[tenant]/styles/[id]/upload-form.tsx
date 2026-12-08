@@ -20,31 +20,31 @@ export function UploadForm({ tenant, styleId, live }: { tenant: string; styleId:
   const driveForm = useRef<HTMLFormElement>(null);
   const [driveId, setDriveId] = useState('');
 
-  async function send(e: React.FormEvent) {
-    e.preventDefault();
-    const f = fileRef.current?.files?.[0];
-    if (!f) { setError(t('noFile')); return; }
+  // picking the file in Finder or Explorer starts the upload: no second button to press (Tony, 8 Dec 2026)
+  async function send(f: File | undefined) {
+    if (!f) return;
+    const again = () => { if (fileRef.current) fileRef.current.value = ''; };
     setError(''); setState('uploading');
     try {
       const link = await prepareUpload(tenant, styleId, f.name, f.size);
-      if (!link.ok) { setError(link.error); setState('idle'); return; }
+      if (!link.ok) { setError(link.error); setState('idle'); again(); return; }
       const put = await fetch(link.url, { method: 'PUT', headers: { 'content-type': f.type || 'application/octet-stream', 'x-upsert': 'true' }, body: f });
-      if (!put.ok) { setError(t('uploadFailed', { status: String(put.status) })); setState('idle'); return; }
+      if (!put.ok) { setError(t('uploadFailed', { status: String(put.status) })); setState('idle'); again(); return; }
       setState('reading');
       const r = await readUploaded(tenant, styleId, link.path, f.name, f.type, kind === 'auto' ? 'tech_pack' : kind);
-      if (!r.ok) { setError(r.error); setState('idle'); return; }
+      if (!r.ok) { setError(r.error); setState('idle'); again(); return; }
       router.push(`/app/${tenant}/styles/${styleId}/records/${r.recordId}`);
-    } catch (err) { setError(err instanceof Error ? err.message : String(err)); setState('idle'); }
+    } catch (err) { setError(err instanceof Error ? err.message : String(err)); setState('idle'); again(); }
   }
   return (
     <div className="card">
       <h2>{t('addRecord')}</h2>
       <p className="muted small mt-1">{live ? t('addRecordNote') : t('addRecordNoAgent')}</p>
-      <form onSubmit={send} className="grid gap-2 mt-3">
+      <form onSubmit={(e) => e.preventDefault()} className="grid gap-2 mt-3">
         <div className="flex gap-2 flex-wrap items-end">
-          <label className="f" style={{ margin: 0, flex: '1 1 240px' }}><span>{t('file')}</span><input ref={fileRef} type="file" className="input" accept=".pdf,.xlsx,.xls,.xlsm,.csv,.png,.jpg,.jpeg,.webp,.glb,.gltf,.usdz,.obj,.fbx,.zprj,.zpac,.bw,.bwg" disabled={state !== 'idle'} /></label>
           <label className="f" style={{ margin: 0 }}><span>{t('recordKind')}</span><select className="input" value={kind} onChange={(e) => setKind(e.target.value as (typeof KINDS)[number])} disabled={state !== 'idle'}>{KINDS.map((k) => <option key={k} value={k}>{t(`kinds.${k}`)}</option>)}</select></label>
-          <button className="btn primary" disabled={state !== 'idle'}>{state === 'uploading' ? t('uploading') : state === 'reading' ? t('reading') : t('readIt')}</button>
+          <label className="f" style={{ margin: 0, flex: '1 1 240px' }}><span>{t('file')}</span><input ref={fileRef} type="file" className="input" accept=".pdf,.xlsx,.xls,.xlsm,.csv,.png,.jpg,.jpeg,.webp,.glb,.gltf,.usdz,.obj,.fbx,.zprj,.zpac,.bw,.bwg" disabled={state !== 'idle'} onChange={(e) => send(e.target.files?.[0])} /></label>
+          {state !== 'idle' && <span className="pill agent" style={{ marginBottom: 8 }}>{state === 'uploading' ? t('uploading') : t('reading')}</span>}
         </div>
         <div className="muted small">{t('fileNote')}</div>
         <SyncToSystem kind="style" />
