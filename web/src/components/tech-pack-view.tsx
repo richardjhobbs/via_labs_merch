@@ -1,4 +1,4 @@
-// What was read from a tech pack, brief or spec: header, colourways, BOM, points of measure, construction
+// What was read from a tech pack, brief or spec: header, colourways, print colours, BOM, points of measure, construction
 // (with a translation beside it when one has been made), labelling, packaging, testing and notes.
 import { getTranslations } from 'next-intl/server';
 import type { TechPack } from '@/lib/records';
@@ -13,6 +13,7 @@ export async function TechPackView({ tp, lang }: { tp: TechPack; lang?: string |
       <dl className="grid gap-1" style={{ gridTemplateColumns: 'auto 1fr', columnGap: 12 }}>{head.filter(([, v]) => v).map(([k, v]) => <div key={k} className="contents"><dt className="muted">{k}</dt><dd>{v}</dd></div>)}</dl>
       {tp.description && <p>{tp.description}</p>}
       {!!tp.colourways.length && <div><b>{t('colourways')}</b><div className="flex gap-1 flex-wrap mt-1">{tp.colourways.map((c, i) => <span key={i} className="pill">{c.name}{c.code ? ` ${c.code}` : ''}{c.standard ? ` · ${c.standard}` : ''}</span>)}</div></div>}
+      {!!tp.print_colours?.length && <div><b>{t('printColours')}</b><div className="flex gap-1 flex-wrap mt-1">{tp.print_colours.map((c, i) => <span key={i} className="pill">{/^#[0-9a-f]{6}$/i.test(c.code || '') && <span aria-hidden style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: c.code!, marginRight: 5, verticalAlign: -1 }} />}{c.name}{c.code && c.code !== c.name ? ` ${c.code}` : ''}{c.standard ? ` · ${c.standard}` : ''}</span>)}</div></div>}
       {!!tp.bom.length && <div className="tw"><b>{t('bom')}</b><table className="t mt-1" style={{ minWidth: 720 }}><thead><tr><th>{t('bomKind')}</th><th>{t('bomItem')}</th><th>{t('bomSpec')}</th><th>{t('bomColour')}</th><th>{t('bomSupplier')}</th><th>{t('bomQty')}</th></tr></thead><tbody>
         {tp.bom.map((b, i) => <tr key={i}><td className="muted" style={{ whiteSpace: 'nowrap' }}>{t(`kind.${b.kind}`)}</td><td style={{ minWidth: 140 }}><b>{b.item}</b>{b.placement ? <div className="muted">{b.placement}</div> : null}</td><td style={{ minWidth: 220 }}>{[b.description, b.composition, b.construction, b.weight].filter(Boolean).join(' · ')}</td><td>{b.colour}</td><td style={{ whiteSpace: 'nowrap' }}>{b.supplier}</td><td className="text-right">{b.qty}</td></tr>)}
       </tbody></table></div>}

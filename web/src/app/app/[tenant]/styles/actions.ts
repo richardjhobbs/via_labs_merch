@@ -139,26 +139,31 @@ export async function readFromDrive(form: FormData) {
 }
 
 // The person has checked what was read: it becomes the next confirmed version of its kind on the style.
-export async function confirmRecord(form: FormData) {
+// Called from the record page's client form (styles/[id]/records/[rid]/confirm-form.tsx), which shows
+// "Confirming…" and moves to the returned page itself: a redirect thrown from the action left Tony on an
+// unchanged page (8 Dec 2026), so he pressed Confirm seven times. Errors come back as text, not a redirect.
+export type RecordActionResult = { ok: true; url: string } | { ok: false; error: string };
+export async function confirmRecord(form: FormData): Promise<RecordActionResult> {
   const slug = String(form.get('tenant')), styleId = String(form.get('style')), id = String(form.get('id'));
   const me = await requireTenant(slug), t = await getTranslations('styles');
-  const path = `/app/${slug}/styles/${styleId}/records/${id}`;
-  if (!CAN_WRITE.includes(me.membership.role) || me.membership.id === 'admin') back(path, { error: t('viewer') });
+  const styleUrl = `/app/${slug}/styles/${styleId}`;
+  if (!CAN_WRITE.includes(me.membership.role) || me.membership.id === 'admin') return { ok: false, error: t('viewer') };
   const sb = await supabaseServer();
   const [{ data: r }, { data: s }] = await Promise.all([
     sb.from('records').select('id, kind, parsed, filename, confirmed_at').eq('tenant_id', me.tenant.id).eq('id', id).eq('style_id', styleId).maybeSingle(),
     sb.from('styles').select('id, code, status, name, season, category').eq('tenant_id', me.tenant.id).eq('id', styleId).maybeSingle(),
   ]);
-  if (!r || !s) back(`/app/${slug}/styles/${styleId}`, { error: 'not found' });
-  if (r.confirmed_at) back(path, { error: t('alreadyConfirmed') });
+  if (!r || !s) return { ok: false, error: 'not found' };
+  // a second press after the first one saved: the work is done, so go on to the style
+  if (r.confirmed_at) return { ok: true, url: `${styleUrl}?saved=1` };
   const kind = (RECORD_KINDS as readonly string[]).includes(String(form.get('kind'))) ? (String(form.get('kind')) as RecordKind) : (r.kind as RecordKind);
   const parsed = (r.parsed || null) as RecordParsed | null;
   const label = clean(form.get('version_label'), 60), title = clean(form.get('title'), 200) || r.filename, lang = clean(form.get('lang'), 5);
   if (parsed && 'version_label' in parsed) { parsed.version_label = label; if (lang) parsed.lang = lang; }
   const { data: prev } = await sb.from('records').select('id, version').eq('tenant_id', me.tenant.id).eq('style_id', styleId).eq('kind', kind).not('confirmed_at', 'is', null).order('version', { ascending: false }).limit(1).maybeSingle();
   const version = (prev?.version || 0) + 1;
-  const { error } = await sb.from('records').update({ kind, title, lang: lang || (parsed && 'lang' in parsed ? parsed.lang : null) || null, parsed, version, supersedes_id: prev?.id || null, confirmed_at: new Date().toISOString(), confirmed_by: me.user.id }).eq('id', id);
-  if (error) back(path, { error: error.message });
+  const { error } = await sb.from('records').update({ kind, title, lang: lang || (parsed && 'lang' in parsed ? parsed.lang : null) || null, parsed, version, supersedes_id: prev?.id || null, confirmed_at: new Date().toISOString(), confirmed_by: me.user.id }).eq('id', id).is('confirmed_at', null);
+  if (error) return { ok: false, error: error.message };
   const note = clean(form.get('note'), 500);
   await ledger(me, styleId, kind === 'costing' ? 'Costing and quotes' : 'Tech packs and specs', `${kind.replace('_', ' ')} v${version}${label ? ` (${label})` : ''} confirmed: ${title}${prev ? `, supersedes v${prev.version}` : ''}${note ? ` (${note})` : ''}`, 'CONFIRMED', { record_id: id, version, supersedes: prev?.id || null });
   // the first confirmed tech pack moves a brief into development and fills what the style still lacks
@@ -166,26 +171,26 @@ export async function confirmRecord(form: FormData) {
   if (kind === 'tech_pack' && s.status === 'brief') patch.status = 'developing';
   if (isTechPack(parsed)) { if (!s.name && parsed.style_name) patch.name = parsed.style_name; if (!s.season && parsed.season) patch.season = parsed.season; if (!s.category && parsed.category) patch.category = parsed.category; }
   if (Object.keys(patch).length) await sb.from('styles').update(patch).eq('id', styleId);
-  revalidatePath(`/app/${slug}/styles/${styleId}`); revalidatePath(`/app/${slug}/styles`);
-  redirect(`/app/${slug}/styles/${styleId}?saved=1`);
+  revalidatePath(styleUrl); revalidatePath(`${styleUrl}/records/${id}`); revalidatePath(`/app/${slug}/styles`);
+  return { ok: true, url: `${styleUrl}?saved=1` };
 }
 
 // An unconfirmed record that was read wrongly or uploaded by mistake is removed with its file (a ledger row says so).
-export async function discardRecord(form: FormData) {
+export async function discardRecord(form: FormData): Promise<RecordActionResult> {
   const slug = String(form.get('tenant')), styleId = String(form.get('style')), id = String(form.get('id'));
   const me = await requireTenant(slug), t = await getTranslations('styles');
   const path = `/app/${slug}/styles/${styleId}`;
-  if (!CAN_WRITE.includes(me.membership.role) || me.membership.id === 'admin') back(path, { error: t('viewer') });
+  if (!CAN_WRITE.includes(me.membership.role) || me.membership.id === 'admin') return { ok: false, error: t('viewer') };
   const sb = await supabaseServer();
   const { data: r } = await sb.from('records').select('id, filename, storage_path, confirmed_at, kind').eq('tenant_id', me.tenant.id).eq('id', id).eq('style_id', styleId).maybeSingle();
-  if (!r) back(path, { error: 'not found' });
-  if (r.confirmed_at) back(path, { error: t('alreadyConfirmed') });
+  if (!r) return { ok: true, url: path };
+  if (r.confirmed_at) return { ok: false, error: t('alreadyConfirmed') };
   const admin = supabaseAdmin();
   if (r.storage_path) await admin.storage.from(DEV_BUCKET).remove([r.storage_path]);
   await admin.from('records').delete().eq('id', id).eq('tenant_id', me.tenant.id);
   await ledger(me, styleId, 'Tech packs and specs', `Discarded unconfirmed ${r.kind.replace('_', ' ')}: ${r.filename}`, 'PERSON', { record_id: id });
   revalidatePath(path);
-  redirect(`${path}?saved=1`);
+  return { ok: true, url: `${path}?saved=1` };
 }
 
 // Construction notes and remarks of a confirmed tech pack in a factory's language, kept on the record.
