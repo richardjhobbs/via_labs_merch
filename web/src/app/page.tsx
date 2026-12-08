@@ -120,6 +120,17 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
         </div>
       </section>
 
+      <section id="about" className="lp-wrap lp-sec lp-two lp-about">
+        <div className="lp-head">
+          <div className="lp-kicker">{t('landing.about.kicker')}</div>
+          <h2>{t('landing.about.title')}</h2>
+        </div>
+        <div>
+          <p>{t('landing.about.body')}</p>
+          <a href="https://getvia.xyz" target="_blank" rel="noopener" className="lp-btn mt-6">{t('landing.about.link')}</a>
+        </div>
+      </section>
+
       <section id="request" className="lp-dark">
         <span id="request-access" />
         <div className="lp-wrap lp-two lp-request">

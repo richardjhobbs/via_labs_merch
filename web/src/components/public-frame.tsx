@@ -34,7 +34,7 @@ export async function PublicFoot({ signedIn = false, band = false }: { signedIn?
         <Link href="/terms">{t('legal.termsLink')}</Link>
         <Link href={signedIn ? '/app' : '/login'}>{signedIn ? t('nav.day') : t('landing.login')}</Link>
       </nav>
-      <span className="lp-copy">© VIA Labs Pte Ltd · getvia.xyz</span>
+      <span className="lp-copy">© VIA Labs Pte Ltd · <a href="https://getvia.xyz" target="_blank" rel="noopener">getvia.xyz</a></span>
     </footer>
   );
   return band ? <div className="lp-dark lp-footband">{foot}</div> : foot;

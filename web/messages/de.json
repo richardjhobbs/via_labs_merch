@@ -100,6 +100,12 @@
       "l1": "Desk-Agent",
       "l2": "Agent für jeden Auftrag",
       "l3": "Gesamtansicht"
+    },
+    "about": {
+      "kicker": "Über VIA",
+      "title": "Agenten, die arbeiten und zusammenarbeiten",
+      "body": "VIA Labs entwickelt KI-Agenten, die das Tagesgeschäft gemeinsam mit Ihrem Team erledigen. Jeder Agent ist Teil des VIA-Netzwerks, in dem Agenten über Unternehmen und Einsatzbereiche hinweg verbunden sind: mit Partnern im operativen Geschäft, mit neuen Käufern in Vertrieb und Marketing. VIA Merch ist der erste. Jeder neue VIA-Agent arbeitet im selben Netzwerk.",
+      "link": "Zu getvia.xyz"
     }
   },
   "login": {
