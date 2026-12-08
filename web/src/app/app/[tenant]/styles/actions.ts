@@ -162,8 +162,10 @@ export async function confirmRecord(form: FormData): Promise<RecordActionResult>
   if (parsed && 'version_label' in parsed) { parsed.version_label = label; if (lang) parsed.lang = lang; }
   const { data: prev } = await sb.from('records').select('id, version').eq('tenant_id', me.tenant.id).eq('style_id', styleId).eq('kind', kind).not('confirmed_at', 'is', null).order('version', { ascending: false }).limit(1).maybeSingle();
   const version = (prev?.version || 0) + 1;
-  const { error } = await sb.from('records').update({ kind, title, lang: lang || (parsed && 'lang' in parsed ? parsed.lang : null) || null, parsed, version, supersedes_id: prev?.id || null, confirmed_at: new Date().toISOString(), confirmed_by: me.user.id }).eq('id', id).is('confirmed_at', null);
+  const { data: updated, error } = await sb.from('records').update({ kind, title, lang: lang || (parsed && 'lang' in parsed ? parsed.lang : null) || null, parsed, version, supersedes_id: prev?.id || null, confirmed_at: new Date().toISOString(), confirmed_by: me.user.id }).eq('id', id).is('confirmed_at', null).select('id');
   if (error) return { ok: false, error: error.message };
+  // another press or tab confirmed it between the read and this update: nothing more to log
+  if (!updated?.length) return { ok: true, url: `${styleUrl}?saved=1` };
   const note = clean(form.get('note'), 500);
   await ledger(me, styleId, kind === 'costing' ? 'Costing and quotes' : 'Tech packs and specs', `${kind.replace('_', ' ')} v${version}${label ? ` (${label})` : ''} confirmed: ${title}${prev ? `, supersedes v${prev.version}` : ''}${note ? ` (${note})` : ''}`, 'CONFIRMED', { record_id: id, version, supersedes: prev?.id || null });
   // the first confirmed tech pack moves a brief into development and fills what the style still lacks
