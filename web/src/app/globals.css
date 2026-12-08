@@ -359,6 +359,10 @@ html:is([lang=zh], [lang=ja]) .lp h2 { word-break: auto-phrase; }
 .lp-list li { display: flex; gap: 16px; padding: 20px; border-radius: 12px; background: var(--paper); border: 1px solid var(--line2); }
 .lp-list p { font-size: 15.5px; line-height: 1.5; color: var(--fg2); }
 .lp-net p:first-child { font-size: 17px; line-height: 1.6; color: var(--fg2); }
+/* About VIA: a quiet closing note before the request band, smaller than the sections above */
+.lp-about { padding-top: 88px; }
+.lp-about h2 { font-size: clamp(22px, 2.4vw, 30px); }
+.lp-about p { font-size: 15.5px; line-height: 1.6; color: var(--muted); max-width: 62ch; }
 
 /* closing band: the workspace's night tokens, scoped, so the request form renders dark without a second set of rules */
 .lp-dark { margin-top: 128px; padding-top: 96px; scroll-margin-top: 68px; background: #0d100f; color: var(--fg);
