@@ -1006,7 +1006,17 @@
     "sendHint": "Enter 换行 · {keys} 发送",
     "aiKey": "AI 服务拒绝了此工作区的密钥，因此助手暂时无法回答。系统已自动通知 VIA Labs。",
     "aiBusy": "AI 服务繁忙，请一分钟后再试。",
-    "aiDown": "AI 服务没有响应，请一分钟后再试。"
+    "aiDown": "AI 服务没有响应，请一分钟后再试。",
+    "attach": "附上工艺单、规格表或 BOM",
+    "attached": "已附上：{file}",
+    "attachUploading": "正在上传 {file}...",
+    "attachReading": "已收到 {file}。正在读取，需要一到两分钟。",
+    "attachChecking": "{file} 已读取。正在检查缺漏和矛盾之处...",
+    "attachReady": "{file} 已读取并检查。请在其页面核对读取结果并确认。",
+    "attachStored": "{file} 已存入一个新款式。此类文件不会被读取。",
+    "attachFailed": "无法读取 {file}。请重试，或检查文件。",
+    "attachSlow": "{file} 仍在读取中。完成后会出现在其款式下。",
+    "attachOpen": "打开记录"
   },
   "viewas": {
     "label": "查看身份",

@@ -190,3 +190,7 @@ Next: readers for fit comments, measurement sheets and inspection reports (today
 - Automatic handover on PO receipt. The PO arriving creates the order as today and proposes the link to the style; a person confirms.
 - Building a per-brand PLM adapter (Centric, FlexPLM, Infor) before a customer on that PLM exists. Delogue is the exception because it costs nothing to access and proves the adapter shape.
 - Agent-made sample decisions, agent-sent price or order confirmation, or any change to the bank account rules.
+
+### Handing a file to the agent (9 Dec 2026)
+
+The assistant panel takes a tech pack, spec or BOM by paperclip or drop on the development track. It runs the Styles upload unchanged (placeholder style, signed link, record, reading after the response, assessment in its own request). A reading that names a style code already on file is filed on that style instead of a second one. When reading and assessment are done the agent reports what was read (`get_style.awaiting_check`) and what is open. A person confirms, answers, dismisses and sends.

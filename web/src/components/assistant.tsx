@@ -3,13 +3,19 @@
 // Conversation lives in sessionStorage per company (gone when the browser closes, like the session).
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { askAgent, decideFromAssistant, type ChatTurn, type AskResult } from '@/app/app/[tenant]/assistant-actions';
+import { askAgent, decideFromAssistant, attachedStatus, type ChatTurn, type AskResult } from '@/app/app/[tenant]/assistant-actions';
+import { startStyleFromTechPack, readUploaded } from '@/app/app/[tenant]/styles/actions';
 import type { DraftRef } from '@/lib/agents/tools';
 
-type Turn = ChatTurn & { queued?: boolean; calls?: AskResult['calls']; drafts?: (DraftRef & { decided?: 'approved' | 'rejected' })[]; error?: string };
+// note: shown, never sent to the agent as history. hold: a queued turn waiting for its file to be read.
+// send: what goes to the agent in place of the shown text. id and href: a status line the upload keeps up to date.
+type Turn = ChatTurn & { queued?: boolean; note?: boolean; hold?: boolean; send?: string; id?: string; href?: string; calls?: AskResult['calls']; drafts?: (DraftRef & { decided?: 'approved' | 'rejected' })[]; error?: string };
 type Labels = Record<string, string>;
 
-export function Assistant({ slug, agentName, lang, live, labels }: { slug: string; agentName: string; lang: string; live: boolean; labels: Labels }) {
+const ATTACH_TYPES = '.pdf,.xlsx,.xls,.xlsm,.csv,.png,.jpg,.jpeg,.webp';
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+export function Assistant({ slug, agentName, lang, live, attach = false, labels }: { slug: string; agentName: string; lang: string; live: boolean; attach?: boolean; labels: Labels }) {
   const path = usePathname(), router = useRouter();
   const key = `merch_chat_${slug}`;
   const [open, setOpen] = useState(false);
@@ -132,7 +138,8 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
     return () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); };
   }, [open]);
 
-  useEffect(() => { try { const s = sessionStorage.getItem(key); if (s) setTurns(JSON.parse(s)); setOpen(sessionStorage.getItem(key + '_open') === '1'); } catch {} }, [key]);
+  useEffect(() => { try { const s = sessionStorage.getItem(key); // a file that was still being read when the page was reloaded is no longer watched: leave its lines as notes
+    if (s) setTurns((JSON.parse(s) as Turn[]).map((m) => (m.hold ? { ...m, hold: false, queued: false, note: true } : m))); setOpen(sessionStorage.getItem(key + '_open') === '1'); } catch {} }, [key]);
   useEffect(() => { try { sessionStorage.setItem(key, JSON.stringify(turns.slice(-30))); } catch {} ; logRef.current?.scrollTo({ top: 1e6 }); }, [turns, key]);
   useEffect(() => { try { sessionStorage.setItem(key + '_open', open ? '1' : '0'); } catch {} }, [open, key]);
 
@@ -159,18 +166,66 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
     const text = question.trim(); if (!text || !live) return;
     setQ('');
     if (pending) { setTurns((t) => [...t, { role: 'user', text, queued: true }]); return; }
-    const history = turns.map(({ role, text }) => ({ role, text }));
+    const history = turns.filter((m) => !m.note && !m.queued).map(({ role, text }) => ({ role, text }));
     setTurns((t) => [...t, { role: 'user', text }]);
     run(text, history);
   };
   useEffect(() => {
-    if (pending || !turns.some((m) => m.queued)) return;
-    const waiting = turns.filter((m) => m.queued).map((m) => m.text);
-    const history = turns.filter((m) => !m.queued).map(({ role, text }) => ({ role, text }));
-    setTurns((t) => t.map((m) => (m.queued ? { ...m, queued: false } : m)));
+    if (pending || !turns.some((m) => m.queued && !m.hold)) return;
+    const waiting = turns.filter((m) => m.queued && !m.hold).map((m) => m.send || m.text);
+    const history = turns.filter((m) => !m.queued && !m.note).map(({ role, text }) => ({ role, text }));
+    setTurns((t) => t.map((m) => (m.queued && !m.hold ? { ...m, queued: false } : m)));
     run(waiting.join('\n\n'), history);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pending, turns]);
+  // A tech pack, spec or BOM handed to the agent: the same upload as the Styles page (signed link, record, reading
+  // after the response, assessment in its own request). When both are done the agent is asked what was read and
+  // what is open; confirming the reading, and answering or sending the questions, stay with a person on the record page.
+  const [dragging, setDragging] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const patch = (id: string, p: Partial<Turn>) => setTurns((t) => t.map((m) => (m.id === id ? { ...m, ...p } : m)));
+  async function attachOne(f: File) {
+    const id = `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, uid = `${id}u`;
+    const say = (k: string) => labels[k].replace('{file}', f.name);
+    // the person's line waits (held) until the file is read; the status line under it follows the upload
+    setTurns((t) => [...t, { role: 'user', text: say('attached'), id: uid, queued: true, hold: true }, { role: 'assistant', text: say('attachUploading'), id, note: true }]);
+    const stop = (text: string, error = true, href?: string) => { patch(id, { text, error: error ? text : undefined, href }); patch(uid, { queued: false, hold: false, note: true }); };
+    try {
+      const link = await startStyleFromTechPack(slug, f.name, f.size, true);
+      if (!link.ok) return stop(link.error);
+      const put = await fetch(link.url, { method: 'PUT', headers: { 'content-type': f.type || 'application/octet-stream', 'x-upsert': 'true' }, body: f });
+      if (!put.ok) return stop(`${say('attachFailed')} (${put.status})`);
+      const r = await readUploaded(slug, link.styleId, link.path, f.name, f.type, 'auto');
+      if (!r.ok) return stop(r.error);
+      const page = (styleId: string | null) => `${base}/styles/${styleId || link.styleId}/records/${r.recordId}`;
+      patch(id, { text: say('attachReading'), href: page(null) });
+      router.refresh();
+      // about four minutes for the reading; once read, the assessment gets ninety seconds before the agent goes ahead
+      let readAt = 0;
+      for (let i = 0; i < 60; i++) {
+        await sleep(4000);
+        const st = await attachedStatus(slug, r.recordId).catch(() => null);
+        if (!st) continue;
+        if (st.state === 'gone') return stop(say('attachFailed'));
+        if (st.state === 'failed') return stop(say('attachFailed'), true, page(st.styleId));
+        if (st.state === 'stored') return stop(say('attachStored'), false, page(st.styleId));
+        if (st.state === 'checking' && !readAt) { readAt = Date.now(); patch(id, { text: say('attachChecking'), href: page(st.styleId) }); }
+        if (st.state === 'ready' || (st.state === 'checking' && Date.now() - readAt > 90_000)) {
+          patch(id, { text: say('attachReady'), href: page(st.styleId) });
+          patch(uid, { hold: false, send: `I have just handed you the file "${f.name}". It was read and filed on style ${st.code || ''} (style id ${st.styleId}) as a ${(st.kind || 'tech pack').replace('_', ' ')}, and it is not confirmed yet. Call get_style with that style id and read awaiting_check and open_questions. Then tell me briefly: what the document is and which style, customer and season it is for; what was read (fabric, number of BOM lines, points of measure, colourways, sizes); and what is missing, unclear or contradictory, blockers first. Say plainly if the style was already on file and this is a new version. If there are open questions and the style's customer is on file, queue ONE draft to that customer with queue_draft (stream "Tech packs and specs", the style code, the customer's language): the blockers and queries as short numbered questions, each naming the point it is about, no notes, and nothing the document already states. It goes to the approval queue and is not sent; say so. If the customer is not on file, say that and draft nothing. I still have to check and confirm the reading on its page.` });
+          router.refresh();
+          return;
+        }
+      }
+      stop(say('attachSlow'), false, page(null));
+    } catch (e) { stop(e instanceof Error && e.message ? `${say('attachFailed')} (${e.message.slice(0, 120)})` : say('attachFailed')); }
+  }
+  const attachFiles = (list: FileList | null | undefined) => {
+    if (!attach || !live || !list?.length) return;
+    Array.from(list).slice(0, 4).forEach((f) => void attachOne(f));
+    if (fileRef.current) fileRef.current.value = '';
+  };
+
   const decide = (draftId: string, status: 'approved' | 'rejected', ti: number) => start(async () => {
     const r = await decideFromAssistant(slug, draftId, status);
     if (r.ok) setTurns((t) => t.map((m, i) => i !== ti ? m : { ...m, drafts: m.drafts?.map((d) => d.id === draftId ? { ...d, decided: status } : d) }));
@@ -180,7 +235,10 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
   if (!open) return <button className="asst-fab" onClick={() => setOpen(true)} aria-label={labels.open.replace('{name}', agentName)}><span className="pill" style={{ background: 'var(--on-accent)', color: 'var(--accent)', border: 0 }}>{agentName.slice(0, 1)}</span>{labels.open.replace('{name}', agentName)}</button>;
 
   return (
-    <div className="asst" ref={panelRef} role="dialog" aria-label={agentName}>
+    <div className="asst" ref={panelRef} role="dialog" aria-label={agentName} style={dragging ? { outline: '2px dashed var(--accent)', outlineOffset: -4 } : undefined}
+      onDragOver={attach && live ? (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragging(true); } } : undefined}
+      onDragLeave={attach && live ? (e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); } : undefined}
+      onDrop={attach && live ? (e) => { e.preventDefault(); setDragging(false); attachFiles(e.dataTransfer.files); } : undefined}>
       <div className="hd">
         <span className="pill agent">{agentName.slice(0, 1)}</span>
         <b style={{ fontSize: 14 }}>{agentName}</b>
@@ -192,8 +250,8 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
         {!live && <div className="notice warn">{labels.noKey}</div>}
         {turns.map((m, i) => (
           <div key={i} style={{ display: 'grid', gap: 6 }}>
-            <div className={`msg ${m.role === 'user' ? 'me' : 'ai'}`} style={m.error ? { color: 'var(--crit)' } : m.queued ? { opacity: 0.6 } : undefined}>{m.text}</div>
-            {m.queued && <div className="small muted" style={{ justifySelf: 'end', fontSize: 11 }}>{labels.queued.replace('{name}', agentName)}</div>}
+            <div className={`msg ${m.role === 'user' ? 'me' : 'ai'}`} style={m.error ? { color: 'var(--crit)' } : m.queued ? { opacity: 0.6 } : undefined}>{m.text}{m.href && <> <a href={m.href} onClick={(e) => { e.preventDefault(); router.push(m.href!); }} style={{ textDecoration: 'underline' }}>{labels.attachOpen}</a></>}</div>
+            {m.queued && !m.hold && <div className="small muted" style={{ justifySelf: 'end', fontSize: 11 }}>{labels.queued.replace('{name}', agentName)}</div>}
             {m.role === 'assistant' && !!m.calls?.length && <div className="small muted mono" style={{ fontSize: 11 }}>{labels.used}: {m.calls.map((c) => `${c.name}${c.ok ? '' : ' ✗'}`).join(', ')}</div>}
             {m.drafts?.map((d) => (
               <div key={d.id} className="card">
@@ -218,6 +276,14 @@ export function Assistant({ slug, agentName, lang, live, labels }: { slug: strin
         {/* Enter adds a line; Ctrl+Enter (Cmd+Enter on a Mac) or Send sends */}
         <textarea ref={boxRef} rows={1} className="input flex-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder={transcribing ? labels.transcribing : listening ? labels.listening : labels.placeholder} disabled={!live} autoFocus aria-describedby="asst-hint"
           onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
+        {attach && live && (
+          <>
+            <input ref={fileRef} type="file" hidden multiple accept={ATTACH_TYPES} onChange={(e) => attachFiles(e.target.files)} />
+            <button type="button" className="btn" onClick={() => fileRef.current?.click()} aria-label={labels.attach} title={labels.attach}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9" /></svg>
+            </button>
+          </>
+        )}
         {(canSpeak || canRecord || touch) && live && (
           <button type="button" className="btn" onClick={toggleDictation} disabled={transcribing} aria-busy={transcribing} aria-pressed={listening} aria-label={listening ? labels.micStop : labels.mic} title={listening ? labels.micStop : labels.mic} style={listening ? { borderColor: 'var(--crit)', color: 'var(--crit)' } : undefined}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{listening ? <rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" /> : <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></>}</svg>

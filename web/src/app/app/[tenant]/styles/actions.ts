@@ -81,14 +81,15 @@ export async function prepareUpload(slug: string, styleId: string, filename: str
 // file goes to it by signed link like any upload, and the reading fills in the code, name, season, customer and
 // targets (adoptStyleFromTechPack in lib/records.ts). A person can correct any of it on the style.
 export type StartLink = { ok: true; styleId: string; path: string; url: string } | { ok: false; error: string };
-export async function startStyleFromTechPack(slug: string, filename: string, size: number): Promise<StartLink> {
+// fileOnMatch (the assistant's attach button): if the reading names a style already on file, the record is filed there.
+export async function startStyleFromTechPack(slug: string, filename: string, size: number, fileOnMatch = false): Promise<StartLink> {
   const me = await requireTenant(slug), t = await getTranslations('styles');
   if (!CAN_WRITE.includes(me.membership.role) || me.membership.id === 'admin') return { ok: false, error: t('viewer') };
   if (!(size > 0) || size > MAX_RECORD_BYTES) return { ok: false, error: t('tooBig') };
   const sb = await supabaseServer();
   const code = `NEW-${Date.now().toString(36).slice(-4).toUpperCase()}${Math.random().toString(36).slice(2, 4).toUpperCase()}`;
   const file = filename.slice(0, 200);
-  const { data: s, error } = await sb.from('styles').insert({ tenant_id: me.tenant.id, code, status: 'brief', currency: me.tenant.currency || 'USD', owner_user_id: me.user.id, created_by: me.user.id, meta: { provisional: true, from_file: file } }).select('id').single();
+  const { data: s, error } = await sb.from('styles').insert({ tenant_id: me.tenant.id, code, status: 'brief', currency: me.tenant.currency || 'USD', owner_user_id: me.user.id, created_by: me.user.id, meta: { provisional: true, from_file: file, ...(fileOnMatch ? { file_on_match: true } : {}) } }).select('id').single();
   if (error || !s) return { ok: false, error: error?.message || 'failed' };
   await ledger(me, s.id, 'Design briefs', `Style opened from tech pack ${file}; code, name, season and customer follow from the reading`, 'PERSON', { style_id: s.id });
   try { const u = await signedUpload(me.tenant.id, s.id, filename); revalidatePath(`/app/${slug}/styles`); return { ok: true, styleId: s.id, path: u.path, url: u.url }; }

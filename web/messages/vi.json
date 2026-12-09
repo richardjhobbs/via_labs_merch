@@ -1006,7 +1006,17 @@
     "sendHint": "Enter để xuống dòng · {keys} để gửi",
     "aiKey": "Dịch vụ AI đã từ chối khóa của không gian làm việc này, nên trợ lý tạm thời không thể trả lời. VIA Labs đã được thông báo tự động.",
     "aiBusy": "Dịch vụ AI đang bận. Vui lòng thử lại sau một phút.",
-    "aiDown": "Dịch vụ AI không phản hồi. Vui lòng thử lại sau một phút."
+    "aiDown": "Dịch vụ AI không phản hồi. Vui lòng thử lại sau một phút.",
+    "attach": "Đính kèm tech pack, bảng thông số hoặc BOM",
+    "attached": "Đã đính kèm: {file}",
+    "attachUploading": "Đang tải {file} lên...",
+    "attachReading": "Đã nhận {file}. Đang đọc, mất một đến hai phút.",
+    "attachChecking": "Đã đọc {file}. Đang kiểm tra chỗ thiếu và chỗ mâu thuẫn...",
+    "attachReady": "{file} đã được đọc và kiểm tra. Hãy xem lại kết quả đọc và xác nhận trên trang của tài liệu.",
+    "attachStored": "{file} đã được lưu vào một mã hàng mới. Loại tệp này không được đọc.",
+    "attachFailed": "Không đọc được {file}. Hãy thử lại hoặc kiểm tra tệp.",
+    "attachSlow": "{file} vẫn đang được đọc. Khi xong, tài liệu sẽ nằm ở mã hàng của nó.",
+    "attachOpen": "Mở bản ghi"
   },
   "viewas": {
     "label": "Xem dưới vai trò",
