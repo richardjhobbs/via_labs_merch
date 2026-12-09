@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages } from 'next-intl/server';
 import { cookies, headers } from 'next/headers';
+import { Suspense } from 'react';
+import { NavProgress } from '@/components/nav-progress';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -25,6 +27,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&family=STIX+Two+Text:wght@400&family=Noto+Sans+Bengali:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" />
       </head>
       <body>
+        <Suspense fallback={null}><NavProgress /></Suspense>
         <NextIntlClientProvider locale={locale} messages={messages}>{children}</NextIntlClientProvider>
       </body>
     </html>
