@@ -7,6 +7,7 @@ import { supabaseAdmin } from '@/lib/supabase/server';
 import { inviteMember, resendInvite, loadSampleAction, loadSampleThreadsAction, setMemberScope, requestSupport, endSupport, setAddon, declineAddon, setDevelopmentTrack } from '../../actions';
 import { activeSupportGrant, pendingSupportRequest, supportHistory, SUPPORT_HOURS } from '@/lib/support';
 import { InboundSim } from '@/app/app/[tenant]/agents/panels';
+import { SubmitButton } from '@/components/submit-button';
 
 const ROLES = ['owner', 'manager', 'merchandiser', 'qc', 'compliance', 'logistics', 'viewer'] as const;
 
@@ -33,7 +34,7 @@ export default async function TenantAdmin({ params, searchParams }: { params: Pr
   const emailOf = (uid: string) => users?.users.find((u) => u.id === uid)?.email || uid;
   return (
     <div>
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2"><h1>{tenant.name}</h1><span className="pill">{tenant.kind.replace('_', ' ')}</span><span className="pill">{tenant.plan}</span><span className="muted small mono">{tenant.slug}</span>{grant && <><form action={loadSampleAction} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><button className="btn sm" title="Loads the Meridian sample world: 5 customers, 17 suppliers, 38 POs. Only into an empty company.">Load sample data</button></form><form action={loadSampleThreadsAction}><input type="hidden" name="tenant_id" value={id} /><button className="btn sm" title="Loads the sample order files: conversations with factories, mills, forwarder, lab and each customer function.">Load sample conversations</button></form><Link className="btn sm" href={`/app/${tenant.slug}`}>Open workspace →</Link></>}</div>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2"><h1>{tenant.name}</h1><span className="pill">{tenant.kind.replace('_', ' ')}</span><span className="pill">{tenant.plan}</span><span className="muted small mono">{tenant.slug}</span>{grant && <><form action={loadSampleAction} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><SubmitButton className="btn sm" title="Loads the Meridian sample world: 5 customers, 17 suppliers, 38 POs. Only into an empty company.">Load sample data</SubmitButton></form><form action={loadSampleThreadsAction}><input type="hidden" name="tenant_id" value={id} /><SubmitButton className="btn sm" title="Loads the sample order files: conversations with factories, mills, forwarder, lab and each customer function.">Load sample conversations</SubmitButton></form><Link className="btn sm" href={`/app/${tenant.slug}`}>Open workspace →</Link></>}</div>
       {error && <div className="notice crit mt-3">{error}</div>}
       {sent && <div className="notice mt-3">{sent === 'support request' ? 'Support access requested. The owners and managers have been emailed.' : `Invite emailed to ${sent}.`}</div>}
       <div className="grid gap-6 mt-5 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -44,8 +45,8 @@ export default async function TenantAdmin({ params, searchParams }: { params: Pr
             {grant && <p className="small mt-2">Reason: {grant.reason}{grant.opened_at ? ` · first opened ${when(grant.opened_at)}` : ' · not opened yet'}</p>}
             {pending && <p className="small mt-2">Reason: {pending.reason}</p>}
             <div className="mt-3 flex flex-wrap items-end gap-2">
-              {!grant && !pending && <form action={requestSupport} className="flex flex-wrap items-end gap-2 w-full"><input type="hidden" name="tenant_id" value={id} /><label className="f" style={{ margin: 0, flex: '1 1 260px', minWidth: 0 }}><span>{t('admin.reason')}</span><input className="input" name="reason" required minLength={8} maxLength={300} placeholder="e.g. Set up the order import with you on Thursday" /></label><button className="btn primary sm">{t('admin.request')}</button></form>}
-              {(grant || pending) && <form action={endSupport}><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="id" value={(grant || pending)!.id} /><button className="btn sm">{grant ? t('admin.end') : 'Withdraw request'}</button></form>}
+              {!grant && !pending && <form action={requestSupport} className="flex flex-wrap items-end gap-2 w-full"><input type="hidden" name="tenant_id" value={id} /><label className="f" style={{ margin: 0, flex: '1 1 260px', minWidth: 0 }}><span>{t('admin.reason')}</span><input className="input" name="reason" required minLength={8} maxLength={300} placeholder="e.g. Set up the order import with you on Thursday" /></label><SubmitButton className="btn primary sm">{t('admin.request')}</SubmitButton></form>}
+              {(grant || pending) && <form action={endSupport}><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="id" value={(grant || pending)!.id} /><SubmitButton className="btn sm">{grant ? t('admin.end') : 'Withdraw request'}</SubmitButton></form>}
             </div>
             {!!history.length && <details className="mt-3 small"><summary className="muted">History</summary><ul className="mt-2 grid gap-1">{history.map((h) => <li key={h.id} className="muted">{when(h.requested_at)} · {h.status}{h.expires_at ? ` until ${when(h.expires_at)}` : ''}{h.decided_by_name ? ` · ${h.decided_by_name}` : ''} · {h.reason}</li>)}</ul></details>}
           </div>
@@ -57,39 +58,39 @@ export default async function TenantAdmin({ params, searchParams }: { params: Pr
                   <input className="input sm" name="title" defaultValue={m.title || ''} placeholder={t('admin.jobTitle')} />
                   <div className="flex gap-3 small"><label className="flex items-center gap-1"><input type="checkbox" name="tracks" value="production" defaultChecked={(m.tracks || ['production']).includes('production')} />Production</label><label className="flex items-center gap-1"><input type="checkbox" name="tracks" value="development" defaultChecked={(m.tracks || []).includes('development')} disabled={!(tenant.settings as { tracks?: { development?: boolean } })?.tracks?.development} />Development</label></div>
                   {grant ? <select className="input sm" name="parties" multiple defaultValue={sc} size={Math.min(5, Math.max(2, (customers || []).length))} title={t('admin.scopeHint')}>{(customers || []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select> : <span className="muted small">{sc.length ? `${sc.length} customers (names need support access)` : t('admin.allCustomers')}</span>}
-                  <div className="flex items-center gap-2"><button className="btn sm">{t('admin.saveScope')}</button><span className="muted small">{sc.length ? '' : t('admin.allCustomers')}</span></div>
+                  <div className="flex items-center gap-2"><SubmitButton className="btn sm">{t('admin.saveScope')}</SubmitButton><span className="muted small">{sc.length ? '' : t('admin.allCustomers')}</span></div>
                 </form></td></tr>); })}
               {!members?.length && <tr><td colSpan={4} className="muted">{t('common.none')}</td></tr>}
             </tbody></table></div>
           <div className="card tw cq" style={{ padding: 0 }}><div className="p-4 pb-2"><h2>{t('admin.pending')}</h2></div>
             <table className="t stack"><thead><tr><th>Email</th><th>{t('admin.role')}</th><th>Sent</th><th>Expires</th><th></th></tr></thead><tbody>
-              {(invites || []).map((i) => <tr key={i.id}><td>{i.email}<div className="muted small">{i.display_name}</div></td><td data-l={t('admin.role')}><span className="pill">{t(`roles.${i.role}`)}</span></td><td className="muted whitespace-nowrap" data-l="Sent">{new Date(i.created_at).toLocaleDateString('en-GB')}</td><td className="muted whitespace-nowrap" data-l="Expires">{new Date(i.expires_at).toLocaleDateString('en-GB')}</td><td className="text-right"><form action={resendInvite}><input type="hidden" name="id" value={i.id} /><button className="btn sm">Resend</button></form></td></tr>)}
+              {(invites || []).map((i) => <tr key={i.id}><td>{i.email}<div className="muted small">{i.display_name}</div></td><td data-l={t('admin.role')}><span className="pill">{t(`roles.${i.role}`)}</span></td><td className="muted whitespace-nowrap" data-l="Sent">{new Date(i.created_at).toLocaleDateString('en-GB')}</td><td className="muted whitespace-nowrap" data-l="Expires">{new Date(i.expires_at).toLocaleDateString('en-GB')}</td><td className="text-right"><form action={resendInvite}><input type="hidden" name="id" value={i.id} /><SubmitButton className="btn sm">Resend</SubmitButton></form></td></tr>)}
               {!invites?.length && <tr><td colSpan={5} className="muted">{t('common.none')}</td></tr>}
             </tbody></table></div>
           <div className="card">
             <div className="flex items-baseline gap-3"><h2>Tracks</h2></div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-3 small"><b>Development</b>{(tenant.settings as { tracks?: { development?: boolean } })?.tracks?.development ? <span className="pill ok">on</span> : <span className="pill">off</span>}
               <span className="muted" style={{ flex: '1 1 320px' }}>Briefs, tech packs, materials and sample rounds before a PO exists, as a second track beside production. Owners and managers get it at once; tick it per person below for everyone else.</span>
-              <form action={setDevelopmentTrack} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="on" value={(tenant.settings as { tracks?: { development?: boolean } })?.tracks?.development ? '0' : '1'} /><button className="btn sm">{(tenant.settings as { tracks?: { development?: boolean } })?.tracks?.development ? 'Switch off' : 'Switch on'}</button></form></div>
+              <form action={setDevelopmentTrack} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="on" value={(tenant.settings as { tracks?: { development?: boolean } })?.tracks?.development ? '0' : '1'} /><SubmitButton className="btn sm">{(tenant.settings as { tracks?: { development?: boolean } })?.tracks?.development ? 'Switch off' : 'Switch on'}</SubmitButton></form></div>
           </div>
           <div className="card">
             <div className="flex items-baseline gap-3"><h2>Add-ons</h2></div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-3 small"><b>ESG &amp; compliance</b>{(tenant.settings as { addons?: { esg?: boolean } })?.addons?.esg ? <span className="pill ok">on</span> : <span className="pill">off</span>}
               <span className="muted" style={{ flex: '1 1 320px' }}>Lender, fund, customer and certifier requirements turned into dated tasks, reminders, evidence and reports.</span>
               {addonReq && <span className="pill warn">requested</span>}
-              <form action={setAddon} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="addon" value="esg" /><input type="hidden" name="on" value={(tenant.settings as { addons?: { esg?: boolean } })?.addons?.esg ? '0' : '1'} /><button className="btn sm">{(tenant.settings as { addons?: { esg?: boolean } })?.addons?.esg ? 'Switch off' : 'Switch on'}</button></form></div>
+              <form action={setAddon} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="addon" value="esg" /><input type="hidden" name="on" value={(tenant.settings as { addons?: { esg?: boolean } })?.addons?.esg ? '0' : '1'} /><SubmitButton className="btn sm">{(tenant.settings as { addons?: { esg?: boolean } })?.addons?.esg ? 'Switch off' : 'Switch on'}</SubmitButton></form></div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-3 small"><b>Brief to tech pack</b>{(tenant.settings as { addons?: { brief_tech_pack?: boolean } })?.addons?.brief_tech_pack ? <span className="pill ok">on</span> : <span className="pill">off</span>}
               <span className="muted" style={{ flex: '1 1 320px' }}>A customer&apos;s rough brief or sketch developed into a proposed tech pack with proposals for the customer to confirm. Uses the main model; billed on the &quot;develop&quot; usage feature.</span>
-              <form action={setAddon} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="addon" value="brief_tech_pack" /><input type="hidden" name="on" value={(tenant.settings as { addons?: { brief_tech_pack?: boolean } })?.addons?.brief_tech_pack ? '0' : '1'} /><button className="btn sm">{(tenant.settings as { addons?: { brief_tech_pack?: boolean } })?.addons?.brief_tech_pack ? 'Switch off' : 'Switch on'}</button></form></div>
+              <form action={setAddon} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="addon" value="brief_tech_pack" /><input type="hidden" name="on" value={(tenant.settings as { addons?: { brief_tech_pack?: boolean } })?.addons?.brief_tech_pack ? '0' : '1'} /><SubmitButton className="btn sm">{(tenant.settings as { addons?: { brief_tech_pack?: boolean } })?.addons?.brief_tech_pack ? 'Switch off' : 'Switch on'}</SubmitButton></form></div>
             {addonReq && <div className="notice warn small mt-3"><b>Requested by {addonReq.requested_by_name} · {when(addonReq.requested_at)}</b>{addonReq.note && <div className="mt-1">{addonReq.note}</div>}
-              <form action={declineAddon} className="flex flex-wrap gap-2 mt-2 items-center"><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="id" value={addonReq.id} /><input className="input sm" name="note" placeholder="Reason (sent to them)" maxLength={500} style={{ maxWidth: 320 }} /><button className="btn sm">Decline</button><span className="muted">or Switch on above</span></form></div>}
+              <form action={declineAddon} className="flex flex-wrap gap-2 mt-2 items-center"><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="id" value={addonReq.id} /><input className="input sm" name="note" placeholder="Reason (sent to them)" maxLength={500} style={{ maxWidth: 320 }} /><SubmitButton className="btn sm">Decline</SubmitButton><span className="muted">or Switch on above</span></form></div>}
           </div>
           <div className="card">
             <div className="flex items-baseline gap-3"><h2>Features</h2></div>
             {!FEATURES.length && <p className="muted small mt-2">No switchable features yet. An enhancement for some companies only is added to the feature list in the code, then switched on here per company.</p>}
             {FEATURES.map((f) => { const on = !!(tenant.settings as { features?: Record<string, boolean> })?.features?.[f.key]; return (
               <div key={f.key} className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-3 small"><b>{f.name}</b>{on ? <span className="pill ok">on</span> : <span className="pill">off</span>}<span className="muted" style={{ flex: '1 1 320px' }}>{f.description}</span>
-                <form action={setFeature} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="feature" value={f.key} /><input type="hidden" name="on" value={on ? '0' : '1'} /><button className="btn sm">{on ? 'Switch off' : 'Switch on'}</button></form></div>
+                <form action={setFeature} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="feature" value={f.key} /><input type="hidden" name="on" value={on ? '0' : '1'} /><SubmitButton className="btn sm">{on ? 'Switch off' : 'Switch on'}</SubmitButton></form></div>
             ); })}
           </div>
           <div className="card tw cq" style={{ padding: 0 }}><div className="p-4 pb-2"><h2>Autonomy by stream</h2></div>
@@ -107,7 +108,7 @@ export default async function TenantAdmin({ params, searchParams }: { params: Pr
           <label className="f mt-3"><span>Email</span><input className="input" name="email" type="email" required /></label>
           <label className="f"><span>{t('admin.name')}</span><input className="input" name="display_name" /></label>
           <label className="f"><span>{t('admin.role')}</span><select className="input" name="role" defaultValue="merchandiser">{ROLES.map((r) => <option key={r} value={r}>{t(`roles.${r}`)}</option>)}</select></label>
-          <button className="btn primary">{t('admin.send')}</button>
+          <SubmitButton className="btn primary">{t('admin.send')}</SubmitButton>
         </form>
       </div>
     </div>
