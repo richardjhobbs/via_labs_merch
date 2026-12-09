@@ -22,7 +22,7 @@ export default async function Updates({ searchParams }: { searchParams: Promise<
   const audienceValue = (a: Audience) => (a.kind === 'all' || a.kind === 'tenants' ? a.kind : `${a.kind}:${a.key}`);
   const audienceLabel = (a: Audience) => a.kind === 'all' ? 'Everyone' : a.kind === 'tenants' ? a.ids.map((i) => names.get(i) || '?').join(', ') : a.kind === 'addon' ? `Add-on: ${a.key}` : a.kind === 'track' ? `Track: ${a.key}` : `Feature: ${a.key}`;
   const form = (r?: Row) => (
-    <form action={saveUpdate} className="grid gap-2">
+    <form action={saveUpdate} className="grid grid-cols-[minmax(0,1fr)] gap-2">
       {r && <input type="hidden" name="id" value={r.id} />}
       <input className="input" name="title" maxLength={160} required placeholder="Title, in English" defaultValue={r?.title} />
       <textarea className="input" name="body" rows={5} maxLength={6000} required placeholder="What changed and what people do with it, in English. Plain text. It is translated when you publish." defaultValue={r?.body} />
