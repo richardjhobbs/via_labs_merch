@@ -78,7 +78,16 @@ export async function documentContent(file: File): Promise<DocumentInput | null>
 }
 
 // "SHAOXING TIANXIU UMBRELLA CO., LTD." and "Shaoxing Tianxiu Umbrella" are one company.
-const SUFFIX = /\b(co|company|corp|corporation|inc|incorporated|ltd|limited|llc|llp|plc|pte|pvt|private|gmbh|ag|srl|sa|sl|jsc|bv|nv)\b/g;
+const SUFFIX = /\b(co|company|corp|corporation|inc|incorporated|ltd|limited|llc|llp|plc|pte|pvt|private|gmbh|ag|srl|sa|sas|sarl|spa|sl|jsc|bv|nv|oy|ab|aps|kk|pty|sdn|bhd)\b/g;
 const key = (s: string) => s.toLowerCase().replace(/[.,&()'"/-]/g, ' ').replace(SUFFIX, ' ').replace(/\s+/g, ' ').trim();
 export const sameCompany = (a: string, b: string) => { const x = key(a); return !!x && x === key(b); };
 export const findParty = (list: { id: string; name: string }[], name: string | null) => (name && list.find((p) => sameCompany(p.name, name))?.id) || null;
+// A customer named on a tech pack or brief, which is often the trading name only ("NORTHFOLD" for Northfold Supply Co.):
+// the exact match first, else the one party whose name starts with the document's name or the reverse, whole words
+// only and at least five letters. Two candidates is no match. Never used for sellers, invoices or bank details.
+export function findPartyLoose(list: { id: string; name: string }[], name: string | null) {
+  const exact = findParty(list, name); if (exact || !name) return exact;
+  const x = key(name); if (x.replace(/\s/g, '').length < 5) return null;
+  const hits = list.filter((p) => { const y = key(p.name); return y.replace(/\s/g, '').length >= 5 && (y.startsWith(x + ' ') || x.startsWith(y + ' ')); });
+  return hits.length === 1 ? hits[0].id : null;
+}

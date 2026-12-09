@@ -73,7 +73,7 @@ export function assessTechPack(tp: TechPack): Finding[] {
   // ---- points of measure
   if (wantPom) {
     if (!tp.poms.length) add('pom_empty', 'pom', full ? 'blocker' : 'query', null, 'No measurement chart: no point of measure was found.', 'Please send the measurement chart with tolerances for the sample size.');
-    const noBase = tp.poms.filter((p) => p.base_value == null && !gradedValues(p.by_size).length).map(pomName);
+    const noBase = tp.poms.filter((p) => p.base_value == null && !gradedValues(p.by_size).length && !/\d/.test(p.by_size || '')).map(pomName);
     if (noBase.length) add('pom_no_value', 'pom', 'blocker', list(noBase), `No measurement given for: ${list(noBase)}.`, `Please give the measurement for: ${list(noBase)}.`);
     const noTol = tp.poms.filter((p) => p.tol_minus == null && p.tol_plus == null).map(pomName);
     if (noTol.length && noTol.length === tp.poms.length) add('pom_no_tolerance', 'pom', 'query', null, 'No tolerance is given for any point of measure.', 'Which measurement tolerances apply to this style?');
