@@ -15,5 +15,9 @@ export async function GET(req: NextRequest) {
   const dest = url.clone(); dest.search = '';
   dest.pathname = ok ? (next.startsWith('/') ? next : '/app') : '/login';
   if (!ok) dest.searchParams.set('reason', 'link');
-  return NextResponse.redirect(dest);
+  const res = NextResponse.redirect(dest);
+  // arriving from our other host (/auth/handoff): keep the day or night view the person had there
+  const theme = url.searchParams.get('theme');
+  if (ok && (theme === 'light' || theme === 'dark' || theme === 'system')) res.cookies.set('merch_theme', theme, { path: '/', sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 60 * 60 * 24 * 365 });
+  return res;
 }
