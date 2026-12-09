@@ -84,7 +84,7 @@ export async function assessRecordJob(recordId: string) {
 
 // What the same customer has confirmed before: the model's precedent for a proposal ("as on MC-2701"). Compact, and
 // only confirmed tech packs of other styles of this customer, newest first.
-async function customerPrecedent(admin: SupabaseClient<any, 'merch', any>, // eslint-disable-line @typescript-eslint/no-explicit-any
+export async function customerPrecedent(admin: SupabaseClient<any, 'merch', any>, // eslint-disable-line @typescript-eslint/no-explicit-any
   tenantId: string, styleId: string | null, recordId: string): Promise<string> {
   if (!styleId) return 'none';
   const { data: s } = await admin.from('styles').select('customer_id, customer:parties!styles_customer_id_fkey(name)').eq('id', styleId).eq('tenant_id', tenantId).maybeSingle();

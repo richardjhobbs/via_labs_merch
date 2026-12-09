@@ -131,7 +131,25 @@ export function findingCounts(fs: { severity: string; status?: string }[]) {
 
 // The points a person chose, each a proposal with its reason where one could be made (assess-job.ts), as one plain
 // message to the customer (English; translated by the caller). Advice from a supply partner, not a questionnaire.
-export function querySheet(style: { code: string; name: string | null }, doc: string | null, questions: string[]) {
+export function querySheet(style: { code: string; name: string | null }, doc: string | null, questions: string[], proposed: TechPack | null = null) {
   const head = `Style ${style.code}${style.name ? ` ${style.name}` : ''}${doc ? `, ${doc}` : ''}`;
+  if (proposed) return `${head}\n\nThank you for the brief. To move it to a first sample we have developed it into a proposed tech pack, so that you and the factory work from one reference. In short:\n\n${proposalSummary(proposed)}\n\nEverything you gave us is kept as you wrote it. These are the points we filled in or need from you; please confirm each one or correct us:\n\n${questions.map((q, i) => `${i + 1}. ${q.trim()}`).join('\n\n')}\n\nOnce you confirm, this becomes the tech pack the sample is made to, and we are glad to talk any of it through.`;
   return `${head}\n\nThank you for the tech pack. We have been through it and, to keep the sample moving, this is how we suggest handling the points that are open. Please confirm each one or correct us:\n\n${questions.map((q, i) => `${i + 1}. ${q.trim()}`).join('\n\n')}\n\nWe will start the sample as soon as you confirm, and we are glad to talk any of these through.`;
+}
+
+// A proposed tech pack in a dozen plain lines, for the message that puts it to the customer.
+export function proposalSummary(tp: TechPack) {
+  const fabrics = tp.bom.filter((b) => b.kind === 'fabric').map((b) => [b.item, b.composition, b.construction, b.weight].filter(Boolean).join(', '));
+  const trims = tp.bom.filter((b) => b.kind !== 'fabric').map((b) => b.item);
+  const poms = tp.poms.filter((p) => p.base_value != null).slice(0, 8).map((p) => `${p.name} ${p.base_value}${p.unit ? ` ${p.unit}` : ''}`);
+  return [
+    tp.category || tp.description ? `Product: ${[tp.category, tp.description].filter(Boolean).join('. ').slice(0, 240)}` : '',
+    fabrics.length ? `Fabric: ${fabrics.join('; ')}` : tp.fabric_summary ? `Fabric: ${tp.fabric_summary}` : '',
+    tp.colourways.length ? `Colourways: ${tp.colourways.map((c) => c.name).join(', ')}` : '',
+    tp.sizes ? `Sizes: ${tp.sizes}${tp.poms[0]?.base_size ? ` (sample size ${tp.poms[0].base_size})` : ''}` : '',
+    poms.length ? `Key measurements${tp.poms[0]?.base_size ? ` in ${tp.poms[0].base_size}` : ''}: ${poms.join(', ')}` : '',
+    trims.length ? `Trims, labels and packing: ${list(trims, 12)}` : '',
+    tp.construction.length ? `Make: ${tp.construction.slice(0, 4).join('; ').slice(0, 400)}` : '',
+    tp.testing ? `Testing: ${tp.testing}` : '',
+  ].filter(Boolean).map((l) => `- ${l}`).join('\n');
 }

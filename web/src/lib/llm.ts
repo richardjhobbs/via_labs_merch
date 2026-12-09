@@ -43,7 +43,7 @@ export function costOfUsage(model: string, u: { input: number; cacheRead: number
 }
 
 // `feature` also books the call under that feature in merch.usage_feature_daily (migration 0040): 'read' (a document
-// read), 'assess' (tech pack assessment), 'query' (a query sheet), so a feature can be priced on what it uses.
+// read), 'assess' (tech pack assessment), 'query' (a query sheet), 'develop' (a brief developed into a proposed tech pack, the paid add-on), so a feature can be priced on what it uses.
 export async function recordUsage(tenantId: string, u: { runs?: number; messagesIn?: number; messagesOut?: number; tokensIn?: number; tokensOut?: number; cost?: number }, feature?: string) {
   const admin = supabaseAdmin();
   await admin.rpc('usage_add', { p_tenant: tenantId, p_runs: u.runs || 0, p_in: u.messagesIn || 0, p_out: u.messagesOut || 0, p_tokens_in: u.tokensIn || 0, p_tokens_out: u.tokensOut || 0, p_cost: u.cost || 0 });

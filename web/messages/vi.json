@@ -1016,7 +1016,9 @@
     "attachStored": "{file} đã được lưu vào một mã hàng mới. Loại tệp này không được đọc.",
     "attachFailed": "Không đọc được {file}. Hãy thử lại hoặc kiểm tra tệp.",
     "attachSlow": "{file} vẫn đang được đọc. Khi xong, tài liệu sẽ nằm ở mã hàng của nó.",
-    "attachOpen": "Mở bản ghi"
+    "attachOpen": "Mở bản ghi",
+    "attachDeveloping": "{file} là bản brief, chưa phải tech pack. Đang phát triển thành tech pack đề xuất, mất vài phút...",
+    "attachProposed": "{file} đã được đọc và phát triển thành tech pack đề xuất. Hãy kiểm tra đề xuất trên trang của nó."
   },
   "viewas": {
     "label": "Xem dưới vai trò",
@@ -1984,6 +1986,17 @@
         "answered": "Đã trả lời",
         "dismissed": "Đã bỏ qua"
       }
+    },
+    "develop": {
+      "button": "Phát triển thành tech pack",
+      "again": "Phát triển lại",
+      "note": "Viết một tech pack đề xuất từ bản brief này, kèm đề xuất cho từng điểm khách hàng còn để ngỏ. Không có gì được gửi đi.",
+      "working": "Đang phát triển bản brief này thành tech pack đề xuất. Mất vài phút…",
+      "done": "Đã phát triển một tech pack đề xuất từ bản brief này.",
+      "open": "Mở đề xuất",
+      "banner": "Do VIA đề xuất từ bản brief của khách hàng. Mọi giá trị bản brief không nêu đều là đề xuất cho đến khi khách hàng xác nhận. Brief:",
+      "print": "In hoặc lưu thành PDF",
+      "addonOff": "Brief thành tech pack là tiện ích bổ sung. Hãy yêu cầu VIA Labs bật."
     }
   },
   "samples": {

@@ -1016,7 +1016,9 @@
     "attachStored": "{file} is stored on a new style. This type of file is not read.",
     "attachFailed": "{file} could not be read. Try again, or check the file.",
     "attachSlow": "{file} is still being read. It will be on its style when done.",
-    "attachOpen": "Open the record"
+    "attachOpen": "Open the record",
+    "attachDeveloping": "{file} is a brief, not a tech pack. Developing it into a proposed tech pack, which takes a couple of minutes...",
+    "attachProposed": "{file} is read and developed into a proposed tech pack. Check the proposal on its page."
   },
   "viewas": {
     "label": "View as",
@@ -1984,6 +1986,17 @@
         "answered": "Answered",
         "dismissed": "Dismissed"
       }
+    },
+    "develop": {
+      "button": "Develop into a tech pack",
+      "again": "Develop again",
+      "note": "Writes a proposed tech pack from this brief, with a proposal for each point the customer left open. Nothing is sent.",
+      "working": "Developing this brief into a proposed tech pack. This takes a couple of minutes…",
+      "done": "A proposed tech pack was developed from this brief.",
+      "open": "Open the proposal",
+      "banner": "Proposed by VIA from the customer's brief. Every value the brief did not give is a suggestion until the customer confirms it. Brief:",
+      "print": "Print or save as PDF",
+      "addonOff": "Brief to tech pack is an add-on. Ask VIA Labs to switch it on."
     }
   },
   "samples": {

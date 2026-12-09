@@ -61,6 +61,7 @@ export type TechPack = {
   construction: string[]; labelling: string | null; packaging: string | null; testing: string | null; notes: string | null;
   target_price: number | null; currency: string | null; target_delivery: string | null; lang: string | null;
   translations?: Record<string, { construction: string[]; notes: string | null; at: string }>;
+  proposed_from?: string; // the brief record this tech pack was proposed from (lib/develop-job.ts); absent on a customer's own
 };
 const str = (v: string | undefined) => (v && v.trim() ? v.trim() : null);
 // Tech packs in inches write "27 1/2", "1/4" or "27½"; metric ones "68,5". All become numbers.
