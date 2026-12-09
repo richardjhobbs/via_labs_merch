@@ -114,7 +114,12 @@ export function toolsFor(ctx: AgentCtx) {
   });
 
   // a PO number is unique per customer; when two customers share one the tool asks which
-  const orderOf = (po: string, customer?: string) => resolveOrder(sb, T, po, customer);
+  // Every tool that takes a PO goes through here, so a person limited to some customers can neither read nor
+  // change another customer's order, and is never offered one as a suggestion (scope audit, 9 Dec 2026).
+  const orderOf = (po: string, customer?: string) => resolveOrder(sb, T, po, customer, ctx.scope);
+  const OUTSIDE = 'This belongs to a customer outside your scope.';
+  // the Conversations page's rule: a row is the person's when its party, its order's customer or its style's customer is theirs
+  const inScope = (partyId?: string | null, orderCustomer?: string | null, styleCustomer?: string | null) => !ctx.scope || [partyId, orderCustomer, styleCustomer].some((x) => !!x && ctx.scope!.includes(x));
 
   const get_order = betaZodTool({
     name: 'get_order',
@@ -161,10 +166,11 @@ export function toolsFor(ctx: AgentCtx) {
     run: wrap('get_party', async ({ party }) => {
       const p = await partyByRef(T, party);
       if (!p) return { error: `No customer or supplier matching "${party}"` };
+      if (ctx.scope && CUSTOMER_KINDS.includes(p.kind) && !ctx.scope.includes(p.id)) return { error: OUTSIDE };
       const [{ data: full }, { data: contacts }, orders] = await Promise.all([
         sb.from('parties').select('tier, city, score, policy, report_format').eq('id', p.id).single(),
         sb.from('contacts').select('name, role, email, phone, lang').eq('party_id', p.id),
-        listOrders(T, { status: 'open' }, sb),
+        listOrders(T, { status: 'open', customers: ctx.scope }, sb),
       ]);
       const mine = orders.filter((o) => [o.customer?.id, o.factory?.id, o.mill?.id, o.fibre?.id].includes(p.id));
       // a customer's confirmed lessons travel with the customer, and only to people who handle it
@@ -178,11 +184,14 @@ export function toolsFor(ctx: AgentCtx) {
     description: 'Recent inbound and outbound messages, in the original language with the English rendering, optionally for one PO or one party.',
     inputSchema: z.object({ po: z.string().optional(), customer: z.string().optional().describe('customer name or code; needed only when two customers use the same PO number'), party: z.string().optional(), limit: z.number().int().min(1).max(50).optional() }),
     run: wrap('get_messages', async (a) => {
-      let q = sb.from('messages').select('id, direction, from_addr, sender_name, lang, text, text_en, stream, received_at, orders(po), parties(name)').eq('tenant_id', T).order('received_at', { ascending: false }).limit(a.limit || 15);
+      const want = a.limit || 15;
+      // a scoped person's rows are filtered after the read, so read more than asked
+      let q = sb.from('messages').select('id, direction, from_addr, sender_name, lang, text, text_en, stream, received_at, party_id, orders(po, customer_id), styles(customer_id), parties(name)').eq('tenant_id', T).order('received_at', { ascending: false }).limit(ctx.scope ? 200 : want);
       if (a.po) { const o = await orderOf(a.po, a.customer); if ('error' in o) return o; q = q.eq('order_id', o.id); }
-      if (a.party) { const p = await partyByRef(T, a.party); if (p) q = q.eq('party_id', p.id); }
+      if (a.party) { const p = await partyByRef(T, a.party); if (p && ctx.scope && CUSTOMER_KINDS.includes(p.kind) && !ctx.scope.includes(p.id)) return { error: OUTSIDE }; if (p) q = q.eq('party_id', p.id); }
       const { data } = await q;
-      return (data || []).map((m) => ({ id: m.id, direction: m.direction, from: m.sender_name || m.from_addr, lang: m.lang, text: m.text, text_en: m.text_en, stream: m.stream, at: m.received_at, po: (m.orders as unknown as { po: string } | null)?.po, party: (m.parties as unknown as { name: string } | null)?.name }));
+      const rows = (data || []).filter((m) => inScope(m.party_id as string | null, (m.orders as unknown as { customer_id: string | null } | null)?.customer_id, (m.styles as unknown as { customer_id: string | null } | null)?.customer_id)).slice(0, want);
+      return rows.map((m) => ({ id: m.id, direction: m.direction, from: m.sender_name || m.from_addr, lang: m.lang, text: m.text, text_en: m.text_en, stream: m.stream, at: m.received_at, po: (m.orders as unknown as { po: string } | null)?.po, party: (m.parties as unknown as { name: string } | null)?.name }));
     }),
   });
 
@@ -191,10 +200,13 @@ export function toolsFor(ctx: AgentCtx) {
     description: 'Recent signed ledger entries (captures, drafts, approvals, rejections, autonomy changes), optionally for one PO.',
     inputSchema: z.object({ po: z.string().optional(), customer: z.string().optional().describe('customer name or code; needed only when two customers use the same PO number'), limit: z.number().int().min(1).max(50).optional() }),
     run: wrap('get_ledger', async (a) => {
-      let q = sb.from('ledger').select('id, at, channel, actor, counterparty, stream, what, gate, gated, orders(po)').eq('tenant_id', T).order('id', { ascending: false }).limit(a.limit || 20);
+      const want = a.limit || 20;
+      let q = sb.from('ledger').select('id, at, channel, actor, counterparty, stream, what, gate, gated, orders(po, customer_id), styles(customer_id)').eq('tenant_id', T).order('id', { ascending: false }).limit(ctx.scope ? 300 : want);
       if (a.po) { const o = await orderOf(a.po, a.customer); if ('error' in o) return o; q = q.eq('order_id', o.id); }
       const { data } = await q;
-      return (data || []).map((r) => ({ ...r, po: (r.orders as unknown as { po: string } | null)?.po, orders: undefined }));
+      // a scoped person reads the entries on their customers' orders and styles only: an entry tied to neither can name anyone
+      const rows = (data || []).filter((r) => inScope(null, (r.orders as unknown as { customer_id: string | null } | null)?.customer_id, (r.styles as unknown as { customer_id: string | null } | null)?.customer_id)).slice(0, want);
+      return rows.map((r) => ({ ...r, po: (r.orders as unknown as { po: string } | null)?.po, orders: undefined, styles: undefined }));
     }),
   });
 
@@ -211,13 +223,15 @@ export function toolsFor(ctx: AgentCtx) {
     inputSchema: z.object({ stream: z.enum(STREAMS), po: z.string().optional().describe('PO number or empty'), customer: z.string().optional().describe('customer name or code; needed only when two customers use the same PO number'), style: z.string().optional().describe('style code (development track) or empty'), party: z.string().describe('customer or supplier the message goes to (name or code)'), title: z.string().describe('one-line summary'), body: z.string().describe('the full message in the recipient\'s language'), body_en: z.string().optional().describe('full English translation when body is not English; omit when body is English'), lang: z.string().optional().describe('ISO code of body, e.g. zh'), impact: z.string().optional().describe('why it matters: dates, money, risk'), priority: z.number().int().min(1).max(3).optional().describe('1 urgent, 2 normal, 3 low') }),
     run: wrap('queue_draft', async (a) => {
       const p = await partyByRef(T, a.party);
+      if (p && ctx.scope && CUSTOMER_KINDS.includes(p.kind) && !ctx.scope.includes(p.id)) return { error: OUTSIDE };
       // an English body is its own English version; anything else needs a real translation, not a note
       const lang = a.lang || p?.lang || 'en';
       const body_en = lang === 'en' ? a.body : a.body_en && !/^same as/i.test(a.body_en.trim()) ? a.body_en : null;
       const ref = a.po ? await orderOf(a.po, a.customer || (p && ['brand', 'retailer', 'store', 'buying_office', 'trading'].includes(p.kind) ? p.id : undefined)) : null;
       if (ref && 'error' in ref) return ref;
       const o = ref;
-      const st = a.style ? (await sb.from('styles').select('id, code').eq('tenant_id', T).ilike('code', a.style.trim()).order('created_at', { ascending: false }).limit(1).maybeSingle()).data : null;
+      const st = a.style ? (await sb.from('styles').select('id, code, customer_id').eq('tenant_id', T).ilike('code', a.style.trim()).order('created_at', { ascending: false }).limit(1).maybeSingle()).data : null;
+      if (st && ctx.scope && st.customer_id && !ctx.scope.includes(st.customer_id as string)) return { error: OUTSIDE };
       const g = await gateOf(T, ctx.track, a.stream);
       const { data: contact } = p ? await sb.from('contacts').select('id').eq('party_id', p.id).order('is_primary', { ascending: false }).limit(1).maybeSingle() : { data: null };
       const { data: dr, error } = await sb.from('drafts').insert({ tenant_id: T, agent_id: ctx.agentId, role: 'merchandiser', priority: a.priority || 2, stream: a.stream, track: ctx.track, style_id: st?.id || null, order_id: o?.id || null, party_id: p?.id || null, contact_id: contact?.id || null, source_message_id: ctx.sourceMessageId || null, title: a.title, impact: a.impact || null, body: a.body, body_en, lang, gate_level: g.level }).select('id, seq').single();
@@ -243,6 +257,10 @@ export function toolsFor(ctx: AgentCtx) {
       const m = id.match(/^Q-(\d+)$/i);
       const { data: dr } = m ? await sb.from('drafts').select('*').eq('tenant_id', T).eq('seq', Number(m[1])).maybeSingle() : await sb.from('drafts').select('*').eq('tenant_id', T).eq('id', id).maybeSingle();
       if (!dr) return { error: 'No such draft' };
+      if (ctx.scope) {
+        const [{ data: o }, { data: st }] = await Promise.all([dr.order_id ? sb.from('orders').select('customer_id').eq('id', dr.order_id).maybeSingle() : Promise.resolve({ data: null }), dr.style_id ? sb.from('styles').select('customer_id').eq('id', dr.style_id).maybeSingle() : Promise.resolve({ data: null })]);
+        if (!inScope(dr.party_id, o?.customer_id as string | null, st?.customer_id as string | null)) return { error: OUTSIDE };
+      }
       if (dr.status !== 'queued') return { sent: false, status: dr.status };
       const g = await gateOf(T, (dr.track as Track) || ctx.track, dr.stream);
       if (g.level < 2 || g.locked != null) return { sent: false, needs_person: true, ref: `Q-${dr.seq}`, autonomy: `L${g.level}`, note: 'Waiting in the approval queue for a person.' };
@@ -365,6 +383,8 @@ export function toolsFor(ctx: AgentCtx) {
     description: 'Your own latest morning brief for the company (what needs attention, desk by desk, and the top actions) and the capacity decisions you made across desks in the last 7 days.',
     inputSchema: z.object({}),
     run: wrap('get_company_brief', async () => {
+      // the company brief covers every customer, so a person limited to some reads their own briefing instead
+      if (ctx.scope) return { error: 'The company brief covers every customer. Use get_briefing for your own customers.' };
       const [{ data: b }, { data: dec }] = await Promise.all([
         ctx.agentId ? sb.from('agent_memory').select('brief, created_at').eq('agent_id', ctx.agentId).order('version', { ascending: false }).limit(1).maybeSingle() : Promise.resolve({ data: null }),
         ctx.agentId ? sb.from('agent_messages').select('body, created_at').eq('from_agent_id', ctx.agentId).eq('kind', 'decision').gte('created_at', new Date(Date.now() - 7 * 864e5).toISOString()).order('created_at', { ascending: false }).limit(20) : Promise.resolve({ data: [] }),

@@ -54,17 +54,20 @@ export { poKey } from './order-resolve';
 // What the agent's tools use: an order id, an exact PO, or anything a person says about an order
 // (lib/order-resolve.ts ranks every order of the company and returns a clear winner or the closest few).
 export type Resolved = { id: string; po: string } | { error: string; closest?: { po: string; order: string }[]; tell_the_person?: string };
-export async function resolveOrder(sb: Client, tenantId: string, ref: string, customer?: string | null): Promise<Resolved> {
+// `only` is the list of customers a person handles (null = all): an order of another customer is never found,
+// named in an error or offered as a suggestion.
+export async function resolveOrder(sb: Client, tenantId: string, ref: string, customer?: string | null, only?: string[] | null): Promise<Resolved> {
   const r = ref.trim();
-  if (/^[0-9a-f-]{36}$/i.test(r)) { const { data } = await sb.from('orders').select('id, po').eq('tenant_id', tenantId).eq('id', r).maybeSingle(); if (data) return { id: data.id, po: data.po }; }
-  const exact = r ? await ordersByPo(sb, tenantId, r) : [];
+  const mine = (c: { id: string } | null | undefined) => !only || (!!c && only.includes(c.id));
+  if (/^[0-9a-f-]{36}$/i.test(r)) { const { data } = await sb.from('orders').select('id, po, customer_id').eq('tenant_id', tenantId).eq('id', r).maybeSingle(); if (data && mine(data.customer_id ? { id: data.customer_id as string } : null)) return { id: data.id, po: data.po }; if (data) return { error: 'This order belongs to a customer outside your scope.' }; }
+  const exact = (r ? await ordersByPo(sb, tenantId, r) : []).filter((m) => mine(m.customer));
   if (exact.length) return pickOrder(exact, r, customer);
   const sel = 'id, po, style, description, qty, status, created_at, customer:parties!orders_customer_id_fkey(id, name, short), factory:parties!orders_factory_id_fkey(name)';
   // every order of the company, in pages, so a reference is never resolved against a subset
   const all: OrderCand[] = [];
   for (let from = 0; ; from += 1000) {
     const { data } = await sb.from('orders').select(sel).eq('tenant_id', tenantId).order('id').range(from, from + 999);
-    all.push(...((data || []) as unknown as OrderCand[]));
+    all.push(...((data || []) as unknown as OrderCand[]).filter((o) => mine((o as unknown as { customer: { id: string } | null }).customer)));
     if (!data || data.length < 1000) break;
   }
   const said = [r, customer || ''].join(' ').trim();
