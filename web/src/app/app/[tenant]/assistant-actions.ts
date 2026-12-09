@@ -43,13 +43,15 @@ export async function decideFromAssistant(slug: string, id: string, status: 'app
 
 // A file handed to the assistant goes through the style upload (styles/actions.ts): stored, read after the
 // response, then assessed in its own request. The panel asks here how far that is, then asks the agent about it.
-export type AttachedStatus = { state: 'reading' | 'checking' | 'ready' | 'stored' | 'failed' | 'gone'; styleId: string | null; code: string | null; kind: string | null };
+export type AttachedStatus = { state: 'reading' | 'checking' | 'ready' | 'stored' | 'failed' | 'gone'; styleId: string | null; code: string | null; kind: string | null; possible?: string[] };
 export async function attachedStatus(slug: string, recordId: string): Promise<AttachedStatus> {
   const { tenant } = await requireTenant(slug);
   const sb = await supabaseServer();
-  const { data: r } = await sb.from('records').select('kind, read_status, assessment, style_id, style:styles(code)').eq('tenant_id', tenant.id).eq('id', recordId).maybeSingle();
+  const { data: r } = await sb.from('records').select('kind, read_status, assessment, style_id, style:styles(code, meta)').eq('tenant_id', tenant.id).eq('id', recordId).maybeSingle();
   if (!r) return { state: 'gone', styleId: null, code: null, kind: null };
   const code = (r.style as unknown as { code: string } | null)?.code || null;
   const state = r.read_status === 'pending' ? 'reading' : r.read_status === 'failed' ? 'failed' : r.read_status !== 'done' ? 'stored' : ['tech_pack', 'spec', 'bom'].includes(r.kind) && !r.assessment ? 'checking' : 'ready';
-  return { state, styleId: r.style_id, code, kind: r.kind };
+  // styles on file the document may belong to, where the match was not clear enough to file it there
+  const pm = ((r.style as unknown as { meta: { possible_matches?: { code: string; name: string | null; why: string }[] } | null } | null)?.meta?.possible_matches || []).map((x) => `${x.code}${x.name ? ` ${x.name}` : ''} (${x.why})`);
+  return { state, styleId: r.style_id, code, kind: r.kind, possible: pm };
 }

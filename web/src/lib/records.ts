@@ -262,31 +262,27 @@ export async function adoptStyleFromTechPack(tenantId: string, styleId: string |
   await admin.rpc('ledger_append', { p_tenant: tenantId, p_channel: 'Console', p_actor: 'VIA', p_actor_user: null, p_counterparty: tp.customer, p_stream: 'Design briefs', p_order: null, p_what: `Style ${patch.code}${patch.name ? ` ${patch.name}` : ''}${season ? ` (${season})` : ''} set up from its tech pack${tp.customer && !customer_id ? `; customer ${tp.customer} is not on file yet` : ''}${clash ? `; code ${code} is already used for this customer and season, so the placeholder code stays` : ''}`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: recordId, style_id: styleId }, p_track: 'development', p_style: styleId });
 }
 
-// A file handed to the assistant opens a placeholder style marked meta.file_on_match. When the reading names a
-// style code that is already on file (same customer when the reading names one that is on file, same season when
-// both state one), the record belongs to that style: the next version of its tech pack, not a second style.
-export async function existingStyleFor(tenantId: string, styleId: string | null, tp: TechPack): Promise<{ id: string; code: string } | null> {
-  const code = (tp.style_code || '').trim();
-  if (!styleId || !code) return null;
+// A file handed to the assistant opens a placeholder style marked meta.file_on_match. The reading's style code is
+// matched against the styles on file (lib/style-match.ts: number formats, prefixes, revision suffixes, cross-checked
+// with customer, season and name). A clear match gets the record: the next version of its tech pack, not a second
+// style. An unclear one changes nothing and is kept on the placeholder (meta.possible_matches) for a person to settle.
+export async function existingStyleFor(tenantId: string, styleId: string | null, tp: TechPack): Promise<{ id: string; code: string; why: string } | null> {
+  if (!styleId || !(tp.style_code || '').trim()) return null;
   const admin = supabaseAdmin();
   const { data: s } = await admin.from('styles').select('id, meta').eq('id', styleId).eq('tenant_id', tenantId).maybeSingle();
   const meta = (s?.meta as Record<string, unknown>) || {};
   if (!s || !meta.provisional || !meta.file_on_match) return null;
   const { findParty } = await import('./documents');
-  const [{ data: parties }, { data: found }] = await Promise.all([
+  const { matchStyle } = await import('./style-match');
+  const [{ data: parties }, { data: all }] = await Promise.all([
     admin.from('parties').select('id, name').eq('tenant_id', tenantId).is('archived_at', null).in('kind', CUSTOMER_KINDS),
-    admin.from('styles').select('id, code, customer_id, season, status, meta').eq('tenant_id', tenantId).ilike('code', code.replace(/[%_\\]/g, (c) => `\\${c}`)).neq('id', styleId).order('created_at', { ascending: false }).limit(10),
+    admin.from('styles').select('id, code, name, customer_id, season, status, meta').eq('tenant_id', tenantId).neq('id', styleId).not('status', 'in', '(dropped,handed_over)').order('created_at', { ascending: false }).limit(1000),
   ]);
-  const customer = findParty(parties || [], tp.customer);
-  const season = tp.season?.trim().toLowerCase() || null;
-  const hit = (found || []).find((x) => {
-    const m = (x.meta as Record<string, unknown>) || {};
-    if (m.provisional || m.merged_into || x.status === 'dropped' || x.status === 'handed_over') return false;
-    if (customer && x.customer_id && x.customer_id !== customer) return false;
-    if (season && x.season && x.season.trim().toLowerCase() !== season) return false;
-    return true;
-  });
-  return hit ? { id: hit.id, code: hit.code } : null;
+  const open = (all || []).filter((x) => { const m = (x.meta as Record<string, unknown>) || {}; return !m.provisional && !m.merged_into; });
+  const m = matchStyle({ code: tp.style_code, name: tp.style_name, customer_id: findParty(parties || [], tp.customer), season: tp.season }, open);
+  if (m.sure) return { id: m.sure.id, code: m.sure.code, why: m.sure.why };
+  if (m.possible.length) await admin.from('styles').update({ meta: { ...meta, possible_matches: m.possible.map((x) => ({ id: x.id, code: x.code, name: x.name, why: x.why })) } }).eq('id', styleId).eq('tenant_id', tenantId);
+  return null;
 }
 
 // Read a stored record's file with the model and keep the result on the row (read_status done or failed).
@@ -325,8 +321,8 @@ export async function readRecordJob(recordId: string) {
     await admin.from('records').update({ parsed, kind, lang: parsed.lang || null, title: parsed.version_label ? `${r.filename} (${parsed.version_label})` : r.filename, read_status: 'done', ...(home ? { style_id: home.id } : {}) }).eq('id', r.id);
     if (home) {
       const { data: ph } = await admin.from('styles').select('meta').eq('id', r.style_id).maybeSingle();
-      await admin.from('styles').update({ status: 'dropped', meta: { ...((ph?.meta as Record<string, unknown>) || {}), provisional: false, merged_into: home.id } }).eq('id', r.style_id).eq('tenant_id', r.tenant_id);
-      await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: 'VIA', p_actor_user: null, p_counterparty: null, p_stream: 'Tech packs and specs', p_order: null, p_what: `${r.filename} names style ${home.code}, which is already on file: filed there for a check instead of opening a second style`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: r.id, style_id: home.id, placeholder: r.style_id }, p_track: 'development', p_style: home.id });
+      await admin.from('styles').update({ status: 'dropped', meta: { ...((ph?.meta as Record<string, unknown>) || {}), provisional: false, merged_into: home.id, matched: home.why } }).eq('id', r.style_id).eq('tenant_id', r.tenant_id);
+      await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: 'VIA', p_actor_user: null, p_counterparty: null, p_stream: 'Tech packs and specs', p_order: null, p_what: `${r.filename} names style ${parsed.style_code}, matched to style ${home.code} on file (${home.why}): filed there for a check instead of opening a second style`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: r.id, style_id: home.id, placeholder: r.style_id }, p_track: 'development', p_style: home.id });
       r.style_id = home.id;
     } else await adoptStyleFromTechPack(r.tenant_id, r.style_id, r.id, parsed);
     await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: 'VIA', p_actor_user: null, p_counterparty: null, p_stream: 'Tech packs and specs', p_order: null, p_what: `${kind.replace('_', ' ')} read: ${r.filename} (${parsed.bom.length} BOM lines, ${parsed.poms.length} points of measure, ${parsed.construction.length} construction notes), awaiting a check`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: r.id, model: usage.model }, p_track: 'development', p_style: r.style_id });
