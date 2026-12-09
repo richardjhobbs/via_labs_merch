@@ -131,10 +131,19 @@ export function findingCounts(fs: { severity: string; status?: string }[]) {
 
 // The points a person chose, each a proposal with its reason where one could be made (assess-job.ts), as one plain
 // message to the customer (English; translated by the caller). Advice from a supply partner, not a questionnaire.
-export function querySheet(style: { code: string; name: string | null }, doc: string | null, questions: string[], proposed: TechPack | null = null) {
+export type SheetLine = string | { text: string; blocker?: boolean };
+// The message that puts the open points to the customer. What the sample cannot start without goes first, under
+// its own heading; the rest follows, numbered on. Plain text: the channel decides the final formatting.
+export function querySheet(style: { code: string; name: string | null }, doc: string | null, questions: SheetLine[], proposed: TechPack | null = null) {
   const head = `Style ${style.code}${style.name ? ` ${style.name}` : ''}${doc ? `, ${doc}` : ''}`;
-  if (proposed) return `${head}\n\nThank you for the brief. To move it to a first sample we have developed it into a proposed tech pack, so that you and the factory work from one reference. In short:\n\n${proposalSummary(proposed)}\n\nEverything you gave us is kept as you wrote it. These are the points we filled in or need from you; please confirm each one or correct us:\n\n${questions.map((q, i) => `${i + 1}. ${q.trim()}`).join('\n\n')}\n\nOnce you confirm, this becomes the tech pack the sample is made to, and we are glad to talk any of it through.`;
-  return `${head}\n\nThank you for the tech pack. We have been through it and, to keep the sample moving, this is how we suggest handling the points that are open. Please confirm each one or correct us:\n\n${questions.map((q, i) => `${i + 1}. ${q.trim()}`).join('\n\n')}\n\nWe will start the sample as soon as you confirm, and we are glad to talk any of these through.`;
+  const lines = questions.map((q) => (typeof q === 'string' ? { text: q.trim(), blocker: false } : { text: q.text.trim(), blocker: !!q.blocker }));
+  const first = lines.filter((l) => l.blocker), rest = lines.filter((l) => !l.blocker);
+  const num = (ls: typeof lines, from: number) => ls.map((l, i) => `${from + i + 1}. ${l.text}`).join('\n\n');
+  const points = first.length
+    ? `NEEDED BEFORE WE CAN START THE SAMPLE\n\n${num(first, 0)}${rest.length ? `\n\nOTHER POINTS TO CONFIRM\n\n${num(rest, first.length)}` : ''}`
+    : num(rest, 0);
+  if (proposed) return `${head}\n\nThank you for the brief. To move it to a first sample we have developed it into a proposed tech pack, so that you and the factory work from one reference.${first.length ? ` ${first.length === 1 ? 'One point is' : `${first.length} points are`} needed before we can start; ${first.length === 1 ? 'it is' : 'they are'} listed first.` : ''} In short:\n\n${proposalSummary(proposed)}\n\nEverything you gave us is kept as you wrote it. These are the points we filled in or need from you; please confirm each one or correct us:\n\n${points}\n\nOnce you confirm we will update the tech pack and start the sample. We are glad to talk any of this through.`;
+  return `${head}\n\nThank you for the tech pack. We have been through it and, to keep the sample moving, this is how we suggest handling the points that are open.${first.length ? ` ${first.length === 1 ? 'One point is' : `${first.length} points are`} needed before we can start; ${first.length === 1 ? 'it is' : 'they are'} listed first.` : ''} Please confirm each one or correct us:\n\n${points}\n\nWe will start the sample as soon as you confirm, and we are glad to talk any of these through.`;
 }
 
 // A proposed tech pack in a dozen plain lines, for the message that puts it to the customer.
