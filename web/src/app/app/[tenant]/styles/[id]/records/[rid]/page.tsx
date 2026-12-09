@@ -41,6 +41,10 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const assessedAt = (meta?.assessment as { at?: string } | null)?.at || null;
   const showFindings = assessable(tp) && r.read_status === 'done';
   const awaiting = showFindings && (!!q.checking || (!assessedAt && Date.now() - new Date(r.created_at).getTime() < 4 * 60 * 1000));
+  // the conversation each matched reply sits in, for the link beside the customer's words
+  const msgIds = [...new Set(findings.flatMap((f) => [f.proposed_message_id, f.answer_message_id]).filter((x): x is string => !!x))];
+  const { data: msgs } = msgIds.length ? await sb.from('messages').select('id, thread_id').eq('tenant_id', tenant.id).in('id', msgIds) : { data: [] };
+  const threadOf = Object.fromEntries((msgs || []).filter((x) => x.thread_id).map((x) => [x.id as string, x.thread_id as string]));
   const openFindings = findingCounts(findings);
   // brief to tech pack (add-on): a brief shows its proposal or the way to ask for one; a proposal names its brief
   const briefAddon = !!(tn?.settings as { addons?: Record<string, boolean> } | null)?.addons?.brief_tech_pack;
@@ -70,7 +74,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
           {!!changes.length && <div className="card" style={{ background: 'var(--accent-soft)' }}><b className="small" style={{ color: 'var(--accent)' }}>{r.confirmed_at ? t('changedSince', { v: against!.version }) : t('changesVsLatest', { v: against!.version })}</b><ul className="mt-1 grid gap-1 small" style={{ paddingLeft: 18 }}>{changes.map((c, i) => <li key={i}><span className="muted">{t(`area.${c.area}`)}:</span> {c.what}</li>)}</ul></div>}
           {against && !changes.length && tp && <div className="notice small">{t('noChanges', { v: against.version })}</div>}
           {cost && prevCost?.parsed && prevCost.parsed.price != null && cost.price != null && <div className="card small" style={{ background: 'var(--accent-soft)' }}><b style={{ color: 'var(--accent)' }}>{t('costing.vsPrevious', { v: prevCost.version })}</b> {prevCost.parsed.currency || ''} {prevCost.parsed.price} → {cost.currency || ''} {cost.price}</div>}
-          {showFindings && <FindingsCard findings={findings} slug={slug} styleId={id} recordId={r.id} canEdit={canEdit} hasCustomer={!!s.customer} assessedAt={assessedAt} tz={tenant.tz} />}
+          {showFindings && <FindingsCard findings={findings} slug={slug} styleId={id} recordId={r.id} canEdit={canEdit} hasCustomer={!!s.customer} assessedAt={assessedAt} tz={tenant.tz} threadOf={threadOf} />}
           {is3d && r.storage_path && <div className="card"><ModelViewer recordId={r.id} filename={r.filename || ''} labels={{ loading: t('model.loading'), openIn: t('model.openIn', { tool: '{tool}' }), download: t('openFile') }} /></div>}
           {!tp && !cost && !is3d && <div className="card"><p className="muted small">{r.read_status === 'pending' ? t('reading') : t('notRead')}</p></div>}
         </div>
