@@ -36,8 +36,8 @@ Rules:
 // The agent an order reports to: the desk whose rule matches it (authority.deskFor), else the manager (Mira).
 export async function parentFor(sb: Client, tenantId: string, orderId: string) {
   // a person can pin an order to a desk (director view); the pin holds while that desk is active
-  const { data: pin } = await sb.from('agents').select('pinned_parent_id, pinned:agents!agents_pinned_parent_id_fkey(status)').eq('order_id', orderId).eq('layer', 'order').maybeSingle();
-  if (pin?.pinned_parent_id && (pin.pinned as unknown as { status: string } | null)?.status === 'active') return pin.pinned_parent_id as string;
+  const { data: pin } = await sb.from('agents').select('pinned_parent_id, pinned:agents!pinned_parent_id(status)').eq('order_id', orderId).eq('layer', 'order').maybeSingle();
+  if (pin?.pinned_parent_id && ([pin.pinned].flat()[0] as unknown as { status: string } | null)?.status === 'active') return pin.pinned_parent_id as string;
   const [{ data: o }, { data: desks }, { data: mira }] = await Promise.all([
     sb.from('orders').select('id, customer_id, factory_id, mill_id, category').eq('id', orderId).single(),
     sb.from('agents').select('id, desk_rule').eq('tenant_id', tenantId).eq('layer', 'desk').eq('status', 'active').eq('track', 'production').order('created_at'),

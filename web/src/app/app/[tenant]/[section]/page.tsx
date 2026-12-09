@@ -17,25 +17,30 @@ import { isLive, type McpToken } from '@/lib/mcp/tokens';
 import { savePhone, saveAvatar, removeAvatar, saveLogo, removeLogo, saveMyTz, saveHours } from '../profile-actions';
 import { hoursOf } from '@/lib/work-hours';
 import { getLocale } from 'next-intl/server';
+import { saveNames } from '../agents/soul-actions';
+import { SubmitButton } from '@/components/submit-button';
 
 const SECTIONS = ['settings'] as const;
 
-export default async function Section({ params, searchParams }: { params: Promise<{ tenant: string; section: string }>; searchParams: Promise<{ saved?: string; error?: string; psaved?: string; perr?: string; mcp?: string; tsent?: string; tsaved?: string; terr?: string }> }) {
+export default async function Section({ params, searchParams }: { params: Promise<{ tenant: string; section: string }>; searchParams: Promise<{ saved?: string; error?: string; psaved?: string; perr?: string; mcp?: string; tsent?: string; tsaved?: string; terr?: string; names?: string }> }) {
   const { tenant: slug, section } = await params;
   if (!(SECTIONS as readonly string[]).includes(section)) notFound();
   const { tenant, membership, memberships, user, viewingAs } = await requireTenant(slug);
-  const { saved, error, psaved, perr, mcp, tsent, tsaved, terr } = await searchParams;
+  const { saved, error, psaved, perr, mcp, tsent, tsaved, terr, names: namesMsg } = await searchParams;
   const t = await getTranslations();
   const canDecide = ['owner', 'manager'].includes(membership.role);
   const sb = await supabaseServer();
-  const [{ data }, ck, { data: tokenRows }, { data: tn }, { data: names }] = await Promise.all([
+  const [{ data }, ck, { data: tokenRows }, { data: tn }, { data: names }, { data: agentRows }] = await Promise.all([
     sb.from('support_access').select('*').eq('tenant_id', tenant.id).order('requested_at', { ascending: false }).limit(12),
     cookies(),
     // RLS: a person sees their own tokens, owners and managers see everyone's in the company
     sb.from('mcp_tokens').select('*').eq('tenant_id', tenant.id).order('created_at', { ascending: false }).limit(60),
     sb.from('tenants').select('settings').eq('id', tenant.id).single(),
     sb.from('memberships').select('id, display_name').eq('tenant_id', tenant.id),
+    sb.from('agents').select('id, name, layer, scope_kind, person_id').eq('tenant_id', tenant.id).neq('layer', 'order').neq('status', 'closed').order('created_at'),
   ]);
+  const mainAgent = (agentRows || []).find((x) => x.layer === 'manager' && x.scope_kind === 'tenant');
+  const deskRows = (agentRows || []).filter((x) => x.layer === 'desk');
   const tv = ck.get('merch_theme')?.value, theme = tv === 'dark' || tv === 'system' ? tv : 'light';
   // personal fields belong to the signed-in person's own membership; VIA staff walking the workspace have none
   const mine = viewingAs ? null : memberships.find((x) => x.tenant_id === tenant.id) || null;
@@ -166,6 +171,19 @@ export default async function Section({ params, searchParams }: { params: Promis
         </div>
         {isOwner ? <p className="muted small mt-2">{t('profile.logoHelp')}</p> : <p className="muted small mt-2">{t('profile.ownerOnly')}</p>}
       </section>
+
+      {isOwner && mainAgent && <section id="names" className="card mt-4">
+        <h2 style={{ fontSize: 17 }}>{t('settings.names.title')}</h2>
+        <p className="muted small mt-1">{t('settings.names.sub')}</p>
+        {namesMsg && <div className={`notice mt-3 ${namesMsg === 'saved' ? '' : 'crit'}`}>{t(`settings.names.${['saved', 'name', 'desk', 'same', 'taken', 'owner'].includes(namesMsg) ? namesMsg : 'err'}` as never)}</div>}
+        <form action={saveNames} className="grid gap-3 mt-3">
+          <input type="hidden" name="slug" value={slug} />
+          <label className="f" style={{ margin: 0 }}><span>{t('settings.names.agent')}</span><input className="input" name={`name:${mainAgent.id}`} required minLength={2} maxLength={24} defaultValue={mainAgent.name as string} /><span className="muted small mt-1" style={{ fontWeight: 400 }}>{t('settings.names.agentHelp')}</span></label>
+          {deskRows.map((d) => <label key={d.id as string} className="f" style={{ margin: 0 }}><span>{t('settings.names.deskLabel')}{d.person_id ? ` · ${nameOf(d.person_id as string)}` : ''}</span><input className="input" name={`name:${d.id}`} required maxLength={60} defaultValue={d.name as string} /></label>)}
+          <p className="muted small">{deskRows.length ? t('settings.names.deskHelp') : t('settings.names.noDesks')} <Link href={`/app/${slug}/agents#desks`}>{t('settings.names.deskLink')}</Link></p>
+          <div><SubmitButton className="btn primary">{t('settings.names.save')}</SubmitButton></div>
+        </form>
+      </section>}
 
       <section className="card mt-4">
         <h2 style={{ fontSize: 17 }}>{t('settings.support')}</h2>

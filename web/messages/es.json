@@ -1130,7 +1130,25 @@
     "d2": "El personal de VIA Labs no puede leerlos sin el acceso de soporte indicado arriba. El procesamiento automatizado (los agentes, la ruta crítica) se ejecuta como software, con cada acción en el registro.",
     "d3": "Un cliente o proveedor que también usa VIA Merch solo ve los registros que usted comparte a través de un flujo controlado.",
     "d4": "Puede exportarlo todo en xlsx, csv o json en cualquier momento y solicitar la eliminación cuando se vaya.",
-    "d5": "Un agente que usted mismo opera puede conectarse por MCP con un token personal desde Ajustes. Lee como usted y solo puede poner en cola; nunca envía ni decide."
+    "d5": "Un agente que usted mismo opera puede conectarse por MCP con un token personal desde Ajustes. Lee como usted y solo puede poner en cola; nunca envía ni decide.",
+    "names": {
+      "title": "Nombres de los agentes",
+      "sub": "Ponga nombre al agente de su empresa y a sus mesas. Todos en la empresa ven estos nombres.",
+      "agent": "Su agente",
+      "agentHelp": "De 2 a 24 letras. El nombre con el que habla su equipo; ningún agente de otra empresa lo tiene.",
+      "deskLabel": "Mesa",
+      "deskHelp": "Una mesa se llama por lo que cubre y no puede llevar el nombre del agente.",
+      "noDesks": "Aún no hay mesas.",
+      "deskLink": "Añadir o cambiar mesas",
+      "save": "Guardar nombres",
+      "saved": "Nombres guardados.",
+      "name": "Elija un nombre de 2 a 24 letras para el agente.",
+      "desk": "Cada mesa necesita un nombre.",
+      "same": "Dos nombres son iguales. Dé a cada uno el suyo.",
+      "taken": "Ese nombre ya está en uso. Elija otro.",
+      "owner": "Solo un propietario puede cambiar estos nombres.",
+      "err": "No se pudieron guardar los nombres. Inténtelo de nuevo."
+    }
   },
   "trust": {
     "kicker": "Declaración de confidencialidad",

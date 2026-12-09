@@ -1130,7 +1130,25 @@
     "d2": "VIA Labs kann sie ohne den obigen Support-Zugang nicht lesen. Automatische Verarbeitung (die Agenten, der kritische Pfad) läuft als Software, jede Aktion steht im Ledger.",
     "d3": "Ein Kunde oder Lieferant, der ebenfalls VIA Merch nutzt, sieht nur die Datensätze, die Sie über einen freigegebenen Stream teilen.",
     "d4": "Sie können jederzeit alles als xlsx, csv oder json exportieren und beim Ausscheiden die Löschung verlangen.",
-    "d5": "Ein selbst betriebener Agent kann sich über MCP mit einem persönlichen Token aus den Einstellungen verbinden. Er liest wie Sie und kann nur einreihen; er sendet und entscheidet nie."
+    "d5": "Ein selbst betriebener Agent kann sich über MCP mit einem persönlichen Token aus den Einstellungen verbinden. Er liest wie Sie und kann nur einreihen; er sendet und entscheidet nie.",
+    "names": {
+      "title": "Agentennamen",
+      "sub": "Benennen Sie den Agenten Ihres Unternehmens und seine Desks. Alle im Unternehmen sehen diese Namen.",
+      "agent": "Ihr Agent",
+      "agentHelp": "2 bis 24 Buchstaben. Der Name, mit dem Ihre Leute sprechen; kein Agent eines anderen Unternehmens trägt ihn.",
+      "deskLabel": "Desk",
+      "deskHelp": "Ein Desk heißt nach dem, was er abdeckt, und kann nicht den Namen des Agenten tragen.",
+      "noDesks": "Noch keine Desks.",
+      "deskLink": "Desks hinzufügen oder ändern",
+      "save": "Namen speichern",
+      "saved": "Namen gespeichert.",
+      "name": "Wählen Sie für den Agenten einen Namen mit 2 bis 24 Buchstaben.",
+      "desk": "Jeder Desk braucht einen Namen.",
+      "same": "Zwei Namen sind gleich. Geben Sie jedem einen eigenen.",
+      "taken": "Dieser Name wird bereits verwendet. Wählen Sie einen anderen.",
+      "owner": "Nur ein Inhaber kann diese Namen ändern.",
+      "err": "Die Namen konnten nicht gespeichert werden. Versuchen Sie es erneut."
+    }
   },
   "trust": {
     "kicker": "Vertraulichkeitserklärung",
