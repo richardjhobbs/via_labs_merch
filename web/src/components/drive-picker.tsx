@@ -65,7 +65,7 @@ export function DrivePicker({ tenant, kind, disabled, onPick }: { tenant: string
         <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#0f9d58" d="M8.3 3h7.4l6.3 11-3.7 6.4L12 9.3z" opacity=".9" /><path fill="#4285f4" d="M2 14 5.7 20.4h12.6L22 14H9.4z" opacity=".9" /><path fill="#f4b400" d="M8.3 3 2 14l3.7 6.4L12 9.3z" opacity=".9" /></svg>
         {busy ? t('opening') : kind === 'sheet' ? t('pickSheet') : t('pickDoc')}
       </button>
-      {problem === 'notConnected' && <span className="small muted">{t('notConnected')} <Link href={`/app/${tenant}/connections`}>{t('connectLink')}</Link></span>}
+      {problem === 'notConnected' && <span className="small muted">{t('notConnected')} <Link className="btn sm" href={`/app/${tenant}/connections`}>{t('connectLink')}</Link></span>}
       {problem && problem !== 'notConnected' && <span className="small" style={{ color: 'var(--crit)' }}>{t(problem)}</span>}
     </span>
   );

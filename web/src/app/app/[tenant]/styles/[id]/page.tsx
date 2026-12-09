@@ -50,12 +50,12 @@ export default async function StylePage({ params, searchParams }: { params: Prom
   const labels = { waiting: tt('pendingReply'), approve: tt('approve'), hold: tt('hold'), reject: tt('reject'), impact: tt('impact'), english: tt('english') };
   return (
     <div className="max-w-5xl">
-      <Link href={`/app/${slug}/styles`} className="small">← {t('title')}</Link>
+      <Link href={`/app/${slug}/styles`} className="btn sm">← {t('title')}</Link>
       <div className="flex items-baseline gap-3 mt-2 flex-wrap"><h1>{s.code}</h1>{s.name && <span style={{ fontSize: 18 }}>{s.name}</span>}<span className={`pill ${STATUS_PILL[s.status]}`}>{t(`status.${s.status}`)}</span><span className="muted small">{[s.customer?.name, s.season, s.category].filter(Boolean).join(' · ')}</span>
         {canEdit && !q.edit && <Link className="btn sm ml-auto" href={`${base}?edit=1`}>{t('edit')}</Link>}</div>
       {(() => { const m = (s.meta || {}) as { provisional?: boolean; from_file?: string; duplicate_of?: string; customer_name?: string }; return <>
         {m.provisional && <div className="notice warn mt-3 small">{t('provisionalStyle', { file: m.from_file || '' })}</div>}
-        {m.duplicate_of && <div className="notice warn mt-3 small">{t('duplicateStyle')} <Link href={`/app/${slug}/styles/${m.duplicate_of}`}>{t('openOther')}</Link></div>}
+        {m.duplicate_of && <div className="notice warn mt-3 small">{t('duplicateStyle')} <Link className="btn sm" href={`/app/${slug}/styles/${m.duplicate_of}`}>{t('openOther')}</Link></div>}
         {m.customer_name && !s.customer && <div className="notice mt-3 small">{t('customerNotOnFile', { name: m.customer_name })}</div>}
       </>; })()}
       {q.saved && <div className="notice mt-3">{t('saved')}</div>}{q.error && <div className="notice crit mt-3">{q.error}</div>}
@@ -92,7 +92,7 @@ export default async function StylePage({ params, searchParams }: { params: Prom
             </div>}
             {costs.length > 1 && <div className="mt-3 small"><span className="muted">{t('versions')}:</span> {costs.map((r) => <Link key={r.id} className="pill mr-1" href={`${base}/records/${r.id}`}>v{r.version}{r.parsed?.price != null ? ` ${r.parsed.currency || ''} ${r.parsed.price}` : ''}</Link>)}</div>}
           </div>}
-          {!!others.length && <div className="card"><h2>{t('otherRecords')}</h2>{others.map((r) => <div key={r.id} className="small flex items-center gap-2 flex-wrap mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}><span className="pill">{t(`kinds.${r.kind}`)}</span><Link href={`${base}/records/${r.id}`}>{r.title || r.filename}</Link><span className="muted">v{r.version} · {r.created_by_name} · {when(r.created_at)}</span>{r.storage_path && <a className="small ml-auto" href={`/api/records/file?id=${r.id}`} target="_blank" rel="noopener">{t('openFile')}</a>}</div>)}</div>}
+          {!!others.length && <div className="card"><h2>{t('otherRecords')}</h2>{others.map((r) => <div key={r.id} className="small flex items-center gap-2 flex-wrap mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}><span className="pill">{t(`kinds.${r.kind}`)}</span><Link href={`${base}/records/${r.id}`}>{r.title || r.filename}</Link><span className="muted">v{r.version} · {r.created_by_name} · {when(r.created_at)}</span>{r.storage_path && <a className="btn sm ml-auto" href={`/api/records/file?id=${r.id}`} target="_blank" rel="noopener">{t('openFile')}</a>}</div>)}</div>}
           <ScheduleCard slug={slug} styleId={id} rows={milestones} targetDelivery={s.target_delivery} canEdit={canEdit} tz={tenant.tz} />
           <SamplesCard slug={slug} styleId={id} samples={samples} parties={allParties || []} canEdit={canEdit} tz={tenant.tz} techPackVersion={latest?.version ?? null} />
           <MaterialsCard slug={slug} styleId={id} materials={materials} parties={allParties || []} canEdit={canEdit} hasBom={!!latest?.parsed?.bom.length} currency={s.currency} />
@@ -107,7 +107,7 @@ export default async function StylePage({ params, searchParams }: { params: Prom
         <div className="grid gap-4" style={{ alignContent: 'start' }}>
           <div className="card small"><h3>{t('details')}</h3><dl className="mt-2 grid gap-1" style={{ gridTemplateColumns: 'auto 1fr', columnGap: 12 }}>
             <dt className="muted">{t('fCustomer')}</dt><dd>{s.customer?.name || '—'}</dd><dt className="muted">{t('fSeason')}</dt><dd>{s.season || '—'}</dd><dt className="muted">{t('fCategory')}</dt><dd>{s.category || '—'}</dd>
-            <dt className="muted">{t('fTargetPrice')}</dt><dd>{s.target_price != null ? `${s.currency} ${s.target_price}` : '—'}</dd><dt className="muted">{t('fTargetDelivery')}</dt><dd>{s.target_delivery || '—'}</dd><dt className="muted">{t('fPlmRef')}</dt><dd style={{ overflowWrap: 'anywhere' }}>{s.plm_ref ? (/^https?:/.test(s.plm_ref) ? <a href={s.plm_ref} target="_blank" rel="noopener">{t('openPlm')}</a> : s.plm_ref) : '—'}</dd>
+            <dt className="muted">{t('fTargetPrice')}</dt><dd>{s.target_price != null ? `${s.currency} ${s.target_price}` : '—'}</dd><dt className="muted">{t('fTargetDelivery')}</dt><dd>{s.target_delivery || '—'}</dd><dt className="muted">{t('fPlmRef')}</dt><dd style={{ overflowWrap: 'anywhere' }}>{s.plm_ref ? (/^https?:/.test(s.plm_ref) ? <a className="btn sm" href={s.plm_ref} target="_blank" rel="noopener">{t('openPlm')}</a> : s.plm_ref) : '—'}</dd>
           </dl>{s.description && <p className="mt-2">{s.description}</p>}</div>
           <div className="card small"><h3>{t('ledger')}</h3>
             {(ledger || []).map((r) => <div key={r.id} className="mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 6 }}><div className="muted">{when(r.at)} · {r.actor}{r.stream ? ` · ${r.stream}` : ''}</div><div>{r.what}</div></div>)}

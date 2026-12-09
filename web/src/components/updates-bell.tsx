@@ -27,7 +27,7 @@ export function UpdatesBell({ items, href, labels }: { items: BellItem[]; href: 
       {open && <div className="grid gap-2 mt-2">
         {items.map((i) => <a key={i.id} href={i.href || href} {...DESK} className="block no-underline" style={{ color: 'inherit', lineHeight: 1.35 }}>{i.unread && <span className={`pill ${i.tag ? 'ok' : 'agent'}`} style={{ marginRight: 6 }}>{i.tag || labels.isNew}</span>}<b style={{ fontWeight: i.unread ? 600 : 400 }}>{i.title}</b><div className="muted" style={{ fontSize: 11.5 }}>{i.when}</div></a>)}
         {!items.length && <div className="muted">{labels.none}</div>}
-        <a href={href} {...DESK}>{labels.all} →</a>
+        <a className="btn sm" href={href} {...DESK}>{labels.all} →</a>
       </div>}
     </div>
   );
@@ -41,8 +41,8 @@ export function UpdateNotice({ slug, item, href, labels }: { slug: string; item:
     <div className="notice mb-4 flex flex-wrap items-center gap-x-3 gap-y-1">
       <span className="pill agent">{labels.isNew}</span>
       <b className="min-w-0" style={{ flex: '1 1 200px' }}>{item.title}</b>
-      <a href={href} {...DESK} onClick={() => setGone(true)}>{labels.readMore} →</a>
-      <button type="button" aria-label={labels.dismiss} title={labels.dismiss} onClick={() => { setGone(true); start(() => dismissUpdates(slug, [item.id])); }} style={{ border: 0, background: 'none', cursor: 'pointer', color: 'inherit', fontSize: 16, lineHeight: 1 }}>×</button>
+      <a className="btn sm" href={href} {...DESK} onClick={() => setGone(true)}>{labels.readMore} →</a>
+      <button type="button" aria-label={labels.dismiss} title={labels.dismiss} onClick={() => { setGone(true); start(() => dismissUpdates(slug, [item.id])); }} className="btn sm" style={{ padding: '1px 7px', lineHeight: 1.2 }}>×</button>
     </div>
   );
 }
@@ -56,8 +56,8 @@ export function TicketNotice({ slug, item, labels }: { slug: string; item: BellI
     <div className="notice mb-4 flex flex-wrap items-center gap-x-3 gap-y-1">
       <span className="pill ok">{item.tag}</span>
       <b className="min-w-0" style={{ flex: '1 1 200px' }}>{item.title}</b>
-      <a href={item.href} {...DESK} onClick={() => setGone(true)}>{labels.readMore} →</a>
-      <button type="button" aria-label={labels.dismiss} title={labels.dismiss} onClick={() => { setGone(true); start(() => dismissTicket(slug, item.id)); }} style={{ border: 0, background: 'none', cursor: 'pointer', color: 'inherit', fontSize: 16, lineHeight: 1 }}>×</button>
+      <a className="btn sm" href={item.href} {...DESK} onClick={() => setGone(true)}>{labels.readMore} →</a>
+      <button type="button" aria-label={labels.dismiss} title={labels.dismiss} onClick={() => { setGone(true); start(() => dismissTicket(slug, item.id)); }} className="btn sm" style={{ padding: '1px 7px', lineHeight: 1.2 }}>×</button>
     </div>
   );
 }

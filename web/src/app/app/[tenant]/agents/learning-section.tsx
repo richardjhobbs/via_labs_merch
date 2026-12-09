@@ -82,7 +82,7 @@ export async function LearningSection({ slug, tenantId, role, tz }: { slug: stri
         {owner ? <form action={setCap} className="flex gap-2 items-end flex-wrap mt-3"><input type="hidden" name="slug" value={slug} />
           <label className="f" style={{ margin: 0 }}><span>{t('setLimit')}</span><input className="input" name="cap" type="number" min={0} max={1000} step="0.5" defaultValue={cap || ''} placeholder="0" style={{ width: 140 }} /></label>
           <button className="btn sm">{t('save')}</button></form> : <p className="muted small mt-3">{t('ownerOnly')}</p>}
-        <p className="muted small mt-2"><Link href={`/app/${slug}/agents/tree`}>{t('costByLayer')}</Link></p>
+        <p className="muted small mt-2"><Link className="btn sm" href={`/app/${slug}/agents/tree`}>{t('costByLayer')}</Link></p>
       </div>
     </div>
   );

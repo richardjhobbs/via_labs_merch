@@ -21,7 +21,7 @@ export async function FactoryCard({ slug, tenantId, orderId, proposal, canPlace 
         <ul className="mt-2 grid gap-1" style={{ paddingLeft: 18 }}>{proposal.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
       </div>}
       {!proposal?.party_id && proposal?.reasons?.[0] && <p className="mt-2">{proposal.reasons[0]}</p>}
-      {list.length === 0 && <p className="mt-2"><Link href={`/app/${slug}/parties/document`}>{t('factoryAdd')}</Link></p>}
+      {list.length === 0 && <p className="mt-2"><Link className="btn sm" href={`/app/${slug}/parties/document`}>{t('factoryAdd')}</Link></p>}
       {canPlace && list.length > 0 && <form action={placeWithFactory} className="mt-3 grid gap-2">
         <input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={orderId} />
         <select name="factory_id" className="input" defaultValue={def}>{list.map((f) => <option key={f.id} value={f.id}>{f.name}{f.city ? ` · ${f.city}` : ''}{f.id === proposal?.party_id ? ` (${t('factoryProposed')})` : ''}</option>)}</select>

@@ -46,7 +46,7 @@ export async function TeamAdmin({ slug, tenantId, role, userId, msg }: { slug: s
   return (
     <section id="team" className="card mt-4">
       <h2 style={{ fontSize: 17 }}>{t('team.title')}</h2>
-      <p className="muted small mt-1">{t('team.sub')} <Link href={`/app/${slug}/agents`}>{t('team.authority')}</Link></p>
+      <p className="muted small mt-1">{t('team.sub')} <Link className="btn sm" href={`/app/${slug}/agents`}>{t('team.authority')}</Link></p>
       {msg.tsent && <div className="notice mt-3">{t('team.sent', { email: msg.tsent })}</div>}
       {msg.tsaved && <div className="notice mt-3">{t('team.saved')}</div>}
       {msg.terr && <div className="notice crit mt-3">{ERR[msg.terr] || msg.terr}</div>}

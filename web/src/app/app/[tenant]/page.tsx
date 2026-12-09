@@ -98,7 +98,7 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
                 <form action={approveDraft} className="flex gap-2 mt-2 flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={d.id} /><input type="hidden" name="back" value={`/app/${slug}`} />
                   <button className="btn primary sm">{t('approve')}</button><Link className="btn sm" href={`/app/${slug}/queue`}>{t('hold')}</Link><button className="btn sm" formAction={rejectDraft}>{t('reject')}</button>{(d.source as unknown as { thread_id: string | null } | null)?.thread_id && <Link className="btn sm" href={`/app/${slug}/threads/${(d.source as unknown as { thread_id: string }).thread_id}`}>{t('conversation')}</Link>}</form>
               </div>); })}
-            {queued > 6 && <Link className="small" href={`/app/${slug}/queue`}>{t('more', { n: queued - 6 })}</Link>}
+            {queued > 6 && <Link className="btn sm" href={`/app/${slug}/queue`}>{t('more', { n: queued - 6 })}</Link>}
           </div>
         </div>
         <div className="card"><h2>{t('exceptionsTitle')}</h2>
@@ -106,15 +106,15 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
           {!ex.length && <p className="muted small mt-2">{t('noExceptions')}</p>}
         </div>
       </div>
-      {!!esgDue.length && <div className="card mt-4"><div className="flex items-baseline gap-2"><h2>{te('dayTitle')}</h2><Link className="small ml-auto" href={`/app/${slug}/esg`}>{te('open')}</Link></div>
+      {!!esgDue.length && <div className="card mt-4"><div className="flex items-baseline gap-2"><h2>{te('dayTitle')}</h2><Link className="btn sm ml-auto" href={`/app/${slug}/esg`}>{te('open')}</Link></div>
         {esgDue.slice(0, 5).map((x) => <Link key={x.id} href={`/app/${slug}/esg/task/${x.id}`} className="block small no-underline" style={{ padding: '8px 0', borderTop: '1px solid var(--line2)', color: 'inherit' }}><span className={`pill ${STATE_PILL[x.state]}`}>{te(`state.${x.state}`)}</span> <b>{x.code ? `${x.code} ` : ''}{x.title}</b> <span className="muted">· {x.period} · {x.days_left < 0 ? te('daysOver', { n: -x.days_left }) : te('dueIn', { date: x.due, n: x.days_left })} · {x.programme}</span></Link>)}
-        {esgDue.length > 5 && <Link className="small" href={`/app/${slug}/esg`}>{t('more', { n: esgDue.length - 5 })}</Link>}
+        {esgDue.length > 5 && <Link className="btn sm" href={`/app/${slug}/esg`}>{t('more', { n: esgDue.length - 5 })}</Link>}
       </div>}
       {!!off.length && <div className="card mt-4 tw" style={{ padding: 0 }}><div className="p-4 pb-2"><h2>{t('offplanTitle')}</h2></div><table className="t stack"><thead><tr><th>PO</th><th>{t('style')}</th><th>{t('customer')}</th><th>{t('factory')}</th><th>{t('health')}</th></tr></thead><tbody>
         {off.slice(0, 10).map((o) => <tr key={o.id}><td><Link className="mono" href={`/app/${slug}/orders/${o.id}`}>{o.po}</Link> <span className="md:hidden"><HealthPill h={o.health} /></span></td><td>{o.style} <span className="muted small">{o.description}</span></td><td data-l={t('customer')}>{o.customer?.name}</td><td data-l={t('factory')}>{o.factory?.short || o.factory?.name}</td><td className="hidden md:table-cell"><HealthPill h={o.health} /></td></tr>)}
       </tbody></table></div>}
       {manager && seesTeam(membership.role, await tenantSettings(tenant.id), membership.id) && <Team tenantId={tenant.id} tz={tenant.tz} />}
-      {!orders.length && <div className="notice mt-4">{t('noOrders')} <Link href={`/app/${slug}/orders/import`}>{t('importLink')}</Link></div>}
+      {!orders.length && <div className="notice mt-4">{t('noOrders')} <Link className="btn sm" href={`/app/${slug}/orders/import`}>{t('importLink')}</Link></div>}
     </div>
   );
 }

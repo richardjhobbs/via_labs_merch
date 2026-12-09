@@ -79,7 +79,7 @@ export default async function AgentTree({ params, searchParams }: { params: Prom
 
   return (
     <div className="max-w-6xl">
-      <Link href={`/app/${slug}/agents`} className="small">← {t('back')}</Link>
+      <Link href={`/app/${slug}/agents`} className="btn sm">← {t('back')}</Link>
       <h1 className="mt-2">{t('title')}</h1>
       <p className="muted mt-1" style={{ maxWidth: '70ch' }}>{t('sub')}</p>
       {q.tsaved && <div className="notice mt-4">{t('saved')}</div>}

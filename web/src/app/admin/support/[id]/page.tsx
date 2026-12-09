@@ -27,7 +27,7 @@ export default async function AdminTicket({ params, searchParams }: { params: Pr
   const cost = (runs || []).reduce((n, r) => n + Number(r.cost_usd || 0), 0);
   return (
     <div style={{ maxWidth: 760 }}>
-      <Link href="/admin/support" className="small">← Support desk</Link>
+      <Link href="/admin/support" className="btn sm">← Support desk</Link>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3">
         <span className="mono muted">#{ticket.number}</span><h1 style={{ fontSize: 20 }}>{ticket.title}</h1><span className="pill">{ticket.kind}</span>
       </div>

@@ -19,7 +19,7 @@ export default async function NewStyle({ params, searchParams }: { params: Promi
   const { data: parties } = await sb.from('parties').select('id, name, kind').eq('tenant_id', tenant.id).is('archived_at', null).in('kind', CUSTOMER).order('name');
   return (
     <div className="max-w-4xl">
-      <Link href={`/app/${slug}/styles`} className="small">← {t('title')}</Link>
+      <Link href={`/app/${slug}/styles`} className="btn sm">← {t('title')}</Link>
       <h1 className="mt-2">{t('new')}</h1>
       <p className="muted mt-1 mb-4" style={{ maxWidth: '70ch' }}>{t('newIntro')}</p>
       {error && <div className="notice crit mb-4">{error}</div>}

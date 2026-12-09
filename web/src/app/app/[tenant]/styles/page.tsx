@@ -58,7 +58,7 @@ export default async function Styles({ params, searchParams }: { params: Promise
               <td data-l={t('colTechPack')} className="small">{g?.techPack ? <span className="pill ok">v{g.techPack.version}</span> : <span className="muted">—</span>}{g?.pending ? <span className="pill warn ml-1">{t('pendingN', { n: g.pending })}</span> : null}</td>
               <td className="small muted">{new Date(s.updated_at).toLocaleDateString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short' })}</td>
             </RowLink>); })}
-          {!all.length && <tr><td colSpan={6} className="muted">{t('none')} {canAdd && <Link href={`${base}/new`}>{t('new')}</Link>}</td></tr>}
+          {!all.length && <tr><td colSpan={6} className="muted">{t('none')} {canAdd && <Link className="btn sm" href={`${base}/new`}>{t('new')}</Link>}</td></tr>}
         </tbody></table>
       </div>
     </div>

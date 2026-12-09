@@ -40,7 +40,7 @@ export function ImportForm({ tenant }: { tenant: string }) {
       </div>
       {state.message && <div className={`notice ${tone === 'ok' ? '' : tone} mb-3`}>{state.message}
         {!!state.existing?.length && <span className="ml-1">{state.existing.map((po, i) => <span key={po}>{i ? ', ' : ''}<Link href={`/app/${tenant}/orders/${encodeURIComponent(po)}`}>PO {po}</Link></span>)}.</span>}
-        {' '}<Link href={`/app/${tenant}/orders`}>{t('viewOrders')}</Link></div>}
+        {' '}<Link className="btn sm" href={`/app/${tenant}/orders`}>{t('viewOrders')}</Link></div>}
       <div className="mb-3"><SyncToSystem kind="po" /></div>
       <button className="btn primary" disabled={pending || (!file && !picked.id)}>{pending ? t('importing') : t('importBtn')}</button>
     </form>

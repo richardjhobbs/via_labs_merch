@@ -34,7 +34,7 @@ export default async function SharedStyle({ params }: { params: Promise<{ tenant
   const base = `/app/${slug}/shared/styles/${id}`;
   return (
     <div className="max-w-5xl">
-      <div className="small"><Link href={`/app/${slug}/shared`}>{t('back')}</Link></div>
+      <div className="small"><Link className="btn sm" href={`/app/${slug}/shared`}>{t('back')}</Link></div>
       <div className="flex items-baseline gap-3 mt-1 flex-wrap"><h1>{s.code}</h1>{s.name && <span style={{ fontSize: 18 }}>{s.name}</span>}<span className={`pill ${STATUS_PILL[s.status]}`}>{ts(`status.${s.status}`)}</span><span className="muted small">{[s.season, s.category].filter(Boolean).join(' · ')}</span></div>
       <p className="muted small mt-1">{t('styleSub', { company: tenant.name })}</p>
       <div className="grid gap-4 mt-4">
@@ -54,7 +54,7 @@ export default async function SharedStyle({ params }: { params: Promise<{ tenant
           {tps.length > 1 && <div className="mt-3 small"><span className="muted">{ts('versions')}:</span> {tps.map((r) => <a key={r.id} className="pill mr-1" href={`/api/records/file?id=${r.id}`} target="_blank" rel="noopener">v{r.version}{r.parsed?.version_label ? ` ${r.parsed.version_label}` : ''} · {d(r.confirmed_at!.slice(0, 10))}</a>)}</div>}
         </div>
         {!!(files.length || posted.length) && <div className="card"><h2>{t('filesAndComments')}</h2>
-          {files.map((r) => <div key={r.id} className="small flex items-center gap-2 flex-wrap mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}><span className="pill">{ts(`kinds.${r.kind}`)}</span><span>{r.title || r.filename}</span><span className="muted">v{r.version} · {when(r.created_at)}</span>{r.storage_path && <a className="small ml-auto" href={`/api/records/file?id=${r.id}`} target="_blank" rel="noopener">{ts('openFile')}</a>}</div>)}
+          {files.map((r) => <div key={r.id} className="small flex items-center gap-2 flex-wrap mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}><span className="pill">{ts(`kinds.${r.kind}`)}</span><span>{r.title || r.filename}</span><span className="muted">v{r.version} · {when(r.created_at)}</span>{r.storage_path && <a className="btn sm ml-auto" href={`/api/records/file?id=${r.id}`} target="_blank" rel="noopener">{ts('openFile')}</a>}</div>)}
           {posted.map((r) => <div key={r.id} className="small mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}><div className="muted">{r.created_by_name} · {when(r.created_at)}</div>{isComment(r.parsed) ? <div style={{ whiteSpace: 'pre-wrap' }}>{r.parsed.text}</div> : <a href={`/api/records/file?id=${r.id}`} target="_blank" rel="noopener">{r.title || r.filename}</a>}</div>)}
         </div>}
       </div>

@@ -89,7 +89,7 @@ export function Composer({ slug, ticketId, page = '' }: { slug: string; ticketId
         </div>
       )}
       <textarea className="input" rows={ticketId ? 3 : 5} maxLength={8000} required placeholder={ticketId ? t('replyPh') : t('newPh')} value={text} onChange={(e) => setText(e.target.value)} onPaste={onPaste} onDrop={onDrop} disabled={pending} />
-      {!!shots.length && <div className="flex flex-wrap gap-2 mt-2">{shots.map((s) => <span key={s.path} className="pill">{s.name.slice(0, 28)} <button type="button" aria-label={t('remove')} onClick={() => setShots((x) => x.filter((y) => y.path !== s.path))} style={{ border: 0, background: 'none', cursor: 'pointer', color: 'inherit' }}>×</button></span>)}</div>}
+      {!!shots.length && <div className="flex flex-wrap gap-2 mt-2">{shots.map((s) => <span key={s.path} className="pill">{s.name.slice(0, 28)} <button type="button" aria-label={t('remove')} onClick={() => setShots((x) => x.filter((y) => y.path !== s.path))} className="btn sm" style={{ padding: '1px 7px', lineHeight: 1.2 }}>×</button></span>)}</div>}
       {err && <div className="notice crit mt-2">{err}</div>}
       <div className="flex flex-wrap items-center gap-2 mt-3">
         <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden onChange={(e) => addFiles(e.target.files)} />

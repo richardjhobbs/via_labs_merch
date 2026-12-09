@@ -67,7 +67,7 @@ function FixerLine({ r, t }: { r: { role?: string | null; marketing_consent?: bo
       {r.role && <span>{r.role}</span>}
       <span className="muted">{t('admin.fixerStats', { pos: s.pos ?? 0, factories: s.factories ?? 0, flags: s.flags ?? 0 })}{s.languages?.length ? ` · ${s.languages.join(', ')}` : ''}</span>
       {r.marketing_consent && <span className="pill">{t('admin.fixerConsent')}</span>}
-      {live ? <a href={`/fix/r/${sign('r', run!.id, new Date(run!.expires_at))}`} target="_blank" rel="noopener">{t('admin.fixerResult')} →</a> : run ? <span className="muted">{t('admin.fixerGone')}</span> : null}
+      {live ? <a className="btn sm" href={`/fix/r/${sign('r', run!.id, new Date(run!.expires_at))}`} target="_blank" rel="noopener">{t('admin.fixerResult')} →</a> : run ? <span className="muted">{t('admin.fixerGone')}</span> : null}
     </div>
   );
 }

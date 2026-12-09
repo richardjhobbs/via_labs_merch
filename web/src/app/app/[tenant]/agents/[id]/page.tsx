@@ -36,7 +36,7 @@ export default async function AgentDetail({ params, searchParams }: { params: Pr
   const b = (mem?.brief || null) as B | null;
   return (
     <div className="max-w-5xl">
-      <Link href={`/app/${slug}/agents/tree`} className="small">← {t('title')}</Link>
+      <Link href={`/app/${slug}/agents/tree`} className="btn sm">← {t('title')}</Link>
       <div className="flex items-baseline gap-3 mt-2 flex-wrap"><h1>{a.name}</h1><span className="pill agent">{t(`layer.${a.layer}` as never)}</span>{a.status !== 'active' && <span className="pill warn">{t(a.status === 'paused' ? 'paused' : 'closed')}</span>}</div>
       <div className="split mt-4" style={{ '--side': '320px' } as React.CSSProperties}>
         <div className="grid gap-4">

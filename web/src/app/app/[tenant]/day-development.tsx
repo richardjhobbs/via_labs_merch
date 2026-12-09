@@ -72,7 +72,7 @@ export async function DevelopmentDay({ slug, tenant, membership, scope, saved, e
                 <form action={approveDraft} className="flex gap-2 mt-2 flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={d.id} /><input type="hidden" name="back" value={base} />
                   <button className="btn primary sm">{t('approve')}</button><Link className="btn sm" href={`${base}/queue`}>{t('hold')}</Link><button className="btn sm" formAction={rejectDraft}>{t('reject')}</button>{(d.source as unknown as { thread_id: string | null } | null)?.thread_id && <Link className="btn sm" href={`${base}/threads/${(d.source as unknown as { thread_id: string }).thread_id}`}>{t('conversation')}</Link>}</form>
               </div>); })}
-            {prepared.length > 6 && <Link className="small" href={`${base}/queue`}>{t('more', { n: prepared.length - 6 })}</Link>}
+            {prepared.length > 6 && <Link className="btn sm" href={`${base}/queue`}>{t('more', { n: prepared.length - 6 })}</Link>}
           </div>
         </div>
         <div className="card"><h2>{t('devNoTechPack')}</h2><p className="muted small mt-1">{t('devNoTechPackSub')}</p>
@@ -80,10 +80,10 @@ export async function DevelopmentDay({ slug, tenant, membership, scope, saved, e
           {!noTp.length && <p className="muted small mt-2">{t('devAllHaveTechPack')}</p>}
         </div>
       </div>
-      <div className="card mt-4 tw" style={{ padding: 0 }}><div className="p-4 pb-2 flex items-center gap-2"><h2>{t('devRecent')}</h2><Link className="small ml-auto" href={`${base}/styles`}>{ts('title')}</Link></div>
+      <div className="card mt-4 tw" style={{ padding: 0 }}><div className="p-4 pb-2 flex items-center gap-2"><h2>{t('devRecent')}</h2><Link className="btn sm ml-auto" href={`${base}/styles`}>{ts('title')}</Link></div>
         <table className="t stack"><thead><tr><th>{ts('colStyle')}</th><th>{ts('colCustomer')}</th><th>{ts('colStatus')}</th><th>{ts('colTechPack')}</th><th>{ts('colUpdated')}</th></tr></thead><tbody>
           {live.slice(0, 10).map((s) => <tr key={s.id}><td><Link href={`${base}/styles/${s.id}`} className="font-medium">{s.code}</Link> <span className="muted small">{s.name}</span></td><td data-l={ts('colCustomer')}>{s.customer?.name}</td><td data-l={ts('colStatus')}><span className={`pill ${STATUS_PILL[s.status]}`}>{ts(`status.${s.status}`)}</span></td><td data-l={ts('colTechPack')}>{sig.get(s.id)?.techPack ? <span className="pill ok">v{sig.get(s.id)!.techPack!.version}</span> : <span className="muted">—</span>}</td><td className="small muted">{new Date(s.updated_at).toLocaleDateString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short' })}</td></tr>)}
-          {!live.length && <tr><td colSpan={5} className="muted">{ts('none')} <Link href={`${base}/styles/new`}>{ts('new')}</Link></td></tr>}
+          {!live.length && <tr><td colSpan={5} className="muted">{ts('none')} <Link className="btn sm" href={`${base}/styles/new`}>{ts('new')}</Link></td></tr>}
         </tbody></table></div>
     </div>
   );
