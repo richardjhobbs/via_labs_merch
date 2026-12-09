@@ -400,3 +400,90 @@ html:is([lang=zh], [lang=ja]) .lp h2 { word-break: auto-phrase; }
 .lp-login-card h1 { margin-top: 0; font-size: 30px; line-height: 1.1; }
 .lp-login-intro { margin: 10px 0 20px; font-size: 14.5px; color: var(--fg2); }
 @media (max-width: 767px) { .lp-doc { padding-top: 48px; padding-bottom: 72px; } .lp-doc-hd { padding-bottom: 48px; } }
+
+/* Workspace skin (Juice design, 9 Dec 2026): white and near-black, hairline borders, serif page titles, black
+   buttons, tinted status chips, maroon assistant. Scoped to .ws, the workspace wrapper in app/[tenant]/layout.tsx,
+   so the landing page, the VIA console and the support desk keep the tokens above. */
+.ws {
+  --bg: #ffffff; --paper: #fafafa; --surface: #ffffff; --glass: rgba(255,255,255,.96); --line: #eeeeee; --line2: #f1f1f1;
+  --fg: #080808; --fg2: #666666; --muted: #888888;
+  --accent: #222222; --accent-soft: #f8f8fa; --on-accent: #ffffff; --highlight: #b3852b;
+  --ok: #3d8157; --warn: #b3852b; --crit: #c25555; --crit-line: #fde8e8;
+  --ok-bg: #e6f4eb; --ok-line: #e6f4eb; --warn-bg: #fff3d9; --warn-line: #fff3d9; --warn-fg: #b3852b;
+  --crit-bg: #fde8e8; --agent-line: #dddddd; --draft-bg: #fafafa; --draft-line: #dddddd;
+  --info: #1652f6; --info-bg: #e8effe; --track: #f1f1f1;
+  --mira: #4a1212; --mira-bubble: #351414; --mira-ink: #f5e9e6; --mira-label: #d4b8b0;
+  --serif: "STIX Two Text", Georgia, serif;
+  --sans: "Roboto", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--sans);
+}
+.ws[data-theme=dark] {
+  --bg: #0b0b0b; --paper: #111111; --surface: #171717; --glass: rgba(23,23,23,.94); --line: #2d2d2d; --line2: #242424;
+  --fg: #f5f5f5; --fg2: #cccccc; --muted: #999999;
+  --accent: #f5f5f5; --accent-soft: #1f1f1f; --on-accent: #111111; --highlight: #e0b354;
+  --ok: #6fcf97; --warn: #e0b354; --crit: #f08a7c; --crit-line: #3a1714;
+  --ok-bg: #14301f; --ok-line: #14301f; --warn-bg: #33280f; --warn-line: #33280f; --warn-fg: #e0b354;
+  --crit-bg: #3a1714; --agent-line: #333333; --draft-bg: #1a1a1a; --draft-line: #333333;
+  --info: #8fb0ff; --info-bg: #14224a; --track: #222222;
+}
+@media (prefers-color-scheme: dark) { .ws[data-theme=system] {
+  --bg: #0b0b0b; --paper: #111111; --surface: #171717; --glass: rgba(23,23,23,.94); --line: #2d2d2d; --line2: #242424;
+  --fg: #f5f5f5; --fg2: #cccccc; --muted: #999999;
+  --accent: #f5f5f5; --accent-soft: #1f1f1f; --on-accent: #111111; --highlight: #e0b354;
+  --ok: #6fcf97; --warn: #e0b354; --crit: #f08a7c; --crit-line: #3a1714;
+  --ok-bg: #14301f; --ok-line: #14301f; --warn-bg: #33280f; --warn-line: #33280f; --warn-fg: #e0b354;
+  --crit-bg: #3a1714; --agent-line: #333333; --draft-bg: #1a1a1a; --draft-line: #333333;
+  --info: #8fb0ff; --info-bg: #14224a; --track: #222222;
+} }
+html:has(.ws[data-theme=dark]), html:has(.ws[data-theme=dark]) body { background: #111111; }
+@media (prefers-color-scheme: dark) { html:has(.ws[data-theme=system]), html:has(.ws[data-theme=system]) body { background: #111111; } }
+.ws h1 { font-family: var(--serif); font-size: 28px; line-height: 1.18; font-weight: 400; letter-spacing: -0.8px; }
+html:is([lang=bn], [lang=zh], [lang=ja]) .ws h1 { font-family: var(--sans); font-weight: 500; letter-spacing: 0; line-height: 1.3; }
+.ws h2, .ws h3, .ws b, .ws strong, .ws .font-semibold { font-weight: 500; }
+.ws h2, .ws h3 { letter-spacing: 0; }
+.ws .btn { border-radius: 6px; font-size: 13px; box-shadow: 0 1px 3px rgba(8,8,8,.03); }
+.ws .btn:hover { border-color: var(--agent-line); }
+.ws .btn.primary:hover { opacity: .86; border-color: var(--accent); }
+.ws .btn.sm { font-size: 12px; }
+.ws .input:focus { outline: 2px solid var(--line); border-color: var(--fg2); }
+.ws .card { border-radius: 8px; padding: 18px 20px; }
+.ws .pill { padding: 2px 8px; border-radius: 6px; border-color: transparent; background: var(--track); font-size: 11px; }
+.ws .pill.agent { background: var(--info-bg); color: var(--info); }
+.ws .kpi { border-radius: 8px; padding: 16px 18px; }
+.ws .kpi .n { font-size: 22px; font-weight: 500; letter-spacing: -0.4px; line-height: 1.2; }
+.ws .kpi .l { font-size: 11px; }
+.ws table.t th { background: transparent; font-weight: 500; color: var(--muted); letter-spacing: .05em; padding: 10px 12px; }
+.ws table.t td { padding: 12px; border-bottom-color: var(--line); }
+.ws table.t tr:last-child td { border-bottom: 0; }
+.ws .rail a { padding: 7px 9px; font-size: 13px; color: var(--muted); }
+.ws .rail a.on, .ws .rail a:hover { background: var(--accent-soft); color: var(--fg); }
+.ws .rail a.on { font-weight: 500; }
+.ws .notice { background: var(--surface); border: 1px solid var(--line); color: var(--fg); }
+.ws .notice.warn { background: var(--warn-bg); border-color: transparent; color: var(--warn-fg); }
+.ws .notice.ok { background: var(--ok-bg); border-color: transparent; color: var(--ok); }
+.ws .notice.crit { background: var(--crit-bg); border-color: transparent; color: var(--crit); }
+.ws .seg { padding: 3px; border: 0; border-radius: 999px; background: var(--track); }
+.ws .seg button { border-radius: 999px; padding: 5px 14px; }
+.ws .seg button.on { background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.ws .lang-btn { border-color: var(--line); color: var(--fg); font-weight: 500; }
+.ws .drop { color: var(--fg2); }
+.ws .mtabs .on { color: var(--fg); }
+.ws .mlist a.on { font-weight: 500; }
+/* the assistant: maroon in day and night, with its own tokens so buttons, pills and fields inside follow */
+.ws .asst-fab { background: var(--mira); color: var(--mira-ink); font-weight: 500; font-size: 13px; box-shadow: 0 20px 50px rgba(0,0,0,.28); }
+.ws .asst-fab .pill { background: rgba(255,255,255,.14) !important; color: var(--mira-ink) !important; }
+.ws .asst {
+  --surface: #351414; --paper: #4a1212; --bg: #4a1212; --line: rgba(255,255,255,.16); --line2: rgba(255,255,255,.1);
+  --fg: #f5e9e6; --fg2: #ead9d4; --muted: #d4b8b0; --accent: #f5e9e6; --on-accent: #4a1212; --accent-soft: rgba(255,255,255,.1);
+  --track: rgba(255,255,255,.12); --info-bg: rgba(255,255,255,.14); --info: #f5e9e6; --agent-line: rgba(255,255,255,.4);
+  --crit: #f5a79b; --crit-bg: rgba(0,0,0,.25); --ok: #8fdcae; --ok-bg: rgba(0,0,0,.25); --warn-bg: rgba(0,0,0,.25); --warn-fg: #ecc878;
+  background: var(--mira); color: var(--fg); border-color: var(--mira); border-radius: 10px; box-shadow: 0 20px 50px rgba(0,0,0,.28); color-scheme: dark;
+}
+.ws .asst .msg.ai { border: 0; background: var(--mira-bubble); }
+.ws .asst .msg.me { background: rgba(255,255,255,.14); color: var(--fg); }
+.ws .asst .card { border-left-width: 1px; border-color: var(--line); padding: 10px 12px; }
+.ws .asst .btn { box-shadow: none; }
+@media (max-width: 767px) { .ws h1 { font-size: 24px; } .ws .card { padding: 14px; } .ws .kpi { padding: 12px 14px; } .ws .kpi .n { font-size: 20px; } }
+@media print { .ws { --paper: #fff; } }
+/* with a near-black accent, links in running text need their underline back */
+.ws main :is(p, td, li, dd) a:not(.btn):not(.pill) { text-decoration: underline; text-decoration-color: var(--agent-line); text-underline-offset: 3px; }

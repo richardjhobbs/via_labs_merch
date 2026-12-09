@@ -55,7 +55,7 @@ export default async function TenantLayout({ children, params }: { children: Rea
     </>;
     const pitems = [['shared', t('nav.shared')]] as [string, string][];
     return (
-      <div data-theme={theme} className="min-h-screen md:grid md:grid-cols-[220px_minmax(0,1fr)]">
+      <div data-theme={theme} className="ws min-h-screen md:grid md:grid-cols-[220px_minmax(0,1fr)]">
         <MobileNav base={`/app/${slug}`} tenantName={tenant.name} sub={t('roles.partner')} items={pitems} tabs={[]} labels={navLabels} brand={<CompanyLogo path={tenant.logo_path} name={tenant.name} />}>{account}</MobileNav>
         <aside className="rail hidden md:flex flex-col p-3 gap-1 sticky top-0 h-screen overflow-y-auto" style={{ borderRight: '1px solid var(--line)', background: 'var(--surface)' }}>
           <div className="flex items-center gap-2 px-2 py-2 mb-2"><Logo merch adaptive h={44} /></div>
@@ -93,7 +93,7 @@ export default async function TenantLayout({ children, params }: { children: Rea
   const tabs = [['', t('nav.short.day')], ['queue', t('nav.short.queue')], track === 'development' ? ['styles', t('nav.short.styles')] : ['orders', t('nav.short.orders')], ['threads', t('nav.short.threads')]] as [string, string][];
   const sub = tracks.length > 1 ? `${tenant.kind.replace('_', ' ')} · ${trackLabels[track]}` : tenant.kind.replace('_', ' ');
   return (
-    <div data-theme={theme} className="min-h-screen md:grid md:grid-cols-[220px_minmax(0,1fr)]">
+    <div data-theme={theme} className="ws min-h-screen md:grid md:grid-cols-[220px_minmax(0,1fr)]">
       <MobileNav base={`/app/${slug}`} tenantName={tenant.name} sub={sub} items={items} tabs={tabs} labels={navLabels} brand={<CompanyLogo path={tenant.logo_path} name={tenant.name} />}>{sw && <div className="pb-3">{sw}</div>}{account}</MobileNav>
       <aside className="rail hidden md:flex flex-col p-3 gap-1 sticky top-0 h-screen overflow-y-auto" style={{ borderRight: '1px solid var(--line)', background: 'var(--surface)' }}>
         <div className="flex items-center gap-2 px-2 py-2 mb-2"><Logo merch adaptive h={44} /></div>
