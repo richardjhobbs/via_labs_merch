@@ -1,7 +1,8 @@
 // Assessment of a tech pack reading: what a factory would have to ask before it can make the first sample.
 // The rules here are plain code over the extraction (complete, consistent, plausible); the model adds what only
 // the document itself shows (a sketch that contradicts the text, an ambiguous instruction) in assessRecordJob.
-// A finding is a question for a person to send, answer or dismiss; nothing here changes the tech pack.
+// A finding is a point for a person to send, answer or dismiss; nothing here changes the tech pack. The plain
+// question written here is the fallback: the model pass rewrites it as a proposal with a reason (assess-job.ts).
 import type { TechPack } from './records';
 
 export const FINDING_AREAS = ['header', 'bom', 'pom', 'colour', 'artwork', 'construction', 'other'] as const;
@@ -128,8 +129,9 @@ export function findingCounts(fs: { severity: string; status?: string }[]) {
   return { blocker: open.filter((f) => f.severity === 'blocker').length, query: open.filter((f) => f.severity === 'query').length, note: open.filter((f) => f.severity === 'note').length, open: open.length, total: fs.length };
 }
 
-// The questions a person chose, as one plain message to the customer (English; translated by the caller).
+// The points a person chose, each a proposal with its reason where one could be made (assess-job.ts), as one plain
+// message to the customer (English; translated by the caller). Advice from a supply partner, not a questionnaire.
 export function querySheet(style: { code: string; name: string | null }, doc: string | null, questions: string[]) {
   const head = `Style ${style.code}${style.name ? ` ${style.name}` : ''}${doc ? `, ${doc}` : ''}`;
-  return `${head}\n\nThank you for the tech pack. Before we start the sample, please confirm the following:\n\n${questions.map((q, i) => `${i + 1}. ${q.trim()}`).join('\n')}\n\nWe will proceed as soon as we have your answers.`;
+  return `${head}\n\nThank you for the tech pack. We have been through it and, to keep the sample moving, this is how we suggest handling the points that are open. Please confirm each one or correct us:\n\n${questions.map((q, i) => `${i + 1}. ${q.trim()}`).join('\n\n')}\n\nWe will start the sample as soon as you confirm, and we are glad to talk any of these through.`;
 }
