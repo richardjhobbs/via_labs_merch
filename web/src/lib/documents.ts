@@ -66,7 +66,7 @@ export async function documentContent(file: File): Promise<DocumentInput | null>
   if (['xls', 'xlsx', 'xlsm', 'csv'].includes(ext)) {
     try {
       const wb = XLSX.read(bytes, { type: 'buffer', cellDates: false });
-      const text = wb.SheetNames.map((n) => `Sheet ${n}:\n${XLSX.utils.sheet_to_csv(wb.Sheets[n], { blankrows: false })}`).join('\n\n').replace(/,{2,}/g, ',').slice(0, 30_000);
+      const text = wb.SheetNames.map((n) => `Sheet ${n}:\n${XLSX.utils.sheet_to_csv(wb.Sheets[n], { blankrows: false })}`).join('\n\n').replace(/,+$/gm, '').slice(0, 30_000); // empty cells stay in place (a collapsed run shifts a row under the wrong headers); only trailing ones go
       return text.trim() ? text : null;
     } catch { return null; }
   }
