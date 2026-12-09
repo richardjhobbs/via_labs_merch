@@ -1130,7 +1130,25 @@
     "d2": "VIA Labs staff cannot read them without the support access above. Automated processing (the agents, the critical path) runs as software, with every action on the ledger.",
     "d3": "A customer or supplier that also runs VIA Merch sees only the records you share through a gated stream.",
     "d4": "You can export everything as xlsx, csv or json at any time, and ask for deletion when you leave.",
-    "d5": "An agent you run yourself can connect through MCP with a personal token from Settings. It reads as you and can only queue; it never sends or decides."
+    "d5": "An agent you run yourself can connect through MCP with a personal token from Settings. It reads as you and can only queue; it never sends or decides.",
+    "names": {
+      "title": "Agent names",
+      "sub": "Name your company's agent and its desks. Everyone in the company sees these names.",
+      "agent": "Your agent",
+      "agentHelp": "2 to 24 letters. The name people talk to; no other company's agent has it.",
+      "deskLabel": "Desk",
+      "deskHelp": "A desk is named for what it covers and cannot take the agent's name.",
+      "noDesks": "No desks yet.",
+      "deskLink": "Add or change desks",
+      "save": "Save names",
+      "saved": "Names saved.",
+      "name": "Choose a name of 2 to 24 letters for the agent.",
+      "desk": "Every desk needs a name.",
+      "same": "Two names are the same. Give each its own.",
+      "taken": "That name is already in use. Choose another.",
+      "owner": "Only an owner can change these names.",
+      "err": "The names could not be saved. Try again."
+    }
   },
   "trust": {
     "kicker": "Confidentiality statement",

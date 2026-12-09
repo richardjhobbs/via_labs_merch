@@ -7,8 +7,8 @@ import type { BriefRow } from '@/lib/agents/order-agent';
 export async function OrderBrief({ slug, tenantId, orderId, tz }: { slug: string; tenantId: string; orderId: string; tz: string }) {
   const t = await getTranslations('orders.agent');
   const sb = await supabaseServer();
-  const { data: me } = await sb.from('agents').select('parent:agents!agents_parent_agent_id_fkey(name)').eq('order_id', orderId).eq('layer', 'order').maybeSingle();
-  const reportsTo = (me?.parent as unknown as { name: string } | null)?.name || null;
+  const { data: me } = await sb.from('agents').select('parent:agents!parent_agent_id(name)').eq('order_id', orderId).eq('layer', 'order').maybeSingle();
+  const reportsTo = ([me?.parent].flat()[0] as unknown as { name: string } | null)?.name || null;
   const { data } = await sb.from('agent_memory').select('id, version, brief, sources, created_at, reason').eq('tenant_id', tenantId).eq('order_id', orderId).order('version', { ascending: false }).limit(6);
   const rows = (data || []) as BriefRow[];
   const cur = rows[0];

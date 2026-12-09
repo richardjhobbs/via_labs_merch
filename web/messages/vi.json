@@ -1130,7 +1130,25 @@
     "d2": "Nhân viên VIA Labs không thể đọc nếu không có quyền hỗ trợ nêu trên. Các xử lý tự động (agent, đường găng) chạy dưới dạng phần mềm, mọi thao tác đều được ghi vào sổ ghi.",
     "d3": "Khách hàng hoặc nhà cung cấp cũng dùng VIA Merch chỉ thấy những hồ sơ bạn chia sẻ qua một luồng có kiểm soát.",
     "d4": "Bạn có thể xuất toàn bộ dữ liệu dưới dạng xlsx, csv hoặc json bất cứ lúc nào, và yêu cầu xóa khi ngừng sử dụng.",
-    "d5": "Agent do chính bạn vận hành có thể kết nối qua MCP bằng token cá nhân từ Cài đặt. Nó đọc như bạn và chỉ có thể xếp hàng; không bao giờ gửi hay quyết định."
+    "d5": "Agent do chính bạn vận hành có thể kết nối qua MCP bằng token cá nhân từ Cài đặt. Nó đọc như bạn và chỉ có thể xếp hàng; không bao giờ gửi hay quyết định.",
+    "names": {
+      "title": "Tên trợ lý",
+      "sub": "Đặt tên cho trợ lý của công ty và các bàn của nó. Mọi người trong công ty đều thấy các tên này.",
+      "agent": "Trợ lý của bạn",
+      "agentHelp": "2 đến 24 chữ cái. Tên mọi người dùng để trò chuyện; không trợ lý của công ty nào khác có tên này.",
+      "deskLabel": "Bàn",
+      "deskHelp": "Bàn được đặt tên theo phần việc nó phụ trách và không thể lấy tên của trợ lý.",
+      "noDesks": "Chưa có bàn nào.",
+      "deskLink": "Thêm hoặc sửa bàn",
+      "save": "Lưu tên",
+      "saved": "Đã lưu tên.",
+      "name": "Hãy chọn tên từ 2 đến 24 chữ cái cho trợ lý.",
+      "desk": "Mỗi bàn cần có tên.",
+      "same": "Có hai tên giống nhau. Hãy đặt mỗi tên khác nhau.",
+      "taken": "Tên này đã được dùng. Hãy chọn tên khác.",
+      "owner": "Chỉ chủ sở hữu mới đổi được các tên này.",
+      "err": "Không lưu được tên. Hãy thử lại."
+    }
   },
   "trust": {
     "kicker": "Tuyên bố bảo mật",
