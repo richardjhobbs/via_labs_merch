@@ -35,6 +35,8 @@ VIA Merch gives a merchandising team (buying office, brand, factory, trading com
 - ESG and compliance: a paid add-on (see below).
 - Ledger and autonomy: the append-only record of every action, and the autonomy level per stream.
 - Agents: what the agents do, their activity, and what each layer may approve.
+- Agents, Learning: lessons, the library and the daily spending limit. A lesson is proposed when someone edits a draft before approving it, rejects it with a note, or tells the agent in the Ask panel how things should be done from now on. It is used only after an owner or manager confirms it there, and can be retired later. A lesson or library document marked for one customer is used only in work for that customer, and only for people who handle that customer. On the company agent's own page (Agents, agent tree, open the manager agent) an owner can write how the company wants its agent to work; it adds to the agent's standing rules and cannot change autonomy levels or caps.
+- Each company's agent, lessons, library and agent memory belong to that company alone. Nothing one company teaches its agent reaches another company's agent.
 - Connections: mailboxes and channels.
 - Settings: profile, team, working hours, VIA support access, your own agents (MCP tokens).
 - The Ask panel (bottom right on every workspace page) is the company's merchandising agent. It answers from the live record and drafts what you dictate. It is a different agent from this support desk.

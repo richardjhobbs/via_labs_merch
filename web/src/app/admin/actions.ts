@@ -9,8 +9,10 @@ import { sendMail, brandedHtml } from '@/lib/mail';
 import { inviteUser, mailInvite } from '@/lib/invites';
 import { loadSample } from '@/lib/sample/load';
 import { loadSampleThreads } from '@/lib/sample/threads-load';
-import { SUPPORT_HOURS } from '@/lib/support';
+import { SUPPORT_HOURS, activeSupportGrant } from '@/lib/support';
 import { DEV_GATES, isTrack } from '@/lib/tracks';
+import { cleanSoul, cleanAgentName, sameName } from '@/lib/agents/soul';
+import { agentNameFree } from '@/lib/agents/naming';
 
 const Tenant = z.object({ name: z.string().min(2).max(80), slug: z.string().regex(/^[a-z0-9-]{3,40}$/), kind: z.enum(['buying_office', 'brand', 'factory', 'trading', 'retailer']), plan: z.enum(['retainer', 'trial', 'per_user']), locale: z.string().max(5), tz: z.string().max(60), owner_email: z.string().email() });
 const ROLES = ['owner', 'manager', 'merchandiser', 'qc', 'compliance', 'logistics', 'viewer'] as const;
@@ -24,13 +26,17 @@ export async function createTenant(form: FormData) {
   const p = Tenant.safeParse(Object.fromEntries(form));
   if (!p.success) redirect('/admin?error=' + encodeURIComponent('Check the form'));
   const d = p.data, sb = supabaseAdmin();
+  // the company's agent gets its own name from the start: no two companies share one (Mira is Meridian's)
+  const agentName = cleanAgentName(form.get('agent_name'));
+  if (!agentName) redirect('/admin?error=' + encodeURIComponent('Give the company\'s agent a name: 2 to 24 letters'));
+  if (!(await agentNameFree(sb, null, null, agentName!))) redirect('/admin?error=' + encodeURIComponent(`Another company's agent is already called ${agentName}. Choose a different name.`));
   const { data: t, error } = await sb.from('tenants').insert({ name: d.name, slug: d.slug, kind: d.kind, plan: d.plan, locale: d.locale, tz: d.tz }).select('id').single();
   if (error || !t) {
     const msg = /invalid api key|jwt/i.test(error?.message || '') ? 'Supabase rejected SUPABASE_SERVICE_ROLE_KEY in the Vercel project. Paste the service_role key from Supabase → Settings → API Keys and redeploy.' : (error?.message || 'failed');
     redirect('/admin?error=' + encodeURIComponent(msg));
   }
   await sb.from('gates').insert([...GATES.map(([stream, level, locked]) => ({ tenant_id: t.id, track: 'production', stream, level, locked, set_by: me.user.id })), ...DEV_GATES.map(([stream, level, locked]) => ({ tenant_id: t.id, track: 'development', stream, level, locked, set_by: me.user.id }))]);
-  await sb.from('agents').insert({ tenant_id: t.id, name: 'Mira', scope_kind: 'tenant', languages: [d.locale, 'en'] });
+  await sb.from('agents').insert({ tenant_id: t.id, name: agentName, scope_kind: 'tenant', languages: [d.locale, 'en'] });
   await sb.rpc('ledger_append', { p_tenant: t.id, p_channel: 'Console', p_actor: `VIA admin (${me.user.email})`, p_actor_user: me.user.id, p_counterparty: null, p_stream: 'Setup', p_order: null, p_what: `Tenant created: ${d.name} (${d.kind}, ${d.plan})`, p_gate: 'ADMIN', p_gated: true, p_ref: {} });
   // Created from an access request: the owner gets the welcome email (what VIA Merch is, what happens next)
   // instead of the plain invite, and the request is closed and linked to the company.
@@ -220,4 +226,32 @@ async function notifyRequester(tenantId: string, userId: string, approved: boole
   const subject = approved ? `ESG and compliance is on for ${t.name}` : `Your ESG and compliance request for ${t.name}`;
   const text = approved ? 'VIA Labs has switched on ESG and compliance. Start from a template or upload a requirements document.' : `VIA Labs has not switched on ESG and compliance yet.${note ? ` ${note}` : ''} Reply to this email to talk it through.`;
   try { await sendMail({ to: email, subject, text: `${text}\n\n${url}`, html: brandedHtml({ title: subject, paragraphs: [text], cta: approved ? { label: 'Open ESG & compliance', url } : undefined }) }); } catch { /* the outcome shows in the workspace */ }
+}
+
+// The company part of an agent's soul (migration 0042, lib/agents/soul.ts): how this company wants its agent to
+// work, added after the platform rules. Owners set it on the agent page; VIA Labs sets it here during set-up,
+// only while the company has granted support access (it is the company's own text).
+export async function setSoul(form: FormData) {
+  const me = await requireAdmin();
+  const tenantId = String(form.get('tenant_id')), id = String(form.get('id'));
+  if (!(await activeSupportGrant(tenantId))) redirect(`/admin/tenants/${tenantId}?error=${encodeURIComponent('Needs support access from the company')}`);
+  const sb = supabaseAdmin();
+  const { data: a } = await sb.from('agents').select('id, name, layer, scope_kind, soul').eq('tenant_id', tenantId).eq('id', id).maybeSingle();
+  if (!a || a.layer !== 'manager' || a.scope_kind !== 'tenant') redirect(`/admin/tenants/${tenantId}?error=${encodeURIComponent('No such company agent')}`);
+  const soul = cleanSoul(form.get('soul'));
+  const name = cleanAgentName(form.get('name'));
+  if (!name) redirect(`/admin/tenants/${tenantId}?error=${encodeURIComponent('The agent needs a name: 2 to 24 letters')}`);
+  if (name !== a!.name) {
+    if (!sameName(name, a!.name as string) && !(await agentNameFree(sb, tenantId, a!.id, name!))) redirect(`/admin/tenants/${tenantId}?error=${encodeURIComponent(`Another agent is already called ${name}. Choose a different name.`)}`);
+    const { error } = await sb.from('agents').update({ name }).eq('tenant_id', tenantId).eq('id', a!.id);
+    if (error) redirect(`/admin/tenants/${tenantId}?error=${encodeURIComponent(error.message)}`);
+    await sb.rpc('ledger_append', { p_tenant: tenantId, p_channel: 'Console', p_actor: `VIA admin (${me.user.email})`, p_actor_user: me.user.id, p_counterparty: null, p_stream: 'Setup', p_order: null, p_what: `Renamed the company's agent from ${a!.name} to ${name}`, p_gate: 'ADMIN', p_gated: true, p_ref: { agent: a!.id, renamed: true } });
+  }
+  if (soul !== (a!.soul || '')) {
+    const { error } = await sb.from('agents').update({ soul: soul || null }).eq('tenant_id', tenantId).eq('id', a!.id);
+    if (error) redirect(`/admin/tenants/${tenantId}?error=${encodeURIComponent(error.message)}`);
+    await sb.rpc('ledger_append', { p_tenant: tenantId, p_channel: 'Console', p_actor: `VIA admin (${me.user.email})`, p_actor_user: me.user.id, p_counterparty: null, p_stream: 'Setup', p_order: null, p_what: (soul ? `Set how ${name} works for the company: ${soul}` : `Cleared how ${name} works for the company`).slice(0, 900), p_gate: 'ADMIN', p_gated: true, p_ref: { agent: a!.id, soul: true } });
+  }
+  revalidatePath(`/admin/tenants/${tenantId}`);
+  redirect(`/admin/tenants/${tenantId}?sent=${encodeURIComponent('agent instructions saved')}`);
 }

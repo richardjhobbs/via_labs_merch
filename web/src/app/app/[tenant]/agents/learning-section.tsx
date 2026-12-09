@@ -11,15 +11,16 @@ const CUSTOMER = ['brand', 'retailer', 'store', 'buying_office', 'trading'];
 export async function LearningSection({ slug, tenantId, role, tz }: { slug: string; tenantId: string; role: string; tz: string }) {
   const t = await getTranslations('agents.learn');
   const sb = await supabaseServer();
-  const [{ data: lessons }, { data: docs }, { data: parties }, { data: tn }, { data: usage }] = await Promise.all([
-    sb.from('agent_lessons').select('id, scope, scope_id, text, status, created_at, decided_at, drafts(seq)').eq('tenant_id', tenantId).in('status', ['proposed', 'confirmed']).order('created_at', { ascending: false }).limit(60),
+  const [{ data: lessons }, { data: docs }, { data: parties }, { data: tn }, { data: usage }, { data: deskRows }] = await Promise.all([
+    sb.from('agent_lessons').select('id, scope, scope_id, text, status, source, created_at, decided_at, drafts(seq)').eq('tenant_id', tenantId).in('status', ['proposed', 'confirmed']).order('created_at', { ascending: false }).limit(60),
     sb.from('knowledge_docs').select('id, title, scope, scope_id, filename, created_at, body').eq('tenant_id', tenantId).order('created_at', { ascending: false }).limit(100),
     sb.from('parties').select('id, name, kind').eq('tenant_id', tenantId).is('archived_at', null).order('name'),
     sb.from('tenants').select('settings').eq('id', tenantId).single(),
     sb.from('usage_daily').select('cost_usd').eq('tenant_id', tenantId).eq('day', localDay(new Date(), tz)).maybeSingle(),
+    sb.from('agents').select('id, name').eq('tenant_id', tenantId).eq('layer', 'desk'),
   ]);
   const director = ['owner', 'manager'].includes(role), owner = role === 'owner';
-  const name = new Map((parties || []).map((p) => [p.id as string, p.name as string]));
+  const name = new Map([...(parties || []), ...(deskRows || [])].map((p) => [p.id as string, p.name as string]));
   const customers = (parties || []).filter((p) => CUSTOMER.includes(p.kind));
   const appliesTo = (scope: string, id: string | null) => (scope === 'company' ? t('allWork') : (id && name.get(id)) || scope);
   const proposed = (lessons || []).filter((l) => l.status === 'proposed'), confirmed = (lessons || []).filter((l) => l.status === 'confirmed');
@@ -34,7 +35,7 @@ export async function LearningSection({ slug, tenantId, role, tz }: { slug: stri
         {!proposed.length && !confirmed.length && <p className="muted small mt-3">{t('noLessons')}</p>}
         {proposed.map((l) => (
           <div key={l.id} className="small mt-3" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}>
-            <div className="flex gap-2 flex-wrap items-center"><span className="pill warn">{t('proposed')}</span><span className="muted">{appliesTo(l.scope, l.scope_id)}{(l.drafts as unknown as { seq: number } | null)?.seq ? ` · Q-${(l.drafts as unknown as { seq: number }).seq}` : ''} · {when(l.created_at)}</span></div>
+            <div className="flex gap-2 flex-wrap items-center"><span className="pill warn">{t('proposed')}</span><span className="muted">{appliesTo(l.scope, l.scope_id)}{(l.drafts as unknown as { seq: number } | null)?.seq ? ` · Q-${(l.drafts as unknown as { seq: number }).seq}` : ''}{l.source === 'chat' ? ` · ${t('fromChat')}` : ''} · {when(l.created_at)}</span></div>
             {director ? <form action={decideLesson} className="grid gap-2 mt-2"><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={l.id} />
               <textarea className="input" name="text" defaultValue={l.text} rows={2} maxLength={400} />
               <div className="flex gap-2 flex-wrap"><button className="btn primary sm" name="decision" value="confirm">{t('confirm')}</button><button className="btn sm" name="decision" value="reject">{t('reject')}</button></div>

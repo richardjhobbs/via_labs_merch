@@ -36,7 +36,7 @@ export default async function Agents({ params, searchParams }: { params: Promise
       {q.dsaved && <div className="notice mt-4">{t('desks.saved')}</div>}
       {q.lsaved && <div className="notice mt-4">{t('learn.saved')}</div>}
       {q.lerr && <div className="notice crit mt-4">{['role', 'owner', 'fields', 'size', 'type', 'doc', 'cap', 'nollm'].includes(q.lerr) ? t(`learn.err.${q.lerr}` as never) : q.lerr}</div>}
-      {q.derr && <div className="notice crit mt-4">{['role', 'fields', 'person'].includes(q.derr) ? t(`desks.err.${q.derr}` as never) : q.derr}</div>}
+      {q.derr && <div className="notice crit mt-4">{['role', 'fields', 'person', 'name'].includes(q.derr) ? t(`desks.err.${q.derr}` as never) : q.derr}</div>}
       <div className="grid gap-6 mt-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="grid gap-6 min-w-0">
           {(agents || []).map((a) => (
@@ -63,14 +63,14 @@ export default async function Agents({ params, searchParams }: { params: Promise
             </div>
           ))}
           <div className="card">
-            <div className="flex items-center gap-3"><span className="pill agent" style={{ fontSize: 14, padding: '4px 10px' }}>PO</span><div><div className="font-medium" style={{ fontSize: 16 }}>{t('orderAgents')}</div><div className="muted small">{t('orderAgentsSub', { n: orderAgents ?? 0 })}</div></div></div>
+            <div className="flex items-center gap-3"><span className="pill agent" style={{ fontSize: 14, padding: '4px 10px' }}>PO</span><div><div className="font-medium" style={{ fontSize: 16 }}>{t('orderAgents')}</div><div className="muted small">{t('orderAgentsSub', { n: orderAgents ?? 0, name: (agents || []).find((a) => a.scope_kind === 'tenant')?.name || '' })}</div></div></div>
             <div className="mt-4 grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))' }}>
               <div className="kpi"><div className="n">{orderAgents ?? 0}</div><div className="l">{t('kOrderAgents')}</div></div>
               <div className="kpi"><div className="n">{briefs ?? 0}</div><div className="l">{t('kBriefs')}</div></div>
             </div>
             <div className="mt-3"><Link className="btn sm" href={`/app/${slug}/orders`}>{t('openOrders')}</Link></div>
           </div>
-          <DesksSection slug={slug} tenantId={tenant.id} role={membership.role} tz={tenant.tz} />
+          <DesksSection slug={slug} tenantId={tenant.id} role={membership.role} tz={tenant.tz} agentName={(agents || []).find((a) => a.scope_kind === 'tenant')?.name || ''} />
           <LearningSection slug={slug} tenantId={tenant.id} role={membership.role} tz={tenant.tz} />
         </div>
         <div className="card min-w-0" style={{ alignSelf: 'start' }}>

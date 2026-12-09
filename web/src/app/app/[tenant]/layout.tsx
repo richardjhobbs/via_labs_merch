@@ -27,6 +27,8 @@ export default async function TenantLayout({ children, params }: { children: Rea
     isAdmin ? sb.from('memberships').select('id, display_name, role').eq('tenant_id', tenant.id).neq('role', 'partner').order('role') : Promise.resolve({ data: null }),
     sb.from('tenants').select('settings').eq('id', tenant.id).single(),
     sb.from('agents').select('name, track').eq('tenant_id', tenant.id).eq('scope_kind', 'tenant').order('created_at'),
+    // the desk this person runs, if any: shown in the assistant so it is clear who reports to whom
+    sb.from('agents').select('name').eq('tenant_id', tenant.id).eq('layer', 'desk').eq('status', 'active').eq('person_id', /^[0-9a-f-]{36}$/i.test(membership.id) ? membership.id : '00000000-0000-0000-0000-000000000000').order('created_at').limit(1),
     canDecide ? sb.from('support_access').select('id, reason').eq('tenant_id', tenant.id).eq('status', 'requested').limit(1).maybeSingle() : Promise.resolve({ data: null }),
   ]));
   shell?.catch(() => null);
@@ -67,7 +69,7 @@ export default async function TenantLayout({ children, params }: { children: Rea
       </div>
     );
   }
-  const [{ data: team }, { data: tn }, { data: agentRows }, { data: pendingSupport }] = await shell!;
+  const [{ data: team }, { data: tn }, { data: agentRows }, { data: myDesks }, { data: pendingSupport }] = await shell!;
   // the track on screen: development or production (docs/development-merchandising.md)
   const tracks = memberTracks(membership, tn?.settings as { tracks?: { development?: boolean } });
   const track = await currentTrack(slug, tracks);
@@ -107,7 +109,7 @@ export default async function TenantLayout({ children, params }: { children: Rea
         {notice}
         {children}
       </main>
-      <Assistant slug={slug} agentName={agent?.name || 'Mira'} lang={locale} live={hasLlm()} attach={track === 'development' && ['owner', 'manager', 'merchandiser', 'qc', 'compliance', 'logistics'].includes(membership.role) && membership.id !== 'admin'} labels={A} />
+      <Assistant slug={slug} agentName={agent?.name || 'Mira'} who={myDesks?.[0]?.name ? t('assistant.whoDesk', { company: tenant.name, desk: myDesks[0].name as string, name: agent?.name || 'Mira' }) : t('assistant.who', { company: tenant.name })} lang={locale} live={hasLlm()} attach={track === 'development' && ['owner', 'manager', 'merchandiser', 'qc', 'compliance', 'logistics'].includes(membership.role) && membership.id !== 'admin'} labels={A} />
     </div>
   );
 }

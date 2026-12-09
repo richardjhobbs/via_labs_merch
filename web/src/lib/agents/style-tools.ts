@@ -12,6 +12,7 @@ import { computeDevPath } from '@/lib/dev-path';
 import { isoOf } from '@/lib/core/path';
 import { actorOf, channelOf, gateTagOf } from './tools';
 import { partyByRef, type AgentCtx } from './tools';
+import { customerRules } from './learning';
 
 const brief = (s: Awaited<ReturnType<typeof listStyles>>[number]) => ({ id: s.id, code: s.code, name: s.name, season: s.season, category: s.category, status: s.status, customer: s.customer?.name, target_price: s.target_price, currency: s.currency, target_delivery: s.target_delivery, plm_ref: s.plm_ref, updated_at: s.updated_at });
 
@@ -54,7 +55,8 @@ export function styleTools(ctx: AgentCtx, wrap: <I, O>(name: string, fn: (i: I) 
       // what this customer's other confirmed tech packs state: the only source the agent may cite an earlier style from
       const customer_precedent = await customerPrecedent(sb, T, s.id, wait?.id || '00000000-0000-0000-0000-000000000000');
       const c = b.costing?.parsed || null;
-      return { ...brief(s), awaiting_check, customer_precedent, description: s.description, costing: c ? { version: b.costing!.version, label: c.version_label, supplier: c.supplier, currency: c.currency, incoterm: c.incoterm, price: c.price, target_price: s.target_price, total_cost: c.total_cost, materials_total: c.materials_total, labour_total: c.labour_total, margin_pct: c.margin_pct, quantity: c.quantity, moq: c.moq, lead_time: c.lead_time, valid_until: c.valid_until, lines: c.lines, notes: c.notes } : null, tech_pack: tp ? { version: b.techPack!.version, label: tp.version_label, date: tp.date, lang: tp.lang, fabric: tp.fabric_summary, sizes: tp.sizes, colourways: tp.colourways, bom: tp.bom, poms: tp.poms, construction: tp.construction, labelling: tp.labelling, packaging: tp.packaging, testing: tp.testing, notes: tp.notes, translations: Object.keys(tp.translations || {}) } : null, tech_pack_versions: b.techPackVersions, other_records: b.records, open_questions: (qs || []).map((q) => ({ severity: q.severity, area: q.area, about: q.ref, finding: q.detail, question: q.question, status: q.status })) };
+      const customer_rules = await customerRules(sb, T, s.customer, ctx.scope);
+      return { ...brief(s), ...(customer_rules ? { customer_rules } : {}), awaiting_check, customer_precedent, description: s.description, costing: c ? { version: b.costing!.version, label: c.version_label, supplier: c.supplier, currency: c.currency, incoterm: c.incoterm, price: c.price, target_price: s.target_price, total_cost: c.total_cost, materials_total: c.materials_total, labour_total: c.labour_total, margin_pct: c.margin_pct, quantity: c.quantity, moq: c.moq, lead_time: c.lead_time, valid_until: c.valid_until, lines: c.lines, notes: c.notes } : null, tech_pack: tp ? { version: b.techPack!.version, label: tp.version_label, date: tp.date, lang: tp.lang, fabric: tp.fabric_summary, sizes: tp.sizes, colourways: tp.colourways, bom: tp.bom, poms: tp.poms, construction: tp.construction, labelling: tp.labelling, packaging: tp.packaging, testing: tp.testing, notes: tp.notes, translations: Object.keys(tp.translations || {}) } : null, tech_pack_versions: b.techPackVersions, other_records: b.records, open_questions: (qs || []).map((q) => ({ severity: q.severity, area: q.area, about: q.ref, finding: q.detail, question: q.question, status: q.status })) };
     }),
   });
 

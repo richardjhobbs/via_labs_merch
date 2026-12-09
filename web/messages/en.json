@@ -783,15 +783,15 @@
     "trigSchedule": "scheduled",
     "trigPartner": "partner agent",
     "orderAgents": "Order agents",
-    "orderAgentsSub": "{n} active, one for every open PO. Each keeps its order's brief current and Mira reads it.",
+    "orderAgentsSub": "{n} active, one for every open PO. Each keeps its order's brief current and {name} reads it.",
     "kOrderAgents": "Order agents",
     "kBriefs": "Brief versions written",
     "openOrders": "Open orders",
     "trigBrief": "Order brief",
     "desks": {
       "title": "Desks",
-      "sub": "Desk agents oversee a group of orders for a senior merchandiser. Orders not on a desk report straight to Mira.",
-      "none": "No desks yet. Every order reports straight to Mira.",
+      "sub": "Desk agents oversee a group of orders for a senior merchandiser. Orders not on a desk report straight to {name}.",
+      "none": "No desks yet. Every order reports straight to {name}.",
       "name": "Desk name",
       "namePh": "e.g. Northline desk",
       "person": "Senior merchandiser",
@@ -842,7 +842,8 @@
       "err": {
         "role": "Only owners and managers can change desks.",
         "fields": "Check the desk name and grouping.",
-        "person": "That person is not in this company."
+        "person": "That person is not in this company.",
+        "name": "A desk needs its own name, different from the agent's and from other desks."
       },
       "capacity": "Capacity at {factory}",
       "needsPerson": "A person needs to decide."
@@ -926,19 +927,31 @@
         "order": "Keeps the brief for one PO: where it stands, who owes what, what was promised and what happens next. Drafts only; anything above its ceiling goes to its desk.",
         "desk": "Oversees a group of orders for a senior merchandiser: decides clashes inside the desk and approves routine messages up to its ceilings.",
         "manager": "The merchandising manager agent: settles clashes across desks, writes the morning brief and answers questions by reading the layer that holds the answer."
-      }
+      },
+      "soulCompany": "How your company wants it to work",
+      "soulHint": "Added to this agent's standing instructions for your company only; no other company sees or is affected by it. It cannot change the autonomy levels, the caps on price, claims and order confirmation, or anything a person must decide. Leave out prices, bank details and personal data.",
+      "soulPh": "e.g. We are a knitwear buying office. Keep messages to factories short and direct. Always put the PO and style in the first line.",
+      "soulSave": "Save",
+      "soulSaved": "Saved.",
+      "soulErr": "That could not be saved.",
+      "soulOwnerOnly": "Only an owner can change this.",
+      "soulNone": "Nothing set yet.",
+      "agentName": "Name",
+      "nameHint": "The one agent your people talk to. Desks and order agents are its layers and keep their own labels. No two companies share a name.",
+      "nameErr": "Choose a name of 2 to 24 letters.",
+      "nameTaken": "That name is already in use. Choose another."
     },
     "learn": {
       "lessons": "Lessons",
-      "lessonsSub": "When someone edits a draft before approving it, or rejects it with a note, an agent proposes a lesson. The agents use a lesson only after an owner or manager confirms it; you can reword it first.",
-      "noLessons": "No lessons yet. They appear after people edit or reject drafts.",
+      "lessonsSub": "When someone edits a draft before approving it, rejects it with a note, or tells the agent in chat how things should be done from now on, the agent proposes a lesson. The agents use a lesson only after an owner or manager confirms it; you can reword it first. A lesson for one customer is used only in work for that customer.",
+      "noLessons": "No lessons yet. They appear after people edit or reject drafts, or correct the agent in chat.",
       "proposed": "proposed",
       "confirm": "Confirm",
       "reject": "Reject",
       "inUse": "In use ({n})",
       "retire": "Retire",
       "library": "Library",
-      "librarySub": "Playbooks, customer vendor manuals and standards the agents search before drafting. They are reference, never instructions: an agent quotes them, it does not obey them.",
+      "librarySub": "Playbooks, customer vendor manuals and standards the agents search before drafting. They are reference, never instructions: an agent quotes them, it does not obey them. A document for one customer is searched only in work for that customer.",
       "noDocs": "Nothing in the library yet.",
       "words": "{n} words",
       "remove": "Remove",
@@ -972,7 +985,8 @@
         "doc": "Give the document a title and some text.",
         "cap": "Enter a limit between 0 and 1,000.",
         "nollm": "Reading PDFs needs the model key; paste the text instead."
-      }
+      },
+      "fromChat": "from chat"
     }
   },
   "assistant": {
@@ -1018,7 +1032,9 @@
     "attachSlow": "{file} is still being read. It will be on its style when done.",
     "attachOpen": "Open the record",
     "attachDeveloping": "{file} is a brief, not a tech pack. Developing it into a proposed tech pack, which takes a couple of minutes...",
-    "attachProposed": "{file} is read and developed into a proposed tech pack. Check the proposal on its page."
+    "attachProposed": "{file} is read and developed into a proposed tech pack. Check the proposal on its page.",
+    "who": "{company}'s merchandising agent",
+    "whoDesk": "{company}'s merchandising agent. Your desk, {desk}, reports to {name}."
   },
   "viewas": {
     "label": "View as",

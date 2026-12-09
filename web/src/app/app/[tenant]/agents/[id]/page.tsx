@@ -1,22 +1,26 @@
 // One agent, opened: who it is (soul), what it currently believes (memory, linked to evidence), what it has
-// run and what it has said to the layers above and below. Read only; overrides live on the agent tree.
+// run and what it has said to the layers above and below. Read only, except that an owner sets how the company's
+// own agent should work (the company part of the soul, soul-actions.ts); overrides live on the agent tree.
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant } from '@/lib/tenant';
 import { supabaseServer } from '@/lib/supabase/server';
 import { OrderBrief } from '@/components/order-brief';
+import { SubmitButton } from '@/components/submit-button';
+import { saveSoul } from '../soul-actions';
 
 type B = { headline?: string; sections?: { title: string; lines: string[] }[]; top_actions?: { what: string; who: string; po: string | null }[] };
 
-export default async function AgentDetail({ params }: { params: Promise<{ tenant: string; id: string }> }) {
+export default async function AgentDetail({ params, searchParams }: { params: Promise<{ tenant: string; id: string }>; searchParams: Promise<{ soul?: string }> }) {
   const { tenant: slug, id } = await params;
-  const { tenant } = await requireTenant(slug);
+  const { soul: soulMsg } = await searchParams;
+  const { tenant, membership, viewingAs } = await requireTenant(slug);
   const [t, ta] = await Promise.all([getTranslations('agents.tree'), getTranslations('agents')]);
   const TRIG: Record<string, string> = { chat: ta('trigChat'), inbound: ta('trigInbound'), schedule: ta('trigSchedule'), partner: ta('trigPartner'), brief: ta('trigBrief'), manager: ta('trigManager') };
   const sb = await supabaseServer();
   const [{ data: a }, { data: runs }, { data: msgs }, { data: names }] = await Promise.all([
-    sb.from('agents').select('id, name, layer, status, soul, ceilings, desk_rule, order_id, person_id, parent_agent_id, orders(po), person:memberships!agents_person_id_fkey(display_name), parent:agents!agents_parent_agent_id_fkey(name)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle(),
+    sb.from('agents').select('id, name, layer, status, soul, scope_kind, ceilings, desk_rule, order_id, person_id, parent_agent_id, orders(po), person:memberships!agents_person_id_fkey(display_name), parent:agents!agents_parent_agent_id_fkey(name)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle(),
     sb.from('agent_runs').select('id, trigger, model, cost_usd, ms, error, output, created_at').eq('tenant_id', tenant.id).eq('agent_id', id).order('created_at', { ascending: false }).limit(10),
     sb.from('agent_messages').select('id, kind, from_agent_id, to_agent_id, body, status, created_at').eq('tenant_id', tenant.id).or(`from_agent_id.eq.${id},to_agent_id.eq.${id}`).order('created_at', { ascending: false }).limit(20),
     sb.from('agents').select('id, name').eq('tenant_id', tenant.id),
@@ -68,8 +72,25 @@ export default async function AgentDetail({ params }: { params: Promise<{ tenant
               {po && <><dt className="muted">PO</dt><dd><Link href={`/app/${slug}/orders/${encodeURIComponent(po)}`}>{po}</Link></dd></>}
               <dt className="muted">{t('ceilings')}</dt><dd>{ceilings.length ? ceilings.map(([s, n]) => `${s} L${n}`).join(' · ') : t('allL1')}</dd>
             </dl>
-            <p className="mt-3" style={{ color: 'var(--fg2)', whiteSpace: 'pre-wrap' }}>{a.soul || t(`soulDefault.${a.layer}` as never)}</p>
+            <p className="mt-3" style={{ color: 'var(--fg2)', whiteSpace: 'pre-wrap' }}>{t(`soulDefault.${a.layer}` as never)}</p>
           </div>
+          {a.layer === 'manager' && a.scope_kind === 'tenant' && <div className="card small"><h3>{t('soulCompany')}</h3>
+            <p className="muted mt-2">{t('soulHint')}</p>
+            {soulMsg === 'saved' && <div className="notice mt-3">{t('soulSaved')}</div>}
+            {soulMsg === 'err' && <div className="notice crit mt-3">{t('soulErr')}</div>}
+            {soulMsg === 'owner' && <div className="notice warn mt-3">{t('soulOwnerOnly')}</div>}
+            {soulMsg === 'name' && <div className="notice crit mt-3">{t('nameErr')}</div>}
+            {soulMsg === 'taken' && <div className="notice crit mt-3">{t('nameTaken')}</div>}
+            {membership.role === 'owner' && !viewingAs ? <form action={saveSoul} className="grid gap-2 mt-3"><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={a.id} />
+              <label className="f" style={{ margin: 0 }}><span>{t('agentName')}</span><input className="input" name="name" required minLength={2} maxLength={24} defaultValue={a.name} /></label>
+              <p className="muted" style={{ fontSize: 11, marginTop: -4 }}>{t('nameHint')}</p>
+              <textarea className="input" name="soul" rows={8} maxLength={2000} defaultValue={a.soul || ''} placeholder={t('soulPh')} />
+              <div><SubmitButton className="btn primary sm">{t('soulSave')}</SubmitButton></div>
+            </form> : <>
+              <p className="mt-3" style={{ color: 'var(--fg2)', whiteSpace: 'pre-wrap' }}>{a.soul || t('soulNone')}</p>
+              <p className="muted mt-2" style={{ fontSize: 11 }}>{t('soulOwnerOnly')}</p>
+            </>}
+          </div>}
         </div>
       </div>
     </div>

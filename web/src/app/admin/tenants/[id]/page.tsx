@@ -4,7 +4,7 @@ import { setFeature } from '../../actions';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
-import { inviteMember, resendInvite, loadSampleAction, loadSampleThreadsAction, setMemberScope, requestSupport, endSupport, setAddon, declineAddon, setDevelopmentTrack } from '../../actions';
+import { inviteMember, resendInvite, loadSampleAction, loadSampleThreadsAction, setMemberScope, requestSupport, endSupport, setAddon, declineAddon, setDevelopmentTrack, setSoul } from '../../actions';
 import { activeSupportGrant, pendingSupportRequest, supportHistory, SUPPORT_HOURS } from '@/lib/support';
 import { InboundSim } from '@/app/app/[tenant]/agents/panels';
 import { SubmitButton } from '@/components/submit-button';
@@ -30,13 +30,15 @@ export default async function TenantAdmin({ params, searchParams }: { params: Pr
   ]);
   const when = (s: string | null) => (s ? new Date(s).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '');
   const { data: addonReq } = await sb.from('addon_requests').select('id, note, requested_by_name, requested_at').eq('tenant_id', id).eq('status', 'requested').maybeSingle();
+  // the company's own instructions to its agent are its content: read and set here only under a support grant
+  const { data: companyAgents } = !grant ? { data: [] as { id: string; name: string; track: string; soul: string | null }[] } : await sb.from('agents').select('id, name, track, soul').eq('tenant_id', id).eq('layer', 'manager').eq('scope_kind', 'tenant').order('created_at');
   const { data: users } = await sb.auth.admin.listUsers({ perPage: 200 });
   const emailOf = (uid: string) => users?.users.find((u) => u.id === uid)?.email || uid;
   return (
     <div>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2"><h1>{tenant.name}</h1><span className="pill">{tenant.kind.replace('_', ' ')}</span><span className="pill">{tenant.plan}</span><span className="muted small mono">{tenant.slug}</span>{grant && <><form action={loadSampleAction} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><SubmitButton className="btn sm" title="Loads the Meridian sample world: 5 customers, 17 suppliers, 38 POs. Only into an empty company.">Load sample data</SubmitButton></form><form action={loadSampleThreadsAction}><input type="hidden" name="tenant_id" value={id} /><SubmitButton className="btn sm" title="Loads the sample order files: conversations with factories, mills, forwarder, lab and each customer function.">Load sample conversations</SubmitButton></form><Link className="btn sm" href={`/app/${tenant.slug}`}>Open workspace →</Link></>}</div>
       {error && <div className="notice crit mt-3">{error}</div>}
-      {sent && <div className="notice mt-3">{sent === 'support request' ? 'Support access requested. The owners and managers have been emailed.' : `Invite emailed to ${sent}.`}</div>}
+      {sent && <div className="notice mt-3">{sent === 'support request' ? 'Support access requested. The owners and managers have been emailed.' : sent === 'agent instructions saved' ? 'Agent instructions saved.' : `Invite emailed to ${sent}.`}</div>}
       <div className="grid gap-6 mt-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="grid gap-5 min-w-0">
           <div className="card" style={{ borderColor: grant ? 'var(--accent)' : undefined }}>
@@ -93,6 +95,14 @@ export default async function TenantAdmin({ params, searchParams }: { params: Pr
                 <form action={setFeature} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="feature" value={f.key} /><input type="hidden" name="on" value={on ? '0' : '1'} /><SubmitButton className="btn sm">{on ? 'Switch off' : 'Switch on'}</SubmitButton></form></div>
             ); })}
           </div>
+          {grant && <div className="card"><h2>Agent: name and company instructions</h2>
+            <p className="muted small mt-2">What is specific to this company: who they are, how they want their agent to write and work. It is added after the platform rules, which are the same for every company and live in code, and it cannot change autonomy levels or caps. Never put another company&apos;s detail here, and no prices, bank details or personal data. An owner can edit the same text on the agent&apos;s page; every change is on the company&apos;s ledger.</p>
+            {(companyAgents || []).map((a) => <form key={a.id} action={setSoul} className="grid gap-2 mt-3"><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="id" value={a.id} />
+              <label className="f" style={{ margin: 0 }}><span>Name ({a.track}). The one agent this company&apos;s people talk to; no two companies share a name.</span><input className="input" name="name" required minLength={2} maxLength={24} defaultValue={a.name} style={{ maxWidth: 260 }} /></label>
+              <label className="f" style={{ margin: 0 }}><span>How this company wants {a.name} to work</span><textarea className="input" name="soul" rows={6} maxLength={2000} defaultValue={a.soul || ''} placeholder="e.g. A knitwear buying office in Hong Kong. Keep messages to factories short and direct; always put the PO and style in the first line." /></label>
+              <div><SubmitButton className="btn sm">Save</SubmitButton></div></form>)}
+            {!companyAgents?.length && <p className="muted small mt-3">No company agent yet.</p>}
+          </div>}
           <div className="card tw cq" style={{ padding: 0 }}><div className="p-4 pb-2"><h2>Autonomy by stream</h2></div>
             <table className="t"><thead><tr><th>Stream</th><th>Level</th><th>Cap</th></tr></thead><tbody>
               {(gates || []).map((g) => <tr key={g.stream}><td>{g.stream}</td><td><span className={`pill ${g.level >= 2 ? 'ok' : g.level === 0 ? '' : 'warn'}`}>L{g.level}</span></td><td className="muted">{g.locked !== null ? `capped at L${g.locked}` : ''}</td></tr>)}

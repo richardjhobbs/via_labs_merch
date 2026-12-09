@@ -9,7 +9,7 @@ import type { DeskRule } from '@/lib/agents/authority';
 const CUSTOMER = ['brand', 'retailer', 'store', 'buying_office', 'trading'];
 type Desk = { id: string; name: string; desk_rule: DeskRule | null; person_id: string | null; ceilings: Record<string, number> | null };
 
-export async function DesksSection({ slug, tenantId, role, tz }: { slug: string; tenantId: string; role: string; tz: string }) {
+export async function DesksSection({ slug, tenantId, role, tz, agentName }: { slug: string; tenantId: string; role: string; tz: string; agentName: string }) {
   const t = await getTranslations('agents.desks');
   const sb = await supabaseServer();
   const [{ data: desksRaw }, { data: people }, { data: parties }, { data: orders }, { data: gates }, { data: orderAgents }, { data: openEsc }, { data: log }, { data: allAgents }] = await Promise.all([
@@ -68,8 +68,8 @@ export async function DesksSection({ slug, tenantId, role, tz }: { slug: string;
 
   return (
     <div id="desks" className="card">
-      <div className="flex items-center gap-3"><span className="pill agent" style={{ fontSize: 14, padding: '4px 10px' }}>D</span><div><div className="font-medium" style={{ fontSize: 16 }}>{t('title')}</div><div className="muted small">{t('sub')}</div></div></div>
-      {!desks.length && <p className="muted small mt-3">{t('none')}</p>}
+      <div className="flex items-center gap-3"><span className="pill agent" style={{ fontSize: 14, padding: '4px 10px' }}>D</span><div><div className="font-medium" style={{ fontSize: 16 }}>{t('title')}</div><div className="muted small">{t('sub', { name: agentName })}</div></div></div>
+      {!desks.length && <p className="muted small mt-3">{t('none', { name: agentName })}</p>}
       <div className="grid gap-3 mt-3">
         {desks.map((d) => (
           <div key={d.id} className="small" style={{ borderTop: '1px solid var(--line2)', paddingTop: 10 }}>

@@ -8,6 +8,7 @@ import { requireTenant } from '@/lib/tenant';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { reassignOrders } from '@/lib/agents/desks';
 import type { DeskRule } from '@/lib/agents/authority';
+import { deskNameFree } from '@/lib/agents/naming';
 
 const back = (slug: string, q: string) => redirect(`/app/${slug}/agents?${q}#desks`);
 
@@ -30,6 +31,8 @@ export async function saveDesk(form: FormData) {
   const { data: mira } = await sb.from('agents').select('id, languages').eq('tenant_id', tenant.id).eq('layer', 'manager').eq('track', 'production').limit(1).maybeSingle();
   const { data: cur } = id ? await sb.from('agents').select('id, ceilings').eq('tenant_id', tenant.id).eq('id', id).eq('layer', 'desk').maybeSingle() : { data: null };
   if (id && !cur) back(slug, 'derr=fields');
+  // a desk is a layer of the company's agent, not a second assistant: its name is its own, never the agent's
+  if (!(await deskNameFree(sb, tenant.id, cur?.id || null, name))) back(slug, 'derr=name');
   // ceilings: the owner's to set; for anyone else they stay as they were (a new desk starts at L1)
   let ceilings = (cur?.ceilings as Record<string, number> | null) || {};
   if (membership.role === 'owner') {
