@@ -268,7 +268,8 @@
     "fixerStats": "{pos} POs · {factories} fábricas · {flags} avisos",
     "fixerResult": "Abrir resultado",
     "fixerGone": "resultado caducado",
-    "fixerConsent": "pidió una demo"
+    "fixerConsent": "pidió una demo",
+    "trust": "Confianza"
   },
   "roles": {
     "owner": "Propietario",
@@ -1195,11 +1196,33 @@
       "title": "Sus datos siguen siendo suyos",
       "body": "Exporte sus pedidos, clientes y proveedores, conversaciones y registro en xlsx, csv o json en cualquier momento. Cuando se vaya, pídalo y eliminaremos los registros de su empresa, y le confirmaremos por escrito cuando esté hecho."
     },
-    "updated": "Última actualización: 3 de noviembre de 2026.",
+    "updated": "Última actualización: 9 de diciembre de 2026.",
     "contact": "Preguntas:",
     "desk": {
       "title": "La mesa de soporte se dirige a nosotros",
       "body": "Una conversación que usted abre en la mesa de soporte es un mensaje para VIA Labs, por lo que nuestro personal la lee, junto con cualquier captura adjunta. El agente de soporte responde a partir de la guía del producto y solo ve su rol, sus tracks, sus complementos y el estado de sus conexiones. No puede leer sus pedidos, clientes, proveedores, conversaciones, borradores, ledger ni datos bancarios, y no puede cambiar nada en su espacio de trabajo. La apertura y el cierre de un ticket se registran en su ledger. El agente de soporte funciona con DeepSeek: la conversación y cualquier captura que adjunte se le envían para preparar la respuesta."
+    },
+    "private": {
+      "title": "Cómo tu agente mantiene privado tu negocio",
+      "intro": "Tu agente pertenece a tu empresa. Tiene su propio nombre y trabaja solo con la información de tu empresa.",
+      "knowsTitle": "Lo que sabe",
+      "knowsIntro": "Tu agente aprende de cuatro lugares, y cada uno se mantiene aparte.",
+      "knows": {
+        "platform": "Las reglas de VIA. Son iguales para todas las empresas. Cubren la seguridad y las aprobaciones, y nadie puede desactivarlas.",
+        "company": "Tu empresa. Cómo quieres que trabaje tu agente, las lecciones que ha aprendido contigo y los documentos que le has dado.",
+        "customer": "Cada cliente. Lo que tu agente aprende sobre un cliente se usa solo en el trabajo de ese cliente.",
+        "desk": "Cada mesa. Lo que aprende una mesa se queda con los pedidos de esa mesa."
+      },
+      "neverTitle": "Lo que nunca hace",
+      "never": {
+        "share": "Nunca comparte nada con el agente de otra empresa. No hay memoria compartida entre empresas.",
+        "learn": "Nunca aprende por sí solo. Cada lección se propone, y un Propietario o un Responsable la confirma antes de que se use.",
+        "send": "Nunca envía un mensaje sin aprobación según las reglas que establezcas. Los precios, las reclamaciones y las confirmaciones de pedido siempre necesitan a una persona.",
+        "bank": "Nunca lee datos bancarios.",
+        "scope": "Nunca muestra a una persona información sobre un cliente que no tiene permitido ver."
+      },
+      "controlTitle": "Quién tiene el control",
+      "control": "Solo el Propietario define cómo trabaja el agente. VIA Labs puede hacerlo solo mientras tu empresa nos haya dado acceso de soporte. Cada cambio se escribe en un registro que no se puede editar, así que siempre puedes ver quién cambió qué y cuándo."
     }
   },
   "switchboard": {

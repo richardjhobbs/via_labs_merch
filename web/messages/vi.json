@@ -268,7 +268,8 @@
     "fixerStats": "{pos} PO · {factories} nhà máy · {flags} cảnh báo",
     "fixerResult": "Mở kết quả",
     "fixerGone": "kết quả đã hết hạn",
-    "fixerConsent": "muốn xem demo"
+    "fixerConsent": "muốn xem demo",
+    "trust": "Bảo mật"
   },
   "roles": {
     "owner": "Chủ sở hữu",
@@ -1195,11 +1196,33 @@
       "title": "Dữ liệu của bạn vẫn là của bạn",
       "body": "Xuất đơn hàng, đối tác, hội thoại và sổ ghi dưới dạng xlsx, csv hoặc json bất cứ lúc nào. Khi ngừng sử dụng, chỉ cần yêu cầu, chúng tôi sẽ xóa hồ sơ của công ty bạn và xác nhận bằng văn bản khi hoàn tất."
     },
-    "updated": "Cập nhật lần cuối ngày 3 tháng 11 năm 2026.",
+    "updated": "Cập nhật lần cuối ngày 9 tháng 12 năm 2026.",
     "contact": "Câu hỏi:",
     "desk": {
       "title": "Bàn hỗ trợ là nơi gửi đến chúng tôi",
       "body": "Cuộc trò chuyện bạn mở tại bàn hỗ trợ là tin nhắn gửi cho VIA Labs, vì vậy nhân viên của chúng tôi đọc nó cùng với mọi ảnh chụp màn hình bạn đính kèm. Tác nhân hỗ trợ trả lời dựa trên hướng dẫn sản phẩm và chỉ thấy vai trò, track, tiện ích bổ sung và trạng thái kết nối của bạn. Nó không thể đọc đơn hàng, khách hàng, nhà cung cấp, cuộc trò chuyện, bản nháp, sổ cái hay thông tin ngân hàng của bạn, và không thể thay đổi gì trong không gian làm việc của bạn. Việc mở và đóng một phiếu hỗ trợ được ghi vào sổ cái của bạn. Tác nhân hỗ trợ chạy trên DeepSeek: cuộc trò chuyện và mọi ảnh chụp màn hình bạn đính kèm được gửi đến đó để soạn câu trả lời."
+    },
+    "private": {
+      "title": "Cách agent của bạn giữ kín việc kinh doanh của bạn",
+      "intro": "Agent của bạn thuộc về công ty của bạn. Nó có tên riêng, và nó chỉ làm việc với thông tin của công ty bạn.",
+      "knowsTitle": "Những gì nó biết",
+      "knowsIntro": "Agent của bạn học từ bốn nơi, và mỗi nơi được tách riêng.",
+      "knows": {
+        "platform": "Các quy tắc của VIA. Giống nhau cho mọi công ty. Chúng bao gồm an toàn và phê duyệt, và không ai có thể tắt chúng.",
+        "company": "Công ty của bạn. Cách bạn muốn agent của mình làm việc, những bài học nó đã học cùng bạn, và những tài liệu bạn đã đưa cho nó.",
+        "customer": "Từng khách hàng. Những gì agent của bạn học về một khách hàng chỉ được dùng cho công việc của khách hàng đó.",
+        "desk": "Từng bàn làm việc. Những gì một bàn làm việc học được sẽ ở lại với các đơn hàng của bàn đó."
+      },
+      "neverTitle": "Những gì nó không bao giờ làm",
+      "never": {
+        "share": "Nó không bao giờ chia sẻ bất cứ điều gì với agent của công ty khác. Không có bộ nhớ chung giữa các công ty.",
+        "learn": "Nó không bao giờ tự học. Mọi bài học đều được đề xuất, và chủ sở hữu hoặc quản lý xác nhận trước khi được sử dụng.",
+        "send": "Nó không bao giờ gửi tin nhắn mà không có phê duyệt theo các quy tắc bạn đặt ra. Giá cả, khiếu nại và xác nhận đơn hàng luôn cần một người.",
+        "bank": "Nó không bao giờ đọc thông tin ngân hàng.",
+        "scope": "Nó không bao giờ cho một người thấy thông tin về một khách hàng mà người đó không được phép xem."
+      },
+      "controlTitle": "Ai nắm quyền kiểm soát",
+      "control": "Chỉ chủ sở hữu đặt cách agent làm việc. VIA Labs chỉ có thể làm vậy khi công ty của bạn đã cấp cho chúng tôi quyền hỗ trợ. Mọi thay đổi đều được ghi vào một hồ sơ không thể chỉnh sửa, để bạn luôn có thể thấy ai đã thay đổi điều gì, và khi nào."
     }
   },
   "switchboard": {
