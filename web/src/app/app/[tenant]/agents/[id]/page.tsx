@@ -20,7 +20,7 @@ export default async function AgentDetail({ params, searchParams }: { params: Pr
   const TRIG: Record<string, string> = { chat: ta('trigChat'), inbound: ta('trigInbound'), schedule: ta('trigSchedule'), partner: ta('trigPartner'), brief: ta('trigBrief'), manager: ta('trigManager') };
   const sb = await supabaseServer();
   const [{ data: a }, { data: runs }, { data: msgs }, { data: names }] = await Promise.all([
-    sb.from('agents').select('id, name, layer, status, soul, scope_kind, ceilings, desk_rule, order_id, person_id, parent_agent_id, orders(po), person:memberships!agents_person_id_fkey(display_name), parent:agents!agents_parent_agent_id_fkey(name)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle(),
+    sb.from('agents').select('id, name, layer, status, soul, scope_kind, ceilings, desk_rule, order_id, person_id, parent_agent_id, orders(po), person:memberships!agents_person_id_fkey(display_name)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle(),
     sb.from('agent_runs').select('id, trigger, model, cost_usd, ms, error, output, created_at').eq('tenant_id', tenant.id).eq('agent_id', id).order('created_at', { ascending: false }).limit(10),
     sb.from('agent_messages').select('id, kind, from_agent_id, to_agent_id, body, status, created_at').eq('tenant_id', tenant.id).or(`from_agent_id.eq.${id},to_agent_id.eq.${id}`).order('created_at', { ascending: false }).limit(20),
     sb.from('agents').select('id, name').eq('tenant_id', tenant.id),
@@ -31,7 +31,7 @@ export default async function AgentDetail({ params, searchParams }: { params: Pr
   const when = (s: string) => new Date(s).toLocaleString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
   const po = (a.orders as unknown as { po: string } | null)?.po;
   const personName = (a.person as unknown as { display_name: string } | null)?.display_name;
-  const parentName = (a.parent as unknown as { name: string } | null)?.name;
+  const parentName = a.parent_agent_id ? nameOf.get(a.parent_agent_id as string) : null;
   const ceilings = Object.entries((a.ceilings || {}) as Record<string, number>).filter(([, n]) => n >= 2);
   const b = (mem?.brief || null) as B | null;
   return (

@@ -40,6 +40,7 @@ VIA Merch gives a merchandising team (buying office, brand, factory, trading com
 - Connections: mailboxes and channels.
 - Settings: profile, team, working hours, VIA support access, your own agents (MCP tokens).
 - The Ask panel (bottom right on every workspace page) is the company's merchandising agent. It answers from the live record and drafts what you dictate. It is a different agent from this support desk.
+- An owner names the company's agent and its desks in Settings, under Agent names. The agent's name is 2 to 24 letters and no other company's agent has it; a desk is named for what it covers and cannot take the agent's name. Everyone in the company sees the names. Managers and other members cannot change them.
 
 ## Orders
 - Add orders one at a time, import a spreadsheet (xlsx or csv), or add from a document: upload a proforma, invoice or PO (spreadsheet, PDF or photo, up to 4 MB), check the review form, then save. Nothing is written until a person has checked the form. The original file is not stored.
