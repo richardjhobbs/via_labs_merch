@@ -1,0 +1,99 @@
+'use server';
+// What a person does with a tech pack's findings (lib/assess.ts, migration 0040): send the chosen questions to
+// the customer as one draft in the approval queue, record the customer's answer, dismiss a finding, or run the
+// check again. Findings are written only here, under the service role after a role check; every action is a
+// ledger row on the development track. The draft is never sent from here: the gate and a person decide.
+import { redirect } from 'next/navigation';
+import { after } from 'next/server';
+import { revalidatePath } from 'next/cache';
+import { getTranslations } from 'next-intl/server';
+import { requireTenant } from '@/lib/tenant';
+import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
+import { recordUsage, translate, hasLlm } from '@/lib/llm';
+import { gateOf } from '@/lib/agents/tools';
+import { querySheet } from '@/lib/assess';
+import { assessRecordJob } from '@/lib/assess-job';
+
+type Me = Awaited<ReturnType<typeof requireTenant>>;
+const CAN_WRITE = ['owner', 'manager', 'merchandiser', 'qc', 'compliance', 'logistics'];
+const STREAM = 'Tech packs and specs';
+const who = (me: Me) => me.membership.display_name || me.user.email || 'member';
+const pathOf = (slug: string, style: string, id: string) => `/app/${slug}/styles/${style}/records/${id}`;
+function back(path: string, q: Record<string, string>): never { redirect(`${path}?${new URLSearchParams(q)}`); }
+async function ledger(me: Me, styleId: string, what: string, gate: string, ref: Record<string, unknown>, counterparty: string | null = null) {
+  const sb = await supabaseServer();
+  await sb.rpc('ledger_append', { p_tenant: me.tenant.id, p_channel: 'Console', p_actor: who(me), p_actor_user: me.user.id, p_counterparty: counterparty, p_stream: STREAM, p_order: null, p_what: what, p_gate: gate, p_gated: true, p_ref: ref, p_track: 'development', p_style: styleId });
+}
+async function open(form: FormData) {
+  const slug = String(form.get('tenant')), styleId = String(form.get('style')), id = String(form.get('id'));
+  const me = await requireTenant(slug), t = await getTranslations('styles');
+  const path = pathOf(slug, styleId, id);
+  if (!CAN_WRITE.includes(me.membership.role) || me.membership.id === 'admin') back(path, { error: t('viewer') });
+  const sb = await supabaseServer();
+  const { data: r } = await sb.from('records').select('id, kind, title, filename, version, confirmed_at').eq('tenant_id', me.tenant.id).eq('id', id).eq('style_id', styleId).maybeSingle();
+  if (!r) back(path, { error: 'not found' });
+  return { slug, styleId, id, me, t, path, r: r! };
+}
+
+// The ticked questions, as the person left them, become one draft to the style's customer.
+export async function askFindings(form: FormData) {
+  const { styleId, id, me, t, path, r } = await open(form);
+  const admin = supabaseAdmin(), T = me.tenant.id;
+  const ids = form.getAll('f').map(String).filter((x) => /^[0-9a-f-]{36}$/i.test(x));
+  if (!ids.length) back(path, { error: t('assess.pickOne') });
+  const [{ data: rows }, { data: s }] = await Promise.all([
+    admin.from('record_findings').select('id, question, status').eq('tenant_id', T).eq('record_id', id).in('id', ids).eq('status', 'open'),
+    admin.from('styles').select('id, code, name, customer_id').eq('tenant_id', T).eq('id', styleId).maybeSingle(),
+  ]);
+  if (!rows?.length || !s) back(path, { error: t('assess.pickOne') });
+  if (!s!.customer_id) back(path, { error: t('assess.noCustomer') });
+  const [{ data: party }, { data: contact }] = await Promise.all([
+    admin.from('parties').select('id, name, lang').eq('tenant_id', T).eq('id', s!.customer_id).maybeSingle(),
+    admin.from('contacts').select('id').eq('party_id', s!.customer_id).order('is_primary', { ascending: false }).limit(1).maybeSingle(),
+  ]);
+  if (!party) back(path, { error: t('assess.noCustomer') });
+  // in the order shown on the page, each in the person's wording when they changed it
+  const picked = ids.map((x) => rows!.find((f) => f.id === x)).filter((f): f is NonNullable<typeof f> => !!f).map((f) => ({ id: f.id, question: String(form.get(`q_${f.id}`) || '').trim().slice(0, 600) || f.question }));
+  const english = querySheet({ code: s!.code, name: s!.name }, r.confirmed_at ? `${r.kind.replace('_', ' ')} v${r.version}` : r.title || r.filename, picked.map((f) => f.question));
+  const lang = (party!.lang || 'en').slice(0, 5);
+  let body = english, body_en: string | null = english;
+  if (lang !== 'en') {
+    if (!hasLlm() && !process.env.DEEPSEEK_API_KEY) body_en = english;
+    else {
+      try { const { text, usage } = await translate(english, lang, 'en'); await recordUsage(T, { tokensIn: usage.tokensIn, tokensOut: usage.tokensOut, cost: usage.cost }, 'query'); body = text; }
+      catch (e) { console.error('[assess] query sheet translation failed', e instanceof Error ? e.message : e); }
+    }
+  }
+  const g = await gateOf(T, 'development', STREAM);
+  const title = `Questions on ${s!.code} ${r.kind.replace('_', ' ')} (${picked.length})`;
+  const { data: dr, error } = await admin.from('drafts').insert({ tenant_id: T, role: 'merchandiser', priority: 2, stream: STREAM, track: 'development', style_id: styleId, party_id: party!.id, contact_id: contact?.id || null, title, impact: 'The sample cannot be started correctly until these are answered.', body, body_en, lang: body === english ? 'en' : lang, gate_level: g.level }).select('id, seq').single();
+  if (error || !dr) back(path, { error: error?.message || 'draft failed' });
+  await admin.from('record_findings').update({ status: 'asked', draft_id: dr!.id, decided_by: me.user.id, decided_by_name: who(me), decided_at: new Date().toISOString() }).eq('tenant_id', T).in('id', picked.map((f) => f.id)).eq('status', 'open');
+  // keep the wording that went out
+  await Promise.all(picked.map((f) => admin.from('record_findings').update({ question: f.question }).eq('tenant_id', T).eq('id', f.id)));
+  await ledger(me, styleId, `Draft Q-${dr!.seq}: ${title}`, `L${g.level}${g.locked != null ? ' · capped' : ''}`, { draft_id: dr!.id, record_id: id, findings: picked.map((f) => f.id) }, party!.name);
+  revalidatePath(path);
+  back(path, { asked: String(dr!.seq) });
+}
+
+// The customer's answer, typed by the person who has it, or a finding set aside as not needed.
+export async function decideFinding(form: FormData) {
+  const { styleId, id, me, t, path } = await open(form);
+  const admin = supabaseAdmin(), T = me.tenant.id;
+  const fid = String(form.get('finding')), dismiss = form.get('do') === 'dismiss';
+  const answer = String(form.get('answer') || '').trim().slice(0, 2000);
+  if (!dismiss && !answer) back(path, { error: t('assess.needAnswer') });
+  const { data: f } = await admin.from('record_findings').select('id, detail, status').eq('tenant_id', T).eq('record_id', id).eq('id', fid).maybeSingle();
+  if (!f || f.status === 'answered' || f.status === 'dismissed') back(path, { saved: '1' });
+  const { error } = await admin.from('record_findings').update({ status: dismiss ? 'dismissed' : 'answered', answer: dismiss ? null : answer, decided_by: me.user.id, decided_by_name: who(me), decided_at: new Date().toISOString() }).eq('tenant_id', T).eq('id', fid);
+  if (error) back(path, { error: error.message });
+  await ledger(me, styleId, dismiss ? `Finding dismissed: ${f!.detail.slice(0, 200)}` : `Answer recorded: ${f!.detail.slice(0, 160)} → ${answer.slice(0, 300)}`, 'PERSON', { record_id: id, finding_id: fid });
+  revalidatePath(path);
+  back(path, { saved: '1' });
+}
+
+export async function reassessRecord(form: FormData) {
+  const { id, path } = await open(form);
+  after(() => assessRecordJob(id));
+  back(path, { checking: '1' });
+}

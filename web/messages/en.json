@@ -1929,7 +1929,52 @@
     "provisionalStyle": "This style was opened from {file}. Its code, name, season and customer fill in once the tech pack is read; correct anything that is wrong.",
     "duplicateStyle": "The style code on the tech pack is already used for this customer and season, so this style keeps a placeholder code.",
     "openOther": "Open the other style",
-    "customerNotOnFile": "Customer on the tech pack: {name}. Not on file yet, so add them under Customers & suppliers and set the customer here."
+    "customerNotOnFile": "Customer on the tech pack: {name}. Not on file yet, so add them under Customers & suppliers and set the customer here.",
+    "assess": {
+      "title": "Assessment",
+      "nBlocker": "{n} blocking",
+      "nQuery": "{n} to ask",
+      "nNote": "{n} noted",
+      "again": "Check again",
+      "intro": "Checked {when}. Tick the questions to send and edit the wording, record an answer you already have, or dismiss a finding.",
+      "pending": "Not checked yet.",
+      "clean": "Nothing to ask: as far as the check can tell, the document is complete and consistent.",
+      "include": "Include this question",
+      "fromDocument": "from the document",
+      "question": "Question for the customer",
+      "answerHint": "The customer's answer, if you have it",
+      "saveAnswer": "Record answer",
+      "dismiss": "Dismiss",
+      "ask": "Draft questions for the customer",
+      "askNote": "One draft goes to the approval queue. Nothing is sent until a person approves it.",
+      "noCustomer": "Link the customer on the style to draft the questions.",
+      "handled": "Already handled",
+      "pickOne": "Tick at least one question.",
+      "needAnswer": "Type the answer first.",
+      "asked": "Draft {ref} is in the approval queue.",
+      "openQueue": "Open the queue",
+      "checking": "Checking the document for gaps and contradictions…",
+      "confirmNote": "{n} open questions on this document. You can confirm it and still ask them.",
+      "sev": {
+        "blocker": "Blocking",
+        "query": "To ask",
+        "note": "Note"
+      },
+      "area": {
+        "header": "Header",
+        "bom": "BOM",
+        "pom": "Measurements",
+        "colour": "Colour",
+        "artwork": "Artwork",
+        "construction": "Construction",
+        "other": "Other"
+      },
+      "status": {
+        "asked": "Asked",
+        "answered": "Answered",
+        "dismissed": "Dismissed"
+      }
+    }
   },
   "samples": {
     "title": "Sample rounds",

@@ -281,7 +281,7 @@ export async function readRecordJob(recordId: string) {
     if (!content) { await admin.from('records').update({ read_status: 'skipped' }).eq('id', r.id); return; }
     if (r.kind === 'costing') {
       const { data, usage } = await extract(CostingSchema, READ_COSTING_SYSTEM, content, { maxTokens: 8000 });
-      await recordUsage(r.tenant_id, { tokensIn: usage.tokensIn, tokensOut: usage.tokensOut, cost: usage.cost });
+      await recordUsage(r.tenant_id, { tokensIn: usage.tokensIn, tokensOut: usage.tokensOut, cost: usage.cost }, 'read');
       if (!data) return fail('empty');
       const parsed = normalizeCosting(data);
       await admin.from('records').update({ parsed, lang: parsed.lang || null, title: parsed.version_label ? `${r.filename} (${parsed.version_label})` : r.filename, read_status: 'done' }).eq('id', r.id);
@@ -289,7 +289,7 @@ export async function readRecordJob(recordId: string) {
       return;
     }
     const { data, usage } = await extract(TechPackSchema, READ_TECH_PACK_SYSTEM, content, { maxTokens: 16000 });
-    await recordUsage(r.tenant_id, { tokensIn: usage.tokensIn, tokensOut: usage.tokensOut, cost: usage.cost });
+    await recordUsage(r.tenant_id, { tokensIn: usage.tokensIn, tokensOut: usage.tokensOut, cost: usage.cost }, 'read');
     if (!data) return fail('empty');
     const parsed = normalizeTechPack(data);
     const kind = r.kind === 'tech_pack' && parsed.kind !== 'other' && parsed.kind !== 'tech_pack' ? parsed.kind : r.kind;

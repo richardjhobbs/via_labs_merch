@@ -42,8 +42,12 @@ export function costOfUsage(model: string, u: { input: number; cacheRead: number
   return (u.input * i + u.cacheRead * i * 0.1 + u.cacheWrite * i * 1.25 + u.output * o) / 1e6;
 }
 
-export async function recordUsage(tenantId: string, u: { runs?: number; messagesIn?: number; messagesOut?: number; tokensIn?: number; tokensOut?: number; cost?: number }) {
-  await supabaseAdmin().rpc('usage_add', { p_tenant: tenantId, p_runs: u.runs || 0, p_in: u.messagesIn || 0, p_out: u.messagesOut || 0, p_tokens_in: u.tokensIn || 0, p_tokens_out: u.tokensOut || 0, p_cost: u.cost || 0 });
+// `feature` also books the call under that feature in merch.usage_feature_daily (migration 0040): 'read' (a document
+// read), 'assess' (tech pack assessment), 'query' (a query sheet), so a feature can be priced on what it uses.
+export async function recordUsage(tenantId: string, u: { runs?: number; messagesIn?: number; messagesOut?: number; tokensIn?: number; tokensOut?: number; cost?: number }, feature?: string) {
+  const admin = supabaseAdmin();
+  await admin.rpc('usage_add', { p_tenant: tenantId, p_runs: u.runs || 0, p_in: u.messagesIn || 0, p_out: u.messagesOut || 0, p_tokens_in: u.tokensIn || 0, p_tokens_out: u.tokensOut || 0, p_cost: u.cost || 0 });
+  if (feature) { const { error } = await admin.rpc('usage_feature_add', { p_tenant: tenantId, p_feature: feature, p_tokens_in: u.tokensIn || 0, p_tokens_out: u.tokensOut || 0, p_cost: u.cost || 0 }); if (error) console.error('[usage] feature', feature, error.message); }
 }
 
 // Model input: text, or content blocks for a PDF or photo.

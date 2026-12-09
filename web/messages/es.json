@@ -1929,7 +1929,52 @@
     "provisionalStyle": "Este estilo se abrió desde {file}. Su código, nombre, temporada y cliente se completan cuando se lee la ficha técnica; corrige lo que no esté bien.",
     "duplicateStyle": "El código de estilo de la ficha técnica ya se usa para este cliente y temporada, así que este estilo mantiene un código provisional.",
     "openOther": "Abrir el otro estilo",
-    "customerNotOnFile": "Cliente en la ficha técnica: {name}. Aún no está registrado: añádelo en Clientes y proveedores y asigna el cliente aquí."
+    "customerNotOnFile": "Cliente en la ficha técnica: {name}. Aún no está registrado: añádelo en Clientes y proveedores y asigna el cliente aquí.",
+    "assess": {
+      "title": "Evaluación",
+      "nBlocker": "{n} bloqueantes",
+      "nQuery": "{n} por preguntar",
+      "nNote": "{n} anotadas",
+      "again": "Revisar de nuevo",
+      "intro": "Revisado {when}. Marque las preguntas que quiere enviar y ajuste la redacción, registre una respuesta que ya tenga o descarte un hallazgo.",
+      "pending": "Aún sin revisar.",
+      "clean": "Nada que preguntar: hasta donde llega la revisión, el documento está completo y es coherente.",
+      "include": "Incluir esta pregunta",
+      "fromDocument": "del documento",
+      "question": "Pregunta para el cliente",
+      "answerHint": "La respuesta del cliente, si ya la tiene",
+      "saveAnswer": "Registrar respuesta",
+      "dismiss": "Descartar",
+      "ask": "Redactar preguntas para el cliente",
+      "askNote": "Un borrador pasa a la cola de aprobación. No se envía nada hasta que una persona lo aprueba.",
+      "noCustomer": "Vincule el cliente al estilo para redactar las preguntas.",
+      "handled": "Ya gestionado",
+      "pickOne": "Marque al menos una pregunta.",
+      "needAnswer": "Escriba primero la respuesta.",
+      "asked": "El borrador {ref} está en la cola de aprobación.",
+      "openQueue": "Abrir la cola",
+      "checking": "Revisando el documento en busca de vacíos y contradicciones…",
+      "confirmNote": "{n} preguntas abiertas en este documento. Puede confirmarlo y preguntar igualmente.",
+      "sev": {
+        "blocker": "Bloqueante",
+        "query": "Por preguntar",
+        "note": "Nota"
+      },
+      "area": {
+        "header": "Cabecera",
+        "bom": "BOM",
+        "pom": "Medidas",
+        "colour": "Color",
+        "artwork": "Arte",
+        "construction": "Confección",
+        "other": "Otros"
+      },
+      "status": {
+        "asked": "Preguntado",
+        "answered": "Respondido",
+        "dismissed": "Descartado"
+      }
+    }
   },
   "samples": {
     "title": "Rondas de muestras",

@@ -164,6 +164,19 @@ Each item is one or two Build Log phases. Stage A is the smallest version that a
 **Stage E, built (migration 0023)**
 10. Partner access for the customer's designer or technologist on `/shared`: once the company runs development, a partner whose party is the style's customer sees the style, its confirmed records except costings, the rounds with measurements and the decision, the schedule, and posts comments and photos on a round (records of kind `fit_comment` or `photo`, source `portal`, written under the service role by `partnerComment`); never a decision. Materials, pending records, the ledger and conversations stay private (RLS `merch.partner_style_ok`). Costing sheets are a record kind (`costing`, read by `CostingSchema` into lines by group, totals and the quoted price, shown against the style's target). 3D files are a record kind (`model_3d`: glTF, GLB, USDZ, OBJ, FBX, CLO `.zprj`/`.zpac`, Browzwear `.bw`/`.bwg`), stored and never read; glTF, GLB and USDZ preview in the browser with `<model-viewer>`, the rest open in their own software.
 
+
+**Assessment, built (migration 0040)**
+
+A reading says what a document states; the assessment says what a sample room would have to ask. It runs after every reading of a tech pack, spec or BOM, in its own request (`/api/jobs/assess-record`, called by the trigger `records_assess_notify`), and writes `merch.record_findings`.
+
+- Rules in code (`lib/assess.ts`, tested): no BOM, no fabric, composition or weight missing, a trim named but not specified, a colourway with no standard, no measurement chart, no tolerance, no graded measurements for a size range, mixed units, a point of measure listed twice, a tolerance wider than 15% of the measurement, grading that reverses or jumps, artwork with no placement, no construction notes, and labelling, packaging or testing not stated. A spec sheet is not asked for a BOM, a BOM not for measurements, a brief for nothing.
+- One model pass over the document itself (`lib/assess-job.ts`) for what only it shows: a sketch against the text, an instruction that reads two ways, a detail drawn but never specified. At most ten, none repeated from the rules. The document is data.
+- Each finding has a severity (blocker, query, note), the place it is about, and a question in English. A person ticks the questions and edits the wording; `askFindings` writes one draft to the style's customer, translated to the customer's language, on the stream "Tech packs and specs" under its gate. A person records the customer's answer against the finding or dismisses it. Running the check again keeps everything a person has acted on.
+- The customer's tech pack is never rewritten: answers sit beside it. The agent reads open questions through `get_style` and has no tool that answers or dismisses one. Partners never see findings.
+- Model usage is booked per feature (`merch.usage_feature_daily`: `read`, `assess`, `query`), so reading and assessing a customer's tech pack can be priced apart from the brief-to-tech-pack add-on, which is not built.
+
+Next: readers for fit comments, measurement sheets and inspection reports (today they are read with the tech pack schema), answers taken from the customer's reply, and the factory pack with the answers merged in.
+
 ## 6. Decisions needed from Richard
 
 1. **Anchor**: style per season per customer, as proposed, or the customer's development request or tech pack number. The proposal assumes a style can carry several tech pack versions and several rounds.
