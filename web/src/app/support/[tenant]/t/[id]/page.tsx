@@ -24,7 +24,7 @@ export default async function TicketPage({ params, searchParams }: { params: Pro
   const note = ['with_via', 'logged', 'planned', 'building', 'shipped', 'declined'].includes(ticket.status) ? t(`note.${ticket.status}`) : '';
   return (
     <div>
-      <Link href={`/support/${slug}`} className="small">← {t('back')}</Link>
+      <Link href={`/support/${slug}`} className="btn sm">← {t('back')}</Link>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3">
         <span className="mono muted">#{ticket.number}</span>
         <h1 style={{ fontSize: 20 }}>{ticket.title}</h1>

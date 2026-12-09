@@ -26,7 +26,7 @@ export default async function SharedTask({ params, searchParams }: { params: Pro
   const latest = subs?.[0];
   return (
     <div className="max-w-3xl">
-      <div className="small"><Link href={`/app/${slug}/shared`}>{tp('back')}</Link></div>
+      <div className="small"><Link className="btn sm" href={`/app/${slug}/shared`}>{tp('back')}</Link></div>
       <div className="flex items-baseline gap-3 flex-wrap mt-1"><h1>{r.code ? <span className="muted">{r.code} </span> : null}{r.title}</h1><span className={`pill ${STATE_PILL[state]}`}>{t(`state.${state}`)}</span></div>
       <p className="muted small mt-1">{(task.esg_programmes as unknown as { name: string }).name} · {po ? `PO ${po}` : task.period_label} · <b>{r.trigger === 'expiry' ? t('expiresOn', { date: task.due_date }) : t('dueOn', { date: task.due_date })}</b></p>
       {q.error && <div className="notice crit mt-3">{q.error}</div>}

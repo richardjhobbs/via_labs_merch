@@ -27,7 +27,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
     if (same.length < 2) notFound();
     return (
       <div className="max-w-3xl">
-        <Link href={`/app/${slug}/orders`} className="small">← {t('title')}</Link>
+        <Link href={`/app/${slug}/orders`} className="btn sm">← {t('title')}</Link>
         <h1 className="mono mt-2">{ref}</h1>
         <p className="muted mt-1">{t('poShared', { po: ref, n: same.length })}</p>
         <div className="grid gap-2 mt-4">{same.map((x) => (
@@ -44,7 +44,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
   const canConfirm = ['owner', 'manager', 'merchandiser'].includes(membership.role) && membership.id !== 'admin';
   return (
     <div className="max-w-[1760px]">
-      <Link href={`/app/${slug}/orders`} className="small">← {t('title')}</Link>
+      <Link href={`/app/${slug}/orders`} className="btn sm">← {t('title')}</Link>
       <div className="flex items-baseline gap-3 mt-2 flex-wrap"><h1 className="mono">{o.po}</h1><HealthPill h={o.health} /><span className="muted">{o.style} · {o.description}</span></div>
       {saved && <div className="notice mt-3">{t('saved')}</div>}{error && <div className="notice crit mt-3">{error}</div>}
       <div className="split mt-4" style={{ '--side': '340px' } as React.CSSProperties}>

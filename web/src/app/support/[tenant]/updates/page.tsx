@@ -13,7 +13,7 @@ export default async function UpdatesPage({ params }: { params: Promise<{ tenant
   await markRead(me.tenant.id, me.user.id, updates.filter((u) => u.unread).map((u) => u.id));
   return (
     <div>
-      <Link href={`/support/${slug}`} className="small">← {t('title')}</Link>
+      <Link href={`/support/${slug}`} className="btn sm">← {t('title')}</Link>
       <h1 className="mt-3">{t('updates')}</h1>
       <div className="grid gap-3 mt-4">
         {updates.map((u) => <UpdateCard key={u.id} u={u} locale={locale} labels={{ isNew: t('new'), onRequest: t('onRequest'), onRequestNote: t('onRequestNote') }} />)}

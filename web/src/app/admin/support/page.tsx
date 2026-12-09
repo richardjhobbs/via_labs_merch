@@ -114,7 +114,7 @@ export default async function SupportDesk({ searchParams }: { searchParams: Prom
 
       {head(all ? 'All other tickets' : 'Other open tickets')}
       <div className="grid gap-2 mt-3">{rest.length ? rest.map(ticketRow) : <div className="muted small">None.</div>}</div>
-      <p className="small mt-3">{all ? <Link href="/admin/support">Open only</Link> : <Link href="/admin/support?all=1">Show closed too</Link>}</p>
+      <p className="small mt-3">{all ? <Link className="btn sm" href="/admin/support">Open only</Link> : <Link className="btn sm" href="/admin/support?all=1">Show closed too</Link>}</p>
 
       {!!closedP.length && <>
         {head('Decided proposals')}

@@ -38,7 +38,7 @@ export default async function SamplePage({ params, searchParams }: { params: Pro
   const when = (x: string) => new Date(x).toLocaleString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
   return (
     <div className="max-w-5xl">
-      <Link href={base} className="small">← {s.code}{s.name ? ` ${s.name}` : ''}</Link>
+      <Link href={base} className="btn sm">← {s.code}{s.name ? ` ${s.name}` : ''}</Link>
       <div className="flex items-baseline gap-3 mt-2 flex-wrap"><h1>{t(`type.${smp.type}`)} R{smp.round}</h1>{smp.size && <span className="pill">{smp.size}</span>}{smp.colourway && <span className="pill">{smp.colourway}</span>}<span className={`pill ${STATE_PILL[state]}`}>{t(`state.${state}`)}</span><span className="muted small">{smp.maker?.name || ''}{against ? ` · ${ts('techPack')} v${against.version}` : ''}</span></div>
       {q.saved && <div className="notice mt-3">{ts('saved')}</div>}{q.error && <div className="notice crit mt-3">{q.error}</div>}
       {smp.decision && <div className={`notice mt-3 ${DECISION_PILL[smp.decision] === 'crit' ? 'crit' : DECISION_PILL[smp.decision] === 'warn' ? 'warn' : ''}`}><b>{t(`decision.${smp.decision}`)}</b> · {smp.decided_by_name}{smp.reviewed_at ? ` · ${when(smp.reviewed_at)}` : ''}</div>}

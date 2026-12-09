@@ -10,11 +10,11 @@ export default async function ImportPage({ params }: { params: Promise<{ tenant:
   const t = await getTranslations('orders');
   return (
     <div className="max-w-3xl">
-      <Link href={`/app/${slug}/orders`} className="small">← {t('title')}</Link>
+      <Link href={`/app/${slug}/orders`} className="btn sm">← {t('title')}</Link>
       <div className="flex items-start justify-between gap-3 flex-wrap mt-2"><h1>{t('import')}</h1><ImportFromSystem kind="orders" /></div>
       <p className="muted mt-1">{t('importIntro')}</p>
       <div className="card mt-4"><ImportForm tenant={slug} /></div>
-      <div className="notice mt-4 small">{t('docHint')} <Link href={`/app/${slug}/parties/document`}>{t('docLink')}</Link></div>
+      <div className="notice mt-4 small">{t('docHint')} <Link className="btn sm" href={`/app/${slug}/parties/document`}>{t('docLink')}</Link></div>
       <div className="card mt-4 small">
         <h3>{t('importColumns')}</h3>
         <p className="mt-2"><b>PO, Customer, Factory, Style, Description, Qty, FOB, ETD</b> {t('importRequired')}</p>

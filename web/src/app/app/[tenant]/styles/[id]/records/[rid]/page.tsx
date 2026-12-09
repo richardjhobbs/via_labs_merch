@@ -51,16 +51,16 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const base = `/app/${slug}/styles/${id}`;
   return (
     <div className="max-w-5xl">
-      <Link href={base} className="small">← {s.code}{s.name ? ` ${s.name}` : ''}</Link>
+      <Link href={base} className="btn sm">← {s.code}{s.name ? ` ${s.name}` : ''}</Link>
       <div className="flex items-baseline gap-3 mt-2 flex-wrap"><h1>{r.confirmed_at ? `${t(`kinds.${r.kind}`)} v${r.version}` : t('checkTitle')}</h1>{r.confirmed_at ? <span className="pill ok">{t('confirmedOn', { date: new Date(r.confirmed_at).toLocaleDateString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short' }) })}</span> : <span className="pill warn">{t('unconfirmed')}</span>}
         {tp && <span className="ml-auto no-print"><PrintButton label={t('develop.print')} /></span>}
         {r.storage_path && <a className="btn sm no-print" href={`/api/records/file?id=${r.id}`} target="_blank" rel="noopener">{t('openFile')}</a>}</div>
       <p className="muted small mt-1">{r.filename}{r.bytes ? ` · ${(r.bytes / 1048576).toFixed(1)} MB` : ''} · {t(`sources.${r.source}`)} · {r.created_by_name} · {new Date(r.created_at).toLocaleString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
-      {q.saved && <div className="notice mt-3">{t('saved')}</div>}{q.asked && <div className="notice mt-3">{t('assess.asked', { ref: `Q-${q.asked}` })} <Link href={`/app/${slug}/queue`}>{t('assess.openQueue')}</Link></div>}
+      {q.saved && <div className="notice mt-3">{t('saved')}</div>}{q.asked && <div className="notice mt-3">{t('assess.asked', { ref: `Q-${q.asked}` })} <Link className="btn sm" href={`/app/${slug}/queue`}>{t('assess.openQueue')}</Link></div>}
       {awaiting && r.read_status !== 'pending' && <><meta httpEquiv="refresh" content={`8;url=${base}/records/${r.id}`} /><div className="notice mt-3 small">{t('assess.checking')}</div></>}{q.error && <div className="notice crit mt-3">{q.error}</div>}
       {r.read_status === 'pending' && <><meta httpEquiv="refresh" content="6" /><div className="notice mt-3 small">{t('reading')}</div></>}
       {developing && <><meta httpEquiv="refresh" content={`10;url=${base}/records/${r.id}`} /><div className="notice mt-3 small">{t('develop.working')}</div></>}
-      {proposal && <div className="notice mt-3">{t('develop.done')} <Link href={`${base}/records/${proposal.id}`}>{t('develop.open')}</Link></div>}
+      {proposal && <div className="notice mt-3">{t('develop.done')} <Link className="btn sm" href={`${base}/records/${proposal.id}`}>{t('develop.open')}</Link></div>}
       {tp?.proposed_from && <div className="notice warn mt-3 small">{t('develop.banner')}{fromBrief && <> <Link href={`${base}/records/${fromBrief.id}`}>{fromBrief.filename}</Link></>}</div>}
       {r.kind === 'brief' && briefAddon && canEdit && r.read_status === 'done' && !developing && <form action={developBrief} className="mt-3"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={id} /><input type="hidden" name="id" value={r.id} /><button className={`btn sm ${proposal ? '' : 'primary'}`}>{proposal ? t('develop.again') : t('develop.button')}</button> <span className="muted small">{t('develop.note')}</span></form>}
       {r.read_status === 'failed' && <div className="notice crit mt-3 small">{t('readFailed')}</div>}

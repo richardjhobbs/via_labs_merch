@@ -31,7 +31,7 @@ export default async function EditParty({ params, searchParams }: { params: Prom
   const c = contacts.find((x) => x.is_primary) || contacts[0];
   return (
     <div className="max-w-xl">
-      <Link href={`/app/${slug}/parties`} className="small">← {t('title')}</Link>
+      <Link href={`/app/${slug}/parties`} className="btn sm">← {t('title')}</Link>
       <h1 className="mt-2">{t('editTitle', { name: p.name })}</h1>
       {p.archived_at && <div className="notice warn mt-3">{tr('archivedNote', { date: fmt(p.archived_at), purge: fmt(purgeDate(p.archived_at)) })}</div>}
       {error && <div className="notice crit mt-3">{error}</div>}
