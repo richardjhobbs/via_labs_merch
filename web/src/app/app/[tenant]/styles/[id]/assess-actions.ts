@@ -44,7 +44,7 @@ export async function askFindings(form: FormData) {
   const ids = form.getAll('f').map(String).filter((x) => /^[0-9a-f-]{36}$/i.test(x));
   if (!ids.length) back(path, { error: t('assess.pickOne') });
   const [{ data: rows }, { data: s }] = await Promise.all([
-    admin.from('record_findings').select('id, question, status').eq('tenant_id', T).eq('record_id', id).in('id', ids).eq('status', 'open'),
+    admin.from('record_findings').select('id, question, status, severity').eq('tenant_id', T).eq('record_id', id).in('id', ids).eq('status', 'open'),
     admin.from('styles').select('id, code, name, customer_id').eq('tenant_id', T).eq('id', styleId).maybeSingle(),
   ]);
   if (!rows?.length || !s) back(path, { error: t('assess.pickOne') });
@@ -55,11 +55,11 @@ export async function askFindings(form: FormData) {
   ]);
   if (!party) back(path, { error: t('assess.noCustomer') });
   // in the order shown on the page, each in the person's wording when they changed it
-  const picked = ids.map((x) => rows!.find((f) => f.id === x)).filter((f): f is NonNullable<typeof f> => !!f).map((f) => ({ id: f.id, question: String(form.get(`q_${f.id}`) || '').trim().slice(0, 900) || f.question }));
+  const picked = ids.map((x) => rows!.find((f) => f.id === x)).filter((f): f is NonNullable<typeof f> => !!f).map((f) => ({ id: f.id, question: String(form.get(`q_${f.id}`) || '').trim().slice(0, 900) || f.question, blocker: f.severity === 'blocker' }));
   // a tech pack we proposed from a brief goes out with a short summary of the proposal, not as "your tech pack"
   const { data: full } = await admin.from('records').select('kind, parsed').eq('tenant_id', T).eq('id', id).maybeSingle();
   const own = techPackOf(full as { kind: string; parsed: RecordParsed | null } | null);
-  const english = querySheet({ code: s!.code, name: s!.name }, r.confirmed_at ? `${r.kind.replace('_', ' ')} v${r.version}` : r.title || r.filename, picked.map((f) => f.question), own?.proposed_from ? own : null);
+  const english = querySheet({ code: s!.code, name: s!.name }, r.confirmed_at ? `${r.kind.replace('_', ' ')} v${r.version}` : r.title || r.filename, picked.map((f) => ({ text: f.question, blocker: f.blocker })), own?.proposed_from ? own : null);
   const lang = (party!.lang || 'en').slice(0, 5);
   let body = english, body_en: string | null = english;
   if (lang !== 'en') {
