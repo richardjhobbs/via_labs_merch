@@ -93,6 +93,7 @@ VIA Merch gives a merchandising team (buying office, brand, factory, trading com
 - Materials: the BOM lines from the confirmed tech pack, with sourcing status and supplier.
 - Schedule: counted back from the style's target delivery.
 - Handover: a person hands a style over to production from the style file, as a new PO or an existing PO. The PO then carries the tech pack version, the sample rounds from PP on and the approved materials. It is never automatic. A spec change after handover is an Amendment on the PO.
+- A tech pack, spec, BOM or brief that a customer sends by mail or message is handled with nobody in chat. If it names a style on file it is filed there; if not, a new style is opened from it for that customer. It is stored, read and assessed like an upload, and when that is done the agent puts one reply in the approval queue: the proposals for the open points with the essentials first, or a short acknowledgement when nothing is open, together with the answer to what the message asked. Nothing is sent until a person approves it, and the reading still needs a person's confirmation on its page. A small image such as a logo in a signature is ignored. A file from someone who is not a customer on file is not opened as a style.
 - Mail attachments from known senders on a development conversation are filed on the style. A person can file an unmatched attachment from the conversation page.
 
 ## ESG and compliance (paid add-on)

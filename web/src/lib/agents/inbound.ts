@@ -10,6 +10,8 @@ import { latestBrief, briefForAgent, queueBrief } from './order-agent';
 import { ALL_STREAMS, streamForTrack, type Track } from '@/lib/tracks';
 import { fileAttachmentAsRecord } from '@/lib/connectors/attachments';
 import { plmOf } from '@/lib/connectors/plm';
+import { recordKindOf, readableRecord } from '@/lib/records';
+import { hasLlm } from '@/lib/llm';
 
 export type InboundInput = { tenantId: string; channelKind: string; channelId?: string | null; from: string; senderName?: string | null; partyId?: string | null; subject?: string | null; text: string; externalId?: string | null; raw?: unknown };
 
@@ -46,7 +48,7 @@ export async function processInbound(messageId: string) {
     sb.from('parties').select('id, name, short, kind, lang, channel_pref, meta').eq('tenant_id', T),
     sb.from('orders').select('id, po, customer_id, factory_id, mill_id').eq('tenant_id', T),
     sb.from('styles').select('id, code, season, customer_id, status').eq('tenant_id', T).not('status', 'in', '("dropped")').order('created_at', { ascending: false }),
-    sb.from('tenants').select('settings').eq('id', T).single(),
+    sb.from('tenants').select('settings, currency').eq('id', T).single(),
   ]);
   const devOn = !!(tn?.settings as { tracks?: { development?: boolean } } | null)?.tracks?.development;
   const names = (parties || []).map((p) => `${p.name}${p.short ? ` (${p.short})` : ''}`).join('; ');
@@ -74,7 +76,7 @@ export async function processInbound(messageId: string) {
     const { data: c } = m.from_addr ? await sb.from('contacts').select('track_default').eq('tenant_id', T).ilike('email', String(m.from_addr)).limit(1).maybeSingle() : { data: null };
     track = (c?.track_default as Track | null) || 'production'; unsure = true;
   }
-  const styleId = styleHit?.id || null;
+  let styleId = styleHit?.id || null;
   // a PLM notification or an unknown sender on a known style: the style's customer is the party
   if (!partyId && styleHit?.customer_id) partyId = styleHit.customer_id;
   const stream = streamForTrack(parsed?.stream, track);
@@ -97,9 +99,29 @@ export async function processInbound(messageId: string) {
   // attachments on a development message with a known style become records (read in the background)
   const { data: atts } = await sb.from('attachments').select('id, tenant_id, message_id, storage_path, filename, mime, bytes, sha256, record_id').eq('message_id', messageId);
   const filed: string[] = [];
+  // a file a customer sends with no style we know is how most new styles arrive: open the style from it, as
+  // "Start from a tech pack" does, so it is read, matched to a style on file where the code clearly agrees
+  // (meta.file_on_match), assessed, and answered by lib/draft-record-job.ts. Small images are signatures and logos.
+  const DOC_KINDS = ['tech_pack', 'spec', 'bom', 'brief'];
+  const intakeKind = (a: { filename: string; bytes: number | null }) => { const k = recordKindOf(a.filename); return DOC_KINDS.includes(k) ? k : ['photo', 'scan'].includes(k) && (a.bytes || 0) >= 150_000 ? 'tech_pack' as const : null; };
+  const isCustomer = !!party && ['brand', 'retailer', 'store', 'buying_office', 'trading'].includes(party.kind);
+  const intake = track === 'development' && !styleId && !orderId && isCustomer ? (atts || []).filter((a) => !a.record_id && intakeKind(a)) : [];
+  let opened: string | null = null;
+  if (intake.length) {
+    const code = `NEW-${Date.now().toString(36).slice(-4).toUpperCase()}${Math.random().toString(36).slice(2, 4).toUpperCase()}`;
+    const { data: ns } = await sb.from('styles').insert({ tenant_id: T, code, status: 'brief', currency: (tn as { currency?: string } | null)?.currency || 'USD', customer_id: partyId, meta: { provisional: true, file_on_match: true, from_file: intake[0].filename, from_message: messageId } }).select('id').single();
+    if (ns) {
+      opened = styleId = ns.id as string;
+      await sb.from('messages').update({ style_id: styleId }).eq('id', messageId);
+      if (threadId) await sb.from('threads').update({ style_id: styleId }).eq('id', threadId).is('order_id', null);
+      await sb.rpc('ledger_append', { p_tenant: T, p_channel: (m.raw as { channel?: string })?.channel || 'Inbound', p_actor: 'VIA', p_actor_user: null, p_counterparty: party?.name || null, p_stream: 'Design briefs', p_order: null, p_what: `Style opened from ${intake[0].filename}, sent by ${party?.name}; code, name and season follow from the reading`, p_gate: 'AUTO · capture', p_gated: false, p_ref: { style_id: styleId, message_id: messageId }, p_track: 'development', p_style: styleId });
+    }
+  }
+  // files that will be read and assessed get their reply from the draft job once that is done, not now
+  let reviewing = 0;
   if (track === 'development' && styleId) {
     const plm = plmOf(m.from_addr as string | null);
-    for (const a of atts || []) { try { await fileAttachmentAsRecord(sb, a, styleId, { source: plm ? 'plm' : 'email', actor: plm || party?.name || m.sender_name || 'Inbound', sourceRef: plm ? `${plm} notification` : null }); filed.push(a.filename); } catch (e) { console.error('[inbound] file attachment', a.filename, e instanceof Error ? e.message : String(e)); } }
+    for (const a of atts || []) { try { const kind = opened ? intakeKind(a) : recordKindOf(a.filename); if (opened && !kind) continue; await fileAttachmentAsRecord(sb, a, styleId, { source: plm ? 'plm' : 'email', actor: plm || party?.name || m.sender_name || 'Inbound', sourceRef: plm ? `${plm} notification` : null, ...(opened && kind ? { kind } : {}) }); filed.push(a.filename); if (kind && DOC_KINDS.includes(kind) && readableRecord(a.filename, kind) && hasLlm()) reviewing++; } catch (e) { console.error('[inbound] file attachment', a.filename, e instanceof Error ? e.message : String(e)); } }
   }
   const attNote = (atts || []).length ? `\nAttachments: ${(atts || []).map((a) => a.filename).join(', ')}${filed.length ? ` (filed on the style as records, being read; a person confirms them)` : styleId ? '' : ' (not filed: no style matched; a person can file them from the conversation)'}.` : '';
   await sb.rpc('ledger_append', { p_tenant: T, p_channel: (m.raw as { channel?: string })?.channel || 'Inbound', p_actor: party?.name || m.sender_name || m.from_addr || 'Unknown sender', p_actor_user: null, p_counterparty: null, p_stream: stream, p_order: orderId, p_what: `Inbound${unsure ? ' (track unsure)' : ''}: ${(parsed?.text_en || m.text).slice(0, 140)}`, p_gate: 'Logged', p_gated: false, p_ref: { message_id: messageId }, p_track: track, p_style: styleId });
@@ -130,6 +152,8 @@ English rendering: ${parsed?.text_en || m.text}
 Extracted: PO ${po || 'none matched'}; reported dates ${JSON.stringify(parsed?.reported_dates || [])}; asks ${JSON.stringify(parsed?.asks || [])}.${attNote}${ob ? `\n\nThe order agent's brief for PO ${po} (version ${ob.version}, ${ob.updated}): ${JSON.stringify(ob)}\nIt is the current record of the order: answer from it, and call get_order or get_messages only for what it lacks.` : ''}`;
   // the customer this message is about: the order's, else the style's, else the sender when the sender is a customer
   const customerId = (orderId ? (orders || []).find((o) => o.id === orderId)?.customer_id : null) || styleHit?.customer_id || (party && ['brand', 'retailer', 'store', 'buying_office', 'trading'].includes(party.kind) ? party.id : null) || null;
+  // the reply waits for the reading: one draft, written from the assessed document (lib/draft-record-job.ts)
+  if (reviewing) return { messageId, partyId, orderId, styleId, track, stream, drafts: [], summary: `${reviewing} file${reviewing === 1 ? '' : 's'} being read; the reply is drafted once assessed`, error: undefined };
   const r = await runAgent({ tenantId: T, trigger: 'inbound', track, sourceMessageId: messageId, customerId, messages: [{ role: 'user', content: brief }] });
   if (track !== 'development') await queueBrief(sb, T, orderId, 'message');
   return { messageId, partyId, orderId, styleId, track, stream, drafts: r.drafts, summary: r.text, error: r.error };
