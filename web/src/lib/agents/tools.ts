@@ -1,6 +1,7 @@
 // The agent's tools over the company's record. Ported from the demo's mira/tools.js and run
 // server-side under the service role, scoped to one tenant. Sending is gated in code:
 // queue_draft never sends; request_approval sends itself only at L2+ on an uncapped stream.
+import { setupState } from '@/lib/setup-state';
 import { betaZodTool } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/supabase/server';
@@ -318,10 +319,20 @@ export function toolsFor(ctx: AgentCtx) {
     }),
   });
 
+  // Set-up, for the people who run the account: how the company is configured now, and the guide to changing it.
+  const get_setup = betaZodTool({
+    name: 'get_setup',
+    description: 'For owners and managers: how the company is set up right now (the agent\'s name and working instructions, desks and their ceilings, autonomy per stream, team and roles, invitations, connections and their state, customers and suppliers with no contact, lessons, library, working hours, add-ons, VIA Labs access) and the set-up guide: for each area what it is for, who may change it, the steps and the page. Call it for any question about configuring, editing, updating or setting up the workspace, or "how do I...".',
+    inputSchema: z.object({}),
+    run: wrap('get_setup', async () => {
+      return setupState(sb, T, { team: !ctx.mask });   // wrap() masks the names where the member list is private
+    }),
+  });
+
   const navigate = betaZodTool({
     name: 'navigate',
-    description: 'Show a screen to the person so the workspace follows the conversation: day, orders, order (with id = PO), styles, style (with id = style id, development track), parties, queue, ledger, agents, connections, esg (ESG and compliance). Call it alongside your answer when the person asks to see or open something.',
-    inputSchema: z.object({ screen: z.enum(['day', 'orders', 'order', 'parties', 'queue', 'ledger', 'agents', 'connections', 'esg', 'styles', 'style']), id: z.string().optional().describe('PO number for screen=order; style id for screen=style') }),
+    description: 'Show a screen to the person so the workspace follows the conversation: day, orders, order (with id = PO), styles, style (with id = style id, development track), parties, queue, ledger (ledger and autonomy), agents, connections, settings, esg (ESG and compliance). Call it alongside your answer when the person asks to see or open something.',
+    inputSchema: z.object({ screen: z.enum(['day', 'orders', 'order', 'parties', 'queue', 'ledger', 'agents', 'connections', 'esg', 'styles', 'style', 'settings']), id: z.string().optional().describe('PO number for screen=order; style id for screen=style') }),
     run: wrap('navigate', async (a) => { ctx.nav = { screen: a.screen, id: a.id }; return { ok: true }; }),
   });
 
@@ -491,7 +502,7 @@ export function toolsFor(ctx: AgentCtx) {
     }),
   });
 
-  const all = [get_briefing, search_orders, get_order, get_exceptions, get_party, get_messages, get_ledger, get_gates, queue_draft, request_approval, set_milestone, navigate, get_team, get_order_file, search_mailbox, get_compliance, record_compliance_value, search_knowledge, ...(ctx.trigger === 'chat' && ctx.userId && ctx.role && !['viewer', 'partner'].includes(ctx.role) ? [propose_lesson] : []), ...(ctx.track === 'development' ? [] : [get_desk_brief, get_company_brief]), ...styleTools(ctx, wrap)];
+  const all = [get_briefing, search_orders, get_order, get_exceptions, get_party, get_messages, get_ledger, get_gates, queue_draft, request_approval, set_milestone, navigate, get_team, get_order_file, search_mailbox, get_compliance, record_compliance_value, search_knowledge, ...(ctx.trigger === 'chat' && ctx.userId && ctx.role && !['viewer', 'partner'].includes(ctx.role) ? [propose_lesson] : []), ...(ctx.trigger === 'chat' && ctx.userId && ['owner', 'manager'].includes(ctx.role || '') ? [get_setup] : []), ...(ctx.track === 'development' ? [] : [get_desk_brief, get_company_brief]), ...styleTools(ctx, wrap)];
   const forRole = (['owner', 'manager'].includes(ctx.role || '') || ctx.trigger !== 'chat') && !ctx.mask ? all : all.filter((t) => t.name !== 'get_team');
   // inbound runs may capture a reported date (L1 record) and draft; they never approve
   // mailbox search is for a person in chat only, on their own mailbox

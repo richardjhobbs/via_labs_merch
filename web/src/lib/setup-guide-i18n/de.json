@@ -1,0 +1,140 @@
+{
+  "agent": {
+    "title": "Ihr Agent: sein Name und seine Arbeitsweise",
+    "what": "{agent} ist der eine Agent, mit dem Ihre Leute sprechen, im Ask-Bereich unten rechts auf jeder Seite. Den Namen wählen Sie selbst, und Sie können ihm in einfachen Worten sagen, wie Ihr Unternehmen arbeiten möchte.",
+    "who": "Der Inhaber legt den Namen und die Arbeitsanweisungen fest. Alle sehen sie.",
+    "steps": [
+      "Öffnen Sie Einstellungen und suchen Sie die Karte Agentennamen. Geben Sie den Namen ein (2 bis 24 Buchstaben) und drücken Sie Namen speichern.",
+      "Um dem Agenten zu sagen, wie Ihr Unternehmen arbeitet, öffnen Sie Agenten, drücken Sie Agentenbaum öffnen und klicken Sie oben auf den Namen des Agenten. Schreiben Sie Ihre Anweisungen unter \"So soll er für Ihr Unternehmen arbeiten\" und drücken Sie Speichern.",
+      "Schreiben Sie Anweisungen als feste Gewohnheiten, zum Beispiel \"Immer die Merchandising-Leitung bei einer Verzögerungsanzeige in Kopie nehmen\". Preise, Bankdaten und einmalige Fakten gehören nicht dorthin."
+    ],
+    "outcome": "Der neue Name erscheint überall sofort. Die Anweisungen werden ab der nächsten Unterhaltung zu den festen Regeln des Agenten hinzugefügt. Sie können keine Autonomiestufe anheben und keine Obergrenze aufheben, und jede Änderung wird ins Protokoll geschrieben."
+  },
+  "team": {
+    "title": "Ihr Team: Personen, Rollen und was jede Person sieht",
+    "what": "Wer sich anmelden darf, was er tun darf und an welchen Kunden und Tracks er arbeitet. Die Anmeldung erfolgt nur auf Einladung.",
+    "who": "Inhaber und Leitung. Eine Leitung kann keinen Inhaber machen oder ändern, niemand ändert die eigene Rolle, und der letzte Inhaber bleibt.",
+    "steps": [
+      "Öffnen Sie Einstellungen, Team. Geben Sie E-Mail, Name, Rolle und Position der Person ein und senden Sie die Einladung.",
+      "Wählen Sie die Rolle: Inhaber oder Leitung für Personen, die das Konto führen; Merchandiser, QC, Compliance oder Logistik für Personen, die die Arbeit tun und Entwürfe freigeben; Leser für Personen, die nur lesen.",
+      "Um eine Person auf bestimmte Kunden zu beschränken, haken Sie diese Kunden an. Nichts angehakt bedeutet alle Kunden.",
+      "Wenn Ihr Unternehmen den Entwicklungs-Track nutzt, haken Sie für jede Person Entwickeln, Produzieren oder beides an."
+    ],
+    "outcome": "Die Person erhält eine E-Mail und meldet sich mit einem Code an, ohne Passwort. Sie sieht nur die Kunden und Tracks, die Sie angehakt haben, und der Agent antwortet ihr innerhalb derselben Grenzen."
+  },
+  "autonomy": {
+    "title": "Autonomie: was der Agent ohne eine Person senden darf",
+    "what": "Jede Art von Nachricht gehört zu einem Stream, etwa Verzögerungsanzeigen oder Musteranfragen. Jeder Stream hat eine Stufe: L0 nur erfassen, L1 der Agent entwirft und eine Person sendet, L2 der Agent darf Routine-Nachrichten selbst freigeben, L3 der Agent handelt innerhalb der Grenzen.",
+    "who": "Inhaber und Leitung.",
+    "steps": [
+      "Öffnen Sie Protokoll & Autonomie. Die Streams sind mit ihrer aktuellen Stufe aufgeführt.",
+      "Wählen Sie die Stufe für einen Stream. Beginnen Sie bei L1 und heben Sie einen Stream erst an, wenn seine Entwürfe eine Zeit lang keine Änderungen mehr gebraucht haben.",
+      "Streams mit Obergrenze (Preis, Reklamationen, Auftragsbestätigung und im Entwicklungs-Track Musterfreigaben und Kalkulation) bleiben bei L1. Diese entscheidet immer eine Person."
+    ],
+    "outcome": "Ab dem nächsten Entwurf folgen Nachrichten in diesem Stream der neuen Stufe. Alles, was der Agent selbst sendet, wird weiterhin ins Protokoll geschrieben, und Sie können die Stufe jederzeit senken."
+  },
+  "desks": {
+    "title": "Desks: Aufträge unter einem leitenden Merchandiser bündeln",
+    "what": "Ein Desk ist eine Ebene Ihres Agenten, die eine Gruppe von Aufträgen für einen leitenden Merchandiser betreut. Entscheidungen, die der Desk nicht treffen darf, gehen zuerst an diese Person und erst dann an die Leitung.",
+    "who": "Inhaber und Leitung fügen Desks hinzu, bearbeiten und schließen sie. Nur ein Inhaber legt fest, was ein Desk selbst freigeben darf.",
+    "steps": [
+      "Öffnen Sie Agenten, gehen Sie zu Desks und drücken Sie Desk hinzufügen.",
+      "Benennen Sie den Desk nach seinem Umfang, wählen Sie den leitenden Merchandiser und wählen Sie, wie Aufträge gruppiert werden: nach Kunde, Lieferant, Produktkategorie oder einer Liste ausgewählter Aufträge.",
+      "Legen Sie als Inhaber die Obergrenzen fest: wie viel der Desk pro Stream höchstens freigeben darf. Eine Obergrenze liegt nie über der Autonomiestufe des Unternehmens für diesen Stream.",
+      "Drücken Sie Desk speichern. Um Desks später umzubenennen, nutzen Sie die Karte Agentennamen in Einstellungen."
+    ],
+    "outcome": "Offene Aufträge wechseln sofort zu dem Desk, zu dem sie passen, und die Änderung steht im Protokoll. Aufträge ohne Desk berichten direkt an {agent}. Das Schließen eines Desks gibt seine Aufträge nach oben zurück."
+  },
+  "connections": {
+    "title": "Verbindungen: Mail- und Nachrichtenkanäle",
+    "what": "Die Kanäle, auf denen der Agent liest und antwortet. Ohne Verbindung sieht der Agent nichts Neues von Kunden und Lieferanten, und eine freigegebene Antwort kann nicht gesendet werden.",
+    "who": "Jede Person verbindet ihr eigenes Postfach. Unternehmenskanäle (WhatsApp Business, Zalo Official Account) verbinden ein Inhaber oder eine Leitung.",
+    "steps": [
+      "Öffnen Sie Verbindungen. Jede Person drückt bei Gmail oder Microsoft 365 auf Verbinden und meldet sich in ihrem eigenen Postfach an.",
+      "Wählen Sie optional ein Label oder einen Ordner. Sonst wird nur Mail von den Kontakten Ihrer Kunden und Lieferanten und von deren Firmendomains gelesen.",
+      "Für Chats auf einem Telefon (Zalo, WeChat, persönliches WhatsApp) erstellen Sie Ihre Weiterleitungsadresse auf derselben Seite und leiten Nachrichten dorthin weiter.",
+      "Um Dateien aus Google Drive statt per Upload zu wählen, verbinden Sie Google Drive und Sheets. Das ist eine eigene Verbindung."
+    ],
+    "outcome": "Neue Mail von bekannten Absendern kommt etwa jede Minute an und wird unter ihrem Kunden oder Lieferanten und PO abgelegt. Mail von vor Ihrer Verbindung wird nicht importiert, und Mail von allen anderen wird nie gespeichert. Antworten gehen nach der Freigabe aus dem Postfach raus, in dem das Original ankam."
+  },
+  "parties": {
+    "title": "Kunden & Lieferanten: die Personen, auf die der Agent hört",
+    "what": "Die Firmen, mit denen Sie arbeiten, und ihre Kontakte. Die E-Mail-Adresse eines Kontakts lässt die Mail dieser Person herein, also entscheidet diese Liste, was der Agent liest.",
+    "who": "Jedes Mitglied mit Schreibrecht fügt sie hinzu und bearbeitet sie. Inhaber und Leitung archivieren, löschen und bestätigen Bankkonten.",
+    "steps": [
+      "Öffnen Sie Kunden & Lieferanten und drücken Sie Hinzufügen, oder fügen Sie aus einem Dokument hinzu: laden Sie eine Proforma, Rechnung oder PO hoch und prüfen Sie das Formular vor dem Speichern.",
+      "Legen Sie das Land fest und bei Lieferanten die Stufe: 1 Bekleidungsfabrik, 2 Stoffweberei, 3 Faser oder Garn.",
+      "Fügen Sie jeden Kontakt mit E-Mail-Adresse und Sprache hinzu. Mail von einer Adresse, die kein Kontakt ist oder nicht auf der eigenen Domain der Firma liegt, wird nicht gelesen.",
+      "Ein neues Bankkonto startet als ausstehend. Ein Inhaber oder eine Leitung bestätigt es erst, nachdem er es außerhalb des Dokuments geprüft hat, zum Beispiel durch einen Anruf unter einer Nummer, die Sie schon kennen."
+    ],
+    "outcome": "Mail von diesen Kontakten kommt ab dem nächsten Lesevorgang an, Entwürfe an sie werden in ihrer Sprache geschrieben, und das Land der Fabrik bestimmt die Feiertage im kritischen Pfad jedes Auftrags. Bankdaten können nach dem Speichern nie bearbeitet werden, und der Agent kann sie nicht lesen."
+  },
+  "learning": {
+    "title": "Lektionen, Bibliothek und das tägliche Ausgabenlimit",
+    "what": "Wie der Agent Ihre Arbeitsweisen lernt. Eine Lektion ist eine kurze feste Anweisung. Die Bibliothek enthält Ihre Playbooks, Kundenhandbücher und Standards. Das Ausgabenlimit begrenzt, was die Agenten an einem Tag kosten dürfen.",
+    "who": "Inhaber und Leitung bestätigen oder verwerfen Lektionen, fügen Bibliotheksdokumente hinzu und legen das Limit fest.",
+    "steps": [
+      "Öffnen Sie Agenten und gehen Sie zu Lernen. Vorgeschlagene Lektionen stehen oben: Sie kommen aus einem Entwurf, den jemand bearbeitet oder abgelehnt hat, oder von jemandem, der dem Agenten im Chat gesagt hat, wie es laufen soll.",
+      "Bestätigen Sie eine Lektion, um sie zur Regel zu machen, oder verwerfen Sie sie. Markieren Sie eine Lektion für einen Kunden, wenn sie nur für diesen Kunden gilt.",
+      "Fügen Sie Dokumente zur Bibliothek hinzu, für das ganze Unternehmen oder für einen Kunden.",
+      "Legen Sie das tägliche Ausgabenlimit im selben Bereich fest."
+    ],
+    "outcome": "Eine bestätigte Lektion wird ab der nächsten Unterhaltung befolgt. Eine Lektion oder ein Dokument für einen Kunden wird nur in der Arbeit für diesen Kunden genutzt. Über dem Tageslimit pausiert die Arbeit, auf die niemand wartet (der stündliche Durchlauf, das Morgenbriefing), bis Mitternacht, während Chat und Antworten auf eingehende Nachrichten weiterlaufen."
+  },
+  "hours": {
+    "title": "Arbeitszeiten und Zeitzone",
+    "what": "Die Arbeitstage, Arbeitszeiten und die Zeitzone Ihres Unternehmens. Hintergrundarbeit des Agenten läuft innerhalb dieser Zeiten, und Wartezeiten werden in Arbeitsstunden gezählt.",
+    "who": "Inhaber und Leitung legen die Arbeitszeiten des Unternehmens fest. Jede Person legt ihre eigene Zeitzone im Profil fest.",
+    "steps": [
+      "Öffnen Sie Einstellungen und suchen Sie Arbeitszeiten. Wählen Sie die Zeitzone, haken Sie die Arbeitstage an und legen Sie Start- und Endzeit fest.",
+      "Bitten Sie alle, die in einem anderen Land arbeiten, ihre eigene Zeitzone unter ihrem Profil in Einstellungen festzulegen."
+    ],
+    "outcome": "Das Morgenbriefing jeder Person kommt an Arbeitstagen um 07:00 in ihrer eigenen Zeitzone. Eine offen gelassene Entscheidung steigt nach dem Limit zur nächsten Person auf, gezählt nur in Arbeitsstunden."
+  },
+  "development": {
+    "title": "Entwicklungs-Track: Styles vor einer PO",
+    "what": "Briefings, Tech Packs, Materialien und Musterrunden, bevor ein Auftrag existiert. Der Agent liest jedes Tech Pack, listet auf, was fehlt oder unklar ist, und entwirft Vorschläge an den Kunden zur Freigabe durch eine Person.",
+    "who": "VIA Labs schaltet den Track für ein Unternehmen ein. Inhaber und Leitung erhalten ihn sofort und haken ihn für andere Personen in Einstellungen, Team an.",
+    "steps": [
+      "Um ihn einschalten zu lassen, fragen Sie beim Support.",
+      "Drücken Sie unter Styles auf Aus Tech Pack starten und wählen Sie die Datei, oder geben Sie die Datei mit der Büroklammer im Ask-Bereich an {agent}.",
+      "Prüfen Sie das Lesen und bestätigen Sie es. Eine Version zählt erst, wenn eine Person sie bestätigt.",
+      "Prüfen Sie die offenen Punkte, bearbeiten Sie den Wortlaut und senden Sie den Entwurf aus Freigaben."
+    ],
+    "outcome": "Jeder Style behält seine Tech-Pack-Versionen, Musterrunden, Materialien und den Zeitplan in einer Datei. Musterfreigaben und Ablehnungen sind immer die Entscheidung einer Person. Wenn die PO kommt, übergibt eine Person den Style an die Produktion."
+  },
+  "compliance": {
+    "title": "ESG & Compliance (Zusatz)",
+    "what": "Die Zertifikate, Audits, Verhaltenskodizes, Chemikalienregeln und Berichte, die Ihr Unternehmen seinen Kunden, Geldgebern und Behörden schuldet, mit den Fälligkeitsdaten.",
+    "who": "VIA Labs schaltet das Zusatzmodul ein. Inhaber und Leitung richten Programme ein und geben Berichte frei.",
+    "steps": [
+      "Um es einschalten zu lassen, fragen Sie beim Support oder fordern Sie es im Workspace an.",
+      "Öffnen Sie ESG & Compliance und fügen Sie ein Programm aus einer Vorlage hinzu, oder erstellen Sie Ihr eigenes mit seinen Anforderungen und Fälligkeitsdaten.",
+      "Legen Sie fest, für welche Lieferanten jede Anforderung gilt.",
+      "Laden Sie Nachweise zu jeder Aufgabe mit ihren Gültigkeitsdaten hoch. Laden Sie eine Person bei einem Lieferanten als Partner ein, wenn sie eigene Nachweise hochladen soll."
+    ],
+    "outcome": "Aufgaben werden vor jedem Fälligkeitsdatum erstellt, Verantwortliche erhalten E-Mails, und Anfragen an Lieferanten werden zur Freigabe eingereiht. Ein Bericht ist fest, sobald ein Inhaber oder eine Leitung ihn freigegeben hat. Nichts wird automatisch gesendet."
+  },
+  "own-agents": {
+    "title": "Ihre eigenen Agenten (MCP)",
+    "what": "Ein Mitglied kann einen selbst betriebenen Agenten als sich selbst im Workspace arbeiten lassen, über ein persönliches Token.",
+    "who": "Jedes Mitglied stellt sein eigenes Token aus. Inhaber und Leitung können jedes Token im Unternehmen sehen und widerrufen.",
+    "steps": [
+      "Öffnen Sie Einstellungen und suchen Sie Ihre Agenten. Benennen Sie das Token, wählen Sie seine Tracks und ob es Entwürfe einreihen darf, und erstellen Sie es.",
+      "Kopieren Sie das Token sofort, da es nur einmal angezeigt wird, und fügen Sie es mit der angezeigten Adresse in den Einstellungen Ihres Agenten ein.",
+      "Widerrufen Sie ein Token dort, sobald es nicht mehr gebraucht wird."
+    ],
+    "outcome": "Dieser Agent liest, was die Person lesen kann, und reiht, wenn erlaubt, Entwürfe und gemeldete Daten zur Freigabe ein. Er sendet, gibt nie frei und entscheidet nie. Ein Token gilt 90 Tage, und jeder Aufruf wird protokolliert."
+  },
+  "via-access": {
+    "title": "VIA Labs Zugang, Zusatzmodule und Hilfe",
+    "what": "Mitarbeiter von VIA Labs können Ihre Aufträge, Kunden, Unterhaltungen oder das Protokoll nicht öffnen, es sei denn, Sie gewähren Zugang. Zusatzmodule und der Entwicklungs-Track werden von VIA Labs auf Ihre Anfrage eingeschaltet.",
+    "who": "Inhaber und Leitung gewähren und widerrufen Zugang.",
+    "steps": [
+      "Wenn VIA Labs um Zugang bittet, erscheint die Anfrage in Einstellungen unter VIA-Support-Zugang. Gewähren oder lehnen Sie sie ab.",
+      "Widerrufen Sie eine Gewährung jederzeit über dieselbe Karte.",
+      "Um ein Zusatzmodul, einen Konnektor oder eine Änderung zu bitten, starten Sie eine Unterhaltung beim Support."
+    ],
+    "outcome": "Eine Gewährung gilt 72 Stunden und wird mit jedem Öffnen in Ihr Protokoll geschrieben. Eine von Ihnen angefragte Änderung wird bei VIA Labs erfasst, und die Unterhaltung sagt Ihnen, wann sie genehmigt ist und wann sie live ist."
+  }
+}

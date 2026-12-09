@@ -2392,7 +2392,30 @@
     "uploading": "Đang tải ảnh chụp màn hình lên...",
     "liveMessage": "Thay đổi bạn yêu cầu đã được phát hành: {title}. Hãy tải lại trang để xem. Nếu chưa đúng như bạn mong đợi, hãy trả lời tại đây.",
     "approvedMessage": "Tin vui: VIA Labs đã duyệt thay đổi này ({title}) và đang thực hiện. Bạn sẽ nhận được tin nhắn tại đây ngay khi thay đổi được đưa vào hoạt động.",
-    "declinedMessage": "VIA Labs quyết định tạm thời chưa thực hiện thay đổi này ({title}).{reason} Nếu bạn muốn bổ sung, hãy trả lời tại đây."
+    "declinedMessage": "VIA Labs quyết định tạm thời chưa thực hiện thay đổi này ({title}).{reason} Nếu bạn muốn bổ sung, hãy trả lời tại đây.",
+    "setup": {
+      "title": "Hướng dẫn thiết lập",
+      "card": "Dành cho chủ sở hữu và quản lý: mỗi phần của không gian làm việc dùng để làm gì và cách thiết lập.",
+      "read": "Đọc hướng dẫn",
+      "back": "Tất cả cuộc trò chuyện",
+      "sub": "Dành cho những người quản lý tài khoản. Mỗi mục nêu phần đó dùng để làm gì, ai được thay đổi, các bước và điều gì xảy ra sau đó, kèm liên kết thẳng đến trang.",
+      "askTitle": "Cách nhanh nhất: hỏi {agent}",
+      "askBody": "{agent} thấy công ty bạn đang được thiết lập thế nào và nắm rõ hướng dẫn này. Mở bảng Hỏi ở góc dưới bên phải của bất kỳ trang nào trong không gian làm việc và hỏi bằng lời của bạn.",
+      "ask1": "\"Mức tự chủ của chúng tôi đang đặt thế nào, và đổi ra sao?\"",
+      "ask2": "\"Nhóm có những ai, và mỗi người xem được gì?\"",
+      "ask3": "\"Khách hàng nào chưa có email liên hệ?\"",
+      "ask4": "\"Làm sao thêm một bàn cho một khách hàng?\"",
+      "askNote": "{agent} trả lời hiện trạng, các bước và trang cần mở, rồi mở trang cho bạn. Nó không tự đổi thiết lập nào: bạn là người thay đổi.",
+      "askOpen": "Mở không gian làm việc",
+      "contents": "Trong hướng dẫn này",
+      "who": "Ai:",
+      "steps": "Cách thiết lập",
+      "outcome": "Sau đó:",
+      "open": "Mở trang này",
+      "onRequest": "Theo yêu cầu",
+      "askVia": "Nhờ VIA Labs bật",
+      "foot": "Còn thiếu hoặc chưa rõ? Hãy bắt đầu một cuộc trò chuyện tại bàn hỗ trợ; chúng tôi sẽ trả lời và cải thiện hướng dẫn này."
+    }
   },
   "fixer": {
     "metaTitle": "Sửa WIP của tôi · VIA Merch",

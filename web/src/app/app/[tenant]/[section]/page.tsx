@@ -17,6 +17,7 @@ import { isLive, type McpToken } from '@/lib/mcp/tokens';
 import { savePhone, saveAvatar, removeAvatar, saveLogo, removeLogo, saveMyTz, saveHours } from '../profile-actions';
 import { hoursOf } from '@/lib/work-hours';
 import { getLocale } from 'next-intl/server';
+import { deskLink } from '@/lib/helpdesk/desk';
 import { saveNames } from '../agents/soul-actions';
 import { SubmitButton } from '@/components/submit-button';
 
@@ -81,7 +82,7 @@ export default async function Section({ params, searchParams }: { params: Promis
   const label = (r: SupportGrant) => r.status === 'granted' ? (isActive(r) ? t('settings.stActive') : t('settings.stExpired')) : t(`settings.st_${r.status}` as never);
   return (
     <div className="max-w-3xl">
-      <h1>{t('nav.settings')}</h1>
+      <div className="flex flex-wrap items-baseline gap-3"><h1>{t('nav.settings')}</h1>{canDecide && <a className="btn sm ml-auto" href={deskLink(`/${slug}/setup`)} target="_blank" rel="noopener">{t('help.setup.title')}</a>}</div>
       {saved && <div className="notice mt-3">{t('settings.decided')}</div>}
       {error && <div className="notice crit mt-3">{error === 'role' ? t('settings.onlyManagers') : error}</div>}
 

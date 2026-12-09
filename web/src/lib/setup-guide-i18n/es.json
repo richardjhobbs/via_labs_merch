@@ -1,0 +1,140 @@
+{
+  "agent": {
+    "title": "Tu agente: su nombre y cómo trabaja",
+    "what": "{agent} es el único agente con el que habla tu gente, en el panel Ask de la esquina inferior derecha de cada página. Su nombre lo eliges tú, y puedes decirle con palabras sencillas cómo quiere tu empresa que trabaje.",
+    "who": "El propietario define el nombre y las instrucciones de trabajo. Todos las ven.",
+    "steps": [
+      "Abre Configuración y busca la tarjeta Nombres de los agentes. Escribe el nombre (de 2 a 24 letras) y pulsa Guardar nombres.",
+      "Para decirle al agente cómo trabaja tu empresa, abre Agentes, pulsa Abrir el árbol de agentes y haz clic en el nombre del agente en la parte superior. Escribe tus instrucciones en \"Cómo quiere su empresa que trabaje\" y pulsa Guardar.",
+      "Escribe las instrucciones como hábitos permanentes, por ejemplo \"Copia siempre al responsable de merchandising en un aviso de retraso\". Los precios, los datos bancarios y los hechos puntuales no van ahí."
+    ],
+    "outcome": "El nuevo nombre aparece en todas partes a la vez. Las instrucciones se añaden a las reglas permanentes del agente desde la siguiente conversación. No pueden subir un nivel de autonomía ni levantar un límite, y cada cambio queda escrito en el registro."
+  },
+  "team": {
+    "title": "Tu equipo: personas, roles y lo que ve cada una",
+    "what": "Quién puede iniciar sesión, qué puede hacer y en qué clientes y líneas trabaja. El acceso es solo por invitación.",
+    "who": "Propietarios y responsables. Un responsable no puede crear ni cambiar a un propietario, nadie cambia su propio rol y el último propietario se queda.",
+    "steps": [
+      "Abre Configuración, Equipo. Escribe el correo, el nombre, el rol y el puesto de la persona y envía la invitación.",
+      "Elige el rol: propietario o responsable para quienes dirigen la cuenta; merchandiser, QC, cumplimiento o logística para quienes hacen el trabajo y aprueban borradores; lector para quienes solo leen.",
+      "Para limitar a una persona a ciertos clientes, marca esos clientes. Si no marcas ninguno, ve todos los clientes.",
+      "Si tu empresa usa la línea de desarrollo, marca Desarrollar, Producir o ambas para cada persona."
+    ],
+    "outcome": "La persona recibe un correo e inicia sesión con un código, sin contraseña. Solo ve los clientes y las líneas que marcaste, y el agente le responde dentro de los mismos límites."
+  },
+  "autonomy": {
+    "title": "Autonomía: qué puede enviar el agente sin una persona",
+    "what": "Cada tipo de mensaje pertenece a un flujo, como avisos de retraso o solicitudes de muestras. Cada flujo tiene un nivel: L0 solo registro, L1 el agente redacta y una persona envía, L2 el agente puede aprobar mensajes rutinarios por su cuenta, L3 el agente actúa dentro de límites.",
+    "who": "Propietarios y responsables.",
+    "steps": [
+      "Abre Registro y autonomía. Los flujos aparecen con su nivel actual.",
+      "Elige el nivel de un flujo. Empieza en L1 y sube un flujo solo cuando sus borradores lleven un tiempo sin necesitar cambios.",
+      "Los flujos marcados con límite (precio, reclamaciones, confirmación de pedido y, en la línea de desarrollo, aprobaciones de muestras y costes) se quedan en L1. Esos siempre los decide una persona."
+    ],
+    "outcome": "Desde el siguiente borrador, los mensajes de ese flujo siguen el nuevo nivel. Todo lo que el agente envía por su cuenta queda igualmente escrito en el registro, y puedes bajar el nivel en cualquier momento."
+  },
+  "desks": {
+    "title": "Mesas: agrupar pedidos bajo un merchandiser sénior",
+    "what": "Una mesa es una capa de tu agente que se ocupa de un grupo de pedidos para un merchandiser sénior. Las decisiones que la mesa no puede tomar van primero a esa persona y solo después a los responsables.",
+    "who": "Los propietarios y responsables añaden, editan y cierran mesas. Solo un propietario define lo que una mesa puede aprobar por su cuenta.",
+    "steps": [
+      "Abre Agentes, ve a Mesas y pulsa Añadir mesa.",
+      "Pon a la mesa el nombre de lo que cubre, elige al merchandiser sénior y elige cómo se agrupan los pedidos: por cliente, por proveedor, por categoría de producto o por una lista de pedidos elegidos.",
+      "Como propietario, define los límites: lo máximo que la mesa puede aprobar por flujo. Un límite nunca supera el nivel de autonomía de la empresa para ese flujo.",
+      "Pulsa Guardar mesa. Para cambiar el nombre de las mesas más adelante, usa la tarjeta Nombres de los agentes en Configuración."
+    ],
+    "outcome": "Los pedidos abiertos pasan enseguida a la mesa que les corresponde, y el cambio queda en el registro. Los pedidos sin mesa responden directamente a {agent}. Al cerrar una mesa, sus pedidos vuelven a subir."
+  },
+  "connections": {
+    "title": "Conexiones: canales de correo y mensajería",
+    "what": "Los canales en los que el agente lee y responde. Sin una conexión, el agente no ve nada nuevo de clientes y proveedores, y una respuesta aprobada no se puede enviar.",
+    "who": "Cada persona conecta su propio buzón. Los canales de la empresa (WhatsApp Business, Zalo Official Account) los conecta un propietario o un responsable.",
+    "steps": [
+      "Abre Conexiones. Cada persona pulsa Conectar en Gmail o Microsoft 365 e inicia sesión en su propio buzón.",
+      "Opcionalmente elige una etiqueta o carpeta. Si no, solo se lee el correo de los contactos de tus clientes y proveedores y de los dominios de sus empresas.",
+      "Para los chats del teléfono (Zalo, WeChat, WhatsApp personal), crea tu dirección de reenvío en la misma página y reenvía los mensajes allí.",
+      "Para elegir archivos de Google Drive en lugar de subirlos, conecta Google Drive y Sheets. Es una conexión aparte."
+    ],
+    "outcome": "El correo nuevo de remitentes conocidos llega aproximadamente cada minuto y se archiva bajo su cliente o proveedor y su PO. El correo anterior a la conexión no se importa, y el correo de cualquier otra persona nunca se guarda. Las respuestas salen desde el buzón en el que entró el original, tras la aprobación."
+  },
+  "parties": {
+    "title": "Clientes y proveedores: las personas a las que escucha el agente",
+    "what": "Las empresas con las que trabajas y sus contactos. La dirección de correo de un contacto es lo que deja entrar su correo, así que esta lista decide lo que lee el agente.",
+    "who": "Cualquier miembro que pueda escribir los añade y edita. Los propietarios y responsables archivan, eliminan y confirman cuentas bancarias.",
+    "steps": [
+      "Abre Clientes y proveedores y pulsa Añadir, o añade desde un documento: sube una proforma, una factura o un PO y revisa el formulario antes de guardar.",
+      "Define el país y, para los proveedores, el nivel: 1 fábrica de prendas, 2 fábrica de tejidos, 3 fibra o hilo.",
+      "Añade cada contacto con su dirección de correo y su idioma. El correo de una dirección que no es contacto, o que no está en el dominio de la propia empresa, no se lee.",
+      "Cuando se añade una cuenta bancaria, empieza como pendiente. Un propietario o responsable la confirma solo después de comprobarla fuera del documento, por ejemplo llamando a un número que ya conozcas."
+    ],
+    "outcome": "El correo de esos contactos empieza a llegar en la siguiente lectura, los borradores para ellos se escriben en su idioma y el país de la fábrica fija los festivos en la ruta crítica de cada pedido. Los datos bancarios nunca se pueden editar después de guardar, y el agente no puede leerlos."
+  },
+  "learning": {
+    "title": "Lecciones, biblioteca y el límite diario de gasto",
+    "what": "Cómo aprende el agente tus formas de trabajar. Una lección es una instrucción permanente breve. La biblioteca guarda tus manuales, los manuales de clientes y los estándares. El límite de gasto limita lo que pueden costar los agentes en un día.",
+    "who": "Los propietarios y responsables confirman o retiran lecciones, añaden documentos a la biblioteca y fijan el límite.",
+    "steps": [
+      "Abre Agentes y ve a Aprendizaje. Primero aparecen las lecciones propuestas: vienen de un borrador que alguien editó o rechazó, o de alguien que le dijo al agente en el chat cómo deben hacerse las cosas.",
+      "Confirma una lección para convertirla en regla, o retírala. Marca una lección para un solo cliente cuando solo se aplique a ese cliente.",
+      "Añade documentos a la biblioteca, para toda la empresa o para un solo cliente.",
+      "Fija el límite diario de gasto en la misma sección."
+    ],
+    "outcome": "Una lección confirmada se sigue desde la siguiente conversación. Una lección o un documento de un solo cliente se usa solo en el trabajo para ese cliente. Pasado el límite diario, el trabajo que nadie está esperando (la revisión cada hora, el resumen de la mañana) se pausa hasta medianoche, mientras el chat y las respuestas a los mensajes entrantes siguen."
+  },
+  "hours": {
+    "title": "Horario laboral y zona horaria",
+    "what": "Los días y horas de trabajo de tu empresa y su zona horaria. El trabajo del agente en segundo plano se ejecuta dentro de ese horario, y los tiempos de espera se cuentan en horas laborables.",
+    "who": "Los propietarios y responsables fijan el horario de la empresa. Cada persona fija su propia zona horaria en su perfil.",
+    "steps": [
+      "Abre Configuración y busca Horario laboral. Elige la zona horaria, marca los días laborables y fija la hora de inicio y de fin.",
+      "Pide a quien trabaje en otro país que fije su propia zona horaria en su perfil, en Configuración."
+    ],
+    "outcome": "El resumen de la mañana de cada persona llega a las 07:00 en su propia zona horaria en los días laborables. Una decisión que queda abierta sube a la siguiente persona pasado el límite, contado solo en horas laborables."
+  },
+  "development": {
+    "title": "Línea de desarrollo: estilos antes de un PO",
+    "what": "Briefs, tech packs, materiales y rondas de muestras antes de que exista un pedido. El agente lee cada tech pack, enumera lo que falta o no está claro y redacta propuestas al cliente para que una persona las apruebe.",
+    "who": "VIA Labs activa la línea para una empresa. Los propietarios y responsables la reciben enseguida y la marcan para otras personas en Configuración, Equipo.",
+    "steps": [
+      "Para que se active, pídela en el servicio de soporte.",
+      "En Estilos, pulsa Empezar desde un tech pack y elige el archivo, o entrega el archivo a {agent} con el clip del panel Ask.",
+      "Revisa la lectura y confírmala. Una versión solo cuenta cuando una persona la confirma.",
+      "Revisa los puntos abiertos, edita el texto y envía el borrador desde la Cola de aprobación."
+    ],
+    "outcome": "Cada estilo guarda sus versiones de tech pack, rondas de muestras, materiales y calendario en un solo archivo. Las aprobaciones y los rechazos de muestras siempre los decide una persona. Cuando llega el PO, una persona pasa el estilo a producción."
+  },
+  "compliance": {
+    "title": "ESG y cumplimiento (complemento)",
+    "what": "Los certificados, auditorías, códigos de conducta, normas químicas e informes que tu empresa debe a sus clientes, entidades financieras y autoridades, con las fechas en que vencen.",
+    "who": "VIA Labs activa el complemento. Los propietarios y responsables configuran los programas y aprueban los informes.",
+    "steps": [
+      "Para que se active, pídela en el servicio de soporte o solicítala desde dentro del espacio de trabajo.",
+      "Abre ESG y cumplimiento y añade un programa desde una plantilla, o crea el tuyo con sus requisitos y fechas de vencimiento.",
+      "Indica a qué proveedores se aplica cada requisito.",
+      "Sube pruebas para cada tarea con sus fechas de validez. Invita a una persona de un proveedor como socio si debe subir las suyas."
+    ],
+    "outcome": "Las tareas se crean antes de cada fecha de vencimiento, se avisa por correo a los responsables y las solicitudes a proveedores se ponen en cola para aprobación. Un informe queda fijado cuando lo aprueba un propietario o un responsable. Nada se envía automáticamente."
+  },
+  "own-agents": {
+    "title": "Tus propios agentes (MCP)",
+    "what": "Un miembro puede dejar que un agente que él mismo gestiona trabaje en el espacio como él, mediante un token personal.",
+    "who": "Cualquier miembro emite su propio token. Los propietarios y responsables pueden ver y revocar todos los tokens de la empresa.",
+    "steps": [
+      "Abre Configuración y busca Tus agentes. Pon nombre al token, elige sus líneas y si puede poner borradores en cola, y créalo.",
+      "Copia el token enseguida, ya que solo se muestra una vez, y pégalo con la dirección indicada en la configuración de tu agente.",
+      "Revoca un token allí cuando ya no lo necesites."
+    ],
+    "outcome": "Ese agente lee lo que puede leer la persona y, si se permite, pone en cola borradores y fechas informadas para aprobación. Nunca envía, aprueba ni decide. Un token dura 90 días y cada llamada queda registrada."
+  },
+  "via-access": {
+    "title": "Acceso de VIA Labs, complementos y ayuda",
+    "what": "El personal de VIA Labs no puede abrir tus pedidos, clientes, conversaciones ni registro salvo que concedas acceso. Los complementos y la línea de desarrollo los activa VIA Labs a petición tuya.",
+    "who": "Los propietarios y responsables conceden y revocan el acceso.",
+    "steps": [
+      "Cuando VIA Labs pide acceso, la solicitud aparece en Configuración, en Acceso de soporte de VIA. Concédelo o recházalo.",
+      "Revoca un permiso en cualquier momento desde la misma tarjeta.",
+      "Para pedir un complemento, un conector o un cambio, inicia una conversación en el servicio de soporte."
+    ],
+    "outcome": "Un permiso dura 72 horas y queda escrito en tu registro con cada apertura. El cambio que pides queda registrado con VIA Labs, y la conversación te avisa cuando se aprueba y cuando está activo."
+  }
+}

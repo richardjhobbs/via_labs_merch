@@ -2392,7 +2392,30 @@
     "uploading": "Uploading screenshot...",
     "liveMessage": "The change you asked for is now live: {title}. Refresh the page to see it. If it is not what you expected, reply here.",
     "approvedMessage": "Good news: VIA Labs has approved this change ({title}) and is building it now. You will get a message here as soon as it is live.",
-    "declinedMessage": "VIA Labs has decided not to make this change ({title}) for now.{reason} If you have more to add, reply here."
+    "declinedMessage": "VIA Labs has decided not to make this change ({title}) for now.{reason} If you have more to add, reply here.",
+    "setup": {
+      "title": "Set-up guide",
+      "card": "For owners and managers: what each part of the workspace is for and how to set it up.",
+      "read": "Read the guide",
+      "back": "All conversations",
+      "sub": "For the people who run the account. Each section says what the area is for, who may change it, the steps, and what happens afterwards, with a link straight to the page.",
+      "askTitle": "The quickest way: ask {agent}",
+      "askBody": "{agent} can see how your company is set up right now and knows this guide. Open the Ask panel at the bottom right of any workspace page and ask in your own words.",
+      "ask1": "\"How is our autonomy set, and how do I change it?\"",
+      "ask2": "\"Who is on the team, and what can each person see?\"",
+      "ask3": "\"Which customers have no contact email yet?\"",
+      "ask4": "\"How do I add a desk for one customer?\"",
+      "askNote": "{agent} answers with how it stands now, the steps and the page, and opens the page for you. It changes no setting itself: you make the change.",
+      "askOpen": "Open the workspace",
+      "contents": "In this guide",
+      "who": "Who:",
+      "steps": "How to set it up",
+      "outcome": "What happens then:",
+      "open": "Open this page",
+      "onRequest": "On request",
+      "askVia": "Ask VIA Labs to switch it on",
+      "foot": "Something missing or unclear? Start a conversation at the support desk and we will answer and improve this guide."
+    }
   },
   "fixer": {
     "metaTitle": "Fix my WIP · VIA Merch",

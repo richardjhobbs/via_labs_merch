@@ -42,6 +42,10 @@ VIA Merch gives a merchandising team (buying office, brand, factory, trading com
 - The Ask panel (bottom right on every workspace page) is the company's merchandising agent. It answers from the live record and drafts what you dictate. It is a different agent from this support desk.
 - An owner names the company's agent and its desks in Settings, under Agent names. The agent's name is 2 to 24 letters and no other company's agent has it; a desk is named for what it covers and cannot take the agent's name. Everyone in the company sees the names. Managers and other members cannot change them.
 
+## Set-up guide (owners and managers)
+- The support desk has a Set-up guide for owners and managers only, opened from the desk's first page or from the button at the top of Settings. Other members do not see it. For each area it says what the area is for, who may change it, the steps, what happens afterwards, and links to the page: the agent's name and working instructions, team and roles, autonomy, desks, connections, customers and suppliers, lessons and library and the daily spending limit, working hours, the development track, ESG and compliance, your own agents, and VIA Labs access.
+- An owner or manager can also ask the company's own agent in the Ask panel, for example "how is our autonomy set and how do I change it" or "which customers have no contact email". The agent sees how the company is set up at that moment and answers with how it stands, the steps and the page, and can open the page. It changes no setting itself: the person makes the change. It does not read bank accounts. Where the member list is private, it shows the team only to the owner.
+
 ## Orders
 - Add orders one at a time, import a spreadsheet (xlsx or csv), or add from a document: upload a proforma, invoice or PO (spreadsheet, PDF or photo, up to 4 MB), check the review form, then save. Nothing is written until a person has checked the form. The original file is not stored.
 - With Google Drive connected you can pick a Google Sheet or Doc instead of uploading.
