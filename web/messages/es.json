@@ -1016,7 +1016,9 @@
     "attachStored": "{file} se ha guardado en un estilo nuevo. Este tipo de archivo no se lee.",
     "attachFailed": "No se pudo leer {file}. Inténtalo de nuevo o revisa el archivo.",
     "attachSlow": "{file} todavía se está leyendo. Estará en su estilo cuando termine.",
-    "attachOpen": "Abrir el registro"
+    "attachOpen": "Abrir el registro",
+    "attachDeveloping": "{file} es un brief, no una ficha técnica. Se está desarrollando una ficha técnica propuesta, tarda un par de minutos...",
+    "attachProposed": "{file} está leído y desarrollado en una ficha técnica propuesta. Revisa la propuesta en su página."
   },
   "viewas": {
     "label": "Ver como",
@@ -1951,11 +1953,11 @@
       "clean": "Nada que preguntar: hasta donde llega la revisión, el documento está completo y es coherente.",
       "include": "Incluir esta pregunta",
       "fromDocument": "del documento",
-      "question": "Pregunta para el cliente",
+      "question": "Propuesta o pregunta para el cliente",
       "answerHint": "La respuesta del cliente, si ya la tiene",
       "saveAnswer": "Registrar respuesta",
       "dismiss": "Descartar",
-      "ask": "Redactar preguntas para el cliente",
+      "ask": "Redactar las propuestas para el cliente",
       "askNote": "Un borrador pasa a la cola de aprobación. No se envía nada hasta que una persona lo aprueba.",
       "noCustomer": "Vincule el cliente al estilo para redactar las preguntas.",
       "handled": "Ya gestionado",
@@ -1984,6 +1986,17 @@
         "answered": "Respondido",
         "dismissed": "Descartado"
       }
+    },
+    "develop": {
+      "button": "Desarrollar en ficha técnica",
+      "again": "Desarrollar de nuevo",
+      "note": "Escribe una ficha técnica propuesta a partir de este brief, con una propuesta para cada punto que el cliente dejó abierto. No se envía nada.",
+      "working": "Desarrollando este brief en una ficha técnica propuesta. Tarda un par de minutos…",
+      "done": "Se desarrolló una ficha técnica propuesta a partir de este brief.",
+      "open": "Abrir la propuesta",
+      "banner": "Propuesto por VIA a partir del brief del cliente. Cada valor que el brief no daba es una sugerencia hasta que el cliente lo confirme. Brief:",
+      "print": "Imprimir o guardar como PDF",
+      "addonOff": "Brief a ficha técnica es un complemento. Pide a VIA Labs que lo active."
     }
   },
   "samples": {

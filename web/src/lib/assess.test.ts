@@ -69,5 +69,5 @@ test('a spec sheet is not asked for a BOM, a BOM not for measurements, a brief f
 test('counts and the query sheet', () => {
   assert.deepEqual(findingCounts([{ severity: 'blocker', status: 'open' }, { severity: 'query', status: 'asked' }, { severity: 'note' }]), { blocker: 1, query: 0, note: 1, open: 2, total: 3 });
   const s = querySheet({ code: 'TM-101', name: 'Camo tee' }, 'tech pack v1', ['Which fabric weight?', ' Which tolerance? ']);
-  assert.ok(s.startsWith('Style TM-101 Camo tee, tech pack v1')); assert.ok(s.includes('1. Which fabric weight?\n2. Which tolerance?'));
+  assert.ok(s.startsWith('Style TM-101 Camo tee, tech pack v1')); assert.ok(s.includes('1. Which fabric weight?\n\n2. Which tolerance?')); assert.ok(s.includes('we suggest'));
 });

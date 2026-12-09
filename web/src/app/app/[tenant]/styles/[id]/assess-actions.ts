@@ -12,6 +12,8 @@ import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { recordUsage, translate, hasLlm } from '@/lib/llm';
 import { gateOf } from '@/lib/agents/tools';
 import { querySheet } from '@/lib/assess';
+import { techPackOf, type RecordParsed } from '@/lib/records';
+import { developBriefJob, hasBriefAddon } from '@/lib/develop-job';
 import { assessRecordJob } from '@/lib/assess-job';
 
 type Me = Awaited<ReturnType<typeof requireTenant>>;
@@ -53,8 +55,11 @@ export async function askFindings(form: FormData) {
   ]);
   if (!party) back(path, { error: t('assess.noCustomer') });
   // in the order shown on the page, each in the person's wording when they changed it
-  const picked = ids.map((x) => rows!.find((f) => f.id === x)).filter((f): f is NonNullable<typeof f> => !!f).map((f) => ({ id: f.id, question: String(form.get(`q_${f.id}`) || '').trim().slice(0, 600) || f.question }));
-  const english = querySheet({ code: s!.code, name: s!.name }, r.confirmed_at ? `${r.kind.replace('_', ' ')} v${r.version}` : r.title || r.filename, picked.map((f) => f.question));
+  const picked = ids.map((x) => rows!.find((f) => f.id === x)).filter((f): f is NonNullable<typeof f> => !!f).map((f) => ({ id: f.id, question: String(form.get(`q_${f.id}`) || '').trim().slice(0, 900) || f.question }));
+  // a tech pack we proposed from a brief goes out with a short summary of the proposal, not as "your tech pack"
+  const { data: full } = await admin.from('records').select('kind, parsed').eq('tenant_id', T).eq('id', id).maybeSingle();
+  const own = techPackOf(full as { kind: string; parsed: RecordParsed | null } | null);
+  const english = querySheet({ code: s!.code, name: s!.name }, r.confirmed_at ? `${r.kind.replace('_', ' ')} v${r.version}` : r.title || r.filename, picked.map((f) => f.question), own?.proposed_from ? own : null);
   const lang = (party!.lang || 'en').slice(0, 5);
   let body = english, body_en: string | null = english;
   if (lang !== 'en') {
@@ -96,4 +101,13 @@ export async function reassessRecord(form: FormData) {
   const { id, path } = await open(form);
   after(() => assessRecordJob(id));
   back(path, { checking: '1' });
+}
+
+// Brief to tech pack (add-on brief_tech_pack): a person asks for the proposal, or for a fresh one, from the brief's page.
+export async function developBrief(form: FormData) {
+  const { id, path, me, t, r } = await open(form);
+  if (r.kind !== 'brief') back(path, { error: 'not a brief' });
+  if (!(await hasBriefAddon(me.tenant.id))) back(path, { error: t('develop.addonOff') });
+  after(() => developBriefJob(id, true));
+  back(path, { developing: '1' });
 }

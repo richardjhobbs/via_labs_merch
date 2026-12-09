@@ -1016,7 +1016,9 @@
     "attachStored": "{file} 已存入一个新款式。此类文件不会被读取。",
     "attachFailed": "无法读取 {file}。请重试，或检查文件。",
     "attachSlow": "{file} 仍在读取中。完成后会出现在其款式下。",
-    "attachOpen": "打开记录"
+    "attachOpen": "打开记录",
+    "attachDeveloping": "{file} 是设计简报，不是工艺单。正在据此编制建议工艺单，需要几分钟...",
+    "attachProposed": "{file} 已读取并编制成建议工艺单。请在其页面核对该建议。"
   },
   "viewas": {
     "label": "查看身份",
@@ -1951,11 +1953,11 @@
       "clean": "无需询问：就检查所见，文件完整且前后一致。",
       "include": "包含此问题",
       "fromDocument": "来自文件",
-      "question": "给客户的问题",
+      "question": "给客户的建议或问题",
       "answerHint": "客户的答复（如已知）",
       "saveAnswer": "记录答复",
       "dismiss": "忽略",
-      "ask": "起草给客户的问题",
+      "ask": "起草给客户的建议",
       "askNote": "一份草稿会进入审批队列。未经人员批准，不会发送任何内容。",
       "noCustomer": "请先在款式上关联客户，再起草问题。",
       "handled": "已处理",
@@ -1984,6 +1986,17 @@
         "answered": "已答复",
         "dismissed": "已忽略"
       }
+    },
+    "develop": {
+      "button": "编制成工艺单",
+      "again": "重新编制",
+      "note": "根据这份简报编写一份建议工艺单，并对客户未说明的每一点给出建议。不会发送任何内容。",
+      "working": "正在把这份简报编制成建议工艺单，需要几分钟…",
+      "done": "已根据这份简报编制出建议工艺单。",
+      "open": "打开建议",
+      "banner": "由 VIA 根据客户的简报提出。简报中没有给出的每个数值，在客户确认之前都只是建议。简报：",
+      "print": "打印或另存为 PDF",
+      "addonOff": "简报转工艺单是附加功能。请联系 VIA Labs 开通。"
     }
   },
   "samples": {

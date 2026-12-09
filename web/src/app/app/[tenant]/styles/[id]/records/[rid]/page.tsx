@@ -15,15 +15,17 @@ import { FindingsCard } from '@/components/findings-card';
 import { recordFindings } from '@/lib/assess-job';
 import { assessable, findingCounts } from '@/lib/assess';
 import { ConfirmForm } from './confirm-form';
+import { developBrief } from '../../assess-actions';
+import { PrintButton } from '@/app/app/[tenant]/esg/report/[id]/print-button';
 
 export const maxDuration = 60;
 
-export default async function RecordPage({ params, searchParams }: { params: Promise<{ tenant: string; id: string; rid: string }>; searchParams: Promise<{ saved?: string; error?: string; asked?: string; checking?: string }> }) {
+export default async function RecordPage({ params, searchParams }: { params: Promise<{ tenant: string; id: string; rid: string }>; searchParams: Promise<{ saved?: string; error?: string; asked?: string; checking?: string; developing?: string }> }) {
   const { tenant: slug, id, rid } = await params; const q = await searchParams;
   const { tenant, membership } = await requireTenant(slug);
   const t = await getTranslations('styles');
   const sb = await supabaseServer();
-  const [s, records, findings, { data: meta }] = await Promise.all([getStyle(tenant.id, id, sb), styleRecords(sb, tenant.id, id), recordFindings(sb, tenant.id, rid), sb.from('records').select('assessment').eq('tenant_id', tenant.id).eq('id', rid).maybeSingle()]);
+  const [s, records, findings, { data: meta }, { data: tn }] = await Promise.all([getStyle(tenant.id, id, sb), styleRecords(sb, tenant.id, id), recordFindings(sb, tenant.id, rid), sb.from('records').select('assessment').eq('tenant_id', tenant.id).eq('id', rid).maybeSingle(), sb.from('tenants').select('settings').eq('id', tenant.id).maybeSingle()]);
   if (!s) notFound();
   const r = records.find((x) => x.id === rid) as RecordRow | undefined;
   if (!r) notFound();
@@ -40,16 +42,27 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const showFindings = assessable(tp) && r.read_status === 'done';
   const awaiting = showFindings && (!!q.checking || (!assessedAt && Date.now() - new Date(r.created_at).getTime() < 4 * 60 * 1000));
   const openFindings = findingCounts(findings);
+  // brief to tech pack (add-on): a brief shows its proposal or the way to ask for one; a proposal names its brief
+  const briefAddon = !!(tn?.settings as { addons?: Record<string, boolean> } | null)?.addons?.brief_tech_pack;
+  const dev = (meta?.assessment as { developed?: string; developing?: string; error?: string } | null) || {};
+  const proposal = r.kind === 'brief' && dev.developed ? records.find((x) => x.id === dev.developed) || null : null;
+  const developing = r.kind === 'brief' && briefAddon && !proposal && !dev.error && r.read_status === 'done' && (!!q.developing || (!!dev.developing && Date.now() - new Date(dev.developing).getTime() < 5 * 60 * 1000) || (!dev.developing && Date.now() - new Date(r.created_at).getTime() < 2 * 60 * 1000));
+  const fromBrief = tp?.proposed_from ? records.find((x) => x.id === tp.proposed_from) || null : null;
   const base = `/app/${slug}/styles/${id}`;
   return (
     <div className="max-w-5xl">
       <Link href={base} className="small">← {s.code}{s.name ? ` ${s.name}` : ''}</Link>
       <div className="flex items-baseline gap-3 mt-2 flex-wrap"><h1>{r.confirmed_at ? `${t(`kinds.${r.kind}`)} v${r.version}` : t('checkTitle')}</h1>{r.confirmed_at ? <span className="pill ok">{t('confirmedOn', { date: new Date(r.confirmed_at).toLocaleDateString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short' }) })}</span> : <span className="pill warn">{t('unconfirmed')}</span>}
-        {r.storage_path && <a className="btn sm ml-auto" href={`/api/records/file?id=${r.id}`} target="_blank" rel="noopener">{t('openFile')}</a>}</div>
+        {tp && <span className="ml-auto no-print"><PrintButton label={t('develop.print')} /></span>}
+        {r.storage_path && <a className="btn sm no-print" href={`/api/records/file?id=${r.id}`} target="_blank" rel="noopener">{t('openFile')}</a>}</div>
       <p className="muted small mt-1">{r.filename}{r.bytes ? ` · ${(r.bytes / 1048576).toFixed(1)} MB` : ''} · {t(`sources.${r.source}`)} · {r.created_by_name} · {new Date(r.created_at).toLocaleString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
       {q.saved && <div className="notice mt-3">{t('saved')}</div>}{q.asked && <div className="notice mt-3">{t('assess.asked', { ref: `Q-${q.asked}` })} <Link href={`/app/${slug}/queue`}>{t('assess.openQueue')}</Link></div>}
       {awaiting && r.read_status !== 'pending' && <><meta httpEquiv="refresh" content={`8;url=${base}/records/${r.id}`} /><div className="notice mt-3 small">{t('assess.checking')}</div></>}{q.error && <div className="notice crit mt-3">{q.error}</div>}
       {r.read_status === 'pending' && <><meta httpEquiv="refresh" content="6" /><div className="notice mt-3 small">{t('reading')}</div></>}
+      {developing && <><meta httpEquiv="refresh" content={`10;url=${base}/records/${r.id}`} /><div className="notice mt-3 small">{t('develop.working')}</div></>}
+      {proposal && <div className="notice mt-3">{t('develop.done')} <Link href={`${base}/records/${proposal.id}`}>{t('develop.open')}</Link></div>}
+      {tp?.proposed_from && <div className="notice warn mt-3 small">{t('develop.banner')}{fromBrief && <> <Link href={`${base}/records/${fromBrief.id}`}>{fromBrief.filename}</Link></>}</div>}
+      {r.kind === 'brief' && briefAddon && canEdit && r.read_status === 'done' && !developing && <form action={developBrief} className="mt-3"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={id} /><input type="hidden" name="id" value={r.id} /><button className={`btn sm ${proposal ? '' : 'primary'}`}>{proposal ? t('develop.again') : t('develop.button')}</button> <span className="muted small">{t('develop.note')}</span></form>}
       {r.read_status === 'failed' && <div className="notice crit mt-3 small">{t('readFailed')}</div>}
       {!r.confirmed_at && r.read_status !== 'pending' && <div className="notice mt-3 small">{is3d ? t('checkIntro3d') : tp || cost ? t('checkIntro') : t('checkIntroNotRead')}</div>}
       <div className="grid gap-4 mt-4 lg:grid-cols-[1fr_360px]">

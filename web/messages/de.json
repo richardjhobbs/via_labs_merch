@@ -1016,7 +1016,9 @@
     "attachStored": "{file} ist bei einem neuen Style abgelegt. Dieser Dateityp wird nicht gelesen.",
     "attachFailed": "{file} konnte nicht gelesen werden. Bitte erneut versuchen oder die Datei prüfen.",
     "attachSlow": "{file} wird noch gelesen. Es liegt danach bei seinem Style.",
-    "attachOpen": "Dokument öffnen"
+    "attachOpen": "Dokument öffnen",
+    "attachDeveloping": "{file} ist ein Briefing, kein Tech Pack. Daraus wird ein Tech-Pack-Vorschlag entwickelt, das dauert ein paar Minuten...",
+    "attachProposed": "{file} ist gelesen und zu einem Tech-Pack-Vorschlag entwickelt. Bitte den Vorschlag auf seiner Seite prüfen."
   },
   "viewas": {
     "label": "Ansicht als",
@@ -1951,11 +1953,11 @@
       "clean": "Nichts zu klären: Soweit die Prüfung es erkennt, ist das Dokument vollständig und stimmig.",
       "include": "Diese Frage aufnehmen",
       "fromDocument": "aus dem Dokument",
-      "question": "Frage an den Kunden",
+      "question": "Vorschlag oder Frage an den Kunden",
       "answerHint": "Antwort des Kunden, falls bekannt",
       "saveAnswer": "Antwort eintragen",
       "dismiss": "Verwerfen",
-      "ask": "Fragen an den Kunden entwerfen",
+      "ask": "Vorschläge für den Kunden entwerfen",
       "askNote": "Ein Entwurf geht in die Freigabeliste. Nichts wird gesendet, bevor eine Person es freigibt.",
       "noCustomer": "Kunden am Style verknüpfen, um die Fragen zu entwerfen.",
       "handled": "Bereits erledigt",
@@ -1984,6 +1986,17 @@
         "answered": "Beantwortet",
         "dismissed": "Verworfen"
       }
+    },
+    "develop": {
+      "button": "Zu einem Tech Pack entwickeln",
+      "again": "Erneut entwickeln",
+      "note": "Erstellt aus diesem Briefing einen Tech-Pack-Vorschlag, mit einem Vorschlag zu jedem Punkt, den der Kunde offen gelassen hat. Es wird nichts gesendet.",
+      "working": "Aus diesem Briefing wird ein Tech-Pack-Vorschlag entwickelt. Das dauert ein paar Minuten…",
+      "done": "Aus diesem Briefing wurde ein Tech-Pack-Vorschlag entwickelt.",
+      "open": "Vorschlag öffnen",
+      "banner": "Von VIA aus dem Briefing des Kunden vorgeschlagen. Jeder Wert, den das Briefing nicht nennt, ist ein Vorschlag, bis der Kunde ihn bestätigt. Briefing:",
+      "print": "Drucken oder als PDF speichern",
+      "addonOff": "Briefing zu Tech Pack ist ein Add-on. Bitten Sie VIA Labs, es einzuschalten."
     }
   },
   "samples": {

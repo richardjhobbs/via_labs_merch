@@ -43,15 +43,19 @@ export async function decideFromAssistant(slug: string, id: string, status: 'app
 
 // A file handed to the assistant goes through the style upload (styles/actions.ts): stored, read after the
 // response, then assessed in its own request. The panel asks here how far that is, then asks the agent about it.
-export type AttachedStatus = { state: 'reading' | 'checking' | 'ready' | 'stored' | 'failed' | 'gone'; styleId: string | null; code: string | null; kind: string | null; possible?: string[] };
+export type AttachedStatus = { state: 'reading' | 'checking' | 'developing' | 'ready' | 'stored' | 'failed' | 'gone'; styleId: string | null; code: string | null; kind: string | null; possible?: string[]; proposalId?: string | null };
 export async function attachedStatus(slug: string, recordId: string): Promise<AttachedStatus> {
   const { tenant } = await requireTenant(slug);
   const sb = await supabaseServer();
+  const { data: tn } = await sb.from('tenants').select('settings').eq('id', tenant.id).maybeSingle();
   const { data: r } = await sb.from('records').select('kind, read_status, assessment, style_id, style:styles(code, meta)').eq('tenant_id', tenant.id).eq('id', recordId).maybeSingle();
   if (!r) return { state: 'gone', styleId: null, code: null, kind: null };
   const code = (r.style as unknown as { code: string } | null)?.code || null;
-  const state = r.read_status === 'pending' ? 'reading' : r.read_status === 'failed' ? 'failed' : r.read_status !== 'done' ? 'stored' : ['tech_pack', 'spec', 'bom'].includes(r.kind) && !r.assessment ? 'checking' : 'ready';
+  // a brief is developed into a proposed tech pack when the company has that add-on (lib/develop-job.ts)
+  const dev = (r.assessment as { developed?: string; error?: string } | null) || {};
+  const developing = r.kind === 'brief' && r.read_status === 'done' && !!(tn?.settings as { addons?: Record<string, boolean> } | null)?.addons?.brief_tech_pack && !dev.developed && !dev.error;
+  const state = r.read_status === 'pending' ? 'reading' : r.read_status === 'failed' ? 'failed' : r.read_status !== 'done' ? 'stored' : developing ? 'developing' : ['tech_pack', 'spec', 'bom'].includes(r.kind) && !r.assessment ? 'checking' : 'ready';
   // styles on file the document may belong to, where the match was not clear enough to file it there
   const pm = ((r.style as unknown as { meta: { possible_matches?: { code: string; name: string | null; why: string }[] } | null } | null)?.meta?.possible_matches || []).map((x) => `${x.code}${x.name ? ` ${x.name}` : ''} (${x.why})`);
-  return { state, styleId: r.style_id, code, kind: r.kind, possible: pm };
+  return { state, styleId: r.style_id, code, kind: r.kind, possible: pm, proposalId: dev.developed || null };
 }
