@@ -18,7 +18,11 @@ const brief = (s: Awaited<ReturnType<typeof listStyles>>[number]) => ({ id: s.id
 
 export function styleTools(ctx: AgentCtx, wrap: <I, O>(name: string, fn: (i: I) => Promise<O>) => (i: I) => Promise<string>) {
   const sb = supabaseAdmin(), T = ctx.tenantId;
-  const resolve = async (ref: string) => (/^[0-9a-f-]{36}$/i.test(ref.trim()) ? getStyle(T, ref.trim(), sb) : styleByCode(T, ref, sb));
+  // Every tool that takes a style goes through here: a style of a customer outside the person's scope is not found
+  // (scope audit, 9 Dec 2026). get_style keeps its own clearer message.
+  const find = async (ref: string) => (/^[0-9a-f-]{36}$/i.test(ref.trim()) ? getStyle(T, ref.trim(), sb) : styleByCode(T, ref, sb));
+  const mine = (customerId?: string | null) => !ctx.scope || !customerId || ctx.scope.includes(customerId);
+  const resolve = async (ref: string) => { const s = await find(ref); return s && mine(s.customer?.id) ? s : null; };
 
   const search_styles = betaZodTool({
     name: 'search_styles',
@@ -40,7 +44,7 @@ export function styleTools(ctx: AgentCtx, wrap: <I, O>(name: string, fn: (i: I) 
     description: 'Development track: one style in full: the record, the latest confirmed tech pack (fabric, BOM, colourways, points of measure with tolerances, construction notes, labelling, packaging, testing), every tech pack version, the latest confirmed costing (quoted price against the target, cost lines, validity), and other records (briefs, photos, 3D files, comments from the customer portal) with whether a person has confirmed them, awaiting_check: the newest tech pack, spec or BOM that was read but not yet confirmed by a person (say so whenever you quote it), and open_questions: what the assessment of its tech packs found missing, unclear or contradictory and is still open or asked of the customer (a person sends, answers or dismisses these on the record page; you may quote them, never mark them answered).',
     inputSchema: z.object({ style: z.string().describe('style code as the customer writes it, or the style id') }),
     run: wrap('get_style', async ({ style }) => {
-      const s = await resolve(style);
+      const s = await find(style);
       if (!s) return { error: `No style matching "${style}"` };
       if (ctx.scope && s.customer && !ctx.scope.includes(s.customer.id)) return { error: 'This style belongs to a customer outside your scope.' };
       const b = await styleBrief(T, s.id);
@@ -95,7 +99,8 @@ export function styleTools(ctx: AgentCtx, wrap: <I, O>(name: string, fn: (i: I) 
     run: wrap('get_samples', async (a) => {
       const st = a.style ? await resolve(a.style) : null;
       if (a.style && !st) return { error: `No style matching "${a.style}"` };
-      const L = await listSamples(T, { styleId: st?.id, open: a.open_only }, sb);
+      // across all styles, a person with a customer scope sees only rounds of their customers' styles and orders
+      const L = (await listSamples(T, { styleId: st?.id, open: a.open_only }, sb)).filter((x) => !ctx.scope || [x.style?.customer_id, x.order?.customer_id].some((c) => c && ctx.scope!.includes(c)));
       return L.slice(0, 60).map((x) => ({ id: x.id, style: x.style?.code, po: x.order?.po, type: x.type, round: x.round, size: x.size, colourway: x.colourway, maker: x.maker?.name, requested: x.requested_at, due: x.due_at, sent: x.sent_at, courier: x.courier, awb: x.awb, received: x.received_at, state: sampleState(x), decision: x.decision, decided_by: x.decided_by_name, comments: x.comments, note: x.note }));
     }),
   });
@@ -106,8 +111,10 @@ export function styleTools(ctx: AgentCtx, wrap: <I, O>(name: string, fn: (i: I) 
     inputSchema: z.object({ sample_id: z.string().describe('id from get_samples'), event: z.enum(['sent', 'received', 'due']), date: z.string().describe('YYYY-MM-DD'), courier: z.string().optional(), awb: z.string().optional(), note: z.string().optional() }),
     run: wrap('record_sample_event', async (a) => {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(a.date)) return { error: 'date must be YYYY-MM-DD' };
-      const { data: smp } = await sb.from('samples').select('id, style_id, type, round, decision').eq('tenant_id', T).eq('id', a.sample_id).maybeSingle();
+      const { data: smp } = await sb.from('samples').select('id, style_id, type, round, decision, styles(customer_id), orders(customer_id)').eq('tenant_id', T).eq('id', a.sample_id).maybeSingle();
       if (!smp) return { error: 'No such sample round' };
+      const own = [(smp.styles as unknown as { customer_id: string | null } | null)?.customer_id, (smp.orders as unknown as { customer_id: string | null } | null)?.customer_id];
+      if (ctx.scope && !own.some((c) => c && ctx.scope!.includes(c))) return { error: 'This sample round belongs to a customer outside your scope.' };
       const patch = a.event === 'sent' ? { sent_at: a.date, courier: a.courier || null, awb: a.awb || null } : a.event === 'received' ? { received_at: a.date } : { due_at: a.date };
       const { error } = await sb.from('samples').update({ ...patch, ...(a.note ? { note: a.note.slice(0, 500) } : {}) }).eq('id', smp.id);
       if (error) throw new Error(error.message);

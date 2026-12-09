@@ -20,9 +20,9 @@ export type SampleRow = {
   id: string; style_id: string | null; order_id: string | null; type: SampleType; round: number; size: string | null; colourway: string | null;
   maker_party_id: string | null; against_record_id: string | null; requested_at: string | null; due_at: string | null; sent_at: string | null; courier: string | null; awb: string | null;
   received_at: string | null; reviewed_at: string | null; decision: Decision | null; decided_by_name: string | null; decision_source: string | null; comments: string | null; note: string | null; created_at: string; updated_at: string;
-  maker: { id: string; name: string; short: string | null; lang: string } | null; style: { id: string; code: string; name: string | null; customer_id: string | null } | null; order: { po: string } | null;
+  maker: { id: string; name: string; short: string | null; lang: string } | null; style: { id: string; code: string; name: string | null; customer_id: string | null } | null; order: { po: string; customer_id?: string | null } | null;
 };
-const SAMPLE_SELECT = 'id, style_id, order_id, type, round, size, colourway, maker_party_id, against_record_id, requested_at, due_at, sent_at, courier, awb, received_at, reviewed_at, decision, decided_by_name, decision_source, comments, note, created_at, updated_at, maker:parties!samples_maker_party_id_fkey(id, name, short, lang), style:styles!samples_style_id_fkey(id, code, name, customer_id), order:orders!samples_order_id_fkey(po)';
+const SAMPLE_SELECT = 'id, style_id, order_id, type, round, size, colourway, maker_party_id, against_record_id, requested_at, due_at, sent_at, courier, awb, received_at, reviewed_at, decision, decided_by_name, decision_source, comments, note, created_at, updated_at, maker:parties!samples_maker_party_id_fkey(id, name, short, lang), style:styles!samples_style_id_fkey(id, code, name, customer_id), order:orders!samples_order_id_fkey(po, customer_id)';
 
 // The state of a round for lists: awaiting a decision, in transit, overdue, planned, decided.
 export type SampleState = 'planned' | 'overdue' | 'in_transit' | 'awaiting' | 'approved' | 'rejected' | 'resubmit';
