@@ -1929,7 +1929,52 @@
     "provisionalStyle": "Mã hàng này được mở từ {file}. Mã, tên, mùa và khách hàng sẽ được điền khi tech pack đọc xong; hãy sửa nếu có gì sai.",
     "duplicateStyle": "Mã hàng trên tech pack đã được dùng cho khách hàng và mùa này, nên mã hàng này giữ mã tạm.",
     "openOther": "Mở mã hàng kia",
-    "customerNotOnFile": "Khách hàng trên tech pack: {name}. Chưa có trong hồ sơ, hãy thêm ở Khách hàng & nhà cung cấp rồi đặt khách hàng tại đây."
+    "customerNotOnFile": "Khách hàng trên tech pack: {name}. Chưa có trong hồ sơ, hãy thêm ở Khách hàng & nhà cung cấp rồi đặt khách hàng tại đây.",
+    "assess": {
+      "title": "Đánh giá",
+      "nBlocker": "{n} vướng mắc",
+      "nQuery": "{n} cần hỏi",
+      "nNote": "{n} ghi chú",
+      "again": "Kiểm tra lại",
+      "intro": "Đã kiểm tra {when}. Chọn các câu hỏi cần gửi và sửa lời văn, ghi lại câu trả lời bạn đã có, hoặc bỏ qua một mục.",
+      "pending": "Chưa kiểm tra.",
+      "clean": "Không có gì cần hỏi: theo kết quả kiểm tra, tài liệu đầy đủ và nhất quán.",
+      "include": "Đưa câu hỏi này vào",
+      "fromDocument": "từ tài liệu",
+      "question": "Câu hỏi cho khách hàng",
+      "answerHint": "Câu trả lời của khách hàng, nếu bạn đã có",
+      "saveAnswer": "Ghi câu trả lời",
+      "dismiss": "Bỏ qua",
+      "ask": "Soạn câu hỏi cho khách hàng",
+      "askNote": "Một bản nháp sẽ vào hàng chờ duyệt. Không có gì được gửi cho đến khi có người duyệt.",
+      "noCustomer": "Hãy gắn khách hàng vào mã hàng để soạn câu hỏi.",
+      "handled": "Đã xử lý",
+      "pickOne": "Hãy chọn ít nhất một câu hỏi.",
+      "needAnswer": "Hãy nhập câu trả lời trước.",
+      "asked": "Bản nháp {ref} đang ở hàng chờ duyệt.",
+      "openQueue": "Mở hàng chờ",
+      "checking": "Đang kiểm tra tài liệu để tìm chỗ thiếu và mâu thuẫn…",
+      "confirmNote": "Tài liệu này còn {n} câu hỏi mở. Bạn vẫn có thể xác nhận và hỏi sau.",
+      "sev": {
+        "blocker": "Vướng mắc",
+        "query": "Cần hỏi",
+        "note": "Ghi chú"
+      },
+      "area": {
+        "header": "Thông tin chung",
+        "bom": "BOM",
+        "pom": "Thông số đo",
+        "colour": "Màu",
+        "artwork": "Hình in thêu",
+        "construction": "Quy cách may",
+        "other": "Khác"
+      },
+      "status": {
+        "asked": "Đã hỏi",
+        "answered": "Đã trả lời",
+        "dismissed": "Đã bỏ qua"
+      }
+    }
   },
   "samples": {
     "title": "Các vòng mẫu",

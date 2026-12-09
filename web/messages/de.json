@@ -1929,7 +1929,52 @@
     "provisionalStyle": "Dieser Style wurde aus {file} angelegt. Code, Name, Saison und Kunde werden ergänzt, sobald das Tech Pack ausgelesen ist; korrigieren Sie, was nicht stimmt.",
     "duplicateStyle": "Der Style-Code aus dem Tech Pack wird für diesen Kunden und diese Saison bereits verwendet, daher behält dieser Style einen Platzhalter-Code.",
     "openOther": "Den anderen Style öffnen",
-    "customerNotOnFile": "Kunde laut Tech Pack: {name}. Noch nicht angelegt: Fügen Sie ihn unter Kunden & Lieferanten hinzu und setzen Sie den Kunden hier."
+    "customerNotOnFile": "Kunde laut Tech Pack: {name}. Noch nicht angelegt: Fügen Sie ihn unter Kunden & Lieferanten hinzu und setzen Sie den Kunden hier.",
+    "assess": {
+      "title": "Prüfung",
+      "nBlocker": "{n} blockierend",
+      "nQuery": "{n} zu klären",
+      "nNote": "{n} vermerkt",
+      "again": "Erneut prüfen",
+      "intro": "Geprüft {when}. Fragen zum Senden ankreuzen und den Wortlaut anpassen, eine bereits bekannte Antwort eintragen oder einen Befund verwerfen.",
+      "pending": "Noch nicht geprüft.",
+      "clean": "Nichts zu klären: Soweit die Prüfung es erkennt, ist das Dokument vollständig und stimmig.",
+      "include": "Diese Frage aufnehmen",
+      "fromDocument": "aus dem Dokument",
+      "question": "Frage an den Kunden",
+      "answerHint": "Antwort des Kunden, falls bekannt",
+      "saveAnswer": "Antwort eintragen",
+      "dismiss": "Verwerfen",
+      "ask": "Fragen an den Kunden entwerfen",
+      "askNote": "Ein Entwurf geht in die Freigabeliste. Nichts wird gesendet, bevor eine Person es freigibt.",
+      "noCustomer": "Kunden am Style verknüpfen, um die Fragen zu entwerfen.",
+      "handled": "Bereits erledigt",
+      "pickOne": "Mindestens eine Frage ankreuzen.",
+      "needAnswer": "Bitte zuerst die Antwort eingeben.",
+      "asked": "Entwurf {ref} liegt in der Freigabeliste.",
+      "openQueue": "Freigabeliste öffnen",
+      "checking": "Das Dokument wird auf Lücken und Widersprüche geprüft…",
+      "confirmNote": "{n} offene Fragen zu diesem Dokument. Sie können es bestätigen und die Fragen trotzdem stellen.",
+      "sev": {
+        "blocker": "Blockierend",
+        "query": "Zu klären",
+        "note": "Hinweis"
+      },
+      "area": {
+        "header": "Kopfdaten",
+        "bom": "BOM",
+        "pom": "Maße",
+        "colour": "Farbe",
+        "artwork": "Artwork",
+        "construction": "Verarbeitung",
+        "other": "Sonstiges"
+      },
+      "status": {
+        "asked": "Gefragt",
+        "answered": "Beantwortet",
+        "dismissed": "Verworfen"
+      }
+    }
   },
   "samples": {
     "title": "Musterrunden",

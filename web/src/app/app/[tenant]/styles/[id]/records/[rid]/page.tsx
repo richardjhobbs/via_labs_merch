@@ -11,18 +11,20 @@ import { styleRecords, techPackVersions, costingVersions, diffTechPack, techPack
 import { TechPackView } from '@/components/tech-pack-view';
 import { CostingView } from '@/components/costing-view';
 import { ModelViewer } from '@/components/model-viewer';
+import { FindingsCard } from '@/components/findings-card';
+import { recordFindings } from '@/lib/assess-job';
+import { assessable, findingCounts } from '@/lib/assess';
 import { ConfirmForm } from './confirm-form';
 
 export const maxDuration = 60;
 
-export default async function RecordPage({ params, searchParams }: { params: Promise<{ tenant: string; id: string; rid: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
+export default async function RecordPage({ params, searchParams }: { params: Promise<{ tenant: string; id: string; rid: string }>; searchParams: Promise<{ saved?: string; error?: string; asked?: string; checking?: string }> }) {
   const { tenant: slug, id, rid } = await params; const q = await searchParams;
   const { tenant, membership } = await requireTenant(slug);
   const t = await getTranslations('styles');
   const sb = await supabaseServer();
-  const s = await getStyle(tenant.id, id, sb);
+  const [s, records, findings, { data: meta }] = await Promise.all([getStyle(tenant.id, id, sb), styleRecords(sb, tenant.id, id), recordFindings(sb, tenant.id, rid), sb.from('records').select('assessment').eq('tenant_id', tenant.id).eq('id', rid).maybeSingle()]);
   if (!s) notFound();
-  const records = await styleRecords(sb, tenant.id, id);
   const r = records.find((x) => x.id === rid) as RecordRow | undefined;
   if (!r) notFound();
   const tps = techPackVersions(records), costs = costingVersions(records);
@@ -33,6 +35,11 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const prevCost = r.kind === 'costing' ? (r.confirmed_at ? costs.find((x) => x.id === r.supersedes_id) : costs[0]) || null : null;
   const versionsOfKind = r.kind === 'costing' ? costs : tps;
   const canEdit = membership.role !== 'viewer' && membership.id !== 'admin';
+  // the assessment follows the reading by a few seconds; the page waits for it only while it can still be on its way
+  const assessedAt = (meta?.assessment as { at?: string } | null)?.at || null;
+  const showFindings = assessable(tp) && r.read_status === 'done';
+  const awaiting = showFindings && (!!q.checking || (!assessedAt && Date.now() - new Date(r.created_at).getTime() < 4 * 60 * 1000));
+  const openFindings = findingCounts(findings);
   const base = `/app/${slug}/styles/${id}`;
   return (
     <div className="max-w-5xl">
@@ -40,7 +47,8 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
       <div className="flex items-baseline gap-3 mt-2 flex-wrap"><h1>{r.confirmed_at ? `${t(`kinds.${r.kind}`)} v${r.version}` : t('checkTitle')}</h1>{r.confirmed_at ? <span className="pill ok">{t('confirmedOn', { date: new Date(r.confirmed_at).toLocaleDateString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short' }) })}</span> : <span className="pill warn">{t('unconfirmed')}</span>}
         {r.storage_path && <a className="btn sm ml-auto" href={`/api/records/file?id=${r.id}`} target="_blank" rel="noopener">{t('openFile')}</a>}</div>
       <p className="muted small mt-1">{r.filename}{r.bytes ? ` · ${(r.bytes / 1048576).toFixed(1)} MB` : ''} · {t(`sources.${r.source}`)} · {r.created_by_name} · {new Date(r.created_at).toLocaleString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
-      {q.saved && <div className="notice mt-3">{t('saved')}</div>}{q.error && <div className="notice crit mt-3">{q.error}</div>}
+      {q.saved && <div className="notice mt-3">{t('saved')}</div>}{q.asked && <div className="notice mt-3">{t('assess.asked', { ref: `Q-${q.asked}` })} <Link href={`/app/${slug}/queue`}>{t('assess.openQueue')}</Link></div>}
+      {awaiting && r.read_status !== 'pending' && <><meta httpEquiv="refresh" content={`8;url=${base}/records/${r.id}`} /><div className="notice mt-3 small">{t('assess.checking')}</div></>}{q.error && <div className="notice crit mt-3">{q.error}</div>}
       {r.read_status === 'pending' && <><meta httpEquiv="refresh" content="6" /><div className="notice mt-3 small">{t('reading')}</div></>}
       {r.read_status === 'failed' && <div className="notice crit mt-3 small">{t('readFailed')}</div>}
       {!r.confirmed_at && r.read_status !== 'pending' && <div className="notice mt-3 small">{is3d ? t('checkIntro3d') : tp || cost ? t('checkIntro') : t('checkIntroNotRead')}</div>}
@@ -49,6 +57,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
           {!!changes.length && <div className="card" style={{ background: 'var(--accent-soft)' }}><b className="small" style={{ color: 'var(--accent)' }}>{r.confirmed_at ? t('changedSince', { v: against!.version }) : t('changesVsLatest', { v: against!.version })}</b><ul className="mt-1 grid gap-1 small" style={{ paddingLeft: 18 }}>{changes.map((c, i) => <li key={i}><span className="muted">{t(`area.${c.area}`)}:</span> {c.what}</li>)}</ul></div>}
           {against && !changes.length && tp && <div className="notice small">{t('noChanges', { v: against.version })}</div>}
           {cost && prevCost?.parsed && prevCost.parsed.price != null && cost.price != null && <div className="card small" style={{ background: 'var(--accent-soft)' }}><b style={{ color: 'var(--accent)' }}>{t('costing.vsPrevious', { v: prevCost.version })}</b> {prevCost.parsed.currency || ''} {prevCost.parsed.price} → {cost.currency || ''} {cost.price}</div>}
+          {showFindings && <FindingsCard findings={findings} slug={slug} styleId={id} recordId={r.id} canEdit={canEdit} hasCustomer={!!s.customer} assessedAt={assessedAt} tz={tenant.tz} />}
           {is3d && r.storage_path && <div className="card"><ModelViewer recordId={r.id} filename={r.filename || ''} labels={{ loading: t('model.loading'), openIn: t('model.openIn', { tool: '{tool}' }), download: t('openFile') }} /></div>}
           {!tp && !cost && !is3d && <div className="card"><p className="muted small">{r.read_status === 'pending' ? t('reading') : t('notRead')}</p></div>}
         </div>
@@ -56,6 +65,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
           {!r.confirmed_at && canEdit && r.read_status !== 'pending' && (
             <ConfirmForm labels={{ confirm: t('confirm'), confirming: t('confirming'), discard: t('discard') }}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={id} /><input type="hidden" name="id" value={r.id} />
               <h2>{t('confirmTitle')}</h2>
+              {openFindings.open > 0 && <p className="muted small">{t('assess.confirmNote', { n: openFindings.open })}</p>}
               <label className="f"><span>{t('recordKind')}</span><select className="input" name="kind" defaultValue={r.kind}>{RECORD_KINDS.map((k) => <option key={k} value={k}>{t(`kinds.${k}`)}</option>)}</select></label>
               <label className="f"><span>{t('fTitle')}</span><input className="input" name="title" maxLength={200} defaultValue={r.title || r.filename || ''} /></label>
               <label className="f"><span>{t('fVersionLabel')}</span><input className="input" name="version_label" maxLength={60} defaultValue={tp?.version_label || cost?.version_label || ''} placeholder="v3, Rev B, 2026-11-09" /></label>
