@@ -33,8 +33,9 @@ export default async function TenantAdmin({ params, searchParams }: { params: Pr
   const { data: addonReq } = await sb.from('addon_requests').select('id, note, requested_by_name, requested_at').eq('tenant_id', id).eq('status', 'requested').maybeSingle();
   // the company's own instructions to its agent are its content: read and set here only under a support grant
   const { data: companyAgents } = !grant ? { data: [] as { id: string; name: string; track: string; soul: string | null }[] } : await sb.from('agents').select('id, name, track, soul').eq('tenant_id', id).eq('layer', 'manager').eq('scope_kind', 'tenant').order('created_at');
-  const { data: users } = await sb.auth.admin.listUsers({ perPage: 200 });
-  const emailOf = (uid: string) => users?.users.find((u) => u.id === uid)?.email || uid;
+  // one lookup per member: listUsers fails for everyone when a single auth row is malformed (seen 9 Dec 2026)
+  const emails = new Map(await Promise.all((members || []).map(async (m) => [m.user_id, (await sb.auth.admin.getUserById(m.user_id)).data?.user?.email || ''] as const)));
+  const emailOf = (uid: string) => emails.get(uid) || uid;
   return (
     <div>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2"><h1>{tenant.name}</h1><span className="pill">{tenant.kind.replace('_', ' ')}</span><span className="pill">{tenant.plan}</span><span className="muted small mono">{tenant.slug}</span>{grant && <><form action={loadSampleAction} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><SubmitButton className="btn sm" title="Loads the Meridian sample world: 5 customers, 17 suppliers, 38 POs. Only into an empty company.">Load sample data</SubmitButton></form><form action={loadSampleThreadsAction}><input type="hidden" name="tenant_id" value={id} /><SubmitButton className="btn sm" title="Loads the sample order files: conversations with factories, mills, forwarder, lab and each customer function.">Load sample conversations</SubmitButton></form><Link className="btn sm" href={`/app/${tenant.slug}`}>Open workspace →</Link></>}</div>
