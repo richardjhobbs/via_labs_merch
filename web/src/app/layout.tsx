@@ -18,8 +18,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const messages = await getMessages();
   // a workspace page in night view: the dark background is on <html> from the first byte, so a full load never
   // shows a white screen while the workspace layout is still reading (the theme itself sits on .ws further down)
-  const tv = (await headers()).get('x-merch-ws') ? (await cookies()).get('merch_theme')?.value : undefined;
-  const pre = tv === 'dark' || tv === 'system' ? tv : undefined;
+  const where = (await headers()).get('x-merch-ws');
+  const tv = where ? (await cookies()).get('merch_theme')?.value : undefined;
+  const pre = tv === 'dark' || tv === 'system' ? `${where === 'console' ? 'console-' : ''}${tv}` : undefined;
   return (
     <html lang={locale} data-ws-pre={pre}>
       <head>

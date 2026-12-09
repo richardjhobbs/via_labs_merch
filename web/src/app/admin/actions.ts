@@ -14,6 +14,7 @@ import { DEV_GATES, isTrack } from '@/lib/tracks';
 import { cleanSoul, cleanAgentName, sameName } from '@/lib/agents/soul';
 import { agentNameFree } from '@/lib/agents/naming';
 import { randomUUID } from 'crypto';
+import { cookies } from 'next/headers';
 import { MEDIA_BUCKET, MEDIA_MAX, MEDIA_TYPES } from '@/lib/media';
 
 const Tenant = z.object({ name: z.string().min(2).max(80), slug: z.string().regex(/^[a-z0-9-]{3,40}$/), kind: z.enum(['buying_office', 'brand', 'factory', 'trading', 'retailer']), plan: z.enum(['retainer', 'trial', 'per_user']), locale: z.string().max(5), tz: z.string().max(60), owner_email: z.string().email() });
@@ -291,4 +292,12 @@ export async function setLogo(form: FormData) {
   await sb.rpc('ledger_append', { p_tenant: tenantId, p_channel: 'Console', p_actor: `VIA admin (${me.user.email})`, p_actor_user: me.user.id, p_counterparty: null, p_stream: 'Setup', p_order: null, p_what: remove ? 'Removed the company logo' : 'Changed the company logo', p_gate: 'ADMIN', p_gated: true, p_ref: path ? { logo: path } : {} });
   revalidatePath(`/app/${t!.slug}`, 'layout');
   revalidatePath(`/admin/tenants/${tenantId}`);
+}
+
+// Day or night view for the console: the same browser cookie the workspace uses (merch_theme).
+export async function setConsoleTheme(theme: 'light' | 'dark') {
+  await requireAdmin();
+  if (theme !== 'light' && theme !== 'dark') return;
+  (await cookies()).set('merch_theme', theme, { path: '/', sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 60 * 60 * 24 * 365 });
+  revalidatePath('/admin', 'layout');
 }
