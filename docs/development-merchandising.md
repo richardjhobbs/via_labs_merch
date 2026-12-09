@@ -194,3 +194,8 @@ Next: readers for fit comments, measurement sheets and inspection reports (today
 ### Handing a file to the agent (9 Dec 2026)
 
 The assistant panel takes a tech pack, spec or BOM by paperclip or drop on the development track. It runs the Styles upload unchanged (placeholder style, signed link, record, reading after the response, assessment in its own request). A reading that names a style code already on file is filed on that style instead of a second one. When reading and assessment are done the agent reports what was read (`get_style.awaiting_check`) and what is open. A person confirms, answers, dismisses and sends.
+
+
+**The customer's reply, built (migration 0044)**
+
+The loop closes when the customer answers. A development message from the customer of a style with open or asked findings is read against those findings in its own request (`/api/jobs/answer-findings`, trigger `messages_answers_notify`, `lib/answers-job.ts`): text in any language, plus up to three readable attachments (a marked-up PDF, a photo, a spreadsheet). For each point the reply settles, the finding gets a proposed answer and the customer's own words. A quote that is not in the message is dropped in code. A person confirms, corrects or sets aside each one on the record page; only then is the finding answered, with the message it came from kept and a ledger row. Confirmed answers are the clarifications that stand beside the tech pack, which is never rewritten, and the agent reads them through `get_style`. Not built: voice notes, the factory pack with clarifications merged in, write-back to a PLM.

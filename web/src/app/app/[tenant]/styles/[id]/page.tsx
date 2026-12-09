@@ -27,7 +27,7 @@ export default async function StylePage({ params, searchParams }: { params: Prom
   const sb = await supabaseServer();
   const s = await getStyle(tenant.id, id, sb);
   if (!s) notFound();
-  const [records, { data: threads }, { data: drafts }, { data: ledger }, { data: parties }, samples, materials, milestones, { data: allParties }, { data: freeOrders }, { data: linkedOrders }] = await Promise.all([
+  const [records, { data: threads }, { data: drafts }, { data: ledger }, { data: parties }, samples, materials, milestones, { data: allParties }, { data: freeOrders }, { data: linkedOrders }, { data: replied }] = await Promise.all([
     styleRecords(sb, tenant.id, id),
     sb.from('threads').select('id, subject, kind, last_message_at, summary, party_id, parties(name, kind)').eq('tenant_id', tenant.id).eq('style_id', id).order('last_message_at', { ascending: false }),
     sb.from('drafts').select('id, seq, title, body, body_en, lang, stream, gate_level, impact, priority, source_message_id, party_id').eq('tenant_id', tenant.id).eq('style_id', id).in('status', ['queued', 'escalated']).order('seq'),
@@ -39,6 +39,8 @@ export default async function StylePage({ params, searchParams }: { params: Prom
     sb.from('parties').select('id, name, kind').eq('tenant_id', tenant.id).is('archived_at', null).order('name'),
     sb.from('orders').select('id, po, style, customer_id, status').eq('tenant_id', tenant.id).is('style_id', null).eq('status', 'open').order('po'),
     sb.from('orders').select('id, po, status').eq('tenant_id', tenant.id).eq('style_id', id).order('po'),
+    // points the customer's reply was matched to and nobody has checked yet (lib/answers-job.ts)
+    sb.from('record_findings').select('record_id').eq('tenant_id', tenant.id).eq('style_id', id).in('status', ['open', 'asked']).not('proposed_answer', 'is', null),
   ]);
   const tps = techPackVersions(records), latest = tps[0] || null, prev = tps[1] || null;
   const costs = costingVersions(records), cost = costs[0] || null;
@@ -59,6 +61,7 @@ export default async function StylePage({ params, searchParams }: { params: Prom
         {m.customer_name && !s.customer && <div className="notice mt-3 small">{t('customerNotOnFile', { name: m.customer_name })}</div>}
       </>; })()}
       {q.saved && <div className="notice mt-3">{t('saved')}</div>}{q.error && <div className="notice crit mt-3">{q.error}</div>}
+      {!!replied?.length && <div className="notice mt-3 flex items-center gap-2 flex-wrap"><span>{t('assess.reply.waiting', { n: replied.length })}</span><Link className="btn sm" href={`${base}/records/${replied[0].record_id}`}>{t('assess.reply.check')}</Link></div>}
       {q.edit && canEdit && (
         <form action={updateStyle} className="card mt-4 grid gap-4"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} />
           <StyleFields s={s} customers={parties || []} currency={tenant.currency} />

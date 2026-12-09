@@ -2042,6 +2042,21 @@
         "asked": "Asked",
         "answered": "Answered",
         "dismissed": "Dismissed"
+      },
+      "reply": {
+        "title": "The customer's reply: {n} to check",
+        "confirmAll": "Confirm all {n}",
+        "intro": "VIA matched the customer's reply to these points. Nothing is an answer until you confirm it: check each one against their words, correct it if needed, or set it aside.",
+        "weWrote": "We wrote:",
+        "fromMessage": "Their words, from the message.",
+        "fromFile": "Read from the file they attached. Open it to check.",
+        "open": "Open the conversation",
+        "answer": "The answer to record",
+        "confirm": "Confirm",
+        "notAnswer": "Not an answer",
+        "source": "from the customer's reply",
+        "waiting": "The customer's reply answers {n} open points. They wait for your check.",
+        "check": "Check the answers"
       }
     },
     "develop": {

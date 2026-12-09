@@ -87,12 +87,37 @@ export async function decideFinding(form: FormData) {
   const admin = supabaseAdmin(), T = me.tenant.id;
   const fid = String(form.get('finding')), dismiss = form.get('do') === 'dismiss';
   const answer = String(form.get('answer') || '').trim().slice(0, 2000);
-  if (!dismiss && !answer) back(path, { error: t('assess.needAnswer') });
-  const { data: f } = await admin.from('record_findings').select('id, detail, status').eq('tenant_id', T).eq('record_id', id).eq('id', fid).maybeSingle();
+  if (!dismiss && !answer && form.get('do') !== 'unmatch') back(path, { error: t('assess.needAnswer') });
+  const { data: f } = await admin.from('record_findings').select('id, detail, status, proposed_answer, proposed_message_id').eq('tenant_id', T).eq('record_id', id).eq('id', fid).maybeSingle();
   if (!f || f.status === 'answered' || f.status === 'dismissed') back(path, { saved: '1' });
-  const { error } = await admin.from('record_findings').update({ status: dismiss ? 'dismissed' : 'answered', answer: dismiss ? null : answer, decided_by: me.user.id, decided_by_name: who(me), decided_at: new Date().toISOString() }).eq('tenant_id', T).eq('id', fid);
+  // "Not an answer": the proposed answer from the customer's reply is set aside and the point stays open
+  if (form.get('do') === 'unmatch') {
+    if (f!.proposed_answer) {
+      await admin.from('record_findings').update({ proposed_answer: null, proposed_quote: null, proposed_from: null, proposed_message_id: null, proposed_at: null }).eq('tenant_id', T).eq('id', fid);
+      await ledger(me, styleId, `Proposed answer set aside as not an answer: ${f!.detail.slice(0, 200)}`, 'PERSON', { record_id: id, finding_id: fid, message_id: f!.proposed_message_id });
+    }
+    revalidatePath(path);
+    back(path, { saved: '1' });
+  }
+  // an answer confirmed from the customer's reply keeps the message it came from
+  const fromReply = !dismiss && !!f!.proposed_answer;
+  const { error } = await admin.from('record_findings').update({ status: dismiss ? 'dismissed' : 'answered', answer: dismiss ? null : answer, answer_message_id: fromReply ? f!.proposed_message_id : null, decided_by: me.user.id, decided_by_name: who(me), decided_at: new Date().toISOString() }).eq('tenant_id', T).eq('id', fid);
   if (error) back(path, { error: error.message });
-  await ledger(me, styleId, dismiss ? `Finding dismissed: ${f!.detail.slice(0, 200)}` : `Answer recorded: ${f!.detail.slice(0, 160)} → ${answer.slice(0, 300)}`, 'PERSON', { record_id: id, finding_id: fid });
+  await ledger(me, styleId, dismiss ? `Finding dismissed: ${f!.detail.slice(0, 200)}` : `${fromReply ? (answer === f!.proposed_answer ? 'Answer confirmed from the customer\'s reply' : 'Answer from the customer\'s reply corrected and confirmed') : 'Answer recorded'}: ${f!.detail.slice(0, 160)} → ${answer.slice(0, 300)}`, 'PERSON', { record_id: id, finding_id: fid, ...(fromReply ? { message_id: f!.proposed_message_id } : {}) });
+  revalidatePath(path);
+  back(path, { saved: '1' });
+}
+
+// Every proposed answer on this document, confirmed as written, in one step.
+export async function confirmProposed(form: FormData) {
+  const { styleId, id, me, path } = await open(form);
+  const admin = supabaseAdmin(), T = me.tenant.id;
+  const { data: rows } = await admin.from('record_findings').select('id, detail, proposed_answer, proposed_message_id').eq('tenant_id', T).eq('record_id', id).in('status', ['open', 'asked']).not('proposed_answer', 'is', null);
+  const at = new Date().toISOString();
+  for (const f of rows || []) {
+    const { error } = await admin.from('record_findings').update({ status: 'answered', answer: f.proposed_answer, answer_message_id: f.proposed_message_id, decided_by: me.user.id, decided_by_name: who(me), decided_at: at }).eq('tenant_id', T).eq('id', f.id).in('status', ['open', 'asked']);
+    if (!error) await ledger(me, styleId, `Answer confirmed from the customer's reply: ${f.detail.slice(0, 160)} → ${String(f.proposed_answer).slice(0, 300)}`, 'PERSON', { record_id: id, finding_id: f.id, message_id: f.proposed_message_id });
+  }
   revalidatePath(path);
   back(path, { saved: '1' });
 }

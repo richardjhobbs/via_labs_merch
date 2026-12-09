@@ -2042,6 +2042,21 @@
         "asked": "Preguntado",
         "answered": "Respondido",
         "dismissed": "Descartado"
+      },
+      "reply": {
+        "title": "La respuesta del cliente: {n} por revisar",
+        "confirmAll": "Confirmar los {n}",
+        "intro": "VIA ha relacionado la respuesta del cliente con estos puntos. Nada es una respuesta hasta que lo confirmes: revisa cada uno con sus palabras, corrígelo si hace falta o descártalo.",
+        "weWrote": "Escribimos:",
+        "fromMessage": "Sus palabras, del mensaje.",
+        "fromFile": "Leído del archivo adjunto. Ábrelo para revisarlo.",
+        "open": "Abrir la conversación",
+        "answer": "La respuesta que se registrará",
+        "confirm": "Confirmar",
+        "notAnswer": "No es una respuesta",
+        "source": "de la respuesta del cliente",
+        "waiting": "La respuesta del cliente contesta {n} puntos abiertos. Esperan tu revisión.",
+        "check": "Revisar las respuestas"
       }
     },
     "develop": {

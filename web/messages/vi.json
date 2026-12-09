@@ -2042,6 +2042,21 @@
         "asked": "Đã hỏi",
         "answered": "Đã trả lời",
         "dismissed": "Đã bỏ qua"
+      },
+      "reply": {
+        "title": "Trả lời của khách hàng: {n} cần kiểm tra",
+        "confirmAll": "Xác nhận tất cả {n}",
+        "intro": "VIA đã đối chiếu trả lời của khách hàng với các điểm này. Chưa có gì là câu trả lời cho đến khi bạn xác nhận: kiểm tra từng điểm với lời của họ, sửa nếu cần, hoặc bỏ qua.",
+        "weWrote": "Chúng tôi đã viết:",
+        "fromMessage": "Lời của họ, từ tin nhắn.",
+        "fromFile": "Đọc từ tệp họ đính kèm. Mở tệp để kiểm tra.",
+        "open": "Mở cuộc trò chuyện",
+        "answer": "Câu trả lời để ghi",
+        "confirm": "Xác nhận",
+        "notAnswer": "Không phải câu trả lời",
+        "source": "từ trả lời của khách hàng",
+        "waiting": "Trả lời của khách hàng giải đáp {n} điểm còn mở. Các câu trả lời chờ bạn kiểm tra.",
+        "check": "Kiểm tra các câu trả lời"
       }
     },
     "develop": {

@@ -2042,6 +2042,21 @@
         "asked": "Gefragt",
         "answered": "Beantwortet",
         "dismissed": "Verworfen"
+      },
+      "reply": {
+        "title": "Die Antwort des Kunden: {n} zu prüfen",
+        "confirmAll": "Alle {n} bestätigen",
+        "intro": "VIA hat die Antwort des Kunden diesen Punkten zugeordnet. Nichts ist eine Antwort, bis Sie sie bestätigen: prüfen Sie jeden Punkt anhand seiner Worte, korrigieren Sie ihn bei Bedarf oder legen Sie ihn beiseite.",
+        "weWrote": "Wir schrieben:",
+        "fromMessage": "Seine Worte, aus der Nachricht.",
+        "fromFile": "Gelesen aus der angehängten Datei. Öffnen Sie sie zur Prüfung.",
+        "open": "Konversation öffnen",
+        "answer": "Die zu erfassende Antwort",
+        "confirm": "Bestätigen",
+        "notAnswer": "Keine Antwort",
+        "source": "aus der Antwort des Kunden",
+        "waiting": "Die Antwort des Kunden beantwortet {n} offene Punkte. Sie warten auf Ihre Prüfung.",
+        "check": "Antworten prüfen"
       }
     },
     "develop": {

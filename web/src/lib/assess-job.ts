@@ -78,8 +78,9 @@ export async function assessRecordJob(recordId: string) {
     } catch (e) { error = e instanceof Error ? e.message : String(e); console.error('[assess] model pass failed', r.filename, error); }
   }
   // keep what a person has acted on; replace the rest
-  const { data: kept } = await admin.from('record_findings').select('code, ref, detail').eq('tenant_id', r.tenant_id).eq('record_id', r.id).neq('status', 'open');
-  await admin.from('record_findings').delete().eq('tenant_id', r.tenant_id).eq('record_id', r.id).eq('status', 'open');
+  // (an open finding the customer's reply was matched to counts as acted on: its proposed answer awaits a person)
+  const { data: kept } = await admin.from('record_findings').select('code, ref, detail').eq('tenant_id', r.tenant_id).eq('record_id', r.id).or('status.neq.open,proposed_answer.not.is.null');
+  await admin.from('record_findings').delete().eq('tenant_id', r.tenant_id).eq('record_id', r.id).eq('status', 'open').is('proposed_answer', null);
   const fresh = [...rules, ...fromModel].filter((f) => !(kept || []).some((k) => (f.source === 'rule' ? k.code === f.code && (k.ref || '') === (f.ref || '') : similarity(k.detail, f.detail) >= 0.6)));
   if (fresh.length) {
     const { error: insErr } = await admin.from('record_findings').insert(fresh.map((f) => ({ tenant_id: r.tenant_id, record_id: r.id, style_id: r.style_id, source: f.source, code: f.code, area: f.area, severity: f.severity, ref: f.ref, detail: f.detail, question: f.question })));
@@ -107,8 +108,8 @@ export async function customerPrecedent(admin: SupabaseClient<any, 'merch', any>
   return out.length ? `${name}: ${JSON.stringify(out)}` : `none yet for ${name}`;
 }
 
-export type FindingRow = Finding & { id: string; record_id: string; source: 'rule' | 'model'; status: 'open' | 'asked' | 'answered' | 'dismissed'; draft_id: string | null; answer: string | null; decided_by_name: string | null; decided_at: string | null };
-export const FINDING_COLS = 'id, record_id, source, code, area, severity, ref, detail, question, status, draft_id, answer, decided_by_name, decided_at';
+export type FindingRow = Finding & { id: string; record_id: string; source: 'rule' | 'model'; status: 'open' | 'asked' | 'answered' | 'dismissed'; draft_id: string | null; answer: string | null; decided_by_name: string | null; decided_at: string | null; proposed_answer: string | null; proposed_quote: string | null; proposed_from: 'message' | 'attachment' | null; proposed_message_id: string | null; proposed_at: string | null; answer_message_id: string | null };
+export const FINDING_COLS = 'id, record_id, source, code, area, severity, ref, detail, question, status, draft_id, answer, decided_by_name, decided_at, proposed_answer, proposed_quote, proposed_from, proposed_message_id, proposed_at, answer_message_id';
 const ORDER = { blocker: 0, query: 1, note: 2 } as const;
 // A record's findings, blocking first. Empty when the table is not there yet or nothing was found.
 export async function recordFindings(sb: SupabaseClient<any, 'merch', any>, // eslint-disable-line @typescript-eslint/no-explicit-any
