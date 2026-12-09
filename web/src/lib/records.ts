@@ -236,12 +236,13 @@ const CUSTOMER_KINDS = ['brand', 'retailer', 'store', 'buying_office', 'trading'
 export async function adoptStyleFromTechPack(tenantId: string, styleId: string | null, recordId: string, tp: TechPack) {
   if (!styleId) return;
   const admin = supabaseAdmin();
-  const { data: s } = await admin.from('styles').select('id, code, meta').eq('id', styleId).eq('tenant_id', tenantId).maybeSingle();
+  const { data: s } = await admin.from('styles').select('id, code, meta, customer_id').eq('id', styleId).eq('tenant_id', tenantId).maybeSingle();
   const meta = (s?.meta as Record<string, unknown>) || {};
   if (!s || !meta.provisional) return;
   const { findPartyLoose: findParty } = await import('./documents');
   const { data: parties } = await admin.from('parties').select('id, name').eq('tenant_id', tenantId).is('archived_at', null).in('kind', CUSTOMER_KINDS);
-  const customer_id = findParty(parties || [], tp.customer);
+  // a style opened from a customer's own message keeps that customer when the document names none on file
+  const customer_id = findParty(parties || [], tp.customer) || (s.customer_id as string | null) || null;
   const code = (tp.style_code || '').trim().slice(0, 60) || s.code;
   const season = tp.season?.slice(0, 40) || null;
   let clash: string | null = null;
