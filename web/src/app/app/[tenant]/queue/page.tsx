@@ -32,7 +32,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
       {q.error && <div className="notice crit mt-4">{q.error}</div>}
       {q.saved && <div className="notice ok mt-4">{t('approvedNote')}</div>}
       {(mineCount > 0 || q.mine) && <div className="flex gap-2 mt-4 flex-wrap"><Link className={`btn sm ${q.mine ? '' : 'primary'}`} href={`/app/${slug}/queue`}>{t('all', { n: drafts.length })}</Link><Link className={`btn sm ${q.mine ? 'primary' : ''}`} href={`/app/${slug}/queue?mine=1`}>{t('mine', { n: mineCount })}</Link></div>}
-      <div className="grid gap-4 mt-6">
+      <div className="grid gap-4 mt-6 rowdeck">
         {!shown.length && <div className="card muted">{t('empty')}</div>}
         {shown.map((d) => {
           const po = (d.orders as unknown as { po: string; customer_id: string } | null)?.po, st = d.styles as unknown as { id: string; code: string } | null, party = d.parties as unknown as { name: string; short: string | null; channel_pref: string | null } | null, src = d.source as unknown as { sender_name: string | null; from_addr: string | null; text_en: string | null; text: string; thread_id: string | null; raw: { gmail?: { reply_to?: string | null }; m365?: { reply_to?: string | null } } | null; channel: { kind: string; account: string | null; status: string } | null } | null;
