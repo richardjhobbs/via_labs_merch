@@ -27,7 +27,7 @@ export default async function Updates({ searchParams }: { searchParams: Promise<
       <input className="input" name="title" maxLength={160} required placeholder="Title, in English" defaultValue={r?.title} />
       <textarea className="input" name="body" rows={5} maxLength={6000} required placeholder="What changed and what people do with it, in English. Plain text. It is translated when you publish." defaultValue={r?.body} />
       <div className="flex flex-wrap items-start gap-2">
-        <select className="input" name="audience" defaultValue={r ? audienceValue(r.audience) : 'all'} style={{ width: 'auto' }}>
+        <select className="input" name="audience" defaultValue={r ? audienceValue(r.audience) : 'all'} style={{ width: 'auto', maxWidth: '100%' }}>
           <option value="all">Everyone</option>
           <option value="addon:esg">Companies with ESG and compliance (others see it as available on request)</option>
           <option value="track:development">Companies with the development track (others: on request)</option>
