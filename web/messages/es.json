@@ -1006,7 +1006,17 @@
     "sendHint": "Enter añade una línea · {keys} envía",
     "aiKey": "El servicio de IA rechazó la clave de este espacio de trabajo, así que el agente no puede responder ahora. VIA Labs recibe un aviso automático.",
     "aiBusy": "El servicio de IA está ocupado. Inténtalo de nuevo en un minuto.",
-    "aiDown": "El servicio de IA no respondió. Inténtalo de nuevo en un minuto."
+    "aiDown": "El servicio de IA no respondió. Inténtalo de nuevo en un minuto.",
+    "attach": "Adjuntar una ficha técnica, especificación o BOM",
+    "attached": "Adjunto: {file}",
+    "attachUploading": "Subiendo {file}...",
+    "attachReading": "{file} recibido. Se está leyendo, tarda uno o dos minutos.",
+    "attachChecking": "{file} está leído. Comprobando si hay vacíos y contradicciones...",
+    "attachReady": "{file} está leído y comprobado. Revisa la lectura y confírmala en su página.",
+    "attachStored": "{file} se ha guardado en un estilo nuevo. Este tipo de archivo no se lee.",
+    "attachFailed": "No se pudo leer {file}. Inténtalo de nuevo o revisa el archivo.",
+    "attachSlow": "{file} todavía se está leyendo. Estará en su estilo cuando termine.",
+    "attachOpen": "Abrir el registro"
   },
   "viewas": {
     "label": "Ver como",

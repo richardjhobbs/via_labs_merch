@@ -1006,7 +1006,17 @@
     "sendHint": "Enter adds a new line · {keys} sends",
     "aiKey": "The AI service rejected this workspace's key, so the agent can't answer right now. VIA Labs is alerted automatically.",
     "aiBusy": "The AI service is busy. Try again in a minute.",
-    "aiDown": "The AI service didn't respond. Try again in a minute."
+    "aiDown": "The AI service didn't respond. Try again in a minute.",
+    "attach": "Attach a tech pack, spec or BOM",
+    "attached": "Attached: {file}",
+    "attachUploading": "Uploading {file}...",
+    "attachReading": "Received {file}. Reading it now, which takes a minute or two.",
+    "attachChecking": "{file} is read. Checking it for gaps and contradictions...",
+    "attachReady": "{file} is read and checked. Check the reading and confirm it on its page.",
+    "attachStored": "{file} is stored on a new style. This type of file is not read.",
+    "attachFailed": "{file} could not be read. Try again, or check the file.",
+    "attachSlow": "{file} is still being read. It will be on its style when done.",
+    "attachOpen": "Open the record"
   },
   "viewas": {
     "label": "View as",

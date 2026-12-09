@@ -23,7 +23,8 @@ export async function listStyles(tenantId: string, opts: { customers?: string[] 
   if (opts.status) q = q.eq('status', opts.status);
   if (opts.season) q = q.eq('season', opts.season);
   const { data } = await q;
-  return ((data || []) as unknown as StyleRow[]).filter((s) => !opts.customers || (s.customer && opts.customers.includes(s.customer.id)));
+  // a placeholder whose file turned out to belong to a style already on file (meta.merged_into) is never listed
+  return ((data || []) as unknown as StyleRow[]).filter((s) => !s.meta?.merged_into && (!opts.customers || (s.customer && opts.customers.includes(s.customer.id))));
 }
 
 export async function getStyle(tenantId: string, id: string, client?: Client): Promise<StyleRow | null> {

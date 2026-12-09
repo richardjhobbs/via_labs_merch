@@ -1006,7 +1006,17 @@
     "sendHint": "Enter fügt eine neue Zeile ein · {keys} sendet",
     "aiKey": "Der KI-Dienst hat den Schlüssel dieses Arbeitsbereichs abgelehnt, daher kann der Agent gerade nicht antworten. VIA Labs wird automatisch benachrichtigt.",
     "aiBusy": "Der KI-Dienst ist ausgelastet. Versuchen Sie es in einer Minute erneut.",
-    "aiDown": "Der KI-Dienst hat nicht geantwortet. Versuchen Sie es in einer Minute erneut."
+    "aiDown": "Der KI-Dienst hat nicht geantwortet. Versuchen Sie es in einer Minute erneut.",
+    "attach": "Tech Pack, Spezifikation oder Stückliste anhängen",
+    "attached": "Angehängt: {file}",
+    "attachUploading": "{file} wird hochgeladen...",
+    "attachReading": "{file} ist angekommen. Es wird jetzt gelesen, das dauert ein bis zwei Minuten.",
+    "attachChecking": "{file} ist gelesen. Prüfung auf Lücken und Widersprüche läuft...",
+    "attachReady": "{file} ist gelesen und geprüft. Bitte die Lesung auf der Seite des Dokuments prüfen und bestätigen.",
+    "attachStored": "{file} ist bei einem neuen Style abgelegt. Dieser Dateityp wird nicht gelesen.",
+    "attachFailed": "{file} konnte nicht gelesen werden. Bitte erneut versuchen oder die Datei prüfen.",
+    "attachSlow": "{file} wird noch gelesen. Es liegt danach bei seinem Style.",
+    "attachOpen": "Dokument öffnen"
   },
   "viewas": {
     "label": "Ansicht als",
