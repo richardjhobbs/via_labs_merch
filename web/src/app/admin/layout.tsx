@@ -20,7 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const items = unseen.map((x) => ({ href: `/admin/support/${x.id}`, title: `#${x.number} ${x.title}`, sub: `${x.company}${x.who ? ` · ${x.who}` : ''} · ${x.status.replace('_', ' ')} · ${new Date(x.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` }));
   const tv = (await cookies()).get('merch_theme')?.value, theme = tv === 'dark' || tv === 'system' ? tv : 'light';
   return (
-    <div data-theme={theme} className="min-h-screen" style={{ background: 'var(--paper)' }}>
+    <div data-theme={theme} className="console min-h-screen" style={{ background: 'var(--paper)' }}>
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 md:px-6 py-3" style={{ background: 'var(--surface)', borderBottom: '1px solid var(--line)' }}>
         <Link href="/admin" className="flex items-center gap-2 no-underline" style={{ color: 'inherit' }}><Logo h={20} sub={t('admin.title')} /></Link>
         <nav className="flex gap-4 small order-3 w-full sm:order-none sm:w-auto"><Link href="/admin">{t('admin.tenants')}</Link><Link href="/admin/requests">{t('admin.requests')}</Link><Link href="/admin/support">{t('admin.supportDesk')}</Link><Link href="/admin/updates">{t('admin.updates')}{drafts ? ` (${drafts})` : ''}</Link><Link href="/trust">{t('admin.trust')}</Link></nav>

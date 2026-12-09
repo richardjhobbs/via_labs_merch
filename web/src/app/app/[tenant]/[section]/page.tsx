@@ -81,7 +81,7 @@ export default async function Section({ params, searchParams }: { params: Promis
   const when = (s: string | null) => (s ? new Date(s).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '');
   const label = (r: SupportGrant) => r.status === 'granted' ? (isActive(r) ? t('settings.stActive') : t('settings.stExpired')) : t(`settings.st_${r.status}` as never);
   return (
-    <div className="max-w-3xl">
+    <div className="max-w-[1760px]">
       <div className="flex flex-wrap items-baseline gap-3"><h1>{t('nav.settings')}</h1>{canDecide && <a className="btn sm ml-auto" href={deskLink(`/${slug}/setup`)} target="_blank" rel="noopener">{t('help.setup.title')}</a>}</div>
       {saved && <div className="notice mt-3">{t('settings.decided')}</div>}
       {error && <div className="notice crit mt-3">{error === 'role' ? t('settings.onlyManagers') : error}</div>}
@@ -89,6 +89,7 @@ export default async function Section({ params, searchParams }: { params: Promis
       {psaved && <div className="notice mt-3">{t('profile.saved')}</div>}
       {perr && <div className="notice crit mt-3">{PERR[perr] || perr}</div>}
 
+      <div className="deck mt-4">
       <section id="profile" className="card mt-4">
         <h2 style={{ fontSize: 17 }}>{t('profile.title')}</h2>
         {mine ? <>
@@ -225,6 +226,7 @@ export default async function Section({ params, searchParams }: { params: Promis
         </ul>
         <Link href="/trust" className="btn sm mt-4" target="_blank">{t('settings.dataLink')}</Link>
       </section>
+      </div>
     </div>
   );
 }

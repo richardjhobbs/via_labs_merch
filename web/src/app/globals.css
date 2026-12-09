@@ -502,6 +502,21 @@ html:is([lang=bn], [lang=zh], [lang=ja]) .ws h1 { font-family: var(--sans); font
 /* with a near-black accent, links in running text need their underline back */
 .ws main :is(p, td, li, dd) a:not(.btn):not(.pill) { text-decoration: underline; text-decoration-color: var(--agent-line); text-underline-offset: 3px; }
 
+/* Desk layout (founder, 10 Dec 2026): on a wide screen a page uses the width, a stack of cards (.deck) flows across
+   in columns as well as down, and every card and tile carries an outline that reads in day and night. */
+.ws, .console { --card-line: #d6d6d6; }
+.ws[data-theme=dark], .console[data-theme=dark] { --card-line: #414141; }
+@media (prefers-color-scheme: dark) { .ws[data-theme=system], .console[data-theme=system] { --card-line: #414141; } }
+.ws .card, .ws .kpi, .console .card, .console .kpi { border-color: var(--card-line); box-shadow: 0 1px 2px rgba(8,8,8,.04); }
+.deck > * + * { margin-top: 16px; }
+@media (min-width: 1280px) {
+  .ws main :is(.max-w-4xl, .max-w-5xl, .max-w-6xl, .max-w-7xl) { max-width: 1760px; }
+  .deck { columns: 3 440px; column-gap: 16px; }
+  .deck > * { break-inside: avoid; margin: 0 0 16px !important; }
+}
+/* a list whose order matters (the approval queue) reads across in rows, two to a row */
+@media (min-width: 1600px) { .rowdeck { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+
 /* Page transitions: a bar across the top from the click on a link until the next page is on screen. */
 .nav-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 1000; overflow: hidden; background: color-mix(in srgb, #8a8a8a 25%, transparent); pointer-events: none; }
 .nav-progress::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; background: #2f9e6e; animation: nav-progress 1.1s ease-in-out infinite; }
