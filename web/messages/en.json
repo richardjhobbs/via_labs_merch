@@ -268,7 +268,8 @@
     "fixerStats": "{pos} POs · {factories} factories · {flags} flags",
     "fixerResult": "Open result",
     "fixerGone": "result expired",
-    "fixerConsent": "asked for a demo"
+    "fixerConsent": "asked for a demo",
+    "trust": "Trust"
   },
   "roles": {
     "owner": "Owner",
@@ -1195,11 +1196,33 @@
       "title": "Your data stays yours",
       "body": "Export your orders, parties, conversations and ledger as xlsx, csv or json at any time. When you leave, ask and we delete your company's records, and confirm in writing when it is done."
     },
-    "updated": "Last updated 3 November 2026.",
+    "updated": "Last updated 9 December 2026.",
     "contact": "Questions:",
     "desk": {
       "title": "The support desk is addressed to us",
       "body": "A conversation you open at the support desk is a message to VIA Labs, so our staff read it, along with any screenshot you attach. The support agent answers from the product guide and can see only your role, your tracks, your add-ons and the state of your connections. It cannot read your orders, customers, suppliers, conversations, drafts, ledger or bank details, and it cannot change anything in your workspace. Opening and closing a ticket is written to your ledger. The support agent runs on DeepSeek: the conversation and any screenshot you attach are sent to it to prepare the answer."
+    },
+    "private": {
+      "title": "How your agent keeps your business private",
+      "intro": "Your agent belongs to your company. It has its own name, and it works only with your company's information.",
+      "knowsTitle": "What it knows",
+      "knowsIntro": "Your agent learns from four places, and each is kept apart.",
+      "knows": {
+        "platform": "VIA's rules. The same for every company. They cover safety and approvals, and nobody can switch them off.",
+        "company": "Your company. How you want your agent to work, the lessons it has learned with you, and the documents you have given it.",
+        "customer": "Each customer. What your agent learns about one customer is used only on that customer's work.",
+        "desk": "Each desk. What a desk learns stays with that desk's orders."
+      },
+      "neverTitle": "What it never does",
+      "never": {
+        "share": "It never shares anything with another company's agent. There is no shared memory between companies.",
+        "learn": "It never learns by itself. Every lesson is proposed, and an owner or manager confirms it before it is used.",
+        "send": "It never sends a message without approval under the rules you set. Prices, claims and order confirmations always need a person.",
+        "bank": "It never reads bank details.",
+        "scope": "It never shows a person information about a customer they are not allowed to see."
+      },
+      "controlTitle": "Who is in control",
+      "control": "Only the owner sets how the agent works. VIA Labs can do so only while your company has granted us support access. Every change is written to a record that cannot be edited, so you can always see who changed what, and when."
     }
   },
   "switchboard": {

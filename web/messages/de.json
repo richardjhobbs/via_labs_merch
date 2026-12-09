@@ -268,7 +268,8 @@
     "fixerStats": "{pos} POs · {factories} Fabriken · {flags} Hinweise",
     "fixerResult": "Ergebnis öffnen",
     "fixerGone": "Ergebnis abgelaufen",
-    "fixerConsent": "möchte eine Demo"
+    "fixerConsent": "möchte eine Demo",
+    "trust": "Vertraulichkeit"
   },
   "roles": {
     "owner": "Inhaber",
@@ -1195,11 +1196,33 @@
       "title": "Ihre Daten bleiben Ihre",
       "body": "Exportieren Sie Aufträge, Parteien, Gespräche und Ledger jederzeit als xlsx, csv oder json. Beim Ausscheiden löschen wir auf Wunsch die Daten Ihres Unternehmens und bestätigen das schriftlich."
     },
-    "updated": "Stand 3. November 2026.",
+    "updated": "Stand 9. Dezember 2026.",
     "contact": "Fragen:",
     "desk": {
       "title": "Der Support-Desk richtet sich an uns",
       "body": "Eine Unterhaltung, die Sie am Support-Desk eröffnen, ist eine Nachricht an VIA Labs. Unsere Mitarbeitenden lesen sie, ebenso jeden angehängten Screenshot. Der Support-Agent antwortet aus dem Produktleitfaden und sieht nur Ihre Rolle, Ihre Tracks, Ihre Add-ons und den Zustand Ihrer Verbindungen. Er kann Ihre Aufträge, Kunden, Lieferanten, Unterhaltungen, Entwürfe, Ihr Ledger oder Bankdaten nicht lesen und nichts in Ihrem Arbeitsbereich ändern. Das Eröffnen und Schließen eines Tickets wird in Ihr Ledger geschrieben. Der Support-Agent läuft auf DeepSeek: Die Unterhaltung und jeder angehängte Screenshot werden dorthin gesendet, um die Antwort vorzubereiten."
+    },
+    "private": {
+      "title": "So bleibt Ihr Geschäft durch Ihren Agenten privat",
+      "intro": "Ihr Agent gehört zu Ihrem Unternehmen. Er hat einen eigenen Namen und arbeitet nur mit den Informationen Ihres Unternehmens.",
+      "knowsTitle": "Was er weiß",
+      "knowsIntro": "Ihr Agent lernt aus vier Bereichen, und jeder bleibt getrennt.",
+      "knows": {
+        "platform": "Die Regeln von VIA. Sie gelten für jedes Unternehmen gleich. Sie betreffen Sicherheit und Freigaben, und niemand kann sie abschalten.",
+        "company": "Ihr Unternehmen. Wie Ihr Agent arbeiten soll, was er mit Ihnen gelernt hat und welche Dokumente Sie ihm gegeben haben.",
+        "customer": "Jeder Kunde. Was Ihr Agent über einen Kunden lernt, wird nur für die Arbeit dieses Kunden verwendet.",
+        "desk": "Jeder Arbeitsplatz. Was ein Arbeitsplatz lernt, bleibt bei den Aufträgen dieses Arbeitsplatzes."
+      },
+      "neverTitle": "Was er nie tut",
+      "never": {
+        "share": "Er teilt nie etwas mit dem Agenten eines anderen Unternehmens. Es gibt kein gemeinsames Gedächtnis zwischen Unternehmen.",
+        "learn": "Er lernt nie von selbst. Jede Lektion wird vorgeschlagen, und ein Inhaber oder eine Leitung bestätigt sie, bevor sie verwendet wird.",
+        "send": "Er sendet nie eine Nachricht ohne Freigabe nach Ihren Regeln. Preise, Reklamationen und Auftragsbestätigungen brauchen immer einen Menschen.",
+        "bank": "Er liest nie Bankdaten.",
+        "scope": "Er zeigt einer Person nie Informationen über einen Kunden, die sie nicht sehen darf."
+      },
+      "controlTitle": "Wer die Kontrolle hat",
+      "control": "Nur der Inhaber legt fest, wie der Agent arbeitet. VIA Labs kann das nur, solange Ihr Unternehmen uns Supportzugriff gewährt hat. Jede Änderung wird in einem nicht bearbeitbaren Protokoll festgehalten, sodass Sie immer sehen können, wer was geändert hat und wann."
     }
   },
   "switchboard": {
