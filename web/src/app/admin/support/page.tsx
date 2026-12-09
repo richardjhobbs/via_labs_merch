@@ -5,6 +5,7 @@ import { supabaseAdmin } from '@/lib/supabase/server';
 import { TICKET_COLS, DONE, type Ticket } from '@/lib/helpdesk/desk';
 import { decideProposal, saveTriageToken, testTriageLink } from './actions';
 import { triageLink } from '@/lib/helpdesk/fire';
+import { SubmitButton } from '@/components/submit-button';
 
 type Proposal = { merged_sha: string | null; stuck_reason: string | null; id: string; number: number; kind: string; title: string; problem: string; affected: string | null; suggested: string | null; repro: string | null; status: string; lane: string | null; scope: string | null; plan: string | null; risk_flags: string[]; github_issue: number | null; pr_url: string | null; decided_by_email: string | null; decision_note: string | null; created_at: string; ticket_id: string | null; tenants: { name: string } | null; support_tickets: { number: number; opened_by_name: string | null } | null };
 const OPEN_P = ['proposed', 'planned', 'greenlit', 'building', 'pr_open'];
@@ -57,7 +58,7 @@ export default async function SupportDesk({ searchParams }: { searchParams: Prom
           <b>Build agent link</b>
           {link.connected ? <span className="pill ok">connected</span> : <span className="pill crit">not connected</span>}
           <span className="muted small">{link.connected ? 'Greenlight starts the build at once.' : 'Greenlight is recorded but nothing is built until this is connected.'}</span>
-          {link.connected && <form action={testTriageLink} className="ml-auto"><button className="btn sm">Test</button></form>}
+          {link.connected && <form action={testTriageLink} className="ml-auto"><SubmitButton className="btn sm">Test</SubmitButton></form>}
         </div>
         {link.source !== 'env' && <details className="mt-2" open={!link.connected}>
           <summary className="small" style={{ cursor: 'pointer' }}>{link.connected ? 'Replace the token' : 'Connect'}</summary>
@@ -68,7 +69,7 @@ export default async function SupportDesk({ searchParams }: { searchParams: Prom
           </ol>
           <form action={saveTriageToken} className="flex flex-wrap gap-2 mt-2">
             <input className="input" name="token" type="password" autoComplete="off" required placeholder="sk-ant-..." style={{ flex: '1 1 260px', padding: '5px 8px', fontSize: 12.5 }} />
-            <button className="btn primary sm">Save and test</button>
+            <SubmitButton className="btn primary sm">Save and test</SubmitButton>
           </form>
         </details>}
       </div>
@@ -100,7 +101,7 @@ export default async function SupportDesk({ searchParams }: { searchParams: Prom
                   <input type="hidden" name="id" value={p.id} />
                   <input type="hidden" name="status" value={v} />
                   {v === 'declined' && <input className="input" name="note" placeholder="Reason (shown to the person)" style={{ width: 220, padding: '5px 8px', fontSize: 12.5 }} />}
-                  <button className={`btn sm ${v === 'greenlit' || v === 'rebuild' ? 'primary' : v === 'declined' ? 'red' : ''}`}>{label}</button>
+                  <SubmitButton className={`btn sm ${v === 'greenlit' || v === 'rebuild' ? 'primary' : v === 'declined' ? 'red' : ''}`}>{label}</SubmitButton>
                 </form>
               ))}
             </div>

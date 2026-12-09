@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { updateRequest } from '../actions';
 import { sign } from '@/lib/fixer/token';
+import { SubmitButton } from '@/components/submit-button';
 
 // One card per request: who asked, what they wrote, then the actions. No table: the message and the
 // buttons need room, and the list is short. Open requests first, then provisioned and declined.
@@ -33,7 +34,7 @@ export default async function Requests({ searchParams }: { searchParams: Promise
           <form action={updateRequest} className="flex items-center gap-2 sm:ml-auto">
             <input type="hidden" name="id" value={r.id} />
             <select className="input" name="status" defaultValue={r.status} style={{ width: 'auto', padding: '4px 8px', fontSize: 12.5 }}><option value="new">new</option><option value="provisioned">provisioned</option><option value="declined">declined</option></select>
-            <button className="btn sm">{t('common.save')}</button>
+            <SubmitButton className="btn sm">{t('common.save')}</SubmitButton>
           </form>
         </div>
       </div>

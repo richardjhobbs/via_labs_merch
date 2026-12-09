@@ -7,6 +7,7 @@ import { supabaseAdmin } from '@/lib/supabase/server';
 import { MESSAGE_COLS, STATUSES, TICKET_COLS, type Message, type Ticket } from '@/lib/helpdesk/desk';
 import { Thread } from '@/app/support/thread';
 import { setTicketStatus, viaReply } from '../actions';
+import { SubmitButton } from '@/components/submit-button';
 
 export default async function AdminTicket({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
   const [{ id }, { saved, error }] = await Promise.all([params, searchParams]);
@@ -36,7 +37,7 @@ export default async function AdminTicket({ params, searchParams }: { params: Pr
       <form action={setTicketStatus} className="flex items-center gap-2 mt-3">
         <input type="hidden" name="id" value={ticket.id} />
         <select className="input" name="status" defaultValue={ticket.status} style={{ width: 'auto', padding: '4px 8px', fontSize: 12.5 }}>{STATUSES.map((s) => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}</select>
-        <button className="btn sm">Set status</button>
+        <SubmitButton className="btn sm">Set status</SubmitButton>
       </form>
       <Thread messages={messages.map((x) => ({ id: x.id, kind: x.author_kind, name: x.author_kind === 'agent' ? 'VIA Support (agent)' : x.author_kind === 'via' ? `VIA Labs · ${x.author_name || ''}` : x.author_name || '?', body: x.body, files: (x.attachments || []).length, when: when(x.created_at) }))} />
       <form action={viaReply} className="card mt-4">
@@ -44,7 +45,7 @@ export default async function AdminTicket({ params, searchParams }: { params: Pr
         <textarea className="input" name="body" rows={4} maxLength={8000} required placeholder="Reply as VIA Labs. The person is emailed." />
         <div className="flex items-center gap-2 mt-3">
           <input className="input" name="name" defaultValue={(m.user.email || '').split('@')[0]} style={{ width: 160, padding: '5px 8px', fontSize: 12.5 }} aria-label="Shown as" />
-          <button className="btn primary ml-auto">Send reply</button>
+          <SubmitButton className="btn primary ml-auto">Send reply</SubmitButton>
         </div>
       </form>
       <details className="mt-6"><summary className="small muted" style={{ cursor: 'pointer' }}>Agent runs ({(runs || []).length}) · USD {cost.toFixed(4)}</summary>

@@ -4,6 +4,7 @@ import { supabaseAdmin } from '@/lib/supabase/server';
 import { FEATURES } from '@/lib/features';
 import type { Audience } from '@/lib/helpdesk/updates-rules';
 import { publishUpdate, saveUpdate, withdrawUpdate } from './actions';
+import { SubmitButton } from '@/components/submit-button';
 
 export const maxDuration = 60;
 
@@ -38,7 +39,7 @@ export default async function Updates({ searchParams }: { searchParams: Promise<
       <details open={r?.audience.kind === 'tenants'}><summary className="small" style={{ cursor: 'pointer' }}>Companies (used only with the last option above)</summary>
         <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 small">{(tenants || []).map((t) => <label key={t.id} className="flex items-center gap-1"><input type="checkbox" name="tenant_ids" value={t.id} defaultChecked={r?.audience.kind === 'tenants' && r.audience.ids.includes(t.id)} />{t.name}</label>)}</div>
       </details>
-      <div><button className="btn sm">{r ? 'Save draft' : 'Create draft'}</button></div>
+      <div><SubmitButton className="btn sm">{r ? 'Save draft' : 'Create draft'}</SubmitButton></div>
     </form>
   );
   const drafts = list.filter((r) => r.status === 'draft'), live = list.filter((r) => r.status === 'published'), gone = list.filter((r) => r.status === 'withdrawn');
@@ -56,7 +57,7 @@ export default async function Updates({ searchParams }: { searchParams: Promise<
         <div key={r.id} className="card">
           <div className="muted small mb-2">U{r.number} · {audienceLabel(r.audience)}{r.created_by_email ? ` · drafted by ${r.created_by_email}` : ''}{r.change_proposals ? ` · P${r.change_proposals.number}` : ''}</div>
           {form(r)}
-          <form action={publishUpdate} className="mt-3 flex items-center gap-2"><input type="hidden" name="id" value={r.id} /><button className="btn primary sm">Publish</button><span className="muted small">Save first if you edited. Publishing translates it and shows it to: {audienceLabel(r.audience)}.</span></form>
+          <form action={publishUpdate} className="mt-3 flex items-center gap-2"><input type="hidden" name="id" value={r.id} /><SubmitButton className="btn primary sm">Publish</SubmitButton><span className="muted small">Save first if you edited. Publishing translates it and shows it to: {audienceLabel(r.audience)}.</span></form>
         </div>
       ))}{!drafts.length && <div className="muted small">None.</div>}</div>
 
@@ -67,13 +68,13 @@ export default async function Updates({ searchParams }: { searchParams: Promise<
             <span className="muted small ml-auto">{r.published_at ? new Date(r.published_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''} · {r.published_by_email} · {Object.keys(r.translations || {}).length + 1} languages · {r.emailed_count ?? 0} emailed</span></div>
           <p className="small mt-2" style={{ whiteSpace: 'pre-wrap', color: 'var(--fg2)' }}>{r.body}</p>
           <div className="flex gap-2 mt-3">
-            <form action={withdrawUpdate}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="to" value="draft" /><button className="btn sm">Back to draft</button></form>
-            <form action={withdrawUpdate}><input type="hidden" name="id" value={r.id} /><button className="btn sm red">Withdraw</button></form>
+            <form action={withdrawUpdate}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="to" value="draft" /><SubmitButton className="btn sm">Back to draft</SubmitButton></form>
+            <form action={withdrawUpdate}><input type="hidden" name="id" value={r.id} /><SubmitButton className="btn sm red">Withdraw</SubmitButton></form>
           </div>
         </div>
       ))}{!live.length && <div className="muted small">None.</div>}</div>
 
-      {!!gone.length && <>{head('Withdrawn')}<div className="grid gap-1 mt-3 small">{gone.map((r) => <form key={r.id} action={withdrawUpdate} className="flex items-center gap-2"><input type="hidden" name="id" value={r.id} /><input type="hidden" name="to" value="draft" /><span className="mono muted">U{r.number}</span> {r.title} <button className="btn sm ml-auto">Back to draft</button></form>)}</div></>}
+      {!!gone.length && <>{head('Withdrawn')}<div className="grid gap-1 mt-3 small">{gone.map((r) => <form key={r.id} action={withdrawUpdate} className="flex items-center gap-2"><input type="hidden" name="id" value={r.id} /><input type="hidden" name="to" value="draft" /><span className="mono muted">U{r.number}</span> {r.title} <SubmitButton className="btn sm ml-auto">Back to draft</SubmitButton></form>)}</div></>}
     </div>
   );
 }
