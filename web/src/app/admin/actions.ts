@@ -13,6 +13,9 @@ import { SUPPORT_HOURS, activeSupportGrant } from '@/lib/support';
 import { DEV_GATES, isTrack } from '@/lib/tracks';
 import { cleanSoul, cleanAgentName, sameName } from '@/lib/agents/soul';
 import { agentNameFree } from '@/lib/agents/naming';
+import { randomUUID } from 'crypto';
+import { cookies } from 'next/headers';
+import { MEDIA_BUCKET, MEDIA_MAX, MEDIA_TYPES } from '@/lib/media';
 
 const Tenant = z.object({ name: z.string().min(2).max(80), slug: z.string().regex(/^[a-z0-9-]{3,40}$/), kind: z.enum(['buying_office', 'brand', 'factory', 'trading', 'retailer']), plan: z.enum(['retainer', 'trial', 'per_user']), locale: z.string().max(5), tz: z.string().max(60), owner_email: z.string().email() });
 const ROLES = ['owner', 'manager', 'merchandiser', 'qc', 'compliance', 'logistics', 'viewer'] as const;
@@ -254,4 +257,47 @@ export async function setSoul(form: FormData) {
   }
   revalidatePath(`/admin/tenants/${tenantId}`);
   redirect(`/admin/tenants/${tenantId}?sent=${encodeURIComponent('agent instructions saved')}`);
+}
+
+// Company logo from the console (founder, 9 Dec 2026): in the workspace only the owner can set it, so a company
+// that has no owner yet could not have one. VIA Labs sets it here during set-up: while the company has no owner,
+// or while it has granted support access. Same bucket, limits and ledger row as the owner's own upload.
+export async function setLogo(form: FormData) {
+  const me = await requireAdmin();
+  const tenantId = String(form.get('tenant_id'));
+  const sb = supabaseAdmin();
+  const fail = (m: string) => redirect(`/admin/tenants/${tenantId}?error=${encodeURIComponent(m)}`);
+  const [{ data: t }, { count: owners }, grant] = await Promise.all([
+    sb.from('tenants').select('slug, logo_path').eq('id', tenantId).maybeSingle(),
+    sb.from('memberships').select('id', { count: 'exact', head: true }).eq('tenant_id', tenantId).eq('role', 'owner'),
+    activeSupportGrant(tenantId),
+  ]);
+  if (!t) fail('Company not found');
+  if (owners && !grant) fail('This company has an owner: they set the logo in Settings, or grant support access first');
+  const remove = form.get('remove') === '1';
+  let path: string | null = null;
+  if (!remove) {
+    const f = form.get('file');
+    if (!(f instanceof File) || !f.size) fail('Choose an image first');
+    const file = f as File, ext = MEDIA_TYPES[file.type];
+    if (!ext) fail('The logo must be a PNG, JPEG or WebP image');
+    if (file.size > MEDIA_MAX) fail('The logo must be 2 MB or smaller');
+    path = `${tenantId}/logo/${randomUUID().slice(0, 8)}.${ext}`;
+    const { error: up } = await sb.storage.from(MEDIA_BUCKET).upload(path, Buffer.from(await file.arrayBuffer()), { contentType: file.type, upsert: false });
+    if (up) fail(up.message);
+  }
+  const { error } = await sb.from('tenants').update({ logo_path: path }).eq('id', tenantId);
+  if (error) { if (path) await sb.storage.from(MEDIA_BUCKET).remove([path]); fail(error.message); }
+  if (t!.logo_path) await sb.storage.from(MEDIA_BUCKET).remove([t!.logo_path]);
+  await sb.rpc('ledger_append', { p_tenant: tenantId, p_channel: 'Console', p_actor: `VIA admin (${me.user.email})`, p_actor_user: me.user.id, p_counterparty: null, p_stream: 'Setup', p_order: null, p_what: remove ? 'Removed the company logo' : 'Changed the company logo', p_gate: 'ADMIN', p_gated: true, p_ref: path ? { logo: path } : {} });
+  revalidatePath(`/app/${t!.slug}`, 'layout');
+  revalidatePath(`/admin/tenants/${tenantId}`);
+}
+
+// Day or night view for the console: the same browser cookie the workspace uses (merch_theme).
+export async function setConsoleTheme(theme: 'light' | 'dark') {
+  await requireAdmin();
+  if (theme !== 'light' && theme !== 'dark') return;
+  (await cookies()).set('merch_theme', theme, { path: '/', sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 60 * 60 * 24 * 365 });
+  revalidatePath('/admin', 'layout');
 }

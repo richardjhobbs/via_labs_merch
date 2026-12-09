@@ -1,10 +1,11 @@
+import { CompanyLogo } from '@/components/avatar';
 import Link from 'next/link';
 import { FEATURES } from '@/lib/features';
 import { setFeature } from '../../actions';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
-import { inviteMember, resendInvite, loadSampleAction, loadSampleThreadsAction, setMemberScope, requestSupport, endSupport, setAddon, declineAddon, setDevelopmentTrack, setSoul } from '../../actions';
+import { inviteMember, resendInvite, loadSampleAction, loadSampleThreadsAction, setMemberScope, requestSupport, endSupport, setAddon, declineAddon, setDevelopmentTrack, setSoul, setLogo } from '../../actions';
 import { activeSupportGrant, pendingSupportRequest, supportHistory, SUPPORT_HOURS } from '@/lib/support';
 import { InboundSim } from '@/app/app/[tenant]/agents/panels';
 import { SubmitButton } from '@/components/submit-button';
@@ -94,6 +95,14 @@ export default async function TenantAdmin({ params, searchParams }: { params: Pr
               <div key={f.key} className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-3 small"><b>{f.name}</b>{on ? <span className="pill ok">on</span> : <span className="pill">off</span>}<span className="muted" style={{ flex: '1 1 320px' }}>{f.description}</span>
                 <form action={setFeature} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="feature" value={f.key} /><input type="hidden" name="on" value={on ? '0' : '1'} /><SubmitButton className="btn sm">{on ? 'Switch off' : 'Switch on'}</SubmitButton></form></div>
             ); })}
+          </div>
+          <div className="card"><h2>Company logo</h2>
+            <p className="muted small mt-2">Shown in the workspace header and on the company&apos;s pages. PNG, JPEG or WebP, up to 2 MB; a square image looks best. An owner sets it in Settings; VIA Labs can set it here while the company has no owner yet or has granted support access.</p>
+            <div className="flex items-center gap-4 mt-3 flex-wrap">
+              {tenant.logo_path ? <span className="p-2" style={{ border: '1px solid var(--line)', borderRadius: 8, background: 'var(--surface)' }}><CompanyLogo path={tenant.logo_path} name={tenant.name} h={48} /></span> : <span className="muted small">No logo yet.</span>}
+              <form action={setLogo} className="flex items-center gap-2 flex-wrap"><input type="hidden" name="tenant_id" value={id} /><input type="file" name="file" accept="image/png,image/jpeg,image/webp" required style={{ maxWidth: 260 }} /><SubmitButton className="btn sm">Upload</SubmitButton></form>
+              {tenant.logo_path && <form action={setLogo}><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="remove" value="1" /><SubmitButton className="btn sm red">Remove</SubmitButton></form>}
+            </div>
           </div>
           {grant && <div className="card"><h2>Agent: name and company instructions</h2>
             <p className="muted small mt-2">What is specific to this company: who they are, how they want their agent to write and work. It is added after the platform rules, which are the same for every company and live in code, and it cannot change autonomy levels or caps. Never put another company&apos;s detail here, and no prices, bank details or personal data. An owner can edit the same text on the agent&apos;s page; every change is on the company&apos;s ledger.</p>

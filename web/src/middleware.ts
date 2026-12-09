@@ -18,6 +18,9 @@ export async function middleware(req: NextRequest) {
   if (path === '/' && /^support\./i.test(req.headers.get('host') || '')) { const u = req.nextUrl.clone(); u.pathname = '/support'; return NextResponse.redirect(u); }
   if (PUBLIC.some((re) => re.test(path))) return NextResponse.next();
 
+  // the root layout paints the workspace's night background before the workspace layout has loaded (no white flash)
+  req.headers.delete('x-merch-ws');
+  if (path.startsWith('/app/')) req.headers.set('x-merch-ws', 'ws'); else if (path.startsWith('/admin')) req.headers.set('x-merch-ws', 'console');
   let res = NextResponse.next({ request: req });
   const sb = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
     db: { schema: 'merch' },

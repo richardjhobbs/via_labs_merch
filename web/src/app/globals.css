@@ -48,6 +48,13 @@ h1 { font-size: 22px; } h2 { font-size: 15px; } h3 { font-size: 13.5px; }
 .btn.sm { padding: 4px 9px; font-size: 12.5px; }
 .btn.red { color: var(--crit); }
 .btn:disabled { opacity: .5; cursor: default; }
+/* every file picker on the platform: the browser's "Choose file" is drawn as a button, never as bare text */
+input[type="file"] { font: inherit; font-size: 13px; color: var(--fg2); max-width: 100%; cursor: pointer; }
+input[type="file"]::file-selector-button { margin-right: 10px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg); font: inherit; font-weight: 500; cursor: pointer; }
+input[type="file"]::file-selector-button:hover { border-color: var(--accent); }
+input[type="file"].input { padding: 5px; }
+input[type="file"].input::file-selector-button { padding: 4px 10px; background: var(--bg, var(--surface)); }
+input[type="file"]:disabled, input[type="file"]:disabled::file-selector-button { opacity: .5; cursor: default; }
 .input { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font: inherit; color: var(--fg); }
 .input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
 label.f { display: block; font-size: 12.5px; color: var(--fg2); margin-bottom: 10px; }
@@ -247,7 +254,8 @@ table.t tr.click { cursor: pointer; } table.t tr.click:hover td { background: va
 /* Track switch (Develop / Produce): a two-button segment on the rail and in the phone sheet */
 .seg { display: inline-flex; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); gap: 2px; }
 .seg button { font: inherit; font-size: 12.5px; font-weight: 500; padding: 4px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--fg2); cursor: pointer; }
-.seg button.on { background: #fff; color: var(--accent); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.seg button.on { background: var(--surface); color: var(--accent); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.seg[aria-busy=true] button { cursor: progress; }
 .seg.sm button { padding: 3px 8px; font-size: 12px; }
 
 /* Activity: a spinner for uploads and three pulsing dots while the support agent is working. */
@@ -438,6 +446,10 @@ html:is([lang=zh], [lang=ja]) .lp h2 { word-break: auto-phrase; }
   --info: #8fb0ff; --info-bg: #14224a; --track: #222222;
 } }
 html:has(.ws[data-theme=dark]), html:has(.ws[data-theme=dark]) body { background: #111111; }
+html[data-ws-pre=console-dark], html[data-ws-pre=console-dark] body { background: #0d100f; color-scheme: dark; }
+@media (prefers-color-scheme: dark) { html[data-ws-pre=console-system], html[data-ws-pre=console-system] body { background: #0d100f; color-scheme: dark; } }
+html[data-ws-pre=dark], html[data-ws-pre=dark] body { background: #111111; color-scheme: dark; }
+@media (prefers-color-scheme: dark) { html[data-ws-pre=system], html[data-ws-pre=system] body { background: #111111; color-scheme: dark; } }
 @media (prefers-color-scheme: dark) { html:has(.ws[data-theme=system]), html:has(.ws[data-theme=system]) body { background: #111111; } }
 .ws h1 { font-family: var(--serif); font-size: 28px; line-height: 1.18; font-weight: 400; letter-spacing: -0.8px; }
 html:is([lang=bn], [lang=zh], [lang=ja]) .ws h1 { font-family: var(--sans); font-weight: 500; letter-spacing: 0; line-height: 1.3; }
@@ -489,3 +501,8 @@ html:is([lang=bn], [lang=zh], [lang=ja]) .ws h1 { font-family: var(--sans); font
 @media print { .ws { --paper: #fff; } }
 /* with a near-black accent, links in running text need their underline back */
 .ws main :is(p, td, li, dd) a:not(.btn):not(.pill) { text-decoration: underline; text-decoration-color: var(--agent-line); text-underline-offset: 3px; }
+
+/* Page transitions: a bar across the top from the click on a link until the next page is on screen. */
+.nav-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 1000; overflow: hidden; background: color-mix(in srgb, #8a8a8a 25%, transparent); pointer-events: none; }
+.nav-progress::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; background: #2f9e6e; animation: nav-progress 1.1s ease-in-out infinite; }
+@keyframes nav-progress { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
