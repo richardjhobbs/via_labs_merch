@@ -40,6 +40,11 @@ export default async function Desk({ params, searchParams }: { params: Promise<{
       <div className="card mt-4"><Composer slug={slug} page={from} /></div>
       <p className="muted small mt-2">{t('warn')}</p>
 
+      {['owner', 'manager'].includes(me.membership.role) && <Link href={`/support/${slug}/setup`} className="card flex flex-wrap items-center gap-x-3 gap-y-1 no-underline mt-6" style={{ color: 'inherit', padding: '12px 14px' }}>
+        <span style={{ flex: '1 1 260px' }}><b>{t('setup.title')}</b><span className="muted small" style={{ display: 'block' }}>{t('setup.card')}</span></span>
+        <span className="btn sm">{t('setup.read')}</span>
+      </Link>}
+
       {!!updates.length && <>
         <div className="flex items-baseline gap-3 mt-8"><h2 style={{ fontSize: 15 }}>{t('updates')}</h2><Link href={`/support/${slug}/updates`} className="btn sm ml-auto">{t('updatesAll')}</Link></div>
         <div className="grid gap-2 mt-3">{updates.map((u) => <UpdateCard key={u.id} u={u} locale={locale} short labels={{ isNew: t('new'), onRequest: t('onRequest'), onRequestNote: t('onRequestNote') }} />)}</div>

@@ -2392,7 +2392,30 @@
     "uploading": "Subiendo captura...",
     "liveMessage": "El cambio que solicitó ya está activo: {title}. Actualice la página para verlo. Si no es lo que esperaba, responda aquí.",
     "approvedMessage": "Buenas noticias: VIA Labs ha aprobado este cambio ({title}) y lo está desarrollando ahora. Recibirá un mensaje aquí en cuanto esté activo.",
-    "declinedMessage": "VIA Labs ha decidido no hacer este cambio ({title}) por ahora.{reason} Si quiere añadir algo, responda aquí."
+    "declinedMessage": "VIA Labs ha decidido no hacer este cambio ({title}) por ahora.{reason} Si quiere añadir algo, responda aquí.",
+    "setup": {
+      "title": "Guía de configuración",
+      "card": "Para propietarios y gerentes: para qué sirve cada parte del espacio de trabajo y cómo configurarla.",
+      "read": "Leer la guía",
+      "back": "Todas las conversaciones",
+      "sub": "Para quienes gestionan la cuenta. Cada sección dice para qué sirve el área, quién puede cambiarla, los pasos y qué ocurre después, con un enlace directo a la página.",
+      "askTitle": "Lo más rápido: pregunte a {agent}",
+      "askBody": "{agent} ve cómo está configurada su empresa ahora mismo y conoce esta guía. Abra el panel de preguntas, abajo a la derecha en cualquier página del espacio de trabajo, y pregunte con sus propias palabras.",
+      "ask1": "«¿Cómo está configurada nuestra autonomía y cómo la cambio?»",
+      "ask2": "«¿Quién está en el equipo y qué puede ver cada persona?»",
+      "ask3": "«¿Qué clientes aún no tienen correo de contacto?»",
+      "ask4": "«¿Cómo añado una mesa para un cliente?»",
+      "askNote": "{agent} responde con el estado actual, los pasos y la página, y le abre la página. No cambia ningún ajuste por su cuenta: el cambio lo hace usted.",
+      "askOpen": "Abrir el espacio de trabajo",
+      "contents": "En esta guía",
+      "who": "Quién:",
+      "steps": "Cómo configurarlo",
+      "outcome": "Qué ocurre después:",
+      "open": "Abrir esta página",
+      "onRequest": "A petición",
+      "askVia": "Pedir a VIA Labs que lo active",
+      "foot": "¿Falta algo o no queda claro? Inicie una conversación en el servicio de soporte; responderemos y mejoraremos esta guía."
+    }
   },
   "fixer": {
     "metaTitle": "Arregla mi WIP · VIA Merch",

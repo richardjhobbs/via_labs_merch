@@ -2392,7 +2392,30 @@
     "uploading": "Screenshot wird hochgeladen...",
     "liveMessage": "Die von Ihnen gewünschte Änderung ist jetzt live: {title}. Laden Sie die Seite neu, um sie zu sehen. Wenn sie nicht Ihren Erwartungen entspricht, antworten Sie hier.",
     "approvedMessage": "Gute Nachricht: VIA Labs hat diese Änderung ({title}) freigegeben und setzt sie jetzt um. Sobald sie live ist, erhalten Sie hier eine Nachricht.",
-    "declinedMessage": "VIA Labs hat entschieden, diese Änderung ({title}) vorerst nicht umzusetzen.{reason} Wenn Sie etwas ergänzen möchten, antworten Sie hier."
+    "declinedMessage": "VIA Labs hat entschieden, diese Änderung ({title}) vorerst nicht umzusetzen.{reason} Wenn Sie etwas ergänzen möchten, antworten Sie hier.",
+    "setup": {
+      "title": "Einrichtungsleitfaden",
+      "card": "Für Inhaber und Manager: wofür jeder Teil des Arbeitsbereichs da ist und wie man ihn einrichtet.",
+      "read": "Leitfaden lesen",
+      "back": "Alle Unterhaltungen",
+      "sub": "Für die Personen, die das Konto führen. Jeder Abschnitt sagt, wofür der Bereich da ist, wer ihn ändern darf, die Schritte und was danach geschieht, mit einem Link direkt zur Seite.",
+      "askTitle": "Der schnellste Weg: {agent} fragen",
+      "askBody": "{agent} sieht, wie Ihr Unternehmen gerade eingerichtet ist, und kennt diesen Leitfaden. Öffnen Sie das Fragefeld unten rechts auf jeder Seite des Arbeitsbereichs und fragen Sie in Ihren eigenen Worten.",
+      "ask1": "„Wie ist unsere Autonomie eingestellt, und wie ändere ich sie?“",
+      "ask2": "„Wer ist im Team, und was kann jede Person sehen?“",
+      "ask3": "„Welche Kunden haben noch keine Kontakt-E-Mail?“",
+      "ask4": "„Wie lege ich einen Desk für einen Kunden an?“",
+      "askNote": "{agent} antwortet mit dem aktuellen Stand, den Schritten und der Seite und öffnet die Seite für Sie. Eine Einstellung ändert {agent} nie selbst: Die Änderung nehmen Sie vor.",
+      "askOpen": "Arbeitsbereich öffnen",
+      "contents": "In diesem Leitfaden",
+      "who": "Wer:",
+      "steps": "So richten Sie es ein",
+      "outcome": "Was dann geschieht:",
+      "open": "Diese Seite öffnen",
+      "onRequest": "Auf Anfrage",
+      "askVia": "VIA Labs um Freischaltung bitten",
+      "foot": "Fehlt etwas oder ist etwas unklar? Beginnen Sie eine Unterhaltung am Support-Desk; wir antworten und verbessern diesen Leitfaden."
+    }
   },
   "fixer": {
     "metaTitle": "Meine WIP prüfen · VIA Merch",

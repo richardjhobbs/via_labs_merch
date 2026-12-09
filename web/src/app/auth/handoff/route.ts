@@ -30,6 +30,9 @@ export async function GET(req: NextRequest) {
   dest.searchParams.set('token_hash', hash);
   dest.searchParams.set('type', 'magiclink');
   dest.searchParams.set('next', path);
+  // the day or night view goes along: the cookie is per host, like the session
+  const theme = req.cookies.get('merch_theme')?.value;
+  if (theme === 'light' || theme === 'dark' || theme === 'system') dest.searchParams.set('theme', theme);
   const res = NextResponse.redirect(dest);
   res.headers.set('Cache-Control', 'no-store');
   res.headers.set('Referrer-Policy', 'no-referrer');

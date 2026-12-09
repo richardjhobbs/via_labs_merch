@@ -4,6 +4,7 @@ import { Logo } from '@/components/logo';
 import { LangSwitch } from '@/components/lang-switch';
 import { requireMe } from '@/lib/tenant';
 import { getLocale } from 'next-intl/server';
+import { cookies } from 'next/headers';
 import { unseenForPerson, supportBase } from '@/lib/helpdesk/desk';
 import { NotifyBell } from '@/components/notify-bell';
 
@@ -12,8 +13,10 @@ export default async function SupportLayout({ children }: { children: React.Reac
   const m = await requireMe();
   const [t, locale, unseen] = await Promise.all([getTranslations(), getLocale(), unseenForPerson(m.user.id)]);
   const items = unseen.map((x) => ({ href: `/support/${x.slug}/t/${x.id}`, title: `#${x.number} ${x.title}`, sub: `${t(`help.status.${x.status}`)} · ${new Date(x.at).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}` }));
+  // day or night as in the workspace and the console: the same merch_theme cookie (carried across hosts by /auth/handoff)
+  const tv = (await cookies()).get('merch_theme')?.value, theme = tv === 'dark' || tv === 'system' ? tv : 'light';
   return (
-    <div className="min-h-screen" style={{ background: 'var(--paper)' }}>
+    <div data-theme={theme} className="min-h-screen" style={{ background: 'var(--paper)' }}>
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 md:px-6 py-3" style={{ background: 'var(--surface)', borderBottom: '1px solid var(--line)' }}>
         <Link href="/support" className="flex items-center gap-2 no-underline" style={{ color: 'inherit' }}><Logo merch h={36} sub={t('help.title')} /></Link>
         {/* back to the workspace on every desk page, signed in there through /auth/handoff (no second code) */}

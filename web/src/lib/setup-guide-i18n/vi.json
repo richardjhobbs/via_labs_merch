@@ -1,0 +1,140 @@
+{
+  "agent": {
+    "title": "Agent của bạn: tên và cách hoạt động",
+    "what": "{agent} là agent duy nhất mà nhân viên của bạn trò chuyện cùng, trong bảng Ask ở góc dưới bên phải mỗi trang. Bạn tự chọn tên cho nó, và có thể nói bằng lời đơn giản cách công ty bạn muốn nó làm việc.",
+    "who": "Chủ sở hữu đặt tên và viết hướng dẫn làm việc. Mọi người đều thấy.",
+    "steps": [
+      "Mở Cài đặt và tìm thẻ Tên trợ lý. Nhập tên (2 đến 24 chữ cái) rồi bấm Lưu tên.",
+      "Để cho agent biết công ty bạn làm việc thế nào, mở Agent, bấm Mở cây tác tử, rồi bấm tên agent ở trên cùng. Viết hướng dẫn dưới mục \"Công ty bạn muốn nó làm việc thế nào\" rồi bấm Lưu.",
+      "Viết hướng dẫn như thói quen thường trực, ví dụ \"Luôn gửi bản sao cho quản lý merchandising khi có thông báo chậm trễ\". Giá cả, thông tin ngân hàng và các dữ kiện dùng một lần không thuộc về đây."
+    ],
+    "outcome": "Tên mới hiện ra ở mọi nơi cùng lúc. Hướng dẫn được thêm vào quy tắc thường trực của agent từ cuộc hội thoại tiếp theo. Hướng dẫn không thể nâng mức tự chủ hay gỡ mức trần, và mỗi thay đổi đều được ghi vào sổ ghi."
+  },
+  "team": {
+    "title": "Đội ngũ của bạn: người dùng, vai trò và những gì mỗi người thấy",
+    "what": "Ai được đăng nhập, được làm gì, và làm việc với khách hàng cùng tuyến nào. Chỉ đăng nhập bằng lời mời.",
+    "who": "Chủ sở hữu và quản lý. Quản lý không thể tạo hay thay đổi chủ sở hữu, không ai tự đổi vai trò của mình, và chủ sở hữu cuối cùng luôn được giữ lại.",
+    "steps": [
+      "Mở Cài đặt, mục Đội ngũ. Nhập email, tên, vai trò và chức danh của người đó rồi gửi lời mời.",
+      "Chọn vai trò: chủ sở hữu hoặc quản lý cho người điều hành tài khoản; merchandiser, QC, tuân thủ hoặc logistics cho người làm việc và duyệt bản nháp; người xem cho người chỉ đọc.",
+      "Để giới hạn một người vào một số khách hàng, tích chọn các khách hàng đó. Không tích gì nghĩa là tất cả khách hàng.",
+      "Nếu công ty bạn chạy tuyến phát triển, tích Phát triển, Sản xuất hoặc cả hai cho từng người."
+    ],
+    "outcome": "Người đó nhận email và đăng nhập bằng mã, không cần mật khẩu. Họ chỉ thấy khách hàng và tuyến bạn đã tích, và agent trả lời họ trong cùng giới hạn đó."
+  },
+  "autonomy": {
+    "title": "Quyền tự chủ: agent được gửi gì mà không cần người",
+    "what": "Mỗi loại tin nhắn thuộc một luồng, ví dụ thông báo chậm trễ hay yêu cầu mẫu. Mỗi luồng có một mức: L0 chỉ ghi lại, L1 agent soạn và người gửi, L2 agent được tự duyệt tin nhắn thường lệ, L3 agent hành động trong giới hạn.",
+    "who": "Chủ sở hữu và quản lý.",
+    "steps": [
+      "Mở Sổ ghi & quyền tự chủ. Các luồng được liệt kê cùng mức hiện tại.",
+      "Chọn mức cho một luồng. Bắt đầu ở L1 và chỉ nâng một luồng khi bản nháp của luồng đó đã không cần sửa trong một thời gian.",
+      "Các luồng có mức trần (giá, khiếu nại, xác nhận đơn hàng, và trên tuyến phát triển là duyệt mẫu và tính giá) luôn ở L1. Những việc đó luôn do người quyết định."
+    ],
+    "outcome": "Từ bản nháp tiếp theo, tin nhắn trên luồng đó theo mức mới. Mọi thứ agent tự gửi vẫn được ghi vào sổ ghi, và bạn có thể hạ mức bất cứ lúc nào."
+  },
+  "desks": {
+    "title": "Nhóm: gom đơn hàng dưới một senior merchandiser",
+    "what": "Nhóm là một lớp của agent, chăm sóc một tập đơn hàng cho một senior merchandiser. Những quyết định nhóm không được làm sẽ đến người đó trước, rồi mới đến các quản lý.",
+    "who": "Chủ sở hữu và quản lý thêm, sửa và đóng nhóm. Chỉ chủ sở hữu đặt được nhóm tự duyệt gì.",
+    "steps": [
+      "Mở Agent, vào Nhóm và bấm Thêm nhóm.",
+      "Đặt tên nhóm theo phạm vi phụ trách, chọn senior merchandiser, và chọn cách gom đơn hàng: theo khách hàng, nhà cung cấp, nhóm sản phẩm hoặc danh sách đơn hàng chọn sẵn.",
+      "Với vai trò chủ sở hữu, đặt mức trần: mức tối đa nhóm được duyệt cho mỗi luồng. Mức trần không bao giờ vượt mức tự chủ của công ty cho luồng đó.",
+      "Bấm Lưu nhóm. Để đổi tên nhóm sau này, dùng thẻ Tên trợ lý trong Cài đặt."
+    ],
+    "outcome": "Đơn hàng đang mở chuyển ngay vào nhóm phù hợp, và thay đổi được ghi vào sổ ghi. Đơn hàng không thuộc nhóm nào báo trực tiếp cho {agent}. Đóng một nhóm sẽ đưa đơn hàng của nhóm lên trên."
+  },
+  "connections": {
+    "title": "Kết nối: kênh thư và tin nhắn",
+    "what": "Các kênh agent đọc và trả lời. Không có kết nối thì agent không thấy gì mới từ khách hàng và nhà cung cấp, và không gửi được câu trả lời đã duyệt.",
+    "who": "Mỗi người tự kết nối hộp thư của mình. Kênh của công ty (WhatsApp Business, Zalo Official Account) do chủ sở hữu hoặc quản lý kết nối.",
+    "steps": [
+      "Mở Kết nối. Mỗi người bấm Kết nối trên Gmail hoặc Microsoft 365 và đăng nhập vào hộp thư của mình.",
+      "Tùy chọn chọn một nhãn hoặc thư mục. Nếu không, chỉ thư từ liên hệ của khách hàng và nhà cung cấp, và từ tên miền công ty của họ, được đọc.",
+      "Với trò chuyện trên điện thoại (Zalo, WeChat, WhatsApp cá nhân), tạo địa chỉ chuyển tiếp của bạn trên cùng trang đó rồi chuyển tin nhắn đến đó.",
+      "Để chọn tệp từ Google Drive thay vì tải lên, kết nối Google Drive và Sheets. Đây là một kết nối riêng."
+    ],
+    "outcome": "Thư mới từ người gửi đã biết đến khoảng mỗi phút và được xếp theo khách hàng hoặc nhà cung cấp và PO. Thư từ trước khi bạn kết nối không được nhập vào, và thư từ người khác không bao giờ được lưu. Câu trả lời được gửi đi từ hộp thư nhận thư gốc, sau khi duyệt."
+  },
+  "parties": {
+    "title": "Khách hàng và nhà cung cấp: những người agent lắng nghe",
+    "what": "Các công ty bạn làm việc cùng và người liên hệ của họ. Địa chỉ email của một liên hệ là thứ cho phép thư của người đó vào, nên danh sách này quyết định agent đọc gì.",
+    "who": "Mọi thành viên có quyền ghi đều thêm và sửa. Chủ sở hữu và quản lý lưu trữ, xóa và xác nhận tài khoản ngân hàng.",
+    "steps": [
+      "Mở Khách hàng & nhà cung cấp và bấm Thêm, hoặc thêm từ tài liệu: tải lên proforma, hóa đơn hoặc PO và kiểm tra biểu mẫu trước khi lưu.",
+      "Đặt quốc gia và, với nhà cung cấp, chọn bậc: 1 nhà máy may, 2 nhà máy vải, 3 xơ hoặc sợi.",
+      "Thêm từng liên hệ với địa chỉ email và ngôn ngữ của họ. Thư từ địa chỉ không phải liên hệ, hoặc không thuộc tên miền của công ty, sẽ không được đọc.",
+      "Khi thêm tài khoản ngân hàng, nó bắt đầu ở trạng thái chờ. Chủ sở hữu hoặc quản lý chỉ xác nhận sau khi kiểm tra ngoài tài liệu, ví dụ gọi đến số bạn đã biết."
+    ],
+    "outcome": "Thư từ các liên hệ đó bắt đầu đến từ lần đọc tiếp theo, bản nháp gửi họ được viết bằng ngôn ngữ của họ, và quốc gia của nhà máy quyết định ngày lễ trong đường găng của mỗi đơn hàng. Thông tin ngân hàng không bao giờ sửa được sau khi lưu, và agent không đọc được."
+  },
+  "learning": {
+    "title": "Bài học, thư viện và giới hạn chi tiêu hằng ngày",
+    "what": "Cách agent học cách làm việc của bạn. Bài học là một chỉ dẫn thường trực ngắn. Thư viện chứa playbook, sổ tay khách hàng và tiêu chuẩn của bạn. Giới hạn chi tiêu chặn chi phí của các agent trong một ngày.",
+    "who": "Chủ sở hữu và quản lý xác nhận hoặc gỡ bài học, thêm tài liệu thư viện và đặt giới hạn.",
+    "steps": [
+      "Mở Agent và vào mục Học hỏi. Các bài học đề xuất được liệt kê trước: chúng đến từ bản nháp bị ai đó sửa hoặc từ chối, hoặc từ việc ai đó nói với agent trong trò chuyện cách làm đúng.",
+      "Xác nhận một bài học để biến nó thành quy tắc, hoặc gỡ nó. Đánh dấu bài học cho một khách hàng khi nó chỉ áp dụng cho khách hàng đó.",
+      "Thêm tài liệu vào thư viện, cho toàn công ty hoặc cho một khách hàng.",
+      "Đặt giới hạn chi tiêu hằng ngày trong cùng mục đó."
+    ],
+    "outcome": "Bài học đã xác nhận được tuân theo từ cuộc hội thoại tiếp theo. Bài học hoặc tài liệu cho một khách hàng chỉ được dùng trong công việc cho khách hàng đó. Vượt giới hạn hằng ngày, công việc không ai chờ (quét mỗi giờ, bản tóm tắt buổi sáng) tạm dừng đến nửa đêm, còn trò chuyện và trả lời tin nhắn đến vẫn tiếp tục."
+  },
+  "hours": {
+    "title": "Giờ làm việc và múi giờ",
+    "what": "Ngày làm việc, giờ và múi giờ của công ty bạn. Công việc nền của agent chạy trong khung đó, và thời gian chờ được tính theo giờ làm việc.",
+    "who": "Chủ sở hữu và quản lý đặt giờ của công ty. Mỗi người tự đặt múi giờ của mình trong hồ sơ.",
+    "steps": [
+      "Mở Cài đặt và tìm Giờ làm việc. Chọn múi giờ, tích các ngày làm việc và đặt giờ bắt đầu và kết thúc.",
+      "Nhờ người làm việc ở nước khác tự đặt múi giờ của họ trong hồ sơ ở Cài đặt."
+    ],
+    "outcome": "Bản tóm tắt buổi sáng của mỗi người đến lúc 07:00 theo múi giờ của họ vào ngày làm việc. Một quyết định còn bỏ ngỏ sẽ chuyển lên người kế tiếp sau giới hạn, chỉ tính theo giờ làm việc."
+  },
+  "development": {
+    "title": "Tuyến phát triển: mã hàng trước khi có PO",
+    "what": "Brief, tech pack, nguyên phụ liệu và các vòng mẫu trước khi có đơn hàng. Agent đọc mọi tech pack, liệt kê những gì thiếu hoặc chưa rõ, và soạn đề xuất gửi khách hàng để người duyệt.",
+    "who": "VIA Labs bật tuyến này cho một công ty. Chủ sở hữu và quản lý có ngay, và tích cho người khác trong Cài đặt, mục Đội ngũ.",
+    "steps": [
+      "Để được bật, hãy hỏi tại bộ phận hỗ trợ.",
+      "Trong Mã hàng & phát triển, bấm Bắt đầu từ tech pack và chọn tệp, hoặc đưa tệp cho {agent} bằng kẹp giấy trong bảng Ask.",
+      "Kiểm tra phần đọc và xác nhận. Một phiên bản chỉ được tính khi có người xác nhận.",
+      "Xem lại các điểm còn mở, sửa câu chữ và gửi bản nháp từ Hàng chờ duyệt."
+    ],
+    "outcome": "Mỗi mã hàng giữ các phiên bản tech pack, vòng mẫu, nguyên phụ liệu và lịch trình trong một tệp. Duyệt và từ chối mẫu luôn do người quyết định. Khi PO đến, người chuyển mã hàng sang sản xuất."
+  },
+  "compliance": {
+    "title": "ESG & tuân thủ (tiện ích bổ sung)",
+    "what": "Các chứng chỉ, đợt đánh giá, quy tắc ứng xử, quy định hóa chất và báo cáo mà công ty bạn phải nộp cho khách hàng, bên cho vay và cơ quan chức năng, cùng ngày đến hạn.",
+    "who": "VIA Labs bật tiện ích này. Chủ sở hữu và quản lý thiết lập chương trình và duyệt báo cáo.",
+    "steps": [
+      "Để được bật, hãy hỏi tại bộ phận hỗ trợ hoặc yêu cầu ngay trong không gian làm việc.",
+      "Mở ESG & tuân thủ và thêm một chương trình từ mẫu, hoặc tự tạo với các yêu cầu và ngày đến hạn.",
+      "Nói rõ mỗi yêu cầu áp dụng cho nhà cung cấp nào.",
+      "Tải bằng chứng cho từng nhiệm vụ kèm ngày hiệu lực. Mời một người ở nhà cung cấp làm đối tác nếu họ nên tự tải lên."
+    ],
+    "outcome": "Nhiệm vụ được tạo trước mỗi ngày đến hạn, người phụ trách được gửi email, và yêu cầu gửi nhà cung cấp được xếp vào hàng chờ duyệt. Báo cáo được chốt khi chủ sở hữu hoặc quản lý duyệt. Không có gì được gửi tự động."
+  },
+  "own-agents": {
+    "title": "Agent riêng của bạn (MCP)",
+    "what": "Một thành viên có thể cho agent do mình tự chạy làm việc trong không gian làm việc với tư cách của họ, qua một token cá nhân.",
+    "who": "Mọi thành viên tự phát hành token của mình. Chủ sở hữu và quản lý xem và thu hồi được mọi token trong công ty.",
+    "steps": [
+      "Mở Cài đặt và tìm Agent của bạn. Đặt tên token, chọn các tuyến và có được xếp bản nháp hay không, rồi tạo.",
+      "Sao chép token ngay, vì nó chỉ hiện một lần, rồi dán cùng địa chỉ hiển thị vào phần cài đặt của agent bạn.",
+      "Thu hồi token ở đó bất cứ khi nào không cần nữa."
+    ],
+    "outcome": "Agent đó đọc được những gì người đó đọc được và, nếu được phép, xếp bản nháp và ngày báo cáo vào hàng chờ duyệt. Nó không bao giờ gửi, duyệt hay quyết định. Token có hiệu lực 90 ngày và mọi lần gọi đều được ghi lại."
+  },
+  "via-access": {
+    "title": "Quyền truy cập của VIA Labs, tiện ích bổ sung và cách nhận trợ giúp",
+    "what": "Nhân viên VIA Labs không mở được đơn hàng, khách hàng, hội thoại hay sổ ghi của bạn trừ khi bạn cấp quyền. Tiện ích bổ sung và tuyến phát triển do VIA Labs bật theo yêu cầu của bạn.",
+    "who": "Chủ sở hữu và quản lý cấp và thu hồi quyền truy cập.",
+    "steps": [
+      "Khi VIA Labs xin quyền truy cập, yêu cầu hiện ra trong Cài đặt ở mục Quyền hỗ trợ của VIA. Cấp hoặc từ chối.",
+      "Thu hồi quyền đã cấp bất cứ lúc nào từ cùng thẻ đó.",
+      "Để xin tiện ích bổ sung, một kết nối hoặc một thay đổi, hãy bắt đầu hội thoại tại bộ phận hỗ trợ."
+    ],
+    "outcome": "Quyền được cấp có hiệu lực 72 giờ và mỗi lần mở đều được ghi vào sổ ghi của bạn. Thay đổi bạn yêu cầu được ghi nhận với VIA Labs, và hội thoại cho bạn biết khi nào được duyệt và khi nào đã chạy."
+  }
+}
