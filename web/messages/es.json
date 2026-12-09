@@ -783,15 +783,15 @@
     "trigSchedule": "programada",
     "trigPartner": "agente de socio",
     "orderAgents": "Agentes de pedido",
-    "orderAgentsSub": "{n} activos, uno por cada PO abierto. Cada uno mantiene al día el resumen de su pedido y Mira lo lee.",
+    "orderAgentsSub": "{n} activos, uno por cada PO abierto. Cada uno mantiene al día el resumen de su pedido y {name} lo lee.",
     "kOrderAgents": "Agentes de pedido",
     "kBriefs": "Versiones de resumen escritas",
     "openOrders": "Abrir pedidos",
     "trigBrief": "Resumen del pedido",
     "desks": {
       "title": "Mesas",
-      "sub": "Los agentes de mesa supervisan un grupo de pedidos para un merchandiser sénior. Los pedidos sin mesa informan directamente a Mira.",
-      "none": "Aún no hay mesas. Todos los pedidos informan directamente a Mira.",
+      "sub": "Los agentes de mesa supervisan un grupo de pedidos para un merchandiser sénior. Los pedidos sin mesa informan directamente a {name}.",
+      "none": "Aún no hay mesas. Todos los pedidos informan directamente a {name}.",
       "name": "Nombre de la mesa",
       "namePh": "p. ej. Mesa Northline",
       "person": "Merchandiser sénior",
@@ -842,7 +842,8 @@
       "err": {
         "role": "Solo propietarios y gerentes pueden cambiar las mesas.",
         "fields": "Revisa el nombre y la agrupación de la mesa.",
-        "person": "Esa persona no pertenece a esta empresa."
+        "person": "Esa persona no pertenece a esta empresa.",
+        "name": "Una mesa necesita un nombre propio, distinto del nombre del agente y de las demás mesas."
       },
       "capacity": "Capacidad en {factory}",
       "needsPerson": "Debe decidir una persona."
@@ -926,19 +927,31 @@
         "order": "Lleva el resumen de un PO: cómo va, quién debe qué, qué se prometió y qué sigue. Solo redacta; lo que supera su límite va a su mesa.",
         "desk": "Supervisa un grupo de pedidos para un merchandiser sénior: decide los conflictos dentro de la mesa y aprueba mensajes rutinarios hasta sus límites.",
         "manager": "El agente gerente de merchandising: decide los conflictos entre mesas, escribe el resumen matinal y responde leyendo la capa que tiene la respuesta."
-      }
+      },
+      "soulCompany": "Cómo quiere su empresa que trabaje",
+      "soulHint": "Se añade a las instrucciones permanentes de este agente solo para su empresa; ninguna otra empresa lo ve ni se ve afectada. No puede cambiar los niveles de autonomía, los topes sobre precio, reclamaciones y confirmación de pedido, ni nada que deba decidir una persona. No incluya precios, datos bancarios ni datos personales.",
+      "soulPh": "p. ej. Somos una oficina de compras de género de punto. Mensajes a las fábricas breves y directos. Poner siempre el PO y el estilo en la primera línea.",
+      "soulSave": "Guardar",
+      "soulSaved": "Guardado.",
+      "soulErr": "No se pudo guardar.",
+      "soulOwnerOnly": "Solo un propietario puede cambiar esto.",
+      "soulNone": "Aún no hay nada definido.",
+      "agentName": "Nombre",
+      "nameHint": "El único agente con el que habla su equipo. Las mesas y los agentes de pedido son sus niveles y conservan sus propias etiquetas. Ninguna empresa comparte nombre con otra.",
+      "nameErr": "Elija un nombre de 2 a 24 letras.",
+      "nameTaken": "Ese nombre ya está en uso. Elija otro."
     },
     "learn": {
       "lessons": "Lecciones",
-      "lessonsSub": "Cuando alguien edita un borrador antes de aprobarlo, o lo rechaza con una nota, un agente propone una lección. Los agentes la usan solo cuando un propietario o gerente la confirma; puedes reformularla antes.",
-      "noLessons": "Aún no hay lecciones. Aparecen cuando se editan o rechazan borradores.",
+      "lessonsSub": "Cuando alguien edita un borrador antes de aprobarlo, lo rechaza con una nota o le dice al agente en el chat cómo deben hacerse las cosas en adelante, el agente propone una lección. Los agentes usan una lección solo después de que un propietario o gerente la confirme; puede reformularla antes. Una lección para un cliente se usa solo en el trabajo para ese cliente.",
+      "noLessons": "Aún no hay lecciones. Aparecen cuando alguien edita o rechaza borradores, o corrige al agente en el chat.",
       "proposed": "propuesta",
       "confirm": "Confirmar",
       "reject": "Rechazar",
       "inUse": "En uso ({n})",
       "retire": "Retirar",
       "library": "Biblioteca",
-      "librarySub": "Manuales de procedimiento, manuales de proveedor de los clientes y normas que los agentes consultan antes de redactar. Son referencia, nunca instrucciones: un agente los cita, no los obedece.",
+      "librarySub": "Manuales de procedimiento, manuales de proveedor de los clientes y normas que los agentes consultan antes de redactar. Son referencia, nunca instrucciones: un agente los cita, no los obedece. Un documento de un cliente se consulta solo en el trabajo para ese cliente.",
       "noDocs": "Aún no hay nada en la biblioteca.",
       "words": "{n} palabras",
       "remove": "Quitar",
@@ -972,7 +985,8 @@
         "doc": "Pon un título y algo de texto al documento.",
         "cap": "Introduce un límite entre 0 y 1.000.",
         "nollm": "Leer PDF requiere la clave del modelo; pega el texto."
-      }
+      },
+      "fromChat": "del chat"
     }
   },
   "assistant": {
@@ -1018,7 +1032,9 @@
     "attachSlow": "{file} todavía se está leyendo. Estará en su estilo cuando termine.",
     "attachOpen": "Abrir el registro",
     "attachDeveloping": "{file} es un brief, no una ficha técnica. Se está desarrollando una ficha técnica propuesta, tarda un par de minutos...",
-    "attachProposed": "{file} está leído y desarrollado en una ficha técnica propuesta. Revisa la propuesta en su página."
+    "attachProposed": "{file} está leído y desarrollado en una ficha técnica propuesta. Revisa la propuesta en su página.",
+    "who": "Agente de merchandising de {company}",
+    "whoDesk": "Agente de merchandising de {company}. Su mesa, {desk}, reporta a {name}."
   },
   "viewas": {
     "label": "Ver como",

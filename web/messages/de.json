@@ -783,15 +783,15 @@
     "trigSchedule": "geplant",
     "trigPartner": "Partner-Agent",
     "orderAgents": "Auftragsagenten",
-    "orderAgentsSub": "{n} aktiv, einer pro offener PO. Jeder hält das Briefing seines Auftrags aktuell, und Mira liest es.",
+    "orderAgentsSub": "{n} aktiv, einer pro offener PO. Jeder hält das Briefing seines Auftrags aktuell, und {name} liest es.",
     "kOrderAgents": "Auftragsagenten",
     "kBriefs": "Geschriebene Briefing-Versionen",
     "openOrders": "Aufträge öffnen",
     "trigBrief": "Auftragsbriefing",
     "desks": {
       "title": "Desks",
-      "sub": "Desk-Agenten betreuen eine Gruppe von Aufträgen für einen Senior Merchandiser. Aufträge ohne Desk berichten direkt an Mira.",
-      "none": "Noch keine Desks. Jeder Auftrag berichtet direkt an Mira.",
+      "sub": "Desk-Agenten betreuen eine Gruppe von Aufträgen für einen Senior Merchandiser. Aufträge ohne Desk berichten direkt an {name}.",
+      "none": "Noch keine Desks. Jeder Auftrag berichtet direkt an {name}.",
       "name": "Name des Desks",
       "namePh": "z. B. Northline-Desk",
       "person": "Senior Merchandiser",
@@ -842,7 +842,8 @@
       "err": {
         "role": "Nur Inhaber und Manager können Desks ändern.",
         "fields": "Prüfen Sie Name und Gruppierung des Desks.",
-        "person": "Diese Person gehört nicht zu dieser Firma."
+        "person": "Diese Person gehört nicht zu dieser Firma.",
+        "name": "Ein Desk braucht einen eigenen Namen, der sich vom Namen des Agenten und von anderen Desks unterscheidet."
       },
       "capacity": "Kapazität bei {factory}",
       "needsPerson": "Eine Person muss entscheiden."
@@ -926,19 +927,31 @@
         "order": "Führt das Briefing einer PO: wo sie steht, wer was schuldet, was zugesagt wurde und was als Nächstes passiert. Nur Entwürfe; alles über seiner Obergrenze geht an seinen Desk.",
         "desk": "Betreut eine Gruppe von Aufträgen für einen Senior Merchandiser: entscheidet Konflikte im Desk und gibt Routinenachrichten bis zu seinen Obergrenzen frei.",
         "manager": "Der Merchandising-Manager-Agent: entscheidet Konflikte über Desks hinweg, schreibt das Morgenbriefing und beantwortet Fragen aus der Ebene, die die Antwort kennt."
-      }
+      },
+      "soulCompany": "So soll er für Ihr Unternehmen arbeiten",
+      "soulHint": "Wird den festen Anweisungen dieses Agenten nur für Ihr Unternehmen hinzugefügt; kein anderes Unternehmen sieht es oder ist davon betroffen. Es kann weder die Autonomiestufen noch die Obergrenzen für Preis, Reklamationen und Auftragsbestätigung ändern, und nichts, was ein Mensch entscheiden muss. Keine Preise, Bankdaten oder personenbezogenen Daten eintragen.",
+      "soulPh": "z. B. Wir sind ein Einkaufsbüro für Strickwaren. Nachrichten an Fabriken kurz und direkt halten. PO und Style immer in die erste Zeile.",
+      "soulSave": "Speichern",
+      "soulSaved": "Gespeichert.",
+      "soulErr": "Das konnte nicht gespeichert werden.",
+      "soulOwnerOnly": "Nur ein Inhaber kann dies ändern.",
+      "soulNone": "Noch nichts festgelegt.",
+      "agentName": "Name",
+      "nameHint": "Der eine Agent, mit dem Ihre Mitarbeitenden sprechen. Desks und Auftragsagenten sind seine Ebenen und behalten ihre eigenen Bezeichnungen. Keine zwei Unternehmen teilen sich einen Namen.",
+      "nameErr": "Wählen Sie einen Namen mit 2 bis 24 Buchstaben.",
+      "nameTaken": "Dieser Name wird bereits verwendet. Wählen Sie einen anderen."
     },
     "learn": {
       "lessons": "Lektionen",
-      "lessonsSub": "Wenn jemand einen Entwurf vor der Freigabe bearbeitet oder ihn mit einer Notiz ablehnt, schlägt ein Agent eine Lektion vor. Die Agenten nutzen eine Lektion erst, wenn ein Inhaber oder Manager sie bestätigt; Sie können sie vorher umformulieren.",
-      "noLessons": "Noch keine Lektionen. Sie erscheinen, wenn Entwürfe bearbeitet oder abgelehnt werden.",
+      "lessonsSub": "Wenn jemand einen Entwurf vor der Freigabe bearbeitet, ihn mit einer Notiz ablehnt oder dem Agenten im Chat sagt, wie etwas künftig gemacht werden soll, schlägt der Agent eine Lektion vor. Die Agenten nutzen eine Lektion erst, nachdem ein Inhaber oder Manager sie bestätigt hat; Sie können sie vorher umformulieren. Eine Lektion für einen Kunden wird nur bei Arbeit für diesen Kunden verwendet.",
+      "noLessons": "Noch keine Lektionen. Sie entstehen, wenn Entwürfe bearbeitet oder abgelehnt werden oder der Agent im Chat korrigiert wird.",
       "proposed": "vorgeschlagen",
       "confirm": "Bestätigen",
       "reject": "Ablehnen",
       "inUse": "In Gebrauch ({n})",
       "retire": "Zurückziehen",
       "library": "Bibliothek",
-      "librarySub": "Playbooks, Lieferantenhandbücher der Kunden und Standards, die die Agenten vor dem Entwurf durchsuchen. Sie sind Nachschlagewerk, nie Anweisung: Ein Agent zitiert sie, er gehorcht ihnen nicht.",
+      "librarySub": "Playbooks, Lieferantenhandbücher der Kunden und Standards, die die Agenten vor dem Entwerfen durchsuchen. Sie sind Referenz, niemals Anweisung: Ein Agent zitiert sie, er befolgt sie nicht. Ein Dokument für einen Kunden wird nur bei Arbeit für diesen Kunden durchsucht.",
       "noDocs": "Noch nichts in der Bibliothek.",
       "words": "{n} Wörter",
       "remove": "Entfernen",
@@ -972,7 +985,8 @@
         "doc": "Geben Sie dem Dokument einen Titel und Text.",
         "cap": "Geben Sie ein Limit zwischen 0 und 1.000 ein.",
         "nollm": "Zum Lesen von PDFs wird der Modellschlüssel benötigt; fügen Sie den Text ein."
-      }
+      },
+      "fromChat": "aus dem Chat"
     }
   },
   "assistant": {
@@ -1018,7 +1032,9 @@
     "attachSlow": "{file} wird noch gelesen. Es liegt danach bei seinem Style.",
     "attachOpen": "Dokument öffnen",
     "attachDeveloping": "{file} ist ein Briefing, kein Tech Pack. Daraus wird ein Tech-Pack-Vorschlag entwickelt, das dauert ein paar Minuten...",
-    "attachProposed": "{file} ist gelesen und zu einem Tech-Pack-Vorschlag entwickelt. Bitte den Vorschlag auf seiner Seite prüfen."
+    "attachProposed": "{file} ist gelesen und zu einem Tech-Pack-Vorschlag entwickelt. Bitte den Vorschlag auf seiner Seite prüfen.",
+    "who": "Merchandising-Agent von {company}",
+    "whoDesk": "Merchandising-Agent von {company}. Ihr Desk, {desk}, berichtet an {name}."
   },
   "viewas": {
     "label": "Ansicht als",

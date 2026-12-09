@@ -41,6 +41,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         <label className="f"><span>{t('admin.kind')}</span><select className="input" name="kind" defaultValue={pre?.kind}>{KINDS.map((k) => <option key={k} value={k}>{t(`landing.kinds.${k}` as never)}</option>)}</select></label>
         <label className="f"><span>{t('admin.plan')}</span><select className="input" name="plan"><option value="retainer">Retainer</option><option value="trial">Trial</option><option value="per_user">Per user</option></select></label>
         <div className="grid grid-cols-2 gap-3"><label className="f"><span>Locale</span><select className="input" name="locale"><option value="en">en</option><option value="de">de</option><option value="bn">bn</option><option value="zh">zh</option><option value="vi">vi</option><option value="es">es</option><option value="ja">ja</option></select></label><label className="f"><span>Timezone</span><input className="input" name="tz" defaultValue="Asia/Hong_Kong" /></label></div>
+        <label className="f"><span>Agent name (the owner can change it; no two companies share one)</span><input className="input" name="agent_name" required minLength={2} maxLength={24} placeholder="e.g. Nova" /></label>
         <label className="f"><span>Owner email (invited)</span><input className="input" name="owner_email" type="email" required defaultValue={pre?.email} /></label>
         <SubmitButton className="btn primary">{t('common.save')}</SubmitButton>
       </form>

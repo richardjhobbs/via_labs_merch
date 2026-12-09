@@ -783,15 +783,15 @@
     "trigSchedule": "định kỳ",
     "trigPartner": "agent đối tác",
     "orderAgents": "Tác tử đơn hàng",
-    "orderAgentsSub": "{n} đang chạy, mỗi PO đang mở một tác tử. Mỗi tác tử cập nhật bản tóm tắt đơn hàng và Mira đọc nó.",
+    "orderAgentsSub": "{n} đang chạy, mỗi PO đang mở một tác tử. Mỗi tác tử cập nhật bản tóm tắt đơn hàng và {name} đọc nó.",
     "kOrderAgents": "Tác tử đơn hàng",
     "kBriefs": "Phiên bản tóm tắt đã viết",
     "openOrders": "Mở đơn hàng",
     "trigBrief": "Tóm tắt đơn hàng",
     "desks": {
       "title": "Nhóm",
-      "sub": "Tác tử nhóm phụ trách một nhóm đơn hàng cho một merchandiser cấp cao. Đơn không thuộc nhóm nào báo cáo thẳng cho Mira.",
-      "none": "Chưa có nhóm. Mọi đơn hàng báo cáo thẳng cho Mira.",
+      "sub": "Tác tử nhóm phụ trách một nhóm đơn hàng cho một merchandiser cấp cao. Đơn không thuộc nhóm nào báo cáo thẳng cho {name}.",
+      "none": "Chưa có nhóm. Mọi đơn hàng báo cáo thẳng cho {name}.",
       "name": "Tên nhóm",
       "namePh": "vd. Nhóm Northline",
       "person": "Merchandiser cấp cao",
@@ -842,7 +842,8 @@
       "err": {
         "role": "Chỉ chủ sở hữu và quản lý mới đổi được nhóm.",
         "fields": "Kiểm tra tên nhóm và cách nhóm.",
-        "person": "Người này không thuộc công ty."
+        "person": "Người này không thuộc công ty.",
+        "name": "Mỗi nhóm cần tên riêng, khác tên của tác tử và của các nhóm khác."
       },
       "capacity": "Năng lực tại {factory}",
       "needsPerson": "Cần một người quyết định."
@@ -926,19 +927,31 @@
         "order": "Giữ bản tóm tắt của một PO: đang ở đâu, ai còn nợ gì, đã hứa gì và việc tiếp theo. Chỉ soạn nháp; việc vượt mức trần chuyển cho nhóm.",
         "desk": "Phụ trách một nhóm đơn cho một merchandiser cấp cao: quyết định xung đột trong nhóm và duyệt tin nhắn thường lệ trong mức trần.",
         "manager": "Tác tử quản lý merchandising: quyết định xung đột giữa các nhóm, viết bản tin sáng và trả lời câu hỏi bằng cách đọc tầng nắm câu trả lời."
-      }
+      },
+      "soulCompany": "Công ty bạn muốn nó làm việc thế nào",
+      "soulHint": "Được thêm vào chỉ dẫn thường trực của tác tử này, chỉ cho công ty bạn; không công ty nào khác nhìn thấy hay bị ảnh hưởng. Nó không thể thay đổi các mức tự chủ, giới hạn về giá, khiếu nại và xác nhận đơn hàng, hay bất cứ điều gì con người phải quyết định. Không ghi giá, thông tin ngân hàng hay dữ liệu cá nhân.",
+      "soulPh": "vd. Chúng tôi là văn phòng mua hàng dệt kim. Tin nhắn cho nhà máy ngắn gọn, thẳng thắn. Luôn ghi PO và mã hàng ở dòng đầu.",
+      "soulSave": "Lưu",
+      "soulSaved": "Đã lưu.",
+      "soulErr": "Không lưu được.",
+      "soulOwnerOnly": "Chỉ chủ sở hữu mới thay đổi được mục này.",
+      "soulNone": "Chưa thiết lập.",
+      "agentName": "Tên",
+      "nameHint": "Tác tử duy nhất mà nhân viên của bạn trò chuyện. Các nhóm và tác tử đơn hàng là các tầng của nó và giữ nhãn riêng. Không hai công ty nào dùng chung một tên.",
+      "nameErr": "Chọn tên dài từ 2 đến 24 ký tự.",
+      "nameTaken": "Tên này đã được dùng. Hãy chọn tên khác."
     },
     "learn": {
       "lessons": "Bài học",
-      "lessonsSub": "Khi ai đó sửa bản nháp trước khi duyệt, hoặc từ chối kèm ghi chú, một tác tử đề xuất một bài học. Các tác tử chỉ dùng bài học khi chủ sở hữu hoặc quản lý xác nhận; bạn có thể sửa câu chữ trước.",
-      "noLessons": "Chưa có bài học. Chúng xuất hiện sau khi bản nháp được sửa hoặc bị từ chối.",
+      "lessonsSub": "Khi ai đó sửa bản nháp trước khi duyệt, từ chối kèm ghi chú, hoặc nói với tác tử trong trò chuyện rằng từ nay nên làm thế nào, tác tử sẽ đề xuất một bài học. Các tác tử chỉ dùng bài học sau khi chủ sở hữu hoặc quản lý xác nhận; bạn có thể sửa lời trước. Bài học cho một khách hàng chỉ được dùng trong công việc cho khách hàng đó.",
+      "noLessons": "Chưa có bài học. Chúng xuất hiện sau khi có người sửa hoặc từ chối bản nháp, hoặc chỉnh tác tử trong trò chuyện.",
       "proposed": "đề xuất",
       "confirm": "Xác nhận",
       "reject": "Từ chối",
       "inUse": "Đang dùng ({n})",
       "retire": "Ngừng dùng",
       "library": "Thư viện",
-      "librarySub": "Sổ tay, cẩm nang nhà cung cấp của khách hàng và tiêu chuẩn mà tác tử tra cứu trước khi soạn. Đây là tài liệu tham khảo, không phải chỉ thị: tác tử trích dẫn, không làm theo.",
+      "librarySub": "Sổ tay quy trình, sổ tay nhà cung cấp của khách hàng và tiêu chuẩn mà các tác tử tra cứu trước khi soạn thảo. Đó là tài liệu tham khảo, không phải chỉ thị: tác tử trích dẫn, không tuân lệnh chúng. Tài liệu cho một khách hàng chỉ được tra cứu trong công việc cho khách hàng đó.",
       "noDocs": "Thư viện chưa có gì.",
       "words": "{n} từ",
       "remove": "Xóa",
@@ -972,7 +985,8 @@
         "doc": "Hãy đặt tiêu đề và thêm nội dung cho tài liệu.",
         "cap": "Nhập hạn mức từ 0 đến 1.000.",
         "nollm": "Đọc PDF cần khóa mô hình; hãy dán văn bản."
-      }
+      },
+      "fromChat": "từ trò chuyện"
     }
   },
   "assistant": {
@@ -1018,7 +1032,9 @@
     "attachSlow": "{file} vẫn đang được đọc. Khi xong, tài liệu sẽ nằm ở mã hàng của nó.",
     "attachOpen": "Mở bản ghi",
     "attachDeveloping": "{file} là bản brief, chưa phải tech pack. Đang phát triển thành tech pack đề xuất, mất vài phút...",
-    "attachProposed": "{file} đã được đọc và phát triển thành tech pack đề xuất. Hãy kiểm tra đề xuất trên trang của nó."
+    "attachProposed": "{file} đã được đọc và phát triển thành tech pack đề xuất. Hãy kiểm tra đề xuất trên trang của nó.",
+    "who": "Tác tử merchandising của {company}",
+    "whoDesk": "Tác tử merchandising của {company}. Nhóm của bạn, {desk}, báo cáo cho {name}."
   },
   "viewas": {
     "label": "Xem dưới vai trò",

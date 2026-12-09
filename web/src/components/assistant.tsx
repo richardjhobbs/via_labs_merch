@@ -15,7 +15,7 @@ type Labels = Record<string, string>;
 const ATTACH_TYPES = '.pdf,.xlsx,.xls,.xlsm,.csv,.png,.jpg,.jpeg,.webp';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function Assistant({ slug, agentName, lang, live, attach = false, labels }: { slug: string; agentName: string; lang: string; live: boolean; attach?: boolean; labels: Labels }) {
+export function Assistant({ slug, agentName, who, lang, live, attach = false, labels }: { slug: string; agentName: string; who?: string; lang: string; live: boolean; attach?: boolean; labels: Labels }) {
   const path = usePathname(), router = useRouter();
   const key = `merch_chat_${slug}`;
   const [open, setOpen] = useState(false);
@@ -250,8 +250,8 @@ export function Assistant({ slug, agentName, lang, live, attach = false, labels 
       onDrop={attach && live ? (e) => { e.preventDefault(); setDragging(false); attachFiles(e.dataTransfer.files); } : undefined}>
       <div className="hd">
         <span className="pill agent">{agentName.slice(0, 1)}</span>
-        <b style={{ fontSize: 14 }}>{agentName}</b>
-        <span className="muted small">· {labels.title}</span>
+        <div className="min-w-0"><div className="flex items-baseline gap-2"><b style={{ fontSize: 14 }}>{agentName}</b><span className="muted small">· {labels.title}</span></div>
+          {who && <div className="muted" style={{ fontSize: 11, lineHeight: 1.3 }}>{who}</div>}</div>
         {!!turns.length && <button className="btn sm ml-auto" onClick={() => setTurns([])}>{labels.clear}</button>}
         <button className={`btn sm ${turns.length ? '' : 'ml-auto'}`} onClick={() => setOpen(false)} aria-label={labels.close}>×</button>
       </div>

@@ -63,7 +63,7 @@ export async function runProactive(tenantId: string, opts: { force?: boolean } =
   try { seen = seenRow?.value ? JSON.parse(seenRow.value) : {}; } catch { seen = {}; }
   const ids = items.map((i) => i.id);
   const [{ data: mem }, { data: msgs }] = await Promise.all([
-    sb.from('agent_memory').select('order_id, version, brief, sources, created_at, reason, id').in('order_id', ids).order('version', { ascending: false }),
+    sb.from('agent_memory').select('order_id, version, brief, sources, created_at, reason, id').eq('tenant_id', tenantId).in('order_id', ids).order('version', { ascending: false }),
     seen.at ? sb.from('messages').select('order_id').in('order_id', ids).gt('created_at', seen.at) : Promise.resolve({ data: [] as { order_id: string }[] }),
   ]);
   const latest = new Map<string, BriefRow>();

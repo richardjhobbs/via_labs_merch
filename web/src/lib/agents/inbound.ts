@@ -128,7 +128,9 @@ ${m.text}
 ---
 English rendering: ${parsed?.text_en || m.text}
 Extracted: PO ${po || 'none matched'}; reported dates ${JSON.stringify(parsed?.reported_dates || [])}; asks ${JSON.stringify(parsed?.asks || [])}.${attNote}${ob ? `\n\nThe order agent's brief for PO ${po} (version ${ob.version}, ${ob.updated}): ${JSON.stringify(ob)}\nIt is the current record of the order: answer from it, and call get_order or get_messages only for what it lacks.` : ''}`;
-  const r = await runAgent({ tenantId: T, trigger: 'inbound', track, sourceMessageId: messageId, messages: [{ role: 'user', content: brief }] });
+  // the customer this message is about: the order's, else the style's, else the sender when the sender is a customer
+  const customerId = (orderId ? (orders || []).find((o) => o.id === orderId)?.customer_id : null) || styleHit?.customer_id || (party && ['brand', 'retailer', 'store', 'buying_office', 'trading'].includes(party.kind) ? party.id : null) || null;
+  const r = await runAgent({ tenantId: T, trigger: 'inbound', track, sourceMessageId: messageId, customerId, messages: [{ role: 'user', content: brief }] });
   if (track !== 'development') await queueBrief(sb, T, orderId, 'message');
   return { messageId, partyId, orderId, styleId, track, stream, drafts: r.drafts, summary: r.text, error: r.error };
 }

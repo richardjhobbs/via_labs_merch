@@ -23,13 +23,15 @@ export async function askAgent(slug: string, history: ChatTurn[], question: stri
   // on an order page the URL holds the order id: name the real PO. It settles only "this order";
   // any other reference goes through the order resolver, which knows every order of the company.
   let where = `The person is looking at: ${page}.`;
+  let customerId: string | null = null;
   const ref = /^PO (.+)$/.exec(page)?.[1];
   if (ref) {
     const o = await getOrder(tenant.id, ref, sb).catch(() => null);
+    if (o) customerId = o.customer?.id || null;
     if (o) where = `The person has order ${o.po}${o.customer ? ` (${o.customer.name})` : ''} open on screen. "This order" or "the current order" means ${o.po}; any other order reference, pass to the tools as said.`;
   }
   where += ' To identify an order, pass what the person said (PO in any form, customer, style, product, quantity) to the order tools. When a tool returns "closest", offer those orders by PO, customer and product and ask which one; never reply that you cannot find an order.';
-  const r = await runAgent({ tenantId: tenant.id, trigger: 'chat', track, userId: user.id, userName: membership.display_name || user.email, userEmail: user.email, userLang: lang, role: membership.role, scope: scopeOf(membership), messages, extraSystem: where });
+  const r = await runAgent({ tenantId: tenant.id, trigger: 'chat', track, userId: user.id, userName: membership.display_name || user.email, userEmail: user.email, userLang: lang, role: membership.role, scope: scopeOf(membership), messages, extraSystem: where, customerId });
   if (r.drafts.length) { revalidatePath(`/app/${slug}/queue`); revalidatePath(`/app/${slug}`); }
   return { text: r.text, calls: r.calls.map((c) => ({ name: c.name, ok: c.ok, ms: c.ms })), drafts: r.drafts, nav: r.nav, error: r.error, errorKind: r.errorKind };
 }
