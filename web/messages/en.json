@@ -2094,7 +2094,7 @@
       "part": "What they get",
       "partAll": "The whole pack",
       "partOwn": "Only the materials they supply",
-      "show": "Show",
+      "show": "Apply",
       "noLines": "No material on this style is assigned to {party}, so there is nothing to extract. Assign the supplier on the Materials page first.",
       "openMaterials": "Open Materials",
       "hasLines": "{party} supplies {n} materials on this style. Choose \"Only the materials they supply\" to send just those.",

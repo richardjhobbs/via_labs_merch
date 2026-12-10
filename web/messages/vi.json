@@ -2094,7 +2094,7 @@
       "part": "Họ nhận được gì",
       "partAll": "Toàn bộ bộ tài liệu",
       "partOwn": "Chỉ nguyên phụ liệu họ cung cấp",
-      "show": "Hiển thị",
+      "show": "Áp dụng",
       "noLines": "Không có nguyên phụ liệu nào trên kiểu này được gán cho {party}, nên không có gì để trích xuất. Hãy gán nhà cung cấp trên trang Nguyên phụ liệu trước.",
       "openMaterials": "Mở Nguyên phụ liệu",
       "hasLines": "{party} cung cấp {n} nguyên phụ liệu trên kiểu này. Chọn \"Chỉ nguyên phụ liệu họ cung cấp\" để chỉ gửi những mục đó.",

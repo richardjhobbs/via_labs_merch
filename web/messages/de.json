@@ -2094,7 +2094,7 @@
       "part": "Was sie erhalten",
       "partAll": "Das ganze Pack",
       "partOwn": "Nur die Materialien, die sie liefern",
-      "show": "Anzeigen",
+      "show": "Übernehmen",
       "noLines": "Kein Material in diesem Style ist {party} zugewiesen, daher gibt es nichts zu extrahieren. Weisen Sie den Lieferanten zuerst auf der Seite Materialien zu.",
       "openMaterials": "Materialien öffnen",
       "hasLines": "{party} liefert {n} Materialien in diesem Style. Wählen Sie \"Nur die Materialien, die sie liefern\", um nur diese zu senden.",

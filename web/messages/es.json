@@ -2094,7 +2094,7 @@
       "part": "Qué recibe",
       "partAll": "El paquete completo",
       "partOwn": "Solo los materiales que suministra",
-      "show": "Mostrar",
+      "show": "Aplicar",
       "noLines": "Ningún material de este estilo está asignado a {party}, así que no hay nada que extraer. Asigne primero el proveedor en la página Materiales.",
       "openMaterials": "Abrir Materiales",
       "hasLines": "{party} suministra {n} materiales en este estilo. Elija \"Solo los materiales que suministra\" para enviar solo esos.",
