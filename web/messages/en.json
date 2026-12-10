@@ -1037,7 +1037,9 @@
     "attachDeveloping": "{file} is a brief, not a tech pack. Developing it into a proposed tech pack, which takes a couple of minutes...",
     "attachProposed": "{file} is read and developed into a proposed tech pack. Check the proposal on its page.",
     "who": "{company}'s merchandising agent",
-    "whoDesk": "{company}'s merchandising agent. Your desk, {desk}, reports to {name}."
+    "whoDesk": "{company}'s merchandising agent. Your desk, {desk}, reports to {name}.",
+    "attachCompany": "{file} is about a company, not a style. Reading it for the customer and supplier form...",
+    "attachCompanyRead": "{file} is a company document for {name}, not a tech pack, so no style was opened. It is read into the form: check the details and save to add them."
   },
   "viewas": {
     "label": "View as",

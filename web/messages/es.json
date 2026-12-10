@@ -1037,7 +1037,9 @@
     "attachDeveloping": "{file} es un brief, no una ficha técnica. Se está desarrollando una ficha técnica propuesta, tarda un par de minutos...",
     "attachProposed": "{file} está leído y desarrollado en una ficha técnica propuesta. Revisa la propuesta en su página.",
     "who": "Agente de merchandising de {company}",
-    "whoDesk": "Agente de merchandising de {company}. Su mesa, {desk}, reporta a {name}."
+    "whoDesk": "Agente de merchandising de {company}. Su mesa, {desk}, reporta a {name}.",
+    "attachCompany": "{file} trata de una empresa, no de un estilo. Se está leyendo para el formulario de clientes y proveedores...",
+    "attachCompanyRead": "{file} es un documento de empresa de {name}, no una ficha técnica, por lo que no se abrió ningún estilo. Se ha leído en el formulario: revise los datos y guarde para añadir la empresa."
   },
   "viewas": {
     "label": "Ver como",

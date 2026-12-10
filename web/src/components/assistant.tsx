@@ -3,7 +3,8 @@
 // Conversation lives in sessionStorage per company (gone when the browser closes, like the session).
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { askAgent, decideFromAssistant, attachedStatus, type ChatTurn, type AskResult } from '@/app/app/[tenant]/assistant-actions';
+import { askAgent, decideFromAssistant, attachedStatus, sortAttached, type ChatTurn, type AskResult } from '@/app/app/[tenant]/assistant-actions';
+import { readDocument } from '@/app/app/[tenant]/parties/actions';
 import { startStyleFromTechPack, readUploaded } from '@/app/app/[tenant]/styles/actions';
 import type { DraftRef } from '@/lib/agents/tools';
 
@@ -196,6 +197,22 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, la
     setTurns((t) => [...t, { role: 'user', text: say('attached'), id: uid, queued: true, hold: true }, { role: 'assistant', text: say('attachUploading'), id, note: true }]);
     const stop = (text: string, error = true, href?: string) => { patch(id, { text, error: error ? text : undefined, href }); patch(uid, { queued: false, hold: false, note: true }); };
     try {
+      // think before filing: a company profile, proforma, invoice or PO is not a style. It is read into the
+      // customer and supplier review form, where a person checks it and saves; no style is opened for it.
+      if (f.size <= 4_000_000) {
+        const fd = new FormData(); fd.set('tenant', slug); fd.set('file', f);
+        const sorted = await sortAttached(fd).catch(() => null);
+        if (sorted?.is === 'company') {
+          patch(id, { text: say('attachCompany') });
+          const read = await readDocument({}, fd);
+          if (!read.draft) return stop(read.error || say('attachFailed'));
+          try { sessionStorage.setItem(`merch_doc_draft_${slug}`, JSON.stringify(read.draft)); } catch { /* the form can still take the file again */ }
+          const who = read.draft.doc.buyer.name || read.draft.doc.seller.name || f.name;
+          stop(say('attachCompanyRead').replace('{name}', who), false, `${base}/parties/document?from=agent`);
+          router.push(`${base}/parties/document?from=agent`);
+          return;
+        }
+      }
       const link = await startStyleFromTechPack(slug, f.name, f.size, true);
       if (!link.ok) return stop(link.error);
       const put = await fetch(link.url, { method: 'PUT', headers: { 'content-type': f.type || 'application/octet-stream', 'x-upsert': 'true' }, body: f });
