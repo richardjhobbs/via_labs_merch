@@ -8,6 +8,15 @@ import type { TechPack } from './records';
 export const FINDING_AREAS = ['header', 'bom', 'pom', 'colour', 'artwork', 'construction', 'other'] as const;
 export type FindingArea = (typeof FINDING_AREAS)[number];
 // blocker: a sample cannot be made without it. query: worth asking before sampling. note: stated nowhere, often fine.
+// How a point is put to the customer (founder, 10 Dec 2026): a point is either something we NEED from them or
+// something we have DECIDED and tell them about. One text, used by the assessment, the brief developer, the agent
+// prompt and both hand-over messages, so the wording cannot drift apart again.
+export const POINT_RULES = `Every point to the customer is one of two kinds, and the wording differs.
+NEEDED (severity blocker): we cannot act on that item until the customer answers, because only they can choose or supply it. Two places in the document give a different value for something we must buy, cut or sew and nothing you can name settles which (fabric weight or composition, a measurement at the sample size, a trim); a colourway or colour named with no reference or swatch; artwork that is missing; a measurement missing at the sample size. Say what it is, quote both places where they disagree, ask for the answer plainly and say what is waiting on it (the proto, or that colourway's sample and bulk). Never soften it, and never say in the same breath that it holds nothing up.
+DECIDED (severity query): everything we can settle ourselves from the document, from this customer's confirmed tech packs or from normal trade practice: tolerances, the grading of other sizes, stitch and seam types, label and packing conventions, a contradiction that something nameable settles. State what we will do, with real values and the reason in a clause, then leave the door open: "We will use plus or minus 1 cm on sleeve length, as is usual for a knit tee. Tell us if it should be different." Never "please confirm", "we suggest ... please confirm" or "tell us the value you use": we are telling them how we will proceed, not asking permission.
+A point that asks the customer to choose between values or to send something is NEEDED, whatever else is true. What we will do is still our working decision, never a fact about what the customer wants, and never a promise on price, delivery or approval.
+The opening line of a message must agree with its points: with any NEEDED point it says how many answers we need before we can start; only with none may it say that nothing stops us starting.`;
+export const HEAD_NEEDED = 'NEEDED BEFORE WE CAN START THE SAMPLE', HEAD_DECIDED = 'HOW WE WILL PROCEED UNLESS YOU ADVISE OTHERWISE';
 export const FINDING_SEVERITIES = ['blocker', 'query', 'note'] as const;
 export type FindingSeverity = (typeof FINDING_SEVERITIES)[number];
 export type Finding = { code: string; area: FindingArea; severity: FindingSeverity; ref: string | null; detail: string; question: string };
@@ -140,10 +149,12 @@ export function querySheet(style: { code: string; name: string | null }, doc: st
   const first = lines.filter((l) => l.blocker), rest = lines.filter((l) => !l.blocker);
   const num = (ls: typeof lines, from: number) => ls.map((l, i) => `${from + i + 1}. ${l.text}`).join('\n\n');
   const points = first.length
-    ? `NEEDED BEFORE WE CAN START THE SAMPLE\n\n${num(first, 0)}${rest.length ? `\n\nOTHER POINTS TO CONFIRM\n\n${num(rest, first.length)}` : ''}`
+    ? `${HEAD_NEEDED}\n\n${num(first, 0)}${rest.length ? `\n\n${HEAD_DECIDED}\n\n${num(rest, first.length)}` : ''}`
     : num(rest, 0);
-  if (proposed) return `${head}\n\nThank you for the brief. To move it to a first sample we have developed it into a proposed tech pack, so that you and the factory work from one reference.${first.length ? ` ${first.length === 1 ? 'One point is' : `${first.length} points are`} needed before we can start; ${first.length === 1 ? 'it is' : 'they are'} listed first.` : ''} In short:\n\n${proposalSummary(proposed)}\n\nEverything you gave us is kept as you wrote it. These are the points we filled in or need from you; please confirm each one or correct us:\n\n${points}\n\nOnce you confirm we will update the tech pack and start the sample. We are glad to talk any of this through.`;
-  return `${head}\n\nThank you for the tech pack. We have been through it and, to keep the sample moving, this is how we suggest handling the points that are open.${first.length ? ` ${first.length === 1 ? 'One point is' : `${first.length} points are`} needed before we can start; ${first.length === 1 ? 'it is' : 'they are'} listed first.` : ''} Please confirm each one or correct us:\n\n${points}\n\nWe will start the sample as soon as you confirm, and we are glad to talk any of these through.`;
+  const need = first.length ? ` We need your answer on ${first.length === 1 ? 'one point' : `${first.length} points`} before we can start; ${first.length === 1 ? 'it is' : 'they are'} listed first.` : '';
+  const close = first.length ? `We will start the sample as soon as we have your answer on the ${first.length === 1 ? 'point' : 'points'} listed first, and we are glad to talk any of this through.` : 'Nothing here stops us starting the sample, and we are glad to talk any of it through.';
+  if (proposed) return `${head}\n\nThank you for the brief. To move it to a first sample we have developed it into a proposed tech pack, so that you and the factory work from one reference.${need} In short:\n\n${proposalSummary(proposed)}\n\nEverything you gave us is kept as you wrote it. Below is what we ${first.length ? 'need from you and what we ' : ''}filled in; we will work to it unless you tell us otherwise:\n\n${points}\n\n${close}`;
+  return `${head}\n\nThank you for the tech pack. We have been through it.${need}${rest.length ? ` ${first.length ? 'For the rest, this' : 'This'} is how we will proceed unless you advise otherwise.` : ''}\n\n${points}\n\n${close}`;
 }
 
 // A proposed tech pack in a dozen plain lines, for the message that puts it to the customer.

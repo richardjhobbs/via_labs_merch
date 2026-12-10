@@ -26,3 +26,19 @@ export function signOff(body: string, who: { agent: string; signer: string | nul
   const sig = [who.signer, who.company].filter(Boolean).join('\n');
   return sig ? `${lines.join('\n')}${closing ? '\n' : '\n\n'}${sig}` : lines.join('\n');
 }
+
+// Who a message is addressed to: the contact's first name goes into the greeting line ("Hello," becomes
+// "Hello Anna,"). Only a short opening line that ends in a comma is touched; a message with no such line, or one
+// that already names the contact, is left as written.
+export function greet(body: string, contactName: string | null | undefined): string {
+  const first = (contactName || '').trim().split(/\s+/)[0] || '';
+  if (!first || /[@\d]/.test(first)) return body;
+  const lines = body.split('\n');
+  const i = lines.findIndex((l) => l.trim());
+  if (i < 0) return body;
+  const l = lines[i].trim();
+  const m = l.match(/^(.{1,24}?)\s*([,，、])$/u);
+  if (!m || /\d/.test(l) || m[1].trim().split(/\s+/).length > 3 || l.toLowerCase().includes(first.toLowerCase())) return body;
+  lines[i] = `${m[1].trim()} ${first}${m[2]}`;
+  return lines.join('\n');
+}

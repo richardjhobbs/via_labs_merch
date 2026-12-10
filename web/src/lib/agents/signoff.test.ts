@@ -19,3 +19,10 @@ test('the agent named inside the message is left alone', () => {
   const b = 'Hello,\n\nRhea read the tech pack and these points are open: the fabric weight is given twice and the sage reference is missing from the colour table.';
   assert.ok(signOff(b, who).startsWith(b));
 });
+import { greet } from './signoff';
+test('the greeting names the contact', () => {
+  assert.equal(greet('Hello,\n\nWe have reviewed the tech pack.', 'Anna Schmidt'), 'Hello Anna,\n\nWe have reviewed the tech pack.');
+  assert.equal(greet('Hi Anna,\n\nThanks.', 'Anna Schmidt'), 'Hi Anna,\n\nThanks.');
+  assert.equal(greet('We have reviewed the tech pack, and it is clear.', 'Anna Schmidt'), 'We have reviewed the tech pack, and it is clear.');
+  assert.equal(greet('Hello,\n\nThanks.', null), 'Hello,\n\nThanks.');
+});

@@ -1,7 +1,7 @@
 // The agent's tools over the company's record. Ported from the demo's mira/tools.js and run
 // server-side under the service role, scoped to one tenant. Sending is gated in code:
 // queue_draft never sends; request_approval sends itself only at L2+ on an uncapped stream.
-import { signOff } from './signoff';
+import { signOff, greet } from './signoff';
 import { packRoute } from '@/lib/pack-load';
 import { setupState } from '@/lib/setup-state';
 import { betaZodTool } from '@anthropic-ai/sdk/helpers/beta/zod';
@@ -243,7 +243,7 @@ export function toolsFor(ctx: AgentCtx) {
       // chat for, the person whose mailbox the message came in on
       const sig = { agent: ctx.agentName, signer: await signerOf(), company: await companyName() };
       a.body = signOff(a.body, sig);
-      const body_en = lang === 'en' ? a.body : a.body_en && !/^same as/i.test(a.body_en.trim()) ? signOff(a.body_en, sig) : null;
+      let body_en = lang === 'en' ? a.body : a.body_en && !/^same as/i.test(a.body_en.trim()) ? signOff(a.body_en, sig) : null;
       const ref = a.po ? await orderOf(a.po, a.customer || (p && ['brand', 'retailer', 'store', 'buying_office', 'trading'].includes(p.kind) ? p.id : undefined)) : null;
       if (ref && 'error' in ref) return ref;
       const o = ref;
@@ -254,6 +254,11 @@ export function toolsFor(ctx: AgentCtx) {
       // a draft a person asked for in chat answers no incoming message, so it carries its own way out: that person's
       // connected mailbox and the party's contact address. Once approved it goes as new mail; without either it waits.
       const route = !ctx.sourceMessageId && ctx.userId && p ? await packRoute(sb, T, ctx.userId, p.id) : null;
+      // addressed to the contact by name
+      const toId = route?.contactId || contact?.id || null;
+      const toName = toId ? ((await sb.from('contacts').select('name').eq('id', toId).maybeSingle()).data?.name as string | null) : null;
+      a.body = greet(a.body, toName);
+      if (body_en) body_en = lang === 'en' ? a.body : greet(body_en, toName);
       const { data: dr, error } = await sb.from('drafts').insert({ tenant_id: T, agent_id: ctx.agentId, role: 'merchandiser', priority: a.priority || 2, stream: a.stream, track: ctx.track, style_id: st?.id || null, order_id: o?.id || null, party_id: p?.id || null, contact_id: route?.contactId || contact?.id || null, source_message_id: ctx.sourceMessageId || null, title: a.title, impact: a.impact || null, body: a.body, body_en, lang, gate_level: g.level, channel_id: route?.box?.id || null, to_addr: route?.box ? route.to : null }).select('id, seq').single();
       if (error || !dr) throw new Error(error?.message || 'draft failed');
       ctx.drafts.push({ id: dr.id, seq: dr.seq, title: a.title, stream: a.stream, gate_level: g.level, party: p?.name || null, po: ref && !('error' in ref) ? ref.po : null, style: st?.code || null });
