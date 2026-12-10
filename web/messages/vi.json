@@ -229,7 +229,9 @@
     "forName": "Chờ {name}",
     "forManagers": "Chờ chủ sở hữu và quản lý",
     "viaNew": "Email mới đến {to}, được gửi từ {from}",
-    "files": "Tệp đính kèm ({n})"
+    "files": "Tệp đính kèm ({n})",
+    "draftedTitle": "Bản nháp {ref} đã sẵn sàng để bạn duyệt.",
+    "draftedNote": "Bản nháp được đánh dấu bên dưới: kiểm tra tin nhắn và tệp, rồi duyệt, sửa hoặc từ chối. Không có gì được gửi cho đến khi bạn duyệt."
   },
   "admin": {
     "title": "Quản trị VIA",

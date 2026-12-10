@@ -10,7 +10,8 @@ import { recordUsage, translate, hasLlm } from '@/lib/llm';
 import { gateOf } from '@/lib/agents/tools';
 import { loadPack, packRoute } from '@/lib/pack-load';
 import { capFor, mb, MAX_FILES } from '@/lib/connectors/mime';
-import { packText, packCount, unmark } from '@/lib/pack';
+import { packText, packCover, packCount, unmark } from '@/lib/pack';
+import { signOff, greet } from '@/lib/agents/signoff';
 import { packPdf, pdfReady } from '@/lib/pack-pdf';
 import { packJson, jsonBytes } from '@/lib/exchange-json';
 
@@ -40,8 +41,11 @@ export async function draftPack(form: FormData) {
   // one translation serves both: the marked text sets the PDF, the same text without marks is the message
   const marked = packText(pack, me.tenant.name, true), english = unmark(marked);
   const lang = (party.lang || 'en').slice(0, 5);
+  const canTr = lang !== 'en' && (hasLlm() || !!process.env.DEEPSEEK_API_KEY);
+  // when the pack travels as files the message is a short cover note, not the tech pack again
+  const cover = !!form.get('pdf') || files.some((f) => f.kind === 'tech_pack');
   let body = english, markedOut = marked;
-  if (lang !== 'en' && (hasLlm() || process.env.DEEPSEEK_API_KEY)) {
+  if (canTr && (!cover || form.get('pdf'))) {
     try { const { text, usage } = await translate(marked, lang, 'en'); await recordUsage(T, { tokensIn: usage.tokensIn, tokensOut: usage.tokensOut, cost: usage.cost }, 'pack'); markedOut = text; body = unmark(text); }
     catch (e) { console.error('[pack] translation failed', e instanceof Error ? e.message : e); }
   }
@@ -73,11 +77,23 @@ export async function draftPack(form: FormData) {
   const total = size + (pdf?.bytes || 0) + (js?.bytes || 0);
   if (total > cap) { if (made.length) await admin.storage.from('merch-development').remove(made.map((x) => x.path)); back({ error: t('tooBig', { size: mb(total), cap: mb(cap) }) }); }
   const names = [...(pdf ? [pdf.filename] : []), ...(js ? [js.filename] : []), ...files.map((f) => f.filename)];
+  let english2 = english, translated = body !== english;
+  if (cover) {
+    const { data: who } = contact ? await admin.from('contacts').select('name').eq('id', contact.id).maybeSingle() : { data: null };
+    const sig = { agent: '', signer: me.membership.display_name || null, company: me.tenant.name };
+    const en = packCover(pack, names, !!pdf);
+    let tx = en; translated = false;
+    if (canTr) {
+      try { const r = await translate(en, lang, 'en'); await recordUsage(T, { tokensIn: r.usage.tokensIn, tokensOut: r.usage.tokensOut, cost: r.usage.cost }, 'pack'); tx = r.text; translated = true; }
+      catch (e) { console.error('[pack] cover translation failed', e instanceof Error ? e.message : e); }
+    }
+    english2 = greet(signOff(en, sig), who?.name || null); body = greet(signOff(tx, sig), who?.name || null);
+  }
   const g = await gateOf(T, 'development', STREAM);
   const n = packCount(pack);
   const title = `${own ? 'Materials extract' : 'Tech pack'} for ${L.style!.code}${L.version ? ` v${L.version}` : ''}${n ? ` with ${n} confirmed point${n === 1 ? '' : 's'}` : ''}`;
-  const impact = `${party.name} works from this. ${L.open ? `${L.open} point${L.open === 1 ? ' is' : 's are'} still open with the customer and not in it. ` : ''}${body === english && lang !== 'en' ? 'It could not be translated and is in English. ' : ''}${names.length ? `${names.length} file${names.length === 1 ? '' : 's'} attached (${mb(total)}): ${names.join(', ').slice(0, 300)}. ${pdf?.english ? 'The PDF is in English: this language cannot be set as a PDF yet. ' : ''}${pdf ? 'The PDF is fixed when drafted: an edit to the message does not change it. ' : ''}` : 'No file attached: the drawings are not in the text. '}${!route.box ? 'No mailbox is connected for the person who drafted it, so it will wait after approval. ' : !route.to ? 'The recipient has no email address on file, so it will wait after approval. ' : ''}Check it against the tech pack before approving.`;
-  const { data: dr, error } = await admin.from('drafts').insert({ tenant_id: T, role: 'merchandiser', priority: 2, stream: STREAM, track: 'development', style_id: styleId, party_id: party.id, contact_id: contact?.id || null, title, impact, body, body_en: english, lang: body === english ? 'en' : lang, gate_level: g.level, channel_id: route.box && route.to ? route.box.id : null, to_addr: route.box && route.to ? route.to : null }).select('id, seq').single();
+  const impact = `${party.name} works from this. ${L.open ? `${L.open} point${L.open === 1 ? ' is' : 's are'} still open with the customer and not in it. ` : ''}${!translated && lang !== 'en' ? 'It could not be translated and is in English. ' : ''}${names.length ? `${names.length} file${names.length === 1 ? '' : 's'} attached (${mb(total)}): ${names.join(', ').slice(0, 300)}. ${pdf?.english ? 'The PDF is in English: this language cannot be set as a PDF yet. ' : ''}${pdf ? 'The PDF is fixed when drafted: an edit to the message does not change it. ' : ''}` : 'No file attached: the drawings are not in the text. '}${!route.box ? 'No mailbox is connected for the person who drafted it, so it will wait after approval. ' : !route.to ? 'The recipient has no email address on file, so it will wait after approval. ' : ''}Check it against the tech pack before approving.`;
+  const { data: dr, error } = await admin.from('drafts').insert({ tenant_id: T, role: 'merchandiser', priority: 2, stream: STREAM, track: 'development', style_id: styleId, party_id: party.id, contact_id: contact?.id || null, title, impact, body, body_en: english2, lang: translated ? lang : 'en', gate_level: g.level, channel_id: route.box && route.to ? route.box.id : null, to_addr: route.box && route.to ? route.to : null }).select('id, seq').single();
   if (error || !dr) back({ error: error?.message || 'draft failed' });
   if (names.length) {
     const { error: fe } = await admin.from('draft_attachments').insert([
@@ -89,5 +105,5 @@ export async function draftPack(form: FormData) {
     if (fe) { await admin.from('drafts').delete().eq('id', dr!.id); if (made.length) await admin.storage.from('merch-development').remove(made.map((x) => x.path)); back({ error: fe.message }); }
   }
   await sb.rpc('ledger_append', { p_tenant: T, p_channel: 'Console', p_actor: me.membership.display_name || me.user.email || 'member', p_actor_user: me.user.id, p_counterparty: party.name, p_stream: STREAM, p_order: null, p_what: `Draft Q-${dr!.seq}: ${title}${names.length ? ` with ${names.length} file${names.length === 1 ? '' : 's'}` : ''}`, p_gate: `L${g.level}${g.locked != null ? ' · capped' : ''}`, p_gated: true, p_ref: { draft_id: dr!.id, record_id: L.recordId, extract: own, clarifications: n, files: names }, p_track: 'development', p_style: styleId });
-  back({ drafted: String(dr!.seq) });
+  redirect(`/app/${slug}/queue?drafted=${dr!.seq}#q-${dr!.seq}`);
 }

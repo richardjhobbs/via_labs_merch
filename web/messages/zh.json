@@ -229,7 +229,9 @@
     "forName": "待 {name} 处理",
     "forManagers": "待所有者和经理处理",
     "viaNew": "发送至{to}的新电子邮件，由{from}发送",
-    "files": "已附加文件（{n}）"
+    "files": "已附加文件（{n}）",
+    "draftedTitle": "草稿 {ref} 已就绪，等待您批准。",
+    "draftedNote": "已在下方突出显示：请检查消息和文件，然后批准、编辑或拒绝。在您批准之前不会发送任何内容。"
   },
   "admin": {
     "title": "VIA 管理",

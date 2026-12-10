@@ -52,6 +52,9 @@ export async function threadSummary(tenantId: string, threadId: string, opts: { 
 }
 
 // An approved draft becomes an outbound message on the thread (sent when a channel is connected).
+const BILINGUAL_KINDS = ['factory', 'mill', 'fibre', 'sample_room', 'trading', 'lab'];
+export const bilingual = (local: string, english: string) => `${local.trimEnd()}\n\n------------------------------\nEnglish\n\n${english.trim()}`;
+
 export async function recordOutbound(tenantId: string, draft: { id: string; body: string; body_en: string | null; lang: string | null; stream: string; party_id: string | null; order_id: string | null; source_message_id: string | null; track?: string | null; style_id?: string | null }, who: string) {
   const track = draft.track === 'development' ? 'development' : 'production';
   const sb = supabaseAdmin();
@@ -92,7 +95,13 @@ export async function recordOutbound(tenantId: string, draft: { id: string; body
     }
   }
   if (!threadId) threadId = await findOrCreateThread(sb, tenantId, draft.party_id, draft.order_id, kind, null, { track, styleId: draft.style_id || null });
-  const { data: m } = await sb.from('messages').insert({ tenant_id: tenantId, thread_id: threadId, channel_id: channelId, direction: 'out', party_id: draft.party_id, order_id: draft.order_id, style_id: draft.style_id || null, track, sender_name: who, lang: draft.lang, text: draft.body, text_en: draft.body_en || (draft.lang === 'en' || !draft.lang ? draft.body : null), stream: draft.stream, sent_at: null, raw: { draft_id: draft.id, ...send } }).select('id').single();
+  // a factory or other supplier reads its own language first and the English below it in the same message (founder, 10 Dec 2026)
+  let text = draft.body;
+  if (draft.lang && draft.lang !== 'en' && draft.body_en && draft.party_id) {
+    const { data: pk } = await sb.from('parties').select('kind').eq('tenant_id', tenantId).eq('id', draft.party_id).maybeSingle();
+    if (pk && BILINGUAL_KINDS.includes(pk.kind as string)) text = bilingual(draft.body, draft.body_en);
+  }
+  const { data: m } = await sb.from('messages').insert({ tenant_id: tenantId, thread_id: threadId, channel_id: channelId, direction: 'out', party_id: draft.party_id, order_id: draft.order_id, style_id: draft.style_id || null, track, sender_name: who, lang: draft.lang, text, text_en: draft.body_en || (draft.lang === 'en' || !draft.lang ? draft.body : null), stream: draft.stream, sent_at: null, raw: { draft_id: draft.id, ...send } }).select('id').single();
   await sb.from('threads').update({ last_message_at: new Date().toISOString() }).eq('id', threadId);
   if (m) await sb.from('drafts').update({ sent_message_id: m.id }).eq('id', draft.id);
   await recordUsage(tenantId, { messagesOut: 1 });

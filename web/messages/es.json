@@ -229,7 +229,9 @@
     "forName": "Para {name}",
     "forManagers": "Para propietarios y gerentes",
     "viaNew": "Correo nuevo a {to}, enviado desde {from}",
-    "files": "Archivos adjuntos ({n})"
+    "files": "Archivos adjuntos ({n})",
+    "draftedTitle": "El borrador {ref} está listo para su aprobación.",
+    "draftedNote": "Está resaltado abajo: revise el mensaje y los archivos, luego apruebe, edite o rechace. No se envía nada hasta que usted lo apruebe."
   },
   "admin": {
     "title": "Administración VIA",

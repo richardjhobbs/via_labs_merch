@@ -7,7 +7,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { approveDraft, rejectDraft } from './actions';
 import { trackFor } from '@/lib/tracks';
 
-export default async function Queue({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ saved?: string; error?: string; mine?: string }> }) {
+export default async function Queue({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ saved?: string; error?: string; mine?: string; drafted?: string }> }) {
   const { tenant: slug } = await params; const q = await searchParams;
   const { tenant, membership, user } = await requireTenant(slug);
   const scope = scopeOf(membership);
@@ -24,7 +24,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
   // decisions routed to a person by the layers: theirs first, and a filter for just mine
   const nameOf = new Map((people || []).map((p) => [p.user_id as string, (p.display_name as string) || '?']));
   const mineCount = drafts.filter((d) => d.assignee_user_id === user.id).length;
-  const shown = (q.mine ? drafts.filter((d) => d.assignee_user_id === user.id) : drafts).sort((a, b) => Number(b.assignee_user_id === user.id) - Number(a.assignee_user_id === user.id));
+  const shown = (q.mine ? drafts.filter((d) => d.assignee_user_id === user.id) : drafts).sort((a, b) => Number(String(b.seq) === q.drafted) - Number(String(a.seq) === q.drafted) || Number(b.assignee_user_id === user.id) - Number(a.assignee_user_id === user.id));
   const P = ['', 'crit', 'warn', ''];
   return (
     <div className="max-w-5xl">
@@ -32,6 +32,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
       <p className="muted mt-1" style={{ maxWidth: '70ch' }}>{t('sub')}</p>
       {q.error && <div className="notice crit mt-4">{q.error}</div>}
       {q.saved && <div className="notice ok mt-4">{t('approvedNote')}</div>}
+      {q.drafted && <div className="notice ok mt-4"><b>{t('draftedTitle', { ref: `Q-${q.drafted}` })}</b> {t('draftedNote')}</div>}
       {(mineCount > 0 || q.mine) && <div className="flex gap-2 mt-4 flex-wrap"><Link className={`btn sm ${q.mine ? '' : 'primary'}`} href={`/app/${slug}/queue`}>{t('all', { n: drafts.length })}</Link><Link className={`btn sm ${q.mine ? 'primary' : ''}`} href={`/app/${slug}/queue?mine=1`}>{t('mine', { n: mineCount })}</Link></div>}
       <div className="grid gap-4 mt-6">
         {!shown.length && <div className="card muted">{t('empty')}</div>}
@@ -43,7 +44,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
           const fresh = !src && d.to_addr ? (d.out as unknown as { kind: string; account: string | null; status: string } | null) : null, files = (d.files as unknown as { id: string; filename: string; bytes: number }[] | null) || [];
           const replyTo = (src?.raw?.gmail || src?.raw?.m365)?.reply_to || src?.from_addr || '';
           return (
-            <div key={d.id} className="card" style={{ borderLeft: `3px solid ${d.priority === 1 ? 'var(--crit)' : d.priority === 2 ? '#c9a24a' : 'var(--line)'}` }}>
+            <div key={d.id} id={`q-${d.seq}`} className="card" style={{ ...(String(d.seq) === q.drafted ? { outline: '2px solid var(--accent)', outlineOffset: 2 } : {}), borderLeft: `3px solid ${d.priority === 1 ? 'var(--crit)' : d.priority === 2 ? '#c9a24a' : 'var(--line)'}` }}>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="mono small muted">Q-{d.seq}</span>
                 <span className={`pill ${P[d.priority] || ''}`}>P{d.priority}</span>
