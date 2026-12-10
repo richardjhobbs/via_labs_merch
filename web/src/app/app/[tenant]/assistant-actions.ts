@@ -7,12 +7,13 @@ import { hasLlm, extract, recordUsage, type ModelErrorKind } from '@/lib/llm';
 import { documentContent, sortByName, SortSchema, SORT_SYSTEM, type Sorted } from '@/lib/documents';
 import { decideDraft } from '@/lib/drafts';
 import type { DraftRef } from '@/lib/agents/tools';
+import type { PartyFill } from '@/lib/party-fill';
 import { supabaseServer } from '@/lib/supabase/server';
 import { memberTracks, currentTrack } from '@/lib/tracks';
 import { getOrder } from '@/lib/orders';
 
 export type ChatTurn = { role: 'user' | 'assistant'; text: string };
-export type AskResult = { text: string; calls: { name: string; ok: boolean; ms: number }[]; drafts: DraftRef[]; nav: { screen: string; id?: string } | null; error?: string; errorKind?: ModelErrorKind };
+export type AskResult = { text: string; calls: { name: string; ok: boolean; ms: number }[]; drafts: DraftRef[]; nav: { screen: string; id?: string; fill?: PartyFill } | null; error?: string; errorKind?: ModelErrorKind };
 
 export async function askAgent(slug: string, history: ChatTurn[], question: string, lang: string, page: string): Promise<AskResult> {
   const { tenant, membership, user } = await requireTenant(slug);

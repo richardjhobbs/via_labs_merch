@@ -8,11 +8,14 @@ import { CountryFlag } from '@/components/country-select';
 import { countryName, languageName } from '@/lib/countries';
 import { addParty } from './actions';
 import { PartyFields } from './party-fields';
+import { decodeFill } from '@/lib/party-fill';
 
 const CUSTOMER = new Set(['brand', 'retailer', 'store', 'buying_office', 'trading']);
 
-export default async function Parties({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; saved?: string }> }) {
-  const { tenant: slug } = await params; const { error, saved } = await searchParams;
+export default async function Parties({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ error?: string; saved?: string; fill?: string }> }) {
+  const { tenant: slug } = await params; const { error, saved, fill: rawFill } = await searchParams;
+  // filled in by the agent from the chat (lib/party-fill.ts): shown in the Add form, saved only by the person
+  const fill = decodeFill(rawFill);
   const { tenant, membership } = await requireTenant(slug);
   const [t, locale] = await Promise.all([getTranslations('parties'), getLocale()]);
   const sb = await supabaseServer();
@@ -26,6 +29,8 @@ export default async function Parties({ params, searchParams }: { params: Promis
   const active = (parties || []).filter((p) => !p.archived_at), archived = (parties || []).filter((p) => p.archived_at);
   const customers = active.filter((p) => CUSTOMER.has(p.kind)), suppliers = active.filter((p) => !CUSTOMER.has(p.kind));
   const canEdit = membership.role !== 'viewer';
+  const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9\u00c0-\uffff]+/g, '');
+  const same = (name: string) => active.find((p) => norm(p.name) === norm(name) || (norm(p.short || '') && norm(p.short || '') === norm(name)))?.name || null;
   const tierLabel = (n: number) => (n === 1 || n === 2 || n === 3 ? t(`tier${n}`) : `T${n}`);
   const Table = ({ rows, supplier }: { rows: typeof customers; supplier?: boolean }) => (
     <div className="card tw" style={{ padding: 0 }}><table className="t stack"><thead><tr><th>{t('name')}</th><th>{t('kind')}</th><th>{t('location')}</th>{supplier && <th>{t('tier')}</th>}<th>{t('contact')}</th><th>{t('lang')}</th><th>{t('channel')}</th>{supplier && <th>{t('score')}</th>}<th className="text-right">{t('openPos')}</th>{canEdit && <th />}</tr></thead><tbody>
@@ -53,9 +58,10 @@ export default async function Parties({ params, searchParams }: { params: Promis
             <p className="muted small mt-1 mb-3">{t('doc.linkHelp')}</p>
             <Link className="btn primary" href={`/app/${slug}/parties/document`}>{t('doc.link')}</Link>
           </div>
-          <form action={addParty} className="card">
+          <form action={addParty} className="card" id="add" key={rawFill || 'blank'} style={fill ? { outline: '2px solid var(--accent)', outlineOffset: 2 } : undefined}>
             <h2 className="mb-3">{t('add')}</h2><input type="hidden" name="tenant" value={slug} />
-            <PartyFields />
+            {fill && <div className="notice small mb-3">{t('fillNote')}{same(fill.name) && <><br /><b>{t('fillSame', { name: same(fill.name)! })}</b></>}</div>}
+            <PartyFields defaults={fill || {}} />
             <SubmitButton className="btn primary">{t('save')}</SubmitButton>
           </form>
         </div>}

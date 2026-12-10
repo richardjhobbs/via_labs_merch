@@ -583,7 +583,9 @@
         "bank": "银行账户 {n}",
         "supply": "关联供应商 {n}"
       }
-    }
+    },
+    "fillNote": "已根据您与智能体的对话填写。请核对每一项，补充缺少的内容，然后点击保存。在您保存之前不会添加任何记录。",
+    "fillSame": "{name} 已在您的列表中。保存前请确认不是同一家公司。"
   },
   "connections": {
     "title": "连接",
@@ -1043,7 +1045,9 @@
     "whoDesk": "{company} 的跟单代理。您的业务组 {desk} 向 {name} 汇报。",
     "attachCompany": "{file} 是关于公司的文件，不是款式文件。正在读取到客户和供应商表单...",
     "attachCompanyRead": "我已根据 {file} 准备好 {name} 的记录。尚未保存：请在本页核对信息，然后点击保存以添加。",
-    "attachRemove": "移除 {file}"
+    "attachRemove": "移除 {file}",
+    "attachDevOnly": "{file} 看起来是工艺单、规格或设计简报，这类文件归在 Develop 一侧：请切换到 Develop 后在那里交给我。",
+    "attachNoDev": "{file} 看起来是工艺单、规格或设计简报，这类文件归在 Develop 一侧，但您尚未开通。请让所有者或 VIA Labs 为您开通。"
   },
   "viewas": {
     "label": "查看身份",

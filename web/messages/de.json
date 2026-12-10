@@ -583,7 +583,9 @@
         "bank": "Bankkonten {n}",
         "supply": "verknüpfte Lieferanten {n}"
       }
-    }
+    },
+    "fillNote": "Aus Ihrem Chat mit dem Agenten ausgefüllt. Prüfen Sie jedes Feld, ergänzen Sie, was fehlt, und klicken Sie dann auf Speichern. Erst dann wird etwas angelegt.",
+    "fillSame": "{name} steht bereits in Ihrer Liste. Prüfen Sie vor dem Speichern, dass es nicht dasselbe Unternehmen ist."
   },
   "connections": {
     "title": "Verbindungen",
@@ -1043,7 +1045,9 @@
     "whoDesk": "Merchandising-Agent von {company}. Ihr Desk, {desk}, berichtet an {name}.",
     "attachCompany": "{file} betrifft ein Unternehmen, keinen Style. Es wird für das Kunden- und Lieferantenformular gelesen...",
     "attachCompanyRead": "Ich habe den Eintrag für {name} aus {file} vorbereitet. Er ist noch nicht gespeichert: Prüfen Sie die Angaben auf dieser Seite und klicken Sie auf Speichern, um ihn anzulegen.",
-    "attachRemove": "{file} entfernen"
+    "attachRemove": "{file} entfernen",
+    "attachDevOnly": "{file} sieht nach Tech Pack, Spezifikation oder Briefing aus. Diese werden auf der Develop-Seite abgelegt: Wechseln Sie zu Develop und geben Sie mir die Datei dort.",
+    "attachNoDev": "{file} sieht nach Tech Pack, Spezifikation oder Briefing aus. Diese werden auf der Develop-Seite abgelegt, die für Sie nicht eingeschaltet ist. Bitten Sie einen Inhaber oder VIA Labs, sie einzuschalten."
   },
   "viewas": {
     "label": "Ansicht als",

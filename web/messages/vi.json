@@ -583,7 +583,9 @@
         "bank": "tài khoản ngân hàng {n}",
         "supply": "nhà cung cấp liên kết {n}"
       }
-    }
+    },
+    "fillNote": "Đã điền từ cuộc trò chuyện của bạn với trợ lý. Hãy kiểm tra từng ô, bổ sung phần còn thiếu, rồi bấm Lưu. Chưa có gì được thêm cho đến khi bạn lưu.",
+    "fillSame": "{name} đã có trong danh sách của bạn. Hãy kiểm tra để chắc đây không phải cùng một công ty trước khi lưu."
   },
   "connections": {
     "title": "Kết nối",
@@ -1043,7 +1045,9 @@
     "whoDesk": "Tác tử merchandising của {company}. Nhóm của bạn, {desk}, báo cáo cho {name}.",
     "attachCompany": "{file} là tài liệu về công ty, không phải về kiểu hàng. Đang đọc vào biểu mẫu khách hàng và nhà cung cấp...",
     "attachCompanyRead": "Tôi đã chuẩn bị hồ sơ cho {name} từ {file}. Hồ sơ chưa được lưu: vui lòng đối chiếu thông tin trên trang này và nhấn Lưu để thêm.",
-    "attachRemove": "Gỡ {file}"
+    "attachRemove": "Gỡ {file}",
+    "attachDevOnly": "{file} có vẻ là tech pack, thông số hoặc brief. Các tệp này được lưu ở phía Develop: hãy chuyển sang Develop và đưa cho tôi ở đó.",
+    "attachNoDev": "{file} có vẻ là tech pack, thông số hoặc brief. Các tệp này được lưu ở phía Develop, nhưng phía này chưa bật cho bạn. Hãy nhờ chủ sở hữu hoặc VIA Labs bật lên."
   },
   "viewas": {
     "label": "Xem dưới vai trò",

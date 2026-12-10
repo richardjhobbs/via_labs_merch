@@ -583,7 +583,9 @@
         "bank": "cuentas bancarias {n}",
         "supply": "proveedores vinculados {n}"
       }
-    }
+    },
+    "fillNote": "Rellenado a partir de tu chat con el agente. Revisa cada campo, añade lo que falte y pulsa Guardar. No se añade nada hasta que lo hagas.",
+    "fillSame": "{name} ya está en tu lista. Comprueba que no es la misma empresa antes de guardar."
   },
   "connections": {
     "title": "Conexiones",
@@ -1043,7 +1045,9 @@
     "whoDesk": "Agente de merchandising de {company}. Su mesa, {desk}, reporta a {name}.",
     "attachCompany": "{file} trata de una empresa, no de un estilo. Se está leyendo para el formulario de clientes y proveedores...",
     "attachCompanyRead": "He preparado el registro de {name} a partir de {file}. Aún no está guardado: revise los datos en esta página y pulse Guardar para añadirlo.",
-    "attachRemove": "Quitar {file}"
+    "attachRemove": "Quitar {file}",
+    "attachDevOnly": "{file} parece un tech pack, una especificación o un brief. Se archivan en el lado Develop: cambie a Develop y démelo allí.",
+    "attachNoDev": "{file} parece un tech pack, una especificación o un brief. Se archivan en el lado Develop, que no está activado para usted. Pida a un propietario o a VIA Labs que lo active."
   },
   "viewas": {
     "label": "Ver como",
