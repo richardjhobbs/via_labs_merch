@@ -3,6 +3,8 @@
 // the customer as one draft in the approval queue, record the customer's answer, dismiss a finding, or run the
 // check again. Findings are written only here, under the service role after a role check; every action is a
 // ledger row on the development track. The draft is never sent from here: the gate and a person decide.
+import { signOff } from '@/lib/agents/signoff';
+import { packRoute } from '@/lib/pack-load';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
 import { revalidatePath } from 'next/cache';
@@ -59,7 +61,9 @@ export async function askFindings(form: FormData) {
   // a tech pack we proposed from a brief goes out with a short summary of the proposal, not as "your tech pack"
   const { data: full } = await admin.from('records').select('kind, parsed').eq('tenant_id', T).eq('id', id).maybeSingle();
   const own = techPackOf(full as { kind: string; parsed: RecordParsed | null } | null);
-  const english = querySheet({ code: s!.code, name: s!.name }, r.confirmed_at ? `${r.kind.replace('_', ' ')} v${r.version}` : r.title || r.filename, picked.map((f) => ({ text: f.question, blocker: f.blocker })), own?.proposed_from ? own : null);
+  const sheet = querySheet({ code: s!.code, name: s!.name }, r.confirmed_at ? `${r.kind.replace('_', ' ')} v${r.version}` : r.title || r.filename, picked.map((f) => ({ text: f.question, blocker: f.blocker })), own?.proposed_from ? own : null);
+  // signed by the person who sends the questions
+  const english = signOff(sheet, { agent: '', signer: me.membership.display_name || null, company: me.tenant.name });
   const lang = (party!.lang || 'en').slice(0, 5);
   let body = english, body_en: string | null = english;
   if (lang !== 'en') {
@@ -71,7 +75,9 @@ export async function askFindings(form: FormData) {
   }
   const g = await gateOf(T, 'development', STREAM);
   const title = `Questions on ${s!.code} ${r.kind.replace('_', ' ')} (${picked.length})`;
-  const { data: dr, error } = await admin.from('drafts').insert({ tenant_id: T, role: 'merchandiser', priority: 2, stream: STREAM, track: 'development', style_id: styleId, party_id: party!.id, contact_id: contact?.id || null, title, impact: 'The sample cannot be started correctly until these are answered.', body, body_en, lang: body === english ? 'en' : lang, gate_level: g.level }).select('id, seq').single();
+  // it answers no incoming message, so it goes as new mail from the asker's own mailbox once approved
+  const route = await packRoute(admin, T, me.user.id, party!.id);
+  const { data: dr, error } = await admin.from('drafts').insert({ tenant_id: T, role: 'merchandiser', priority: 2, stream: STREAM, track: 'development', style_id: styleId, party_id: party!.id, contact_id: route.contactId || contact?.id || null, channel_id: route.box?.id || null, to_addr: route.box ? route.to : null, title, impact: 'The sample cannot be started correctly until these are answered.', body, body_en, lang: body === english ? 'en' : lang, gate_level: g.level }).select('id, seq').single();
   if (error || !dr) back(path, { error: error?.message || 'draft failed' });
   await admin.from('record_findings').update({ status: 'asked', draft_id: dr!.id, decided_by: me.user.id, decided_by_name: who(me), decided_at: new Date().toISOString() }).eq('tenant_id', T).in('id', picked.map((f) => f.id)).eq('status', 'open');
   // keep the wording that went out
