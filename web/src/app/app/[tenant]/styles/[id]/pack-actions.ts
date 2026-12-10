@@ -12,6 +12,7 @@ import { loadPack, packRoute } from '@/lib/pack-load';
 import { capFor, mb, MAX_FILES } from '@/lib/connectors/mime';
 import { packText, packCount, unmark } from '@/lib/pack';
 import { packPdf, pdfReady } from '@/lib/pack-pdf';
+import { packJson, jsonBytes } from '@/lib/exchange-json';
 
 const CAN_WRITE = ['owner', 'manager', 'merchandiser', 'qc', 'compliance', 'logistics'];
 const STREAM = 'Tech packs and specs';
@@ -56,9 +57,22 @@ export async function draftPack(form: FormData) {
       pdf = { path: key, filename, bytes: buf.length, english: !ok && lang !== 'en' };
     } catch (e) { console.error('[pack] pdf failed', e instanceof Error ? e.message : e); back({ error: t('pdfFailed') }); }
   }
-  const total = size + (pdf?.bytes || 0);
-  if (total > cap) { if (pdf) await admin.storage.from('merch-development').remove([pdf.path]); back({ error: t('tooBig', { size: mb(total), cap: mb(cap) }) }); }
-  const names = [...(pdf ? [pdf.filename] : []), ...files.map((f) => f.filename)];
+  // the same pack as one JSON file for a receiving system or agent (lib/exchange-json.ts)
+  let js: { path: string; filename: string; bytes: number } | null = null;
+  if (form.get('json')) {
+    try {
+      const buf = jsonBytes(packJson(pack, { from: me.tenant.name, to: party.name, generated_at: new Date().toISOString(), files: [...(pdf ? [{ filename: pdf.filename, role: 'pack_pdf' }] : []), ...files.map((f) => ({ filename: f.filename, role: f.kind }))] }));
+      const filename = `${L.style!.code.replace(/[^A-Za-z0-9._-]+/g, '-')}-${own ? 'materials' : 'pack'}${L.version ? `-v${L.version}` : ''}.json`;
+      const key = `${T}/${styleId}/packs/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.json`;
+      const { error: ue } = await admin.storage.from('merch-development').upload(key, buf, { contentType: 'application/json' });
+      if (ue) throw new Error(ue.message);
+      js = { path: key, filename, bytes: buf.length };
+    } catch (e) { console.error('[pack] json failed', e instanceof Error ? e.message : e); if (pdf) await admin.storage.from('merch-development').remove([pdf.path]); back({ error: t('jsonFailed') }); }
+  }
+  const made = [pdf, js].filter(Boolean) as { path: string }[];
+  const total = size + (pdf?.bytes || 0) + (js?.bytes || 0);
+  if (total > cap) { if (made.length) await admin.storage.from('merch-development').remove(made.map((x) => x.path)); back({ error: t('tooBig', { size: mb(total), cap: mb(cap) }) }); }
+  const names = [...(pdf ? [pdf.filename] : []), ...(js ? [js.filename] : []), ...files.map((f) => f.filename)];
   const g = await gateOf(T, 'development', STREAM);
   const n = packCount(pack);
   const title = `${own ? 'Materials extract' : 'Tech pack'} for ${L.style!.code}${L.version ? ` v${L.version}` : ''}${n ? ` with ${n} confirmed point${n === 1 ? '' : 's'}` : ''}`;
@@ -68,10 +82,11 @@ export async function draftPack(form: FormData) {
   if (names.length) {
     const { error: fe } = await admin.from('draft_attachments').insert([
       ...(pdf ? [{ tenant_id: T, draft_id: dr!.id, record_id: null, storage_path: pdf.path, mime: 'application/pdf', filename: pdf.filename, bytes: pdf.bytes }] : []),
+      ...(js ? [{ tenant_id: T, draft_id: dr!.id, record_id: null, storage_path: js.path, mime: 'application/json', filename: js.filename, bytes: js.bytes }] : []),
       ...files.map((f) => ({ tenant_id: T, draft_id: dr!.id, record_id: f.id, storage_path: null, mime: null, filename: f.filename, bytes: f.bytes })),
     ]);
     // a draft whose files did not attach must not sit in the queue looking complete
-    if (fe) { await admin.from('drafts').delete().eq('id', dr!.id); if (pdf) await admin.storage.from('merch-development').remove([pdf.path]); back({ error: fe.message }); }
+    if (fe) { await admin.from('drafts').delete().eq('id', dr!.id); if (made.length) await admin.storage.from('merch-development').remove(made.map((x) => x.path)); back({ error: fe.message }); }
   }
   await sb.rpc('ledger_append', { p_tenant: T, p_channel: 'Console', p_actor: me.membership.display_name || me.user.email || 'member', p_actor_user: me.user.id, p_counterparty: party.name, p_stream: STREAM, p_order: null, p_what: `Draft Q-${dr!.seq}: ${title}${names.length ? ` with ${names.length} file${names.length === 1 ? '' : 's'}` : ''}`, p_gate: `L${g.level}${g.locked != null ? ' · capped' : ''}`, p_gated: true, p_ref: { draft_id: dr!.id, record_id: L.recordId, extract: own, clarifications: n, files: names }, p_track: 'development', p_style: styleId });
   back({ drafted: String(dr!.seq) });

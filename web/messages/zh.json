@@ -2124,7 +2124,10 @@
       "stepPick": "第 1 步：选择接收此资料包的一方",
       "stepPickNote": "在选择工厂或供应商之前无法起草。请在下方选择并按“继续”：随后这里会显示可附带的文件和起草按钮。",
       "pickLong": "选择工厂或供应商",
-      "continue": "继续"
+      "continue": "继续",
+      "jsonFile": "资料包的 JSON 文件",
+      "jsonNote": "供读取数据而非 PDF 的系统或代理使用；附件按文件名列在其中",
+      "jsonFailed": "无法生成 JSON 文件。请取消勾选或重试。"
     }
   },
   "samples": {
@@ -2231,7 +2234,10 @@
     "sendOpenQueue": "打开队列",
     "sendRole": "您的角色不能发送样衣供审核。",
     "sendPdfFailed": "无法生成样衣审核表，请重试。",
-    "sendTooBig": "文件共 {size}；此邮箱最多可发送 {cap}。请取消勾选部分文件。"
+    "sendTooBig": "文件共 {size}；此邮箱最多可发送 {cap}。请取消勾选部分文件。",
+    "sendJson": "审核内容的 JSON 文件",
+    "sendJsonNote": "供读取数据而非 PDF 的系统或代理使用",
+    "sendJsonFailed": "无法生成 JSON 文件。请取消勾选或重试。"
   },
   "materials": {
     "title": "物料与采购",

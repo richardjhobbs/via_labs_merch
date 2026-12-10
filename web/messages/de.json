@@ -2124,7 +2124,10 @@
       "stepPick": "Schritt 1: Wählen Sie, wer dieses Paket erhält",
       "stepPickNote": "Es kann nichts entworfen werden, bevor Sie eine Fabrik oder einen Lieferanten gewählt haben. Wählen Sie unten und drücken Sie Weiter: Dann erscheinen hier die Dateien zum Anhängen und die Schaltfläche für den Entwurf.",
       "pickLong": "Fabrik oder Lieferanten wählen",
-      "continue": "Weiter"
+      "continue": "Weiter",
+      "jsonFile": "Das Paket als JSON-Datei",
+      "jsonNote": "für ein System oder einen Agenten, der Daten statt eines PDFs liest; angehängte Dateien sind darin namentlich aufgeführt",
+      "jsonFailed": "Die JSON-Datei konnte nicht erstellt werden. Abwählen oder erneut versuchen."
     }
   },
   "samples": {
@@ -2231,7 +2234,10 @@
     "sendOpenQueue": "Warteschlange öffnen",
     "sendRole": "Ihre Rolle kann kein Muster zur Prüfung senden.",
     "sendPdfFailed": "Das Musterprüfformular konnte nicht erstellt werden. Bitte erneut versuchen.",
-    "sendTooBig": "Die Dateien haben {size}; dieses Postfach überträgt bis zu {cap}. Wählen Sie einige Dateien ab."
+    "sendTooBig": "Die Dateien haben {size}; dieses Postfach überträgt bis zu {cap}. Wählen Sie einige Dateien ab.",
+    "sendJson": "Die Prüfung als JSON-Datei",
+    "sendJsonNote": "für ein System oder einen Agenten, der Daten statt eines PDFs liest",
+    "sendJsonFailed": "Die JSON-Datei konnte nicht erstellt werden. Abwählen oder erneut versuchen."
   },
   "materials": {
     "title": "Materialien und Beschaffung",

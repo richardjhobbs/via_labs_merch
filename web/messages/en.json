@@ -2124,7 +2124,10 @@
       "stepPick": "Step 1: choose who receives this pack",
       "stepPickNote": "Nothing can be drafted until you choose a factory or supplier. Choose one below and press Continue: the files to attach and the draft button then appear here.",
       "pickLong": "Choose a factory or supplier",
-      "continue": "Continue"
+      "continue": "Continue",
+      "jsonFile": "The pack as a JSON file",
+      "jsonNote": "for a system or agent that reads data instead of a PDF; attached files are listed in it by name",
+      "jsonFailed": "The JSON file could not be made. Untick it, or try again."
     }
   },
   "samples": {
@@ -2231,7 +2234,10 @@
     "sendOpenQueue": "Open the queue",
     "sendRole": "Your role cannot send a sample for review.",
     "sendPdfFailed": "The sample review form could not be made. Try again.",
-    "sendTooBig": "The files are {size}; this mailbox carries up to {cap}. Untick some files."
+    "sendTooBig": "The files are {size}; this mailbox carries up to {cap}. Untick some files.",
+    "sendJson": "The review as a JSON file",
+    "sendJsonNote": "for a system or agent that reads data instead of a PDF",
+    "sendJsonFailed": "The JSON file could not be made. Untick it, or try again."
   },
   "materials": {
     "title": "Materials and sourcing",

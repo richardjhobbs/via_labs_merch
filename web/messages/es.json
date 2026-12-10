@@ -2124,7 +2124,10 @@
       "stepPick": "Paso 1: elija quién recibe este paquete",
       "stepPickNote": "No se puede redactar nada hasta que elija una fábrica o un proveedor. Elija uno abajo y pulse Continuar: entonces aparecen aquí los archivos para adjuntar y el botón de borrador.",
       "pickLong": "Elija una fábrica o un proveedor",
-      "continue": "Continuar"
+      "continue": "Continuar",
+      "jsonFile": "El paquete como archivo JSON",
+      "jsonNote": "para un sistema o agente que lee datos en lugar de un PDF; los archivos adjuntos figuran en él por nombre",
+      "jsonFailed": "No se pudo crear el archivo JSON. Desmárquelo o inténtelo de nuevo."
     }
   },
   "samples": {
@@ -2231,7 +2234,10 @@
     "sendOpenQueue": "Abrir la cola",
     "sendRole": "Su rol no puede enviar una muestra para revisión.",
     "sendPdfFailed": "No se pudo crear el formulario de revisión de muestra. Inténtelo de nuevo.",
-    "sendTooBig": "Los archivos ocupan {size}; este buzón admite hasta {cap}. Desmarque algunos archivos."
+    "sendTooBig": "Los archivos ocupan {size}; este buzón admite hasta {cap}. Desmarque algunos archivos.",
+    "sendJson": "La revisión como archivo JSON",
+    "sendJsonNote": "para un sistema o agente que lee datos en lugar de un PDF",
+    "sendJsonFailed": "No se pudo crear el archivo JSON. Desmárquelo o inténtelo de nuevo."
   },
   "materials": {
     "title": "Materiales y aprovisionamiento",

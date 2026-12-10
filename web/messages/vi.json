@@ -2124,7 +2124,10 @@
       "stepPick": "Bước 1: chọn bên nhận bộ tài liệu này",
       "stepPickNote": "Chưa thể soạn gì cho đến khi bạn chọn một nhà máy hoặc nhà cung cấp. Chọn bên dưới và nhấn Tiếp tục: các tệp đính kèm và nút soạn thư sẽ hiện ra ở đây.",
       "pickLong": "Chọn nhà máy hoặc nhà cung cấp",
-      "continue": "Tiếp tục"
+      "continue": "Tiếp tục",
+      "jsonFile": "Bộ tài liệu dạng tệp JSON",
+      "jsonNote": "cho hệ thống hoặc agent đọc dữ liệu thay vì PDF; các tệp đính kèm được liệt kê theo tên trong đó",
+      "jsonFailed": "Không tạo được tệp JSON. Bỏ chọn hoặc thử lại."
     }
   },
   "samples": {
@@ -2231,7 +2234,10 @@
     "sendOpenQueue": "Mở hàng chờ",
     "sendRole": "Vai trò của bạn không thể gửi mẫu để duyệt.",
     "sendPdfFailed": "Không tạo được phiếu duyệt mẫu. Hãy thử lại.",
-    "sendTooBig": "Các tệp nặng {size}; hộp thư này gửi được tối đa {cap}. Hãy bỏ chọn bớt tệp."
+    "sendTooBig": "Các tệp nặng {size}; hộp thư này gửi được tối đa {cap}. Hãy bỏ chọn bớt tệp.",
+    "sendJson": "Phiếu duyệt dạng tệp JSON",
+    "sendJsonNote": "cho hệ thống hoặc agent đọc dữ liệu thay vì PDF",
+    "sendJsonFailed": "Không tạo được tệp JSON. Bỏ chọn hoặc thử lại."
   },
   "materials": {
     "title": "Nguyên phụ liệu và tìm nguồn",

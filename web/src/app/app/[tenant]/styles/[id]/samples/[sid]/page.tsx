@@ -76,6 +76,7 @@ export default async function SamplePage({ params, searchParams }: { params: Pro
             {s.customer && <form action={draftSampleReview} className="mt-3 grid gap-3"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={id} /><input type="hidden" name="id" value={sid} />
               <div className="small"><div className="font-medium">{t('sendFiles')}</div>
                 <label className="flex items-center gap-2 mt-2"><input type="checkbox" checked readOnly disabled /> <span>{t('sendForm')}</span></label>
+                <label className="flex items-center gap-2 mt-1"><input type="checkbox" name="json" value="1" /> <span>{t('sendJson')} <span className="muted">{t('sendJsonNote')}</span></span></label>
                 {sendable.map((r) => <label key={r.id} className="flex items-center gap-2 mt-1"><input type="checkbox" name="file" value={r.id} defaultChecked={r.kind === 'measurement_sheet' || r.sample_id === sid} /> <span className="pill">{ts(`kinds.${r.kind}`)}</span> <a href={`/api/records/file?id=${r.id}`} target="_blank" rel="noopener">{r.title || r.filename}</a></label>)}
                 {!sendable.length && <p className="muted mt-1">{t('sendNoFiles')}</p>}
               </div>

@@ -67,6 +67,7 @@ export default async function PackPage({ params, searchParams }: { params: Promi
           <b>{t('filesTitle')}</b>
           <p className="muted small mt-1">{t('filesNote')}{own ? ` ${t('filesNoteOwn')}` : ''}</p>
           <div className="grid gap-1 mt-2"><label className="flex items-center gap-2 small"><input type="checkbox" name="pdf" value="1" defaultChecked /><span><b>{t('pdfFile', { lang: LANG_NAMES[(L.party.lang || 'en').slice(0, 2)] || L.party.lang || 'English' })}</b></span></label>
+            <label className="flex items-center gap-2 small"><input type="checkbox" name="json" value="1" /><span>{t('jsonFile')} <span className="muted">{t('jsonNote')}</span></span></label>
             {L.files.map((f) => <label key={f.id} className="flex items-center gap-2 small"><input type="checkbox" name="file" value={f.id} defaultChecked={f.ticked} /><span>{f.filename}</span><span className="pill">{tr(`kinds.${f.kind}`)}</span><span className="muted">{mb(f.bytes)}</span></label>)}</div>
           {route && <p className="small mt-3" style={route.box && route.to ? undefined : { color: 'var(--crit)' }}>{!route.box ? t('routeNoBox') : !route.to ? t('routeNoEmail', { party: L.party.name }) : `${t('route', { from: route.box.account || '', to: route.to })} ${t('cap', { cap: mb(capFor(route.box.kind)) })}`}{!route.box && <> <Link className="btn sm" href={`/app/${slug}/connections`}>{t('openConnections')}</Link></>}</p>}
           <div className="flex items-center gap-2 flex-wrap mt-3">
