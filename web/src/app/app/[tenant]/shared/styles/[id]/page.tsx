@@ -8,7 +8,7 @@ import { requireTenant } from '@/lib/tenant';
 import { supabaseServer } from '@/lib/supabase/server';
 import { getStyle, STATUS_PILL } from '@/lib/styles';
 import { styleRecords, techPackVersions, isComment } from '@/lib/records';
-import { listSamples, listDevMilestones, sampleState, STATE_PILL } from '@/lib/samples';
+import { listSamples, listDevMilestones, sampleState, STATE_PILL, sampleName } from '@/lib/samples';
 import { computeDevPath } from '@/lib/dev-path';
 import { isoOf } from '@/lib/core/path';
 import { TechPackView } from '@/components/tech-pack-view';
@@ -42,7 +42,7 @@ export default async function SharedStyle({ params }: { params: Promise<{ tenant
           <div className="flex items-center gap-2 flex-wrap"><h2>{tsm('title')}</h2><span className="muted small">{tsm('count', { n: samples.length })}</span></div>
           {!samples.length && <p className="muted small mt-2">{tsm('none')}</p>}
           {!!samples.length && <div className="tw mt-2"><table className="t stack"><thead><tr><th>{tsm('colRound')}</th><th>{tsm('colDue')}</th><th>{tsm('colSent')}</th><th>{tsm('colReceived')}</th><th>{tsm('colState')}</th></tr></thead><tbody>
-            {samples.map((x) => { const st = sampleState(x); return <tr key={x.id}><td><Link href={`${base}/samples/${x.id}`} className="font-medium">{tsm(`type.${x.type}`)} R{x.round}</Link>{x.size && <span className="muted small"> · {x.size}</span>}{x.colourway && <span className="muted small"> · {x.colourway}</span>}</td><td data-l={tsm('colDue')} className="small">{d(x.due_at)}</td><td data-l={tsm('colSent')} className="small">{d(x.sent_at)}{x.awb && <div className="muted">{x.courier} {x.awb}</div>}</td><td data-l={tsm('colReceived')} className="small">{d(x.received_at)}</td><td data-l={tsm('colState')}><span className={`pill ${STATE_PILL[st]}`}>{tsm(`state.${st}`)}</span>{x.decision && x.decided_by_name ? <div className="muted small">{x.decided_by_name}</div> : null}</td></tr>; })}
+            {samples.map((x) => { const st = sampleState(x); return <tr key={x.id}><td><Link href={`${base}/samples/${x.id}`} className="font-medium">{sampleName(tsm(`type.${x.type}`), x.round)}</Link>{x.size && <span className="muted small"> · {x.size}</span>}{x.colourway && <span className="muted small"> · {x.colourway}</span>}</td><td data-l={tsm('colDue')} className="small">{d(x.due_at)}</td><td data-l={tsm('colSent')} className="small">{d(x.sent_at)}{x.awb && <div className="muted">{x.courier} {x.awb}</div>}</td><td data-l={tsm('colReceived')} className="small">{d(x.received_at)}</td><td data-l={tsm('colState')}><span className={`pill ${STATE_PILL[st]}`}>{tsm(`state.${st}`)}</span>{x.decision && x.decided_by_name ? <div className="muted small">{x.decided_by_name}</div> : null}</td></tr>; })}
           </tbody></table></div>}
         </div>
         {!!points.length && <div className="card"><h2>{tsc('title')}</h2><div className="tw mt-2"><table className="t stack"><thead><tr><th>{tsc('colStep')}</th><th>{tsc('colPlan')}</th><th>{tsc('colForecast')}</th><th>{tsc('colStatus')}</th></tr></thead><tbody>

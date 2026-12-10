@@ -14,7 +14,7 @@ import { PendingDraftCard } from '@/components/pending-draft';
 import { UploadForm } from './upload-form';
 import { StyleFields } from '../style-fields';
 import { updateStyle, translateRecord } from '../actions';
-import { listSamples, listMaterials, listDevMilestones } from '@/lib/samples';
+import { listSamples, listMaterials, listDevMilestones, sampleName } from '@/lib/samples';
 import { SamplesCard, MaterialsCard, ScheduleCard } from '@/components/dev-cards';
 import { HandoverCard } from '@/components/handover-card';
 
@@ -58,7 +58,7 @@ export default async function StylePage({ params, searchParams }: { params: Prom
     round ? sb.from('measurements').select('id', { count: 'exact', head: true }).eq('tenant_id', tenant.id).eq('sample_id', round.id).not('measured', 'is', null) : Promise.resolve({ count: 0 }),
     round?.received_at && s.customer?.id ? sb.from('drafts').select('status').eq('tenant_id', tenant.id).eq('style_id', id).eq('stream', 'Sample comments and approvals').eq('party_id', s.customer?.id).gte('created_at', round.received_at).in('status', ['queued', 'escalated', 'approved', 'sent']) : Promise.resolve({ data: [] as { status: string }[] }),
   ]);
-  const roundName = round ? `${tsm(`type.${round.type}`)}${round.round > 1 ? ` ${round.round}` : ''}` : ''; // "Proto", "Proto 2", "PP sample"
+  const roundName = round ? sampleName(tsm(`type.${round.type}`), round.round) : ''; // "Proto", "Proto 2", "PP sample"
   const roundHref = round ? `${base}/samples/${round.id}` : '';
   const report = round ? records.find((r) => r.kind === 'measurement_sheet' && (r.parsed as { doc?: string } | null)?.doc === 'measurement_report') : null;
   const custName = s.customer?.name || '';

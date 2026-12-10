@@ -9,7 +9,7 @@ import { requireTenant } from '@/lib/tenant';
 import { supabaseServer } from '@/lib/supabase/server';
 import { getStyle } from '@/lib/styles';
 import { styleRecords, isComment } from '@/lib/records';
-import { getSample, sampleMeasurements, sampleState, STATE_PILL, DECISION_PILL } from '@/lib/samples';
+import { getSample, sampleMeasurements, sampleState, STATE_PILL, DECISION_PILL, sampleName } from '@/lib/samples';
 import { partnerComment } from '../../../../actions';
 
 export default async function SharedSample({ params, searchParams }: { params: Promise<{ tenant: string; id: string; sid: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
@@ -32,7 +32,7 @@ export default async function SharedSample({ params, searchParams }: { params: P
   return (
     <div className="max-w-4xl">
       <div className="small"><Link className="btn sm" href={`/app/${slug}/shared/styles/${id}`}>← {s.code}{s.name ? ` ${s.name}` : ''}</Link></div>
-      <div className="flex items-baseline gap-3 mt-1 flex-wrap"><h1>{tsm(`type.${smp.type}`)} R{smp.round}</h1>{smp.size && <span className="pill">{smp.size}</span>}{smp.colourway && <span className="pill">{smp.colourway}</span>}<span className={`pill ${STATE_PILL[state]}`}>{tsm(`state.${state}`)}</span>{against && <span className="muted small">{ts('techPack')} v{against.version}</span>}</div>
+      <div className="flex items-baseline gap-3 mt-1 flex-wrap"><h1>{sampleName(tsm(`type.${smp.type}`), smp.round)}</h1>{smp.size && <span className="pill">{smp.size}</span>}{smp.colourway && <span className="pill">{smp.colourway}</span>}<span className={`pill ${STATE_PILL[state]}`}>{tsm(`state.${state}`)}</span>{against && <span className="muted small">{ts('techPack')} v{against.version}</span>}</div>
       <p className="muted small mt-1">{tsm('fDue')} {d(smp.due_at)} · {tsm('sent')} {d(smp.sent_at)}{smp.awb ? ` (${smp.courier || ''} ${smp.awb})` : ''} · {tsm('received')} {d(smp.received_at)}</p>
       {q.saved && <div className="notice ok mt-3">{t('commentPosted')}</div>}{q.error && <div className="notice crit mt-3">{q.error}</div>}
       {smp.decision && <div className={`notice mt-3 ${DECISION_PILL[smp.decision] === 'crit' ? 'crit' : DECISION_PILL[smp.decision] === 'warn' ? 'warn' : ''}`}><b>{tsm(`decision.${smp.decision}`)}</b> · {smp.decided_by_name}{smp.reviewed_at ? ` · ${when(smp.reviewed_at)}` : ''}</div>}

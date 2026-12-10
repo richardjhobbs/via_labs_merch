@@ -5,11 +5,11 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { supabaseServer } from '@/lib/supabase/server';
 import { styleRecords, techPackVersions } from '@/lib/records';
-import { listSamples, listMaterials, sampleState, STATE_PILL } from '@/lib/samples';
+import { listSamples, listMaterials, sampleState, STATE_PILL, sampleName } from '@/lib/samples';
 import { linkOrderToStyle } from '@/app/app/[tenant]/styles/[id]/handover-actions';
 
 export async function DevHistory({ slug, tenantId, order, canEdit, tz }: { slug: string; tenantId: string; order: { id: string; po: string; style: string | null; style_id: string | null; meta: Record<string, unknown> | null; dev_style: { id: string; code: string; name: string | null; status: string } | null }; canEdit: boolean; tz: string }) {
-  const t = await getTranslations('handover');
+  const [t, tsm] = await Promise.all([getTranslations('handover'), getTranslations('samples')]);
   const sb = await supabaseServer();
   if (!order.style_id) {
     // a PO that names a style code in development: offer the link
@@ -39,7 +39,7 @@ export async function DevHistory({ slug, tenantId, order, canEdit, tz }: { slug:
       {h?.at && <p className="muted mt-1">{t('handedOver', { date: when(h.at), by: h.by || '' })}</p>}
       <dl className="mt-2 grid gap-1" style={{ gridTemplateColumns: 'auto 1fr', columnGap: 12 }}>
         <dt className="muted">{t('spec')}</dt><dd>{handedWith ? <Link href={`/app/${slug}/styles/${order.style_id}/records/${handedWith.id}`}>v{handedWith.version}{handedWith.parsed?.version_label ? ` · ${handedWith.parsed.version_label}` : ''}</Link> : '—'}{!!later.length && <span className="pill warn ml-1">{t('laterVersions', { n: later.length })}</span>}</dd>
-        <dt className="muted">{t('rounds')}</dt><dd>{samples.length ? samples.slice(0, 6).map((x) => <span key={x.id} className="mr-1"><Link href={`/app/${slug}/styles/${order.style_id}/samples/${x.id}`}>{x.type.replace('_', ' ')} R{x.round}</Link> <span className={`pill ${STATE_PILL[sampleState(x)]}`}>{x.decision ? x.decision.replace(/_/g, ' ') : sampleState(x).replace('_', ' ')}</span></span>) : '—'}</dd>
+        <dt className="muted">{t('rounds')}</dt><dd>{samples.length ? samples.slice(0, 6).map((x) => <span key={x.id} className="mr-1"><Link href={`/app/${slug}/styles/${order.style_id}/samples/${x.id}`}>{sampleName(tsm(`type.${x.type}`), x.round)}</Link> <span className={`pill ${STATE_PILL[sampleState(x)]}`}>{x.decision ? x.decision.replace(/_/g, ' ') : sampleState(x).replace('_', ' ')}</span></span>) : '—'}</dd>
         <dt className="muted">{t('materials')}</dt><dd>{materials.length ? t('materialsLine', { n: materials.length, approved: approved.length }) : '—'}{approved.filter((m) => m.kind === 'fabric').map((m) => <div key={m.id} className="muted">{m.item}: {m.supplier?.name || m.supplier_name || '—'}{m.lead_days ? ` · ${m.lead_days}d` : ''}</div>)}</dd>
       </dl>
       <p className="muted mt-2">{t('frozenNote')}</p>
