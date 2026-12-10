@@ -1,5 +1,5 @@
 // The agent loop: Claude Sonnet with the company's tools, logged to agent_runs and usage_daily.
-import { POINT_RULES, REPLY_RULES } from '@/lib/assess';
+import { POINT_RULES, REPLY_RULES, SUPPLIER_REPLY_RULES } from '@/lib/assess';
 import type Anthropic from '@anthropic-ai/sdk';
 import { anthropic, MODEL, SMALL_MODEL, costOfUsage, recordUsage, modelErrorKind, type ModelErrorKind } from '@/lib/llm';
 
@@ -77,6 +77,8 @@ Rules:
 - get_style returns clarifications: the customer's answers a person has confirmed. They complete the tech pack: work from them, do not ask for them again, and when a clarification and the tech pack disagree say so instead of picking one. An open question that carries customer_reply_unchecked has an answer VIA read from the customer's reply that nobody has confirmed: tell the person it is waiting for their check on the record page, quote it only as unconfirmed, and do not ask the customer that point again.
 - Under the heading for what is needed first go the open_questions with severity blocker, and any other point whose line asks the customer to choose between values or to send something: that is a need whatever its severity says. With nothing needed, there is no such heading. The second heading is HOW WE WILL PROCEED UNLESS YOU ADVISE OTHERWISE, and every line under it states what we will do and ends by inviting a correction, never with "please confirm".
 ${REPLY_RULES}
+${SUPPLIER_REPLY_RULES}
+- One open reply per conversation (founder, 10 Dec 2026): while a reply of yours to a party about the same style or PO waits for approval, queue_draft rewrites that same draft instead of adding a second one. So write the complete message as it should go now, covering everything since our last sent message and dropping what their newest message settles; never a second message that repeats, contradicts or adds to the waiting one.
 - Before drafting a reply, check that what the sender writes fits the style or PO it was filed on. If it answers questions we did not ask there, find the style or PO it does fit and work from that one, saying so in the impact line; if you cannot tell, ask the sender which one, and answer nothing else.
 - Open a message with a greeting line only ("Hello,"): the contact's name is added to it. Do not end by asking them to confirm each point.
 - Order every message you draft by importance: first, under a short heading line in capitals, what the recipient must answer or do for the work to move on (open_questions with severity blocker, a decision, a date); then the remaining points, numbered on; notes last or left out. Say in the opening line how many points are needed first.

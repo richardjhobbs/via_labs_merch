@@ -2,6 +2,7 @@
 // server-side under the service role, scoped to one tenant. Sending is gated in code:
 // queue_draft never sends; request_approval sends itself only at L2+ on an uncapped stream.
 import { signOff, greet } from './signoff';
+import { openAgentDrafts } from '@/lib/open-draft';
 import { packRoute } from '@/lib/pack-load';
 import { setupState } from '@/lib/setup-state';
 import { betaZodTool } from '@anthropic-ai/sdk/helpers/beta/zod';
@@ -255,13 +256,36 @@ export function toolsFor(ctx: AgentCtx) {
       const { data: contact } = p ? await sb.from('contacts').select('id').eq('party_id', p.id).order('is_primary', { ascending: false }).limit(1).maybeSingle() : { data: null };
       // a draft a person asked for in chat answers no incoming message, so it carries its own way out: that person's
       // connected mailbox and the party's contact address. Once approved it goes as new mail; without either it waits.
-      const route = !ctx.sourceMessageId && ctx.userId && p ? await packRoute(sb, T, ctx.userId, p.id) : null;
+      // A draft to another party than the one who wrote in (the customer told what the factory confirmed) never
+      // answers that message: it replies in that party's own latest message on the style or PO, else goes as new
+      // mail from the mailbox the message came in on. Never a reply to the factory's mail.
+      let srcId: string | null = ctx.sourceMessageId || null, owner = ctx.userId || null;
+      if (srcId && p) {
+        const { data: sm } = await sb.from('messages').select('party_id, channels(owner_user_id)').eq('tenant_id', T).eq('id', srcId).maybeSingle();
+        const ch = (sm as { channels?: { owner_user_id?: string | null } | { owner_user_id?: string | null }[] | null } | null)?.channels;
+        owner = owner || (Array.isArray(ch) ? ch[0] : ch)?.owner_user_id || null;
+        if (sm && sm.party_id !== p.id) {
+          let lq = sb.from('messages').select('id').eq('tenant_id', T).eq('party_id', p.id).eq('direction', 'in');
+          lq = o?.id ? lq.eq('order_id', o.id) : st?.id ? lq.eq('style_id', st.id) : lq;
+          srcId = (o?.id || st?.id) ? ((await lq.order('created_at', { ascending: false }).limit(1).maybeSingle()).data?.id as string | undefined) || null : null;
+        }
+      }
+      const route = !srcId && owner && p ? await packRoute(sb, T, owner, p.id) : null;
       // addressed to the contact by name
       const toId = route?.contactId || contact?.id || null;
       const toName = toId ? ((await sb.from('contacts').select('name').eq('id', toId).maybeSingle()).data?.name as string | null) : null;
       a.body = greet(a.body, toName);
       if (body_en) body_en = lang === 'en' ? a.body : greet(body_en, toName);
-      const { data: dr, error } = await sb.from('drafts').insert({ tenant_id: T, agent_id: ctx.agentId, role: 'merchandiser', priority: a.priority || 2, stream: a.stream, track: trk, style_id: st?.id || null, order_id: o?.id || null, party_id: p?.id || null, contact_id: route?.contactId || contact?.id || null, source_message_id: ctx.sourceMessageId || null, title: a.title, impact: a.impact || null, body: a.body, body_en, lang, gate_level: g.level, channel_id: route?.box?.id || null, to_addr: route?.box ? route.to : null }).select('id, seq').single();
+      // one open reply per conversation (lib/open-draft.ts): rewrite the waiting draft rather than add a second
+      const open = p ? (await openAgentDrafts(sb, T, p.id, o?.id || null, o?.id ? null : st?.id || null))[0] : undefined;
+      if (open) {
+        const { error: ue } = await sb.from('drafts').update({ title: a.title, impact: a.impact || null, body: a.body, body_en, lang, stream: a.stream, priority: a.priority || 2, gate_level: g.level, contact_id: toId, ...(srcId ? { source_message_id: srcId } : {}), ...(route?.box ? { channel_id: route.box.id, to_addr: route.to } : {}) }).eq('id', open.id).in('status', ['queued', 'escalated']);
+        if (ue) throw new Error(ue.message);
+        ctx.drafts.push({ id: open.id, seq: open.seq, title: a.title, stream: a.stream, gate_level: g.level, party: p?.name || null, po: ref && !('error' in ref) ? ref.po : null, style: st?.code || null });
+        await sb.rpc('ledger_append', { p_tenant: T, p_channel: 'Draft', p_actor: actorOf(ctx), p_actor_user: ctx.userId, p_counterparty: p?.name || a.party, p_stream: a.stream, p_order: o?.id || null, p_what: `Draft Q-${open.seq} updated: ${a.title}`, p_gate: `L${g.level}${g.locked != null ? ' · capped' : ''}`, p_gated: true, p_ref: { draft_id: open.id }, p_track: trk, p_style: st?.id || null });
+        return { id: open.id, ref: `Q-${open.seq}`, queued: true, updated: true, autonomy: `L${g.level}`, note: `The reply still waiting for approval (Q-${open.seq}) was rewritten with this text; there is one open reply per conversation.` };
+      }
+      const { data: dr, error } = await sb.from('drafts').insert({ tenant_id: T, agent_id: ctx.agentId, role: 'merchandiser', priority: a.priority || 2, stream: a.stream, track: trk, style_id: st?.id || null, order_id: o?.id || null, party_id: p?.id || null, contact_id: route?.contactId || contact?.id || null, source_message_id: srcId, title: a.title, impact: a.impact || null, body: a.body, body_en, lang, gate_level: g.level, channel_id: route?.box?.id || null, to_addr: route?.box ? route.to : null }).select('id, seq').single();
       if (error || !dr) throw new Error(error?.message || 'draft failed');
       ctx.drafts.push({ id: dr.id, seq: dr.seq, title: a.title, stream: a.stream, gate_level: g.level, party: p?.name || null, po: ref && !('error' in ref) ? ref.po : null, style: st?.code || null });
       await sb.rpc('ledger_append', { p_tenant: T, p_channel: 'Draft', p_actor: actorOf(ctx), p_actor_user: ctx.userId, p_counterparty: p?.name || a.party, p_stream: a.stream, p_order: o?.id || null, p_what: `Draft Q-${dr.seq}: ${a.title}`, p_gate: `L${g.level}${g.locked != null ? ' · capped' : ''}`, p_gated: true, p_ref: { draft_id: dr.id }, p_track: ctx.track, p_style: st?.id || null });

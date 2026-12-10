@@ -11,7 +11,8 @@ import { ALL_STREAMS, streamForTrack, type Track } from '@/lib/tracks';
 import { fileAttachmentAsRecord } from '@/lib/connectors/attachments';
 import { plmOf } from '@/lib/connectors/plm';
 import { recordKindOf, readableRecord } from '@/lib/records';
-import { REPLY_RULES } from '@/lib/assess';
+import { REPLY_RULES, SUPPLIER_REPLY_RULES } from '@/lib/assess';
+import { openAgentDrafts, keepOneOpen } from '@/lib/open-draft';
 import { hasLlm } from '@/lib/llm';
 
 export type InboundInput = { tenantId: string; channelKind: string; channelId?: string | null; from: string; senderName?: string | null; partyId?: string | null; subject?: string | null; text: string; externalId?: string | null; raw?: unknown };
@@ -160,13 +161,16 @@ export async function processInbound(messageId: string) {
   const attNote = (atts || []).length ? `\nAttachments: ${(atts || []).map((a) => a.filename).join(', ')}${filed.length ? ` (filed on the style as records, being read; a person confirms them)` : styleId ? '' : ' (not filed: no style matched; a person can file them from the conversation)'}.` : '';
   await sb.rpc('ledger_append', { p_tenant: T, p_channel: (m.raw as { channel?: string })?.channel || 'Inbound', p_actor: party?.name || m.sender_name || m.from_addr || 'Unknown sender', p_actor_user: null, p_counterparty: null, p_stream: stream, p_order: orderId, p_what: `Inbound${unsure ? ' (track unsure)' : ''}: ${(parsed?.text_en || m.text).slice(0, 140)}`, p_gate: 'Logged', p_gated: false, p_ref: { message_id: messageId }, p_track: track, p_style: styleId });
 
+  // one open reply per conversation: a reply still waiting for approval is rewritten, never joined by a second
+  const supplier = !!party && !['brand', 'retailer', 'store', 'buying_office'].includes(party.kind) && !(styleHit?.customer_id && styleHit.customer_id === party.id);
+  const openDr = partyId ? (await openAgentDrafts(sb, T, partyId, orderId, orderId ? null : styleId))[0] || null : null;
+  const openNote = openDr ? `A reply of ours to them is still waiting for approval (Q-${openDr.seq}, "${openDr.title}"). Do not write a second message: queue_draft rewrites that same draft, so write the complete message as it should go now, covering their earlier messages and this one, and drop whatever this message settles. The waiting text:\n---\n${String(openDr.body_en || openDr.body).slice(0, 2500)}\n---\n` : '';
   // hand to the agent: capture dates, draft the reply; on production it reads the order agent's brief first
   const ob = orderId && track !== 'development' ? briefForAgent(await latestBrief(sb, orderId)) : null;
   const brief = track === 'development' ? `An inbound message arrived on the DEVELOPMENT track and was logged${styleHit ? ` against style ${styleHit.code} (${why})` : ' with no style matched'}. Handle it:
 1. Think before you draft: work out which style this message is about. Read the style with get_style and set what the sender writes beside its record, its open questions and our message they are answering. If their points do not fit (they answer questions we did not ask on this style, or name parts its tech pack does not have), it is about another style: look at this customer's other styles with search_styles and get_style and find the one whose open questions they answer. When another style clearly fits, work and draft against that one and say in the draft's impact line that the message was filed on the wrong style. When you cannot tell which style it is about, answer none of the points: queue a two-line reply that thanks them and asks which style their answers are for, and say why in the impact line. If a tech pack, brief, swatch, lab dip, strike-off or sample is mentioned, say what the record shows about it. Do not record any decision: approvals and rejections are a person's action.
-2. Queue one reply with queue_draft on stream "${stream}"${styleHit ? ` with style "${styleHit.code}"` : ''} to the sender${party ? ` (${party.name})` : ''}, in ${LANG_NAMES[parsed?.lang || 'en'] || 'their language'} with body_en, answering their asks from the record. When they answer or agree points we raised, follow these rules exactly:
-${REPLY_RULES}
- Price, a sample approval, a promised sample date and anything not on the record need a person: say so in the draft's impact and do not promise it.
+2. Queue one reply with queue_draft on stream "${stream}"${styleHit ? ` with style "${styleHit.code}"` : ''} to the sender${party ? ` (${party.name})` : ''}, in ${LANG_NAMES[parsed?.lang || 'en'] || 'their language'} with body_en, answering their asks from the record. ${supplier ? `They are a supplier: follow these rules exactly:\n${SUPPLIER_REPLY_RULES}` : `When they answer or agree points we raised, follow these rules exactly:\n${REPLY_RULES}`}
+${openNote} Price, a sample approval, a promised sample date and anything not on the record need a person: say so in the draft's impact and do not promise it.
 3. Reply here with two lines: what you found on the record, and the draft ref.
 
 ${history.length ? `Earlier in this conversation (oldest first):\n${history.map((h) => `${h.received_at.slice(0, 10)} ${h.direction === 'in' ? (h.sender_name || 'them') : 'us'}: ${(h.text_en || h.text).slice(0, 400)}`).join('\n')}\n\n` : ''}${answered ? `Our message they are answering (the same mail conversation):\n---\n${(answered.text_en || answered.text || '').slice(0, 3500)}\n---\n\n` : ''}Message from ${m.sender_name || m.from_addr || 'unknown'}${party ? ` at ${party.name}` : ''} via ${(m.raw as { channel?: string })?.channel || 'channel'}:
@@ -193,6 +197,7 @@ Extracted: PO ${po || 'none matched'}; reported dates ${JSON.stringify(parsed?.r
   if (!reviewing && filed.length) await sb.from('messages').update({ auto_draft_at: new Date().toISOString() }).eq('id', messageId).is('auto_draft_at', null);
   if (reviewing) return { messageId, partyId, orderId, styleId, track, stream, drafts: [], summary: `${reviewing} file${reviewing === 1 ? '' : 's'} being read; the reply is drafted once assessed`, error: undefined };
   const r = await runAgent({ tenantId: T, trigger: 'inbound', track, sourceMessageId: messageId, customerId, messages: [{ role: 'user', content: brief }] });
+  if (partyId) await keepOneOpen(sb, T, partyId, orderId, orderId ? null : styleId);
   if (track !== 'development') await queueBrief(sb, T, orderId, 'message');
   return { messageId, partyId, orderId, styleId, track, stream, drafts: r.drafts, summary: r.text, error: r.error };
 }
