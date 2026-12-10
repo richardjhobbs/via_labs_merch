@@ -1,20 +1,10 @@
 'use client';
-// A page that fails to render shows this inside the workspace shell, with a retry, instead of a blank screen.
-import { useEffect } from 'react';
+// A page that fails inside the workspace shows the upgrade screen in the shell (components/upgrading.tsx), which
+// tries again by itself, instead of a server error.
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { Upgrading } from '@/components/upgrading';
 
 export default function WorkspaceError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  const t = useTranslations('nav');
   const router = useRouter();
-  useEffect(() => { console.error(error); }, [error]);
-  return (
-    <div className="max-w-5xl">
-      <div className="card notice warn">
-        <b>{t('errorTitle')}</b>
-        <div className="small mt-1">{t('errorBody')}</div>
-        <button className="btn sm mt-3" onClick={() => { router.refresh(); reset(); }}>{t('errorRetry')}</button>
-      </div>
-    </div>
-  );
+  return <Upgrading error={error} retry={() => { router.refresh(); reset(); }} />;
 }
