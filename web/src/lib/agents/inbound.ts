@@ -62,11 +62,31 @@ export async function processInbound(messageId: string) {
   if (!partyId && m.from_addr) { const dom = String(m.from_addr).split('@')[1]?.split('.')[0]?.toLowerCase(); if (dom && dom.length > 3) partyId = (parties || []).find((p) => p.name.toLowerCase().replace(/\s+/g, '').includes(dom))?.id || null; }
   // a PO number is unique per customer: when two customers share it, the sender's party decides, else no link
   const byPo = (x: string) => { const L = (orders || []).filter((o) => o.po === x); return L.length === 1 ? L[0] : L.find((o) => !!partyId && [o.customer_id, o.factory_id, o.mill_id].includes(partyId)) || null; };
-  const po = parsed?.po_numbers.map((x) => x.replace(/^PO\s*#?/i, '').trim()).find((x) => !!byPo(x)) || null;
-  const orderId = po ? byPo(po)!.id : null;
+  // A reference counts only when the message itself carries it: the reader is given the codes on file and can
+  // hand one back that the sender never wrote.
+  const hay = `${(m.raw as { subject?: string })?.subject || ''}\n${m.text || ''}`.toLowerCase().replace(/\s+/g, ' ');
+  const said = (x: string) => !!x && hay.includes(x.toLowerCase().replace(/\s+/g, ' '));
+  // The mail conversation it came in on: a reply with no reference belongs to the PO or style of the message it
+  // answers, never to whichever file of that customer was touched last.
+  const rw = (m.raw || {}) as { gmail?: { thread_id?: string | null }; m365?: { conversation_id?: string | null } };
+  const mailThread = rw.gmail?.thread_id || rw.m365?.conversation_id || null;
+  type Prior = { id: string; direction: string; order_id: string | null; style_id: string | null; text: string | null; text_en: string | null };
+  let prior: Prior[] = [];
+  if (mailThread && /^[\w+/=.-]+$/.test(mailThread)) {
+    const v = `"${mailThread}"`;
+    const { data } = await sb.from('messages').select('id, direction, order_id, style_id, text, text_en').eq('tenant_id', T).neq('id', messageId).or(`raw->gmail->>thread_id.eq.${v},raw->sent->>threadId.eq.${v},raw->reply->>thread_id.eq.${v},raw->m365->>conversation_id.eq.${v}`).order('created_at', { ascending: false }).limit(8);
+    prior = (data || []) as Prior[];
+  }
+  const inThread = prior.find((x) => x.order_id || x.style_id) || null;
+  const answered = prior.find((x) => x.direction === 'out') || null;
+  const po = parsed?.po_numbers.map((x) => x.replace(/^PO\s*#?/i, '').trim()).find((x) => said(x) && !!byPo(x)) || null;
+  const named = devOn ? (parsed?.style_codes || []).map((x) => x.trim().toLowerCase()).filter(said).map((x) => (styles || []).find((st) => st.code.toLowerCase() === x && (!partyId || !st.customer_id || st.customer_id === partyId))).filter(Boolean) as NonNullable<typeof styles> : [];
+  const orderId = po ? byPo(po)!.id : named.length ? null : (inThread?.order_id && (orders || []).some((o) => o.id === inThread.order_id) ? inThread.order_id : null);
   // which track: a matched PO is production; a matched style with no PO is development; otherwise the model's
   // reading, then the sender's default, then production. Development only when the company runs that track.
-  const styleHit = devOn ? (parsed?.style_codes || []).map((x) => x.trim().toLowerCase()).map((x) => (styles || []).find((st) => st.code.toLowerCase() === x && (!partyId || !st.customer_id || st.customer_id === partyId))).find(Boolean) || null : null;
+  const byThread = devOn && !orderId && !named.length && inThread?.style_id ? (styles || []).find((st) => st.id === inThread.style_id) || null : null;
+  const styleHit = named[0] || byThread || null;
+  const why = named.length > 1 ? `it names ${named.map((x) => x.code).join(' and ')}, so check which one each point is about` : named.length ? 'the message names that code' : byThread ? 'it came in on the same mail conversation as our message below and names no code itself' : '';
   let track: Track = 'production';
   let unsure = false;
   if (orderId) track = 'production';
@@ -128,12 +148,12 @@ export async function processInbound(messageId: string) {
 
   // hand to the agent: capture dates, draft the reply; on production it reads the order agent's brief first
   const ob = orderId && track !== 'development' ? briefForAgent(await latestBrief(sb, orderId)) : null;
-  const brief = track === 'development' ? `An inbound message arrived on the DEVELOPMENT track and was logged${styleHit ? ` against style ${styleHit.code}` : ''}. Handle it:
-1. Read the style with get_style when a style is known; if a tech pack, brief, swatch, lab dip, strike-off or sample is mentioned, say what the record shows about it. Do not record any decision: approvals and rejections are a person's action.
-2. Queue one reply with queue_draft on stream "${stream}"${styleHit ? ` with style "${styleHit.code}"` : ''} to the sender${party ? ` (${party.name})` : ''}, in ${LANG_NAMES[parsed?.lang || 'en'] || 'their language'} with body_en, answering their asks from the record. Price, a sample approval, a promised sample date and anything not on the record need a person: say so in the draft's impact and do not promise it.
+  const brief = track === 'development' ? `An inbound message arrived on the DEVELOPMENT track and was logged${styleHit ? ` against style ${styleHit.code} (${why})` : ' with no style matched'}. Handle it:
+1. Think before you draft: work out which style this message is about. Read the style with get_style and set what the sender writes beside its record, its open questions and our message they are answering. If their points do not fit (they answer questions we did not ask on this style, or name parts its tech pack does not have), it is about another style: look at this customer's other styles with search_styles and get_style and find the one whose open questions they answer. When another style clearly fits, work and draft against that one and say in the draft's impact line that the message was filed on the wrong style. When you cannot tell which style it is about, answer none of the points: queue a two-line reply that thanks them and asks which style their answers are for, and say why in the impact line. If a tech pack, brief, swatch, lab dip, strike-off or sample is mentioned, say what the record shows about it. Do not record any decision: approvals and rejections are a person's action.
+2. Queue one reply with queue_draft on stream "${stream}"${styleHit ? ` with style "${styleHit.code}"` : ''} to the sender${party ? ` (${party.name})` : ''}, in ${LANG_NAMES[parsed?.lang || 'en'] || 'their language'} with body_en, answering their asks from the record. When they answer or agree points we raised, the reply is a short note, not a review: one line of thanks, each answer noted in a few words as what we will now do, then only what we still need from them, if anything, and the next step. Do not repeat our earlier reasoning, do not reopen or re-ask a point they settled, and do not question an answer unless it contradicts something written in the tech pack, in which case name that one conflict plainly. Price, a sample approval, a promised sample date and anything not on the record need a person: say so in the draft's impact and do not promise it.
 3. Reply here with two lines: what you found on the record, and the draft ref.
 
-${history.length ? `Earlier in this conversation (oldest first):\n${history.map((h) => `${h.received_at.slice(0, 10)} ${h.direction === 'in' ? (h.sender_name || 'them') : 'us'}: ${(h.text_en || h.text).slice(0, 400)}`).join('\n')}\n\n` : ''}Message from ${m.sender_name || m.from_addr || 'unknown'}${party ? ` at ${party.name}` : ''} via ${(m.raw as { channel?: string })?.channel || 'channel'}:
+${history.length ? `Earlier in this conversation (oldest first):\n${history.map((h) => `${h.received_at.slice(0, 10)} ${h.direction === 'in' ? (h.sender_name || 'them') : 'us'}: ${(h.text_en || h.text).slice(0, 400)}`).join('\n')}\n\n` : ''}${answered ? `Our message they are answering (the same mail conversation):\n---\n${(answered.text_en || answered.text || '').slice(0, 3500)}\n---\n\n` : ''}Message from ${m.sender_name || m.from_addr || 'unknown'}${party ? ` at ${party.name}` : ''} via ${(m.raw as { channel?: string })?.channel || 'channel'}:
 ---
 ${m.text}
 ---
