@@ -26,6 +26,9 @@ export function recordKindOf(name: string): RecordKind {
   if (/cost|costing|quot|cbd|price|fob/.test(n)) return 'costing';
   if (/\.(png|jpe?g|webp)$/.test(n)) return /scan/.test(n) ? 'scan' : 'photo';
   if (/bom|bill.?of.?material/.test(n)) return 'bom';
+  // a report of what was measured or inspected is evidence on a round, never the specification
+  if (/inspection|aql|qc.?report/.test(n)) return 'inspection_report';
+  if (/meas\w*.?(report|sheet|result)|(report|sheet|result).{0,3}meas/.test(n)) return 'measurement_sheet';
   if (/spec|measure|pom|grading/.test(n)) return 'spec';
   if (/fit|comment/.test(n)) return 'fit_comment';
   if (/brief|mood|inspiration/.test(n)) return 'brief';

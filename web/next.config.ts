@@ -13,7 +13,9 @@ const nextConfig: NextConfig = {
   // pdfkit reads its own data files and the Noto fonts from disk (lib/pack-pdf.ts): keep it out of the bundle
   // and ship the fonts with the route that writes the pack's draft.
   serverExternalPackages: ['pdfkit'],
-  outputFileTracingIncludes: { '/app/*/styles/*/pack': ['./assets/fonts/*'] },
+  // pdfkit loads its Helvetica data from js/standard-fonts whenever a document is created; the tracer does not follow
+  // that read, so the folder is named here too (found 10 Dec 2026: the pack PDF failed in production without it).
+  outputFileTracingIncludes: { '/app/*/styles/*/pack': ['./assets/fonts/*', './node_modules/pdfkit/js/standard-fonts/Helvetica*'], '/app/*/styles/*/samples/*': ['./assets/fonts/*', './node_modules/pdfkit/js/standard-fonts/Helvetica*'] },
   experimental: { serverActions: { bodySizeLimit: '4.4mb' } },
   headers: async () => [{ source: '/(.*)', headers: [
     { key: 'X-Frame-Options', value: 'DENY' },
