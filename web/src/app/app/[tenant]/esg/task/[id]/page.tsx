@@ -1,5 +1,6 @@
 // One reporting task: what the requirement asks, in plain words; the figure and evidence to submit; every
 // version submitted; and the check by an owner, manager or compliance lead.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -69,7 +70,7 @@ export default async function Task({ params, searchParams }: { params: Promise<{
             <label className="f"><span>{t('evidenceFiles')}</span><input className="input" type="file" name="evidence" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xls,.xlsx,.csv,.doc,.docx" /></label>
             {!!(latest?.evidence as Evidence[] | undefined)?.length && <label className="flex items-center gap-2 small mb-3"><input type="checkbox" name="keep_evidence" defaultChecked />{t('keepEvidence', { n: (latest!.evidence as Evidence[]).length })}</label>}
             <p className="muted small mb-3">{t('submitNote')}</p>
-            <button className="btn primary">{t('submitBtn')}</button>
+            <SubmitButton className="btn primary">{t('submitBtn')}</SubmitButton>
           </form>}
 
           <div className="card">
@@ -90,7 +91,7 @@ export default async function Task({ params, searchParams }: { params: Promise<{
             <h2 style={{ fontSize: 15 }}>{t('who')}</h2>
             <p className="mt-1">{assignee || t('anyoneRole', { role: tr(r.owner_role as never) })}</p>
             {lead && <form action={assignTask} className="mt-2 flex gap-2"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} />
-              <select className="input sm" name="assignee_user_id" defaultValue={task.assignee_user_id || ''}><option value="">{t('anyInRole')}</option>{(members || []).filter((m) => m.role !== 'viewer').map((m) => <option key={m.user_id} value={m.user_id}>{m.display_name}</option>)}</select><button className="btn sm">{t('assign')}</button></form>}
+              <select className="input sm" name="assignee_user_id" defaultValue={task.assignee_user_id || ''}><option value="">{t('anyInRole')}</option>{(members || []).filter((m) => m.role !== 'viewer').map((m) => <option key={m.user_id} value={m.user_id}>{m.display_name}</option>)}</select><SubmitButton className="btn sm">{t('assign')}</SubmitButton></form>}
           </div>
           {lead && <div className="card small">
             <h2 style={{ fontSize: 15 }}>{t('check')}</h2>
@@ -99,10 +100,10 @@ export default async function Task({ params, searchParams }: { params: Promise<{
             <form action={reviewTask} className="mt-2 grid gap-2"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} />
               <textarea className="input" name="review_note" rows={2} maxLength={1000} placeholder={t('reviewNotePh')} />
               <div className="flex gap-2 flex-wrap">
-                {task.status === 'submitted' && <button className="btn primary sm" name="decision" value="accept">{t('accept')}</button>}
-                {task.status === 'submitted' && <button className="btn sm" name="decision" value="return">{t('return')}</button>}
-                {['open', 'returned'].includes(task.status) && <button className="btn sm" name="decision" value="waive">{t('waive')}</button>}
-                {['accepted', 'waived'].includes(task.status) && <button className="btn sm" name="decision" value="reopen">{t('reopen')}</button>}
+                {task.status === 'submitted' && <SubmitButton className="btn primary sm" name="decision" value="accept">{t('accept')}</SubmitButton>}
+                {task.status === 'submitted' && <SubmitButton className="btn sm" name="decision" value="return">{t('return')}</SubmitButton>}
+                {['open', 'returned'].includes(task.status) && <SubmitButton className="btn sm" name="decision" value="waive">{t('waive')}</SubmitButton>}
+                {['accepted', 'waived'].includes(task.status) && <SubmitButton className="btn sm" name="decision" value="reopen">{t('reopen')}</SubmitButton>}
               </div>
             </form>
           </div>}

@@ -1,5 +1,6 @@
 // Desks on the Agents page: each desk agent, the orders under it, what is waiting at it, and its ceilings,
 // plus the messages passing between the layers. Owners and managers add and edit desks; only an owner sets ceilings.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -62,7 +63,7 @@ export async function DesksSection({ slug, tenantId, role, tz, agentName }: { sl
               <td>{capped ? <span className="muted small">{t('aPerson')}</span> : owner ? <select className="input" name={`ceil:${g.stream}`} defaultValue={String(cur)} style={{ width: 'auto', padding: '3px 8px' }}>{[0, 1, 2, 3].map((n) => <option key={n} value={n}>L{n}</option>)}</select> : <span className="pill">L{cur}</span>}</td></tr>); })}
         </tbody></table></div>
       </div>
-      <div><button className="btn primary sm">{d ? t('save') : t('add')}</button></div>
+      <div><SubmitButton className="btn primary sm">{d ? t('save') : t('add')}</SubmitButton></div>
     </form>
   );
 
@@ -78,7 +79,7 @@ export async function DesksSection({ slug, tenantId, role, tz, agentName }: { sl
             <div className="muted mt-1">{ruleText(d.desk_rule)}</div>
             <div className="muted mt-1">{t('ceilings')}: {Object.entries(d.ceilings || {}).filter(([, n]) => n >= 2).map(([s, n]) => `${s} L${n}`).join(' · ') || t('allL1')}</div>
             {canEdit && <details className="mt-2"><summary className="muted" style={{ cursor: 'pointer' }}>{t('edit')}</summary>{form(d)}
-              <form action={closeDesk} className="mt-2"><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={d.id} /><button className="btn sm red">{t('close')}</button></form></details>}
+              <form action={closeDesk} className="mt-2"><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={d.id} /><SubmitButton className="btn sm red">{t('close')}</SubmitButton></form></details>}
           </div>
         ))}
       </div>

@@ -1,6 +1,7 @@
 // Partner access on a customer's or supplier's page: who at that company can sign in to see and supply the
 // compliance records that concern it and, for a customer once development is on, follow the styles developed
 // for it and comment on sample rounds. The invite form. Owners and managers only.
+import { SubmitButton } from '@/components/submit-button';
 import { getTranslations } from 'next-intl/server';
 import { supabaseServer } from '@/lib/supabase/server';
 import { esgEnabled } from '@/lib/esg';
@@ -25,7 +26,7 @@ export async function PartnerAccess({ slug, tenantId, partyId, role }: { slug: s
       <h3>{t('accessTitle')}</h3>
       <p className="muted mt-1">{t(esg && dev ? 'accessHelpBoth' : dev ? 'accessHelpDev' : 'accessHelp')}</p>
       <div className="mt-2 grid gap-1">
-        {people.map((m) => <form key={m.id} action={removePartner} className="flex items-center gap-2"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="party_id" value={partyId} /><input type="hidden" name="id" value={m.id} /><b>{m.display_name || '?'}</b><span className="muted">{t('since', { date: m.created_at.slice(0, 10) })}</span><button className="btn sm ml-auto">{t('remove')}</button></form>)}
+        {people.map((m) => <form key={m.id} action={removePartner} className="flex items-center gap-2"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="party_id" value={partyId} /><input type="hidden" name="id" value={m.id} /><b>{m.display_name || '?'}</b><span className="muted">{t('since', { date: m.created_at.slice(0, 10) })}</span><SubmitButton className="btn sm ml-auto">{t('remove')}</SubmitButton></form>)}
         {pending.map((i) => <div key={i.id} className="flex items-center gap-2"><span>{i.display_name || i.email}</span><span className="pill warn">{t('invited')}</span></div>)}
         {!people.length && !pending.length && <span className="muted">{t('nobody')}</span>}
       </div>
@@ -33,7 +34,7 @@ export async function PartnerAccess({ slug, tenantId, partyId, role }: { slug: s
         <input type="hidden" name="tenant" value={slug} /><input type="hidden" name="party_id" value={partyId} />
         <label className="f" style={{ margin: 0 }}><span>{t('email')}</span><input className="input sm" name="email" type="email" required maxLength={120} /></label>
         <label className="f" style={{ margin: 0 }}><span>{t('name')}</span><input className="input sm" name="name" maxLength={80} /></label>
-        <button className="btn sm">{t('invite')}</button>
+        <SubmitButton className="btn sm">{t('invite')}</SubmitButton>
       </form>
     </div>
   );

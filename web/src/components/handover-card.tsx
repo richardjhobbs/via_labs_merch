@@ -1,4 +1,5 @@
 // On the style file: hand the style over to production as a new PO, or link an existing PO that names no style.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { handoverStyle } from '@/app/app/[tenant]/styles/[id]/handover-actions';
@@ -26,8 +27,8 @@ export async function HandoverCard({ slug, s, parties, orders, linked, canEdit, 
             <label className="f"><span>ETD</span><input className="input" type="date" name="etd" /></label>
             <label className="f"><span>{t('fInstore')}</span><input className="input" type="date" name="instore_date" defaultValue={s.target_delivery || ''} /></label>
             <label className="f"><span>{t('fDestination')}</span><input className="input" name="destination" maxLength={2} placeholder="GB" /></label>
-            <div style={{ gridColumn: '1 / -1' }} className="flex gap-2 items-center flex-wrap"><button className="btn primary">{t('createPo')}</button><span className="muted small">{t('orLink')}</span>
-              <select className="input sm" name="order_id" defaultValue="" style={{ width: 'auto' }}><option value="">—</option>{free.map((o) => <option key={o.id} value={o.id}>PO {o.po}{o.style ? ` · ${o.style}` : ''}</option>)}</select><button className="btn sm" formNoValidate>{t('linkExisting')}</button></div>
+            <div style={{ gridColumn: '1 / -1' }} className="flex gap-2 items-center flex-wrap"><SubmitButton className="btn primary">{t('createPo')}</SubmitButton><span className="muted small">{t('orLink')}</span>
+              <select className="input sm" name="order_id" defaultValue="" style={{ width: 'auto' }}><option value="">—</option>{free.map((o) => <option key={o.id} value={o.id}>PO {o.po}{o.style ? ` · ${o.style}` : ''}</option>)}</select><SubmitButton className="btn sm" formNoValidate>{t('linkExisting')}</SubmitButton></div>
             <p className="muted small" style={{ gridColumn: '1 / -1', margin: 0 }}>{t('what')}</p>
           </form></details>)}
     </div>

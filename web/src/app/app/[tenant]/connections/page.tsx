@@ -1,6 +1,7 @@
 // Connections: what this company has connected, what works today, and every system VIA can
 // connect on request, each with its setup steps. The catalogue is data (lib/connectors/catalog.ts),
 // so adding a channel is a manifest entry, not a screen.
+import { SubmitButton } from '@/components/submit-button';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant } from '@/lib/tenant';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -91,12 +92,12 @@ export default async function Connections({ params, searchParams }: { params: Pr
                       {m.error && m.status === 'connected' && <div className="mt-1" style={{ color: 'var(--crit)' }}>{m.error}</div>}
                       {canEdit(m) && <div className="flex gap-2 mt-2">
                         {m.status !== 'connected' && <a className="btn sm" href={`/api/connect/google?tenant=${slug}&want=drive`}>{t('gmail.reconnect')}</a>}
-                        <form action={disconnectMailbox}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={m.id} /><button className="btn sm red">{t('gmail.disconnect')}</button></form>
+                        <form action={disconnectMailbox}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={m.id} /><SubmitButton className="btn sm red">{t('gmail.disconnect')}</SubmitButton></form>
                       </div>}
                     </div>
                   ))}
                   <p className="muted small mt-2">{t('gdrive.note')}</p>
-                  {canConnect && !drives.some((m) => m.owner_user_id === user.id && m.status === 'connected') && (driveConfigured() ? <a className="btn sm primary mt-2" href={`/api/connect/google?tenant=${slug}&want=drive`}>{t('gdrive.connect')}</a> : <><button className="btn sm mt-2" disabled>{t('gdrive.connect')}</button><p className="muted small mt-1">{t('gdrive.errors.notReady')}</p></>)}
+                  {canConnect && !drives.some((m) => m.owner_user_id === user.id && m.status === 'connected') && (driveConfigured() ? <a className="btn sm primary mt-2" href={`/api/connect/google?tenant=${slug}&want=drive`}>{t('gdrive.connect')}</a> : <><SubmitButton className="btn sm mt-2" disabled>{t('gdrive.connect')}</SubmitButton><p className="muted small mt-1">{t('gdrive.errors.notReady')}</p></>)}
                 </>}
                 {c.id === 'forward' && <>
                   {myForward && <div className="mt-3 p-2 small" style={{ border: '1px solid var(--line)', borderRadius: 8 }}>
@@ -104,12 +105,12 @@ export default async function Connections({ params, searchParams }: { params: Pr
                     <div className="flex items-center gap-2 flex-wrap mt-1"><span className="mono font-medium" style={{ wordBreak: 'break-all' }}>{myForward.account}</span><CopyButton text={myForward.account || ''} label={t('forward.copy')} done={t('forward.copied')} /></div>
                     <div className="muted mt-1">{myForward.last_sync_at ? t('forward.last', { time: when(myForward.last_sync_at) }) : t('forward.none')}</div>
                     <div className="flex gap-2 mt-2">
-                      <form action={createForwardAddress}><input type="hidden" name="tenant" value={slug} /><button className="btn sm">{t('forward.renew')}</button></form>
-                      <form action={disconnectMailbox}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={myForward.id} /><button className="btn sm red">{t('forward.off')}</button></form>
+                      <form action={createForwardAddress}><input type="hidden" name="tenant" value={slug} /><SubmitButton className="btn sm">{t('forward.renew')}</SubmitButton></form>
+                      <form action={disconnectMailbox}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={myForward.id} /><SubmitButton className="btn sm red">{t('forward.off')}</SubmitButton></form>
                     </div>
                   </div>}
                   <p className="muted small mt-2">{t('forward.note')}</p>
-                  {canConnect && !myForward && (forwardConfigured() ? <form action={createForwardAddress}><input type="hidden" name="tenant" value={slug} /><button className="btn sm primary mt-2">{t('forward.create')}</button></form> : <><button className="btn sm mt-2" disabled>{t('forward.create')}</button><p className="muted small mt-1">{t('forward.notReady')}</p></>)}
+                  {canConnect && !myForward && (forwardConfigured() ? <form action={createForwardAddress}><input type="hidden" name="tenant" value={slug} /><SubmitButton className="btn sm primary mt-2">{t('forward.create')}</SubmitButton></form> : <><SubmitButton className="btn sm mt-2" disabled>{t('forward.create')}</SubmitButton><p className="muted small mt-1">{t('forward.notReady')}</p></>)}
                 </>}
                 {c.id === 'delogue' && <>
                   {plms.filter((m) => m.config?.connector === 'delogue').map((m) => { const cfg = m.config as { brand?: string; connected_by?: string; last_pass?: { styles?: number; files?: number; samples?: number } }; return (
@@ -117,13 +118,13 @@ export default async function Connections({ params, searchParams }: { params: Pr
                       <div className="flex items-center gap-2 flex-wrap"><span className="font-medium">{m.name}</span><span className={`pill ${m.status === 'connected' ? 'ok' : m.status === 'reauth' ? 'warn' : 'crit'}`}>{m.status === 'connected' ? t('connected') : m.status}</span><span className="muted">{cfg.connected_by}</span></div>
                       <div className="muted mt-1">{m.last_sync_at ? t('plm.last', { time: when(m.last_sync_at), styles: cfg.last_pass?.styles ?? 0, files: cfg.last_pass?.files ?? 0, samples: cfg.last_pass?.samples ?? 0 }) : t('plm.none')}</div>
                       {m.error && <div className="mt-1" style={{ color: 'var(--crit)' }}>{m.error}</div>}
-                      {isManager && <form action={disconnectMailbox} className="mt-2"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={m.id} /><button className="btn sm red">{t('gmail.disconnect')}</button></form>}
+                      {isManager && <form action={disconnectMailbox} className="mt-2"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={m.id} /><SubmitButton className="btn sm red">{t('gmail.disconnect')}</SubmitButton></form>}
                     </div>); })}
                   {isManager && !plms.some((m) => m.config?.connector === 'delogue' && m.status === 'connected') && <form action={saveDelogue} className="mt-3 grid gap-2 small">
                     <input type="hidden" name="tenant" value={slug} />
                     <label className="grid gap-1"><span className="muted">{t('plm.key')}</span><input name="token" type="password" className="input" autoComplete="off" required /></label>
                     <label className="grid gap-1"><span className="muted">{t('plm.customer')}</span><select name="customer_id" className="input" defaultValue=""><option value="">—</option>{(customersForPlm || []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-                    <div><button className="btn sm primary">{t('plm.save')}</button></div>
+                    <div><SubmitButton className="btn sm primary">{t('plm.save')}</SubmitButton></div>
                     <p className="muted">{t('plm.note')}</p>
                   </form>}
                   {!isManager && !plms.length && <p className="muted small mt-2">{t('wa.managerOnly')}</p>}
@@ -139,7 +140,7 @@ export default async function Connections({ params, searchParams }: { params: Pr
                         <div className="flex items-center gap-2 flex-wrap"><span className="mono" style={{ wordBreak: 'break-all' }}>{origin}/api/webhooks/whatsapp</span><CopyButton text={`${origin}/api/webhooks/whatsapp`} label={t('forward.copy')} done={t('forward.copied')} /></div>
                         <span className="muted">{t('wa.verifyToken')}</span>
                         <div className="flex items-center gap-2 flex-wrap"><span className="mono">{cfg.verify_token}</span><CopyButton text={cfg.verify_token || ''} label={t('forward.copy')} done={t('forward.copied')} /></div>
-                        <form action={disconnectMailbox} className="mt-1"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={m.id} /><button className="btn sm red">{t('gmail.disconnect')}</button></form>
+                        <form action={disconnectMailbox} className="mt-1"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={m.id} /><SubmitButton className="btn sm red">{t('gmail.disconnect')}</SubmitButton></form>
                       </div>}
                     </div>); })}
                   {isManager && !was.some((m) => m.status === 'connected') && <form action={saveWhatsApp} className="mt-3 grid gap-2 small">
@@ -148,7 +149,7 @@ export default async function Connections({ params, searchParams }: { params: Pr
                     <label className="grid gap-1"><span className="muted">{t('wa.token')}</span><input name="token" type="password" className="input" autoComplete="off" required /></label>
                     <label className="grid gap-1"><span className="muted">{t('wa.secret')}</span><input name="secret" type="password" className="input" autoComplete="off" required /></label>
                     <label className="grid gap-1"><span className="muted">{t('wa.waba')}</span><input name="waba" className="input" inputMode="numeric" /></label>
-                    <div><button className="btn sm primary">{t('wa.save')}</button></div>
+                    <div><SubmitButton className="btn sm primary">{t('wa.save')}</SubmitButton></div>
                     <p className="muted">{t('wa.note')}</p>
                   </form>}
                   {!isManager && !was.length && <p className="muted small mt-2">{t('wa.managerOnly')}</p>}
@@ -161,11 +162,11 @@ export default async function Connections({ params, searchParams }: { params: Pr
                       {m.error && <div className="mt-1" style={{ color: 'var(--crit)' }}>{m.error}</div>}
                       {isManager && <div className="flex gap-2 mt-2">
                         {m.status !== 'connected' && <a className="btn sm" href={`/api/connect/zalo?tenant=${slug}`}>{t('gmail.reconnect')}</a>}
-                        <form action={disconnectMailbox}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={m.id} /><button className="btn sm red">{t('gmail.disconnect')}</button></form>
+                        <form action={disconnectMailbox}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={m.id} /><SubmitButton className="btn sm red">{t('gmail.disconnect')}</SubmitButton></form>
                       </div>}
                     </div>
                   ))}
-                  {isManager && !oas.some((m) => m.status === 'connected') && (zaloConfigured() ? <a className="btn sm primary mt-2" href={`/api/connect/zalo?tenant=${slug}`}>{t('zalo.connect')}</a> : <><button className="btn sm mt-2" disabled>{t('zalo.connect')}</button><p className="muted small mt-1">{t('zalo.errors.notReady')}</p></>)}
+                  {isManager && !oas.some((m) => m.status === 'connected') && (zaloConfigured() ? <a className="btn sm primary mt-2" href={`/api/connect/zalo?tenant=${slug}`}>{t('zalo.connect')}</a> : <><SubmitButton className="btn sm mt-2" disabled>{t('zalo.connect')}</SubmitButton><p className="muted small mt-1">{t('zalo.errors.notReady')}</p></>)}
                   {!isManager && !oas.length && <p className="muted small mt-2">{t('wa.managerOnly')}</p>}
                 </>}
                 {c.id === 'sheets' && <p className="muted small mt-2">{t('gdrive.sheetsNote')}</p>}
@@ -181,17 +182,17 @@ export default async function Connections({ params, searchParams }: { params: Pr
                           <span className="muted">{t('gmail.handles')}</span>
                           <label className="flex items-center gap-2"><input type="radio" name="filter" value="known" defaultChecked={m.config?.filter !== 'label'} />{t('gmail.known')}</label>
                           <label className="flex items-center gap-2 flex-wrap"><input type="radio" name="filter" value="label" defaultChecked={m.config?.filter === 'label'} />{t(mc.ns === 'm365' ? 'm365.label' : 'gmail.label')}<input name="label" className="input" style={{ maxWidth: 180, padding: '4px 8px' }} placeholder={t(mc.ns === 'm365' ? 'm365.labelName' : 'gmail.labelName')} defaultValue={m.config?.label || ''} /></label>
-                          <div className="flex gap-2 mt-1"><button className="btn sm">{t('gmail.save')}</button></div>
+                          <div className="flex gap-2 mt-1"><SubmitButton className="btn sm">{t('gmail.save')}</SubmitButton></div>
                         </form>
                         <div className="flex gap-2 mt-2">
                           {m.status !== 'connected' && <a className="btn sm" href={`/api/connect/${mc.provider}?tenant=${slug}`}>{t('gmail.reconnect')}</a>}
-                          <form action={disconnectMailbox}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={m.id} /><button className="btn sm red">{t('gmail.disconnect')}</button></form>
+                          <form action={disconnectMailbox}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={m.id} /><SubmitButton className="btn sm red">{t('gmail.disconnect')}</SubmitButton></form>
                         </div>
                       </>}
                     </div>
                   ))}
                   <p className="muted small mt-2">{t('gmail.note')}</p>
-                  {canConnect && (mc.ready ? <a className="btn sm primary mt-2" href={`/api/connect/${mc.provider}?tenant=${slug}`}>{boxes.some((m) => m.owner_user_id === user.id) ? t(`${mc.ns}.another`) : t(`${mc.ns}.connect`)}</a> : <><button className="btn sm mt-2" disabled>{t(`${mc.ns}.connect`)}</button><p className="muted small mt-1">{t(`${mc.ns}.errors.notReady`)}</p></>)}
+                  {canConnect && (mc.ready ? <a className="btn sm primary mt-2" href={`/api/connect/${mc.provider}?tenant=${slug}`}>{boxes.some((m) => m.owner_user_id === user.id) ? t(`${mc.ns}.another`) : t(`${mc.ns}.connect`)}</a> : <><SubmitButton className="btn sm mt-2" disabled>{t(`${mc.ns}.connect`)}</SubmitButton><p className="muted small mt-1">{t(`${mc.ns}.errors.notReady`)}</p></>)}
                 </>; })()}
               </div>
             </div>
@@ -215,7 +216,7 @@ export default async function Connections({ params, searchParams }: { params: Pr
                 <div className="small mt-3" style={{ color: 'var(--fg2)' }}>{c.use}</div>
                 <div className="small mt-2"><span className="muted">{t('needs')}:</span> {c.auth}</div>
                 <ol className="small mt-2 pl-5 grid gap-1" style={{ listStyle: 'decimal' }}>{c.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
-                <form className="mt-3"><button className="btn sm" disabled title={t('wiredSoon')}>{t('request')}</button></form>
+                <form className="mt-3"><SubmitButton className="btn sm" disabled title={t('wiredSoon')}>{t('request')}</SubmitButton></form>
               </details>
             ))}
           </div>

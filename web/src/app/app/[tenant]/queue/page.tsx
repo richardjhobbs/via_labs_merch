@@ -1,4 +1,5 @@
 // Approval queue: drafts the agents prepared, waiting for a person.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant, scopeOf } from '@/lib/tenant';
@@ -64,8 +65,8 @@ export default async function Queue({ params, searchParams }: { params: Promise<
                 <textarea name="body" defaultValue={d.body} rows={Math.min(12, Math.max(4, d.body.split('\n').length + 1))} className="input mono" style={{ fontSize: 13 }} />
                 {d.body_en && d.lang !== 'en' && <details className="small"><summary className="muted" style={{ cursor: 'pointer' }}>{t('bodyEn')}</summary><pre className="mt-1 p-2" style={{ whiteSpace: 'pre-wrap', background: 'var(--paper)', borderRadius: 8, fontFamily: 'inherit' }}>{d.body_en}</pre></details>}
                 <div className="flex gap-2 flex-wrap items-center">
-                  <button className="btn primary sm" name="intent" value="approve">{t('approve')}</button>
-                  <button className="btn sm" formAction={rejectDraft}>{t('reject')}</button>
+                  <SubmitButton className="btn primary sm" name="intent" value="approve">{t('approve')}</SubmitButton>
+                  <SubmitButton className="btn sm" formAction={rejectDraft}>{t('reject')}</SubmitButton>
                   <input name="note" className="input sm" placeholder={t('note')} style={{ maxWidth: 320, flex: '1 1 180px' }} />
                 </div>
               </form>

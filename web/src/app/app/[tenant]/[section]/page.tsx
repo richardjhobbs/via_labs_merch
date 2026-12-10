@@ -72,7 +72,7 @@ export default async function Section({ params, searchParams }: { params: Promis
           <td>{x.last_client || '–'}</td>
           <td>{x.last_used_at ? `${when(x.last_used_at)} · ${t('mcp.calls', { n: x.calls })}` : t('mcp.neverUsed')}</td>
           <td>{new Date(x.expires_at).toLocaleDateString('en-GB', { dateStyle: 'medium' })}</td>
-          <td className="text-right">{isLive(x) && <form action={revokeMcpToken}><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={x.id} /><button className="btn sm red">{t('mcp.revoke')}</button></form>}</td>
+          <td className="text-right">{isLive(x) && <form action={revokeMcpToken}><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={x.id} /><SubmitButton className="btn sm red">{t('mcp.revoke')}</SubmitButton></form>}</td>
         </tr>
       ))}</tbody></table>
   );
@@ -98,9 +98,9 @@ export default async function Section({ params, searchParams }: { params: Promis
             <form action={saveAvatar} className="flex items-center gap-2 flex-wrap">
               <input type="hidden" name="slug" value={slug} />
               <input type="file" name="file" accept="image/png,image/jpeg,image/webp" required className="small" style={{ maxWidth: 230 }} />
-              <button className="btn sm">{t('profile.upload')}</button>
+              <SubmitButton className="btn sm">{t('profile.upload')}</SubmitButton>
             </form>
-            {mine.avatar_path && <form action={removeAvatar}><input type="hidden" name="slug" value={slug} /><button className="btn sm red">{t('profile.remove')}</button></form>}
+            {mine.avatar_path && <form action={removeAvatar}><input type="hidden" name="slug" value={slug} /><SubmitButton className="btn sm red">{t('profile.remove')}</SubmitButton></form>}
           </div>
           <p className="muted small mt-2">{t('profile.imageHelp')}</p>
           <div className="grid gap-3 mt-4 sm:grid-cols-2">
@@ -110,13 +110,13 @@ export default async function Section({ params, searchParams }: { params: Promis
           <form action={savePhone} className="grid gap-2 sm:grid-cols-[1fr_auto] items-end">
             <input type="hidden" name="slug" value={slug} />
             <label className="f" style={{ marginBottom: 0 }}><span>{t('profile.phone')}</span><input className="input" type="tel" name="phone" defaultValue={mine.phone || ''} placeholder="+84 90 123 4567" autoComplete="tel" maxLength={24} /></label>
-            <button className="btn primary">{t('profile.savePhone')}</button>
+            <SubmitButton className="btn primary">{t('profile.savePhone')}</SubmitButton>
           </form>
           <p className="muted small mt-2">{t('profile.phoneHelp')}</p>
           <form action={saveMyTz} className="grid gap-2 sm:grid-cols-[1fr_auto] items-end mt-4">
             <input type="hidden" name="slug" value={slug} />
             <label className="f" style={{ margin: 0 }}><span>{t('hours.myTz')}</span><select className="input" name="tz" defaultValue={(mine as { tz?: string | null }).tz || ''}><option value="">{t('hours.companyTz', { tz: wh.tz })}</option>{zones.map((z) => <option key={z} value={z}>{z}</option>)}</select></label>
-            <button className="btn">{t('hours.save')}</button>
+            <SubmitButton className="btn">{t('hours.save')}</SubmitButton>
           </form>
           <p className="muted small mt-2">{t('hours.myTzHelp')}</p>
         </> : <p className="muted small mt-2">{t('profile.errOwn')}</p>}
@@ -149,7 +149,7 @@ export default async function Section({ params, searchParams }: { params: Promis
             <label className="f" style={{ margin: 0 }}><span>{t('hours.end')}</span><input className="input" type="time" name="end" defaultValue={wh.end} required /></label>
             <label className="f" style={{ margin: 0 }}><span>{t('hours.companyZone')}</span><select className="input" name="tz" defaultValue={wh.tz}>{zones.map((z) => <option key={z} value={z}>{z}</option>)}</select></label>
           </div>
-          <div><button className="btn primary sm">{t('hours.save')}</button></div>
+          <div><SubmitButton className="btn primary sm">{t('hours.save')}</SubmitButton></div>
         </form> : <p className="mt-3">{wh.days.map(dayName).join(' · ')} · {wh.start}-{wh.end} · {wh.tz}</p>}
       </section>
 
@@ -167,9 +167,9 @@ export default async function Section({ params, searchParams }: { params: Promis
           {isOwner && <form action={saveLogo} className="flex items-center gap-2 flex-wrap">
             <input type="hidden" name="slug" value={slug} />
             <input type="file" name="file" accept="image/png,image/jpeg,image/webp" required className="small" style={{ maxWidth: 230 }} />
-            <button className="btn sm">{t('profile.upload')}</button>
+            <SubmitButton className="btn sm">{t('profile.upload')}</SubmitButton>
           </form>}
-          {isOwner && tenant.logo_path && <form action={removeLogo}><input type="hidden" name="slug" value={slug} /><button className="btn sm red">{t('profile.remove')}</button></form>}
+          {isOwner && tenant.logo_path && <form action={removeLogo}><input type="hidden" name="slug" value={slug} /><SubmitButton className="btn sm red">{t('profile.remove')}</SubmitButton></form>}
         </div>
         {isOwner ? <p className="muted small mt-2">{t('profile.logoHelp')}</p> : <p className="muted small mt-2">{t('profile.ownerOnly')}</p>}
       </section>
@@ -197,8 +197,8 @@ export default async function Section({ params, searchParams }: { params: Promis
             <div className="small mt-1" style={{ opacity: .8 }}>{t('settings.requestedBy')}: {r.requested_by_email || 'VIA Labs'} · {when(r.requested_at)}</div>
             {canDecide ? (
               <div className="flex gap-2 mt-3">
-                <form action={decideSupport}><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={r.id} /><input type="hidden" name="decision" value="grant" /><button className="btn primary sm">{t('settings.grant', { hours: SUPPORT_HOURS })}</button></form>
-                <form action={decideSupport}><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={r.id} /><input type="hidden" name="decision" value="decline" /><button className="btn sm">{t('settings.decline')}</button></form>
+                <form action={decideSupport}><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={r.id} /><input type="hidden" name="decision" value="grant" /><SubmitButton className="btn primary sm">{t('settings.grant', { hours: SUPPORT_HOURS })}</SubmitButton></form>
+                <form action={decideSupport}><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={r.id} /><input type="hidden" name="decision" value="decline" /><SubmitButton className="btn sm">{t('settings.decline')}</SubmitButton></form>
               </div>
             ) : <div className="small mt-2">{t('settings.onlyManagers')}</div>}
           </div>
@@ -208,7 +208,7 @@ export default async function Section({ params, searchParams }: { params: Promis
             <b>{t('settings.active', { when: when(active.expires_at) })}</b>
             <div className="mt-1">{t('settings.reason')}: {active.reason} · {active.decided_by_name}</div>
             {active.opened_at && <div className="small mt-1" style={{ opacity: .8 }}>{t('settings.opened', { when: when(active.opened_at) })}</div>}
-            {canDecide && <form action={revokeSupport} className="mt-3"><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={active.id} /><button className="btn sm">{t('settings.revoke')}</button></form>}
+            {canDecide && <form action={revokeSupport} className="mt-3"><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={active.id} /><SubmitButton className="btn sm">{t('settings.revoke')}</SubmitButton></form>}
           </div>
         )}
         {!pending.length && !active && <p className="mt-4" style={{ color: 'var(--fg2)' }}>{t('settings.none')}</p>}

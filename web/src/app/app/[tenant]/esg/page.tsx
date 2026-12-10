@@ -1,5 +1,6 @@
 // ESG & compliance: the requirements the company's lenders, customers and certifiers impose, the work they
 // create for each role, and the reports back. A paid add-on, switched on per company in the VIA console.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant } from '@/lib/tenant';
@@ -82,7 +83,7 @@ export default async function Esg({ params, searchParams }: { params: Promise<{ 
             <label className="f"><span>{t('chain')}</span><input className="input" name="chain" maxLength={200} placeholder={t('chainPh')} /></label>
             <label className="f"><span>{t('purpose')}</span><input className="input" name="purpose" maxLength={400} /></label>
             <div className="grid gap-2 sm:grid-cols-2"><label className="f"><span>{t('starts')}</span><input className="input" type="date" name="starts_on" /></label><label className="f"><span>{t('ends')}</span><input className="input" type="date" name="ends_on" /></label></div>
-            <button className="btn">{t('save')}</button>
+            <SubmitButton className="btn">{t('save')}</SubmitButton>
           </form>
         </div> : <div className="card self-start small muted">{t('leadsOnly')}</div>}
       </div>
@@ -110,11 +111,11 @@ function AddOn({ t, slug, req, canRequest, isAdmin, justRequested, error }: { t:
               {canRequest ? <form action={requestAddon} className="grid gap-2">
                 <input type="hidden" name="tenant" value={slug} />
                 <label className="f" style={{ margin: 0 }}><span>{t('addonNote')}</span><textarea className="input" name="note" rows={2} maxLength={1000} placeholder={t('addonNotePh')} /></label>
-                <div><button className="btn primary">{t('addonCta')}</button></div>
+                <div><SubmitButton className="btn primary">{t('addonCta')}</SubmitButton></div>
                 <p className="muted small">{t('addonCtaHelp')}</p>
               </form> : !isAdmin && <p className="small" style={{ color: 'var(--fg2)' }}>{t('addonAskManager')}</p>}
             </>}
-          {isAdmin && <form action={switchOnNow} className="mt-3"><input type="hidden" name="tenant" value={slug} /><button className="btn">{t('addonSwitchOn')}</button> <span className="muted small">{t('addonAdminOnly')}</span></form>}
+          {isAdmin && <form action={switchOnNow} className="mt-3"><input type="hidden" name="tenant" value={slug} /><SubmitButton className="btn">{t('addonSwitchOn')}</SubmitButton> <span className="muted small">{t('addonAdminOnly')}</span></form>}
         </div>
       </div>
     </div>

@@ -1,4 +1,5 @@
 // Entry after sign-in: one tenant → straight in; several → pick; none → explain.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -21,7 +22,7 @@ export default async function AppHome() {
           ))}
           {m.isAdmin && <Link className="card flex items-center justify-between" href="/admin"><div><b>{t('admin.title')}</b><div className="muted small">{t('admin.tenants')}, {t('admin.requests').toLowerCase()}</div></div><span>→</span></Link>}
         </div>
-        <form action="/auth/signout" method="post" className="mt-6"><button className="btn sm">{t('nav.signout')}</button></form>
+        <form action="/auth/signout" method="post" className="mt-6"><SubmitButton className="btn sm">{t('nav.signout')}</SubmitButton></form>
       </div>
     </main>
   );

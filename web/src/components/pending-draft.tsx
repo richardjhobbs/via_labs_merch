@@ -1,4 +1,5 @@
 // The agent's reply waiting for approval, shown at the end of the chain it answers.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { approveDraft, rejectDraft } from '@/app/app/[tenant]/queue/actions';
 
@@ -15,7 +16,7 @@ export function PendingDraftCard({ slug, back, d, labels }: { slug: string; back
         {en && <details className="mt-2"><summary style={{ cursor: 'pointer', fontSize: 11 }}>{labels.english}</summary><div className="mt-1" style={{ whiteSpace: 'pre-wrap' }}>{d.body_en}</div></details>}
         {d.impact && <div className="muted mt-2">{labels.impact}: {d.impact}</div>}
         <form action={approveDraft} className="flex gap-2 mt-3 flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={d.id} /><input type="hidden" name="back" value={back} />
-          <button className="btn primary sm">{labels.approve}</button><Link className="btn sm" href={`/app/${slug}/queue`}>{labels.hold}</Link><button className="btn sm" formAction={rejectDraft}>{labels.reject}</button></form>
+          <SubmitButton className="btn primary sm">{labels.approve}</SubmitButton><Link className="btn sm" href={`/app/${slug}/queue`}>{labels.hold}</Link><SubmitButton className="btn sm" formAction={rejectDraft}>{labels.reject}</SubmitButton></form>
       </div>
     </div>
   );

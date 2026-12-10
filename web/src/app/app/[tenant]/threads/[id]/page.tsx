@@ -1,4 +1,5 @@
 // One conversation: the chain, the agent's "where we are", and any draft waiting on it.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -46,20 +47,20 @@ export default async function Thread({ params }: { params: Promise<{ tenant: str
           {!!atts?.length && <div className="mt-4 pt-3" style={{ borderTop: '1px solid var(--line2)' }}><div className="small font-medium">{t('attachments')}</div>
             {atts.map((a) => { const rec = a.records as unknown as { style_id: string | null } | null; return (
               <div key={a.id} className="small flex items-center gap-2 flex-wrap mt-2"><a href={`/api/attachments/file?id=${a.id}`} target="_blank" rel="noopener">{a.filename}</a><span className="muted">{a.bytes ? `${(a.bytes / 1048576).toFixed(1)} MB` : ''}</span>
-                {a.record_id && rec?.style_id ? <Link className="pill ok" href={`/app/${slug}/styles/${rec.style_id}/records/${a.record_id}`}>{t('filed')}</Link> : canFile && !!stylesList?.length ? <form action={fileAttachment} className="flex gap-1 items-center"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="thread" value={id} /><input type="hidden" name="id" value={a.id} /><select name="style_id" className="input sm" style={{ width: 'auto' }} defaultValue={th.style_id || ''}><option value="">{t('fileTo')}</option>{stylesList.map((st) => <option key={st.id} value={st.id}>{st.code}{st.name ? ` ${st.name}` : ''}{st.season ? ` (${st.season})` : ''}</option>)}</select><button className="btn sm">{t('file')}</button></form> : null}
+                {a.record_id && rec?.style_id ? <Link className="pill ok" href={`/app/${slug}/styles/${rec.style_id}/records/${a.record_id}`}>{t('filed')}</Link> : canFile && !!stylesList?.length ? <form action={fileAttachment} className="flex gap-1 items-center"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="thread" value={id} /><input type="hidden" name="id" value={a.id} /><select name="style_id" className="input sm" style={{ width: 'auto' }} defaultValue={th.style_id || ''}><option value="">{t('fileTo')}</option>{stylesList.map((st) => <option key={st.id} value={st.id}>{st.code}{st.name ? ` ${st.name}` : ''}{st.season ? ` (${st.season})` : ''}</option>)}</select><SubmitButton className="btn sm">{t('file')}</SubmitButton></form> : null}
               </div>); })}
           </div>}
         </div>
         <div className="grid gap-4" style={{ alignContent: 'start' }}>
           <div className="card" style={{ background: 'var(--accent-soft)' }}>
-            <div className="flex items-center gap-2"><span className="small font-medium" style={{ color: 'var(--accent)' }}>{t('whereWeAre')}</span><form action={refreshThreadSummary} className="ml-auto"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} /><button className="btn sm">{t('refresh')}</button></form></div>
+            <div className="flex items-center gap-2"><span className="small font-medium" style={{ color: 'var(--accent)' }}>{t('whereWeAre')}</span><form action={refreshThreadSummary} className="ml-auto"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} /><SubmitButton className="btn sm">{t('refresh')}</SubmitButton></form></div>
             <div className="small mt-2" style={{ whiteSpace: 'pre-wrap' }}>{sum.summary || t('noSummaryYet')}</div>
             {sum.at && <div className="muted small mt-2">{new Date(sum.at).toLocaleString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</div>}
           </div>
           {!!open.length && <div className="card"><div className="small font-medium">{t('draftsHere')}</div>{open.map((d) => <div key={d.id} className="small mt-2"><span className="mono muted">Q-{d.seq}</span> {d.title}</div>)}<Link className="btn sm mt-3" href={`/app/${slug}/queue`}>{t('openQueue')}</Link></div>}
           {o && <Link className="btn sm" href={`/app/${slug}/orders/${encodeURIComponent(o.po)}`}>{t('openOrderFile')}</Link>}
           {(() => { const st = th.styles as unknown as { id: string; code: string; name: string | null } | null; return st ? <Link className="btn sm" href={`/app/${slug}/styles/${st.id}`}>{t('openStyle', { code: st.code })}</Link> : null; })()}
-          <form action={moveThread} className="small muted flex gap-2 items-center flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} /><input type="hidden" name="track" value={th.track === 'development' ? 'production' : 'development'} />{t('onTrack', { track: t(`track.${th.track || 'production'}`) })}<button className="btn sm">{t('moveTo', { track: t(`track.${th.track === 'development' ? 'production' : 'development'}`) })}</button></form>
+          <form action={moveThread} className="small muted flex gap-2 items-center flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} /><input type="hidden" name="track" value={th.track === 'development' ? 'production' : 'development'} />{t('onTrack', { track: t(`track.${th.track || 'production'}`) })}<SubmitButton className="btn sm">{t('moveTo', { track: t(`track.${th.track === 'development' ? 'production' : 'development'}`) })}</SubmitButton></form>
         </div>
       </div>
     </div>

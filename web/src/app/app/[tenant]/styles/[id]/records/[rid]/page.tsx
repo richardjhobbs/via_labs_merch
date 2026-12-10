@@ -1,5 +1,6 @@
 // One record: what the model read, against the previous confirmed version, and the person's confirmation.
 // Confirmed records are read-only here (a change is a new version).
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -66,7 +67,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
       {developing && <><meta httpEquiv="refresh" content={`10;url=${base}/records/${r.id}`} /><div className="notice mt-3 small">{t('develop.working')}</div></>}
       {proposal && <div className="notice mt-3">{t('develop.done')} <Link className="btn sm" href={`${base}/records/${proposal.id}`}>{t('develop.open')}</Link></div>}
       {tp?.proposed_from && <div className="notice warn mt-3 small">{t('develop.banner')}{fromBrief && <> <Link href={`${base}/records/${fromBrief.id}`}>{fromBrief.filename}</Link></>}</div>}
-      {r.kind === 'brief' && briefAddon && canEdit && r.read_status === 'done' && !developing && <form action={developBrief} className="mt-3"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={id} /><input type="hidden" name="id" value={r.id} /><button className={`btn sm ${proposal ? '' : 'primary'}`}>{proposal ? t('develop.again') : t('develop.button')}</button> <span className="muted small">{t('develop.note')}</span></form>}
+      {r.kind === 'brief' && briefAddon && canEdit && r.read_status === 'done' && !developing && <form action={developBrief} className="mt-3"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={id} /><input type="hidden" name="id" value={r.id} /><SubmitButton className={`btn sm ${proposal ? '' : 'primary'}`}>{proposal ? t('develop.again') : t('develop.button')}</SubmitButton> <span className="muted small">{t('develop.note')}</span></form>}
       {r.read_status === 'failed' && <div className="notice crit mt-3 small">{t('readFailed')}</div>}
       {!r.confirmed_at && r.read_status !== 'pending' && <div className="notice mt-3 small">{is3d ? t('checkIntro3d') : tp || cost ? t('checkIntro') : t('checkIntroNotRead')}</div>}
       <div className="grid gap-4 mt-4 lg:grid-cols-[1fr_360px]">

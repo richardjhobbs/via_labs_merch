@@ -1,5 +1,6 @@
 // On the order page: the development behind the PO. The confirmed tech pack version the order was handed over
 // with, sample rounds and their decisions, approved materials, and the link back to the style file.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -20,7 +21,7 @@ export async function DevHistory({ slug, tenantId, order, canEdit, tz }: { slug:
         <h3>{t('suggestTitle')}</h3>
         <p className="muted mt-1">{t('suggest', { code: cand.code, name: cand.name || '', season: cand.season || '' })}</p>
         <div className="flex gap-2 mt-2 flex-wrap"><Link className="btn sm" href={`/app/${slug}/styles/${cand.id}`}>{t('openStyle')}</Link>
-          {canEdit && <form action={linkOrderToStyle}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={order.id} /><input type="hidden" name="style_id" value={cand.id} /><input type="hidden" name="po" value={order.po} /><button className="btn primary sm">{t('link')}</button></form>}</div>
+          {canEdit && <form action={linkOrderToStyle}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={order.id} /><input type="hidden" name="style_id" value={cand.id} /><input type="hidden" name="po" value={order.po} /><SubmitButton className="btn primary sm">{t('link')}</SubmitButton></form>}</div>
       </div>
     );
   }

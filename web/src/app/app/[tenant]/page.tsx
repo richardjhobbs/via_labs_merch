@@ -1,4 +1,5 @@
 // My day: the approval queue and the numbers that matter for this person.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { seesTeam, tenantSettings } from '@/lib/private-members';
 import { chaseAlert, dismissAlert } from './alert-actions';
@@ -71,12 +72,12 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
             <div className="mt-1">{a.kind === 'silence' ? (d.days_silent != null ? t('alerts.silence', { label: d.label || '', date: a.due_date || '', party: d.party || '', n: d.days_silent }) : t('alerts.silenceNever', { label: d.label || '', date: a.due_date || '', party: d.party || '' })) : a.kind === 'unsent' ? t('alerts.unsent', { party: d.party || '' }) : t('alerts.failed', { party: d.party || '', error: d.error || '' })}</div>
             <div className="flex gap-2 mt-2 flex-wrap items-center">
               {a.kind === 'silence' ? <>
-                <form action={chaseAlert}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={a.id} /><button className="btn primary sm">{t('alerts.chase', { party: d.party || '' })}</button></form>
+                <form action={chaseAlert}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={a.id} /><SubmitButton className="btn primary sm">{t('alerts.chase', { party: d.party || '' })}</SubmitButton></form>
                 {d.po && <Link className="btn sm" href={`/app/${slug}/orders/${encodeURIComponent(d.po)}`}>{t('alerts.update')}</Link>}
               </> : <Link className="btn primary sm" href={`/app/${slug}/queue`}>{t('alerts.openQueue')}</Link>}
               <form action={dismissAlert} className="flex gap-2 items-center"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={a.id} />
                 <select name="why" className="input" style={{ maxWidth: 200, width: 'auto', padding: '4px 8px' }}>{['heard', 'onTrack', 'notNeeded'].map((k) => <option key={k} value={k}>{t(`alerts.why.${k}`)}</option>)}</select>
-                <button className="btn sm">{t('alerts.dismiss')}</button>
+                <SubmitButton className="btn sm">{t('alerts.dismiss')}</SubmitButton>
               </form>
             </div>
             {a.kind === 'silence' && <div className="muted mt-1">{t('alerts.tip')}</div>}
@@ -96,7 +97,7 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
                 {d.impact && <div className="muted mt-1">{d.impact}</div>}
                 <details className="mt-1"><summary className="muted" style={{ cursor: 'pointer' }}>{t('showMessage')}</summary><pre className="mt-1 p-2" style={{ whiteSpace: 'pre-wrap', background: 'var(--paper)', borderRadius: 8, fontFamily: 'inherit' }}>{d.body}</pre></details>
                 <form action={approveDraft} className="flex gap-2 mt-2 flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={d.id} /><input type="hidden" name="back" value={`/app/${slug}`} />
-                  <button className="btn primary sm">{t('approve')}</button><Link className="btn sm" href={`/app/${slug}/queue`}>{t('hold')}</Link><button className="btn sm" formAction={rejectDraft}>{t('reject')}</button>{(d.source as unknown as { thread_id: string | null } | null)?.thread_id && <Link className="btn sm" href={`/app/${slug}/threads/${(d.source as unknown as { thread_id: string }).thread_id}`}>{t('conversation')}</Link>}</form>
+                  <SubmitButton className="btn primary sm">{t('approve')}</SubmitButton><Link className="btn sm" href={`/app/${slug}/queue`}>{t('hold')}</Link><SubmitButton className="btn sm" formAction={rejectDraft}>{t('reject')}</SubmitButton>{(d.source as unknown as { thread_id: string | null } | null)?.thread_id && <Link className="btn sm" href={`/app/${slug}/threads/${(d.source as unknown as { thread_id: string }).thread_id}`}>{t('conversation')}</Link>}</form>
               </div>); })}
             {queued > 6 && <Link className="btn sm" href={`/app/${slug}/queue`}>{t('more', { n: queued - 6 })}</Link>}
           </div>

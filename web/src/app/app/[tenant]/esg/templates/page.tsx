@@ -1,6 +1,7 @@
 // The template library: common lender, customer, audit, certification, chemical, market and licence
 // requirements as starting programmes. Template content is English reference data; once added it is the
 // company's own record to rename and edit.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -53,7 +54,7 @@ export default async function Templates({ params, searchParams }: { params: Prom
                   <label className="f" style={{ margin: 0 }}><span>{t('issuer')}</span><select className="input sm" name="issuer_party_id" defaultValue=""><option value="">{t('notOnFile')}</option>{issuers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
                   {x.perOrder && !!customers.length && <label className="f" style={{ margin: 0 }}><span>{t('tplCustomers')}</span><select className="input sm" name="customers" multiple size={Math.min(4, customers.length)}>{customers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
                   <label className="f" style={{ margin: 0 }}><span>{t('starts')}</span><input className="input sm" type="date" name="starts_on" defaultValue={today} /></label>
-                  <button className="btn primary sm">{t('tplAdd')}</button>
+                  <SubmitButton className="btn primary sm">{t('tplAdd')}</SubmitButton>
                 </form>
               </details>
             ))}

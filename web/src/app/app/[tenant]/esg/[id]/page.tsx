@@ -1,5 +1,6 @@
 // One compliance programme: where the requirements come from, each obligation with who does it and when,
 // the reporting tasks by period, and the reports sent back to the issuer.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -62,7 +63,7 @@ export default async function Programme({ params, searchParams }: { params: Prom
           {([['issuer', issuer], ['chain', p.chain], ['framework', p.framework], ['reference', p.reference], ['purpose', p.purpose], ['term', [p.starts_on, p.ends_on].filter(Boolean).join(' → ')], ['source', p.source_file]] as const).filter(([, v]) => v).map(([k, v]) => <div key={k} style={{ display: 'contents' }}><dt className="muted">{t(k)}</dt><dd>{v}</dd></div>)}
         </dl>
         <div className="flex gap-3 mt-3 flex-wrap small"><span className="pill">{t('nReq', { n: reqs?.length || 0 })}</span><span className="pill ok">{t('nDone', { n: done })}</span><span className={`pill ${open.some((x) => x.state === 'overdue') ? 'crit' : ''}`}>{t('nOpen', { n: open.length })}</span>
-          {lead && <form action={setProgrammeStatus} className="ml-auto flex gap-2"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} /><input type="hidden" name="status" value={p.status === 'active' ? 'closed' : 'active'} /><button className="btn sm">{p.status === 'active' ? t('close') : t('activate')}</button></form>}</div>
+          {lead && <form action={setProgrammeStatus} className="ml-auto flex gap-2"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} /><input type="hidden" name="status" value={p.status === 'active' ? 'closed' : 'active'} /><SubmitButton className="btn sm">{p.status === 'active' ? t('close') : t('activate')}</SubmitButton></form>}</div>
       </div>
 
       <div className="split mt-5" style={{ '--side': '320px' } as React.CSSProperties}>
@@ -89,7 +90,7 @@ export default async function Programme({ params, searchParams }: { params: Prom
                       <label className="f"><span>{t('person')}</span><select className="input sm" name="owner_user_id" defaultValue={r.owner_user_id || ''}><option value="">{t('anyInRole')}</option>{(members || []).filter((m) => m.role !== 'viewer').map((m) => <option key={m.user_id} value={m.user_id}>{m.display_name} · {tr(m.role as never)}</option>)}</select></label>
                       {r.applies_to !== 'suppliers' && <label className="f"><span>{t('supplier')}</span><select className="input sm" name="supplier_party_id" defaultValue={r.supplier_party_id || ''}><option value="">{t('noSupplier')}</option>{suppliersAll.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>}
                       <label className="flex items-center gap-2"><input type="checkbox" name="active" defaultChecked={r.active} />{t('active')}</label>
-                      <button className="btn sm self-end">{t('save')}</button>
+                      <SubmitButton className="btn sm self-end">{t('save')}</SubmitButton>
                     </form></details>}
                 </div>); })}</div>
             </div>
@@ -106,7 +107,7 @@ export default async function Programme({ params, searchParams }: { params: Prom
               <input type="hidden" name="tenant" value={slug} /><input type="hidden" name="programme_id" value={id} />
               <label className="f mt-2"><span>{t('periodLabel')}</span><input className="input" name="label" maxLength={60} defaultValue={lastPeriod?.period_label || ''} required /></label>
               <div className="grid gap-2 sm:grid-cols-2"><label className="f"><span>{t('from')}</span><input className="input" type="date" name="from" required defaultValue={lastPeriod?.period_end || ''} /></label><label className="f"><span>{t('to')}</span><input className="input" type="date" name="to" required defaultValue={lastPeriod?.period_end || ''} /></label></div>
-              <button className="btn primary">{t('prepareBtn')}</button>
+              <SubmitButton className="btn primary">{t('prepareBtn')}</SubmitButton>
             </form>}
           </div>
           {lead && <form action={addRequirement} className="card">
@@ -154,7 +155,7 @@ export default async function Programme({ params, searchParams }: { params: Prom
             <label className="f"><span>{t('targetNote')}</span><input className="input" name="target_note" maxLength={240} /></label>
             <label className="f"><span>{t('evidence')}</span><input className="input" name="evidence" maxLength={400} placeholder={t('evidencePh')} /></label>
             <label className="f"><span>{t('supplierOne')}</span><select className="input" name="supplier_party_id" defaultValue=""><option value="">{t('noSupplier')}</option>{suppliersAll.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-            <button className="btn">{t('save')}</button>
+            <SubmitButton className="btn">{t('save')}</SubmitButton>
           </form>}
         </div>
       </div>

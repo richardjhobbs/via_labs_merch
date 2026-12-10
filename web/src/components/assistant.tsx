@@ -274,11 +274,14 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, la
     files.forEach((f) => void attachOne(f, hint));
   };
 
-  const decide = (draftId: string, status: 'approved' | 'rejected', ti: number) => start(async () => {
+  // the pressed button shows a spinner until the decision is stored
+  const [deciding, setDeciding] = useState<string | null>(null);
+  const decide = (draftId: string, status: 'approved' | 'rejected', ti: number) => { setDeciding(`${draftId}:${status}`); start(async () => {
     const r = await decideFromAssistant(slug, draftId, status);
     if (r.ok) setTurns((t) => t.map((m, i) => i !== ti ? m : { ...m, drafts: m.drafts?.map((d) => d.id === draftId ? { ...d, decided: status } : d) }));
     router.refresh();
-  });
+    setDeciding(null);
+  }); };
 
   if (!open) return <button className="asst-fab" onClick={() => setOpen(true)} aria-label={labels.open.replace('{name}', agentName)}><span className="pill" style={{ background: 'var(--on-accent)', color: 'var(--accent)', border: 0 }}>{agentName.slice(0, 1)}</span>{labels.open.replace('{name}', agentName)}</button>;
 
@@ -308,9 +311,9 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, la
                 {d.party && <div className="small muted">→ {d.party}</div>}
                 {d.decided ? <div className={`notice mt-2 ${d.decided === 'approved' ? 'ok' : 'crit'}`} style={{ padding: '6px 10px' }}>{d.decided === 'approved' ? labels.approved : labels.rejected}</div> : (
                   <div className="flex gap-2 mt-2 flex-wrap">
-                    <button className="btn primary sm" disabled={pending} onClick={() => decide(d.id, 'approved', i)}>{labels.approve}</button>
+                    <button className="btn primary sm" disabled={pending || !!deciding} aria-busy={deciding === `${d.id}:approved`} onClick={() => decide(d.id, 'approved', i)}>{deciding === `${d.id}:approved` && <span className="spinner btn-spin" role="status" aria-label={labels.working} />}{labels.approve}</button>
                     <button className="btn sm" onClick={() => router.push(`${base}/queue`)}>{labels.hold} · {labels.inQueue}</button>
-                    <button className="btn sm" disabled={pending} onClick={() => decide(d.id, 'rejected', i)}>{labels.reject}</button>
+                    <button className="btn sm" disabled={pending || !!deciding} aria-busy={deciding === `${d.id}:rejected`} onClick={() => decide(d.id, 'rejected', i)}>{deciding === `${d.id}:rejected` && <span className="spinner btn-spin" role="status" aria-label={labels.working} />}{labels.reject}</button>
                   </div>
                 )}
               </div>
