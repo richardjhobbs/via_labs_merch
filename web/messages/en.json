@@ -2120,7 +2120,11 @@
       "pdfFile": "The pack as a PDF in {lang}, with the confirmed answers beside each section",
       "pdfFailed": "The PDF could not be made. Untick it and send the pack as text, or try again.",
       "nextTitle": "Next step: brief the factory or a supplier",
-      "nextNote": "This tech pack is confirmed. Open the pack to send it, with the customer's confirmed answers beside each section, to the factory or one supplier. It goes as a draft you approve; nothing is sent from here."
+      "nextNote": "This tech pack is confirmed. Open the pack to send it, with the customer's confirmed answers beside each section, to the factory or one supplier. It goes as a draft you approve; nothing is sent from here.",
+      "stepPick": "Step 1: choose who receives this pack",
+      "stepPickNote": "Nothing can be drafted until you choose a factory or supplier. Choose one below and press Continue: the files to attach and the draft button then appear here.",
+      "pickLong": "Choose a factory or supplier",
+      "continue": "Continue"
     }
   },
   "samples": {

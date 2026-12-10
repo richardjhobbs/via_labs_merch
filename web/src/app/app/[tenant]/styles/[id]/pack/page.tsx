@@ -49,14 +49,15 @@ export default async function PackPage({ params, searchParams }: { params: Promi
       {!L.recordId && <div className="notice mt-3">{t('noConfirmed')}</div>}
       {!!L.recordId && L.open > 0 && <div className="notice mt-3 no-print flex items-center gap-2 flex-wrap"><span>{L.unchecked ? t('openUnchecked', { n: L.open, m: L.unchecked }) : t('open', { n: L.open })}</span><Link className="btn sm" href={`${base}/records/${L.recordId}`}>{t('openRecord')}</Link></div>}
 
-      {!!L.recordId && <div className="card mt-3 no-print">
-        <h2>{t('forTitle')}</h2>
+      {!!L.recordId && <div className="card mt-3 no-print" style={L.party ? undefined : { border: '2px solid var(--accent)', background: 'var(--accent-soft)' }}>
+        <h2>{L.party ? t('forTitle') : t('stepPick')}</h2>
+        {!L.party && <p className="small mt-1">{t('stepPickNote')}</p>}
         <form method="get" className="flex gap-2 flex-wrap items-end mt-2">
           <label className="small" style={{ flex: 1, minWidth: 220 }}>{t('recipient')}
-            <select className="input mt-1" name="for" defaultValue={q.for || ''}><option value="">{t('pick')}</option>{makers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+            <select className="input mt-1" name="for" defaultValue={q.for || ''} required style={L.party ? undefined : { borderColor: 'var(--accent)', borderWidth: 2 }}><option value="">{t('pickLong')}</option>{makers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
           <label className="small" style={{ minWidth: 220 }}>{t('part')}
             <select className="input mt-1" name="part" defaultValue={own ? 'own' : 'all'}><option value="all">{t('partAll')}</option><option value="own">{t('partOwn')}</option></select></label>
-          <SubmitButton className="btn">{t('show')}</SubmitButton>
+          <SubmitButton className={L.party ? 'btn' : 'btn primary'}>{L.party ? t('show') : t('continue')}</SubmitButton>
         </form>
         {L.party && own && !L.canExtract && <p className="small mt-2" style={{ color: 'var(--crit)' }}>{t('noLines', { party: L.party.name })} <Link className="btn sm" href={`/app/${slug}/materials`}>{t('openMaterials')}</Link></p>}
         {L.party && !own && L.canExtract && <p className="muted small mt-2">{t('hasLines', { party: L.party.name, n: L.supplies.length })}</p>}

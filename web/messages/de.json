@@ -2120,7 +2120,11 @@
       "pdfFile": "Der Pack als PDF auf {lang}, mit den bestätigten Antworten neben jedem Abschnitt",
       "pdfFailed": "Das PDF konnte nicht erstellt werden. Wählen Sie es ab und senden Sie den Pack als Text, oder versuchen Sie es erneut.",
       "nextTitle": "Nächster Schritt: Fabrik oder Lieferanten briefen",
-      "nextNote": "Dieses Tech Pack ist bestätigt. Öffnen Sie das Paket, um es mit den bestätigten Antworten des Kunden neben jedem Abschnitt an die Fabrik oder einen Lieferanten zu senden. Es geht als Entwurf, den Sie freigeben; von hier wird nichts gesendet."
+      "nextNote": "Dieses Tech Pack ist bestätigt. Öffnen Sie das Paket, um es mit den bestätigten Antworten des Kunden neben jedem Abschnitt an die Fabrik oder einen Lieferanten zu senden. Es geht als Entwurf, den Sie freigeben; von hier wird nichts gesendet.",
+      "stepPick": "Schritt 1: Wählen Sie, wer dieses Paket erhält",
+      "stepPickNote": "Es kann nichts entworfen werden, bevor Sie eine Fabrik oder einen Lieferanten gewählt haben. Wählen Sie unten und drücken Sie Weiter: Dann erscheinen hier die Dateien zum Anhängen und die Schaltfläche für den Entwurf.",
+      "pickLong": "Fabrik oder Lieferanten wählen",
+      "continue": "Weiter"
     }
   },
   "samples": {

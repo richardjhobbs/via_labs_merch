@@ -2120,7 +2120,11 @@
       "pdfFile": "Bộ tài liệu dạng PDF bằng {lang}, kèm các câu trả lời đã xác nhận bên cạnh từng phần",
       "pdfFailed": "Không thể tạo PDF. Vui lòng bỏ đánh dấu và gửi bộ tài liệu dạng văn bản, hoặc thử lại.",
       "nextTitle": "Bước tiếp theo: giao tài liệu cho nhà máy hoặc nhà cung cấp",
-      "nextNote": "Tech pack này đã được xác nhận. Mở bộ tài liệu để gửi cho nhà máy hoặc một nhà cung cấp, kèm các câu trả lời đã xác nhận của khách hàng bên cạnh từng phần. Nó đi dưới dạng bản nháp do bạn phê duyệt; không có gì được gửi từ đây."
+      "nextNote": "Tech pack này đã được xác nhận. Mở bộ tài liệu để gửi cho nhà máy hoặc một nhà cung cấp, kèm các câu trả lời đã xác nhận của khách hàng bên cạnh từng phần. Nó đi dưới dạng bản nháp do bạn phê duyệt; không có gì được gửi từ đây.",
+      "stepPick": "Bước 1: chọn bên nhận bộ tài liệu này",
+      "stepPickNote": "Chưa thể soạn gì cho đến khi bạn chọn một nhà máy hoặc nhà cung cấp. Chọn bên dưới và nhấn Tiếp tục: các tệp đính kèm và nút soạn thư sẽ hiện ra ở đây.",
+      "pickLong": "Chọn nhà máy hoặc nhà cung cấp",
+      "continue": "Tiếp tục"
     }
   },
   "samples": {
