@@ -229,7 +229,9 @@
     "forName": "Für {name}",
     "forManagers": "Für Inhaber und Manager",
     "viaNew": "Neue E-Mail an {to}, gesendet von {from}",
-    "files": "Angehängte Dateien ({n})"
+    "files": "Angehängte Dateien ({n})",
+    "draftedTitle": "Entwurf {ref} wartet auf Ihre Freigabe.",
+    "draftedNote": "Er ist unten markiert: Prüfen Sie Nachricht und Dateien, dann freigeben, bearbeiten oder ablehnen. Nichts wird gesendet, bevor Sie freigeben."
   },
   "admin": {
     "title": "VIA-Verwaltung",

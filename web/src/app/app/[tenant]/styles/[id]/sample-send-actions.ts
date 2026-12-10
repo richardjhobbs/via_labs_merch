@@ -121,5 +121,5 @@ export async function draftSampleReview(form: FormData) {
   ]);
   if (fe) { await admin.from('drafts').delete().eq('id', dr.id); await admin.storage.from('merch-development').remove(made); return back({ error: fe.message }); }
   await sb.rpc('ledger_append', { p_tenant: T, p_channel: 'Console', p_actor: who, p_actor_user: me.user.id, p_counterparty: party!.name, p_stream: STREAM, p_order: null, p_what: `Draft Q-${dr.seq}: ${label} for ${s!.code} to the customer for their decision, with the sample review form${files.length ? ` and ${files.length} file${files.length === 1 ? '' : 's'}` : ''}`, p_gate: `L${g.level}${g.locked != null ? ' · capped' : ''}`, p_gated: true, p_ref: { draft_id: dr.id, sample_id: sid, files: names }, p_track: 'development', p_style: styleId });
-  back({ drafted: String(dr.seq) });
+  redirect(`/app/${slug}/queue?drafted=${dr.seq}#q-${dr.seq}`);
 }

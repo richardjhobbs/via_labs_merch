@@ -84,6 +84,21 @@ export function packText(p: Pack, sender: string | null, marks = false) {
   return out.join('\n\n');
 }
 
+// The message that carries the pack when the pack travels as files (founder, 10 Dec 2026: the full tech pack
+// repeated in the message is unnecessary). It names what is attached and gives only what is new since the
+// customer's tech pack: the confirmed answers, each with its section. Greeting and signature are set by the caller.
+export function packCover(p: Pack, files: string[], inPdf: boolean) {
+  const what = p.extract ? 'the materials extract' : 'the confirmed tech pack';
+  const out: string[] = [`Please find attached ${what} for style ${p.style.code}${p.style.name ? ` ${p.style.name}` : ''}${p.version ? `, version ${p.version}` : ''}.`];
+  if (files.length) out.push(`Attached:\n${files.map((f) => `- ${f}`).join('\n')}`);
+  const all = (['general', 'materials', 'measurements', 'construction'] as PackSection[]).flatMap((k) => p.clar[k].map((c) => ({ k, c })));
+  out.push(all.length
+    ? `Added since the tech pack, confirmed by the customer${inPdf ? ' (also in the attached pack)' : ''}:\n${all.map(({ k, c }) => `- ${k[0].toUpperCase()}${k.slice(1)}: ${c.detail.replace(/\s+/g, ' ').slice(0, 200)}\n  ${c.answer}`).join('\n')}`
+    : 'Nothing has been added to the tech pack since the customer confirmed it.');
+  out.push('Please confirm you have received this and tell us at once if anything is unclear or cannot be made as written.');
+  return out.join('\n\n');
+}
+
 export const unmark = (text: string) => text.split('\n').map((l) => l.replace(/^\s*#{1,3}\s+/, '').replace(/^\s*>\s?/, '  ')).join('\n');
 
 // Files a person may put on the pack's draft, from the style's records. Never a costing, a brief, a fit comment
