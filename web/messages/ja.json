@@ -1043,7 +1043,9 @@
     "whoDesk": "{company} のマーチャンダイジングエージェント。あなたのデスク「{desk}」は {name} に報告します。",
     "attachCompany": "{file} はスタイルではなく会社に関する書類です。顧客・サプライヤーのフォーム用に読み取っています...",
     "attachCompanyRead": "{file} から {name} の記録を用意しました。まだ保存されていません。このページで内容を確認し、保存を押して追加してください。",
-    "attachRemove": "{file} を外す"
+    "attachRemove": "{file} を外す",
+    "attachDevOnly": "{file} はテックパック、仕様書またはブリーフのようです。これらは Develop 側に保存されます。Develop に切り替えて、そちらで渡してください。",
+    "attachNoDev": "{file} はテックパック、仕様書またはブリーフのようです。これらは Develop 側に保存されますが、あなたには有効になっていません。オーナーまたは VIA Labs に有効化を依頼してください。"
   },
   "viewas": {
     "label": "表示ユーザー",

@@ -16,7 +16,10 @@ type Labels = Record<string, string>;
 const ATTACH_TYPES = '.pdf,.xlsx,.xls,.xlsm,.csv,.png,.jpg,.jpeg,.webp';
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function Assistant({ slug, agentName, who, lang, live, attach = false, labels }: { slug: string; agentName: string; who?: string; lang: string; live: boolean; attach?: boolean; labels: Labels }) {
+// The paperclip works on both tracks (founder, 10 Dec 2026): a company or factory profile, proforma, invoice or PO
+// goes to the customer and supplier form from either side; a tech pack, spec, BOM or brief opens a style, which
+// lives on the Develop side, so on Produce it is not uploaded and the person is told where it goes.
+export function Assistant({ slug, agentName, who, lang, live, attach = false, styleFiles = 'here', labels }: { slug: string; agentName: string; who?: string; lang: string; live: boolean; attach?: boolean; styleFiles?: 'here' | 'switch' | 'none'; labels: Labels }) {
   const path = usePathname(), router = useRouter();
   const key = `merch_chat_${slug}`;
   const [open, setOpen] = useState(false);
@@ -218,6 +221,7 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, la
           return;
         }
       }
+      if (styleFiles !== 'here') return stop(say(styleFiles === 'switch' ? 'attachDevOnly' : 'attachNoDev'), false);
       const link = await startStyleFromTechPack(slug, f.name, f.size, true);
       if (!link.ok) return stop(link.error);
       const put = await fetch(link.url, { method: 'PUT', headers: { 'content-type': f.type || 'application/octet-stream', 'x-upsert': 'true' }, body: f });

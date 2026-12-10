@@ -1043,7 +1043,9 @@
     "whoDesk": "{company}'s merchandising agent. Your desk, {desk}, reports to {name}.",
     "attachCompany": "{file} is about a company, not a style. Reading it for the customer and supplier form...",
     "attachCompanyRead": "I have prepared the record for {name} from {file}. It is not saved yet: cross-check the details on this page and press Save to add it.",
-    "attachRemove": "Remove {file}"
+    "attachRemove": "Remove {file}",
+    "attachDevOnly": "{file} looks like a tech pack, spec or brief. Those are filed on the Develop side: switch to Develop and give it to me there.",
+    "attachNoDev": "{file} looks like a tech pack, spec or brief. Those are filed on the Develop side, which is not switched on for you. Ask an owner or VIA Labs to switch it on."
   },
   "viewas": {
     "label": "View as",
