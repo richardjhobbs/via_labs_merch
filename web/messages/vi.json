@@ -1114,7 +1114,8 @@
     "poOrStyle": "PO hoặc mã hàng",
     "unsure": "Chưa rõ luồng: hãy chọn",
     "unsureLong": "Trợ lý không xác định được đây là phát triển hay sản xuất.",
-    "keepOn": "Giữ ở {track}"
+    "keepOn": "Giữ ở {track}",
+    "reading": "Đang đọc"
   },
   "settings": {
     "support": "Quyền hỗ trợ của VIA",

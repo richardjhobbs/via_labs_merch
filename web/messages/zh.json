@@ -1114,7 +1114,8 @@
     "poOrStyle": "PO 或款号",
     "unsure": "轨道不确定：请选择",
     "unsureLong": "代理无法判断这是开发还是生产。",
-    "keepOn": "保留在{track}"
+    "keepOn": "保留在{track}",
+    "reading": "正在读取"
   },
   "settings": {
     "support": "VIA 支持访问",

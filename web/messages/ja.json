@@ -1114,7 +1114,8 @@
     "poOrStyle": "PO またはスタイル",
     "unsure": "トラック不明：選択してください",
     "unsureLong": "エージェントは開発か生産かを判断できませんでした。",
-    "keepOn": "{track}のままにする"
+    "keepOn": "{track}のままにする",
+    "reading": "読み取り中"
   },
   "settings": {
     "support": "VIA サポートアクセス",
