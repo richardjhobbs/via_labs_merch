@@ -65,3 +65,21 @@ test('a clarification is about a material only when it names it', () => {
   assert.equal(mentions(clar[0], 'Shell'), true);
   assert.equal(mentions(clar[4], 'He'), false);
 });
+
+test('marked text sets the PDF and unmark gives the same message back', async () => {
+  const { unmark } = await import('./pack');
+  const { runs, pdfReady, packPdf } = await import('./pack-pdf');
+  const p = buildPack({ code: 'ST-9', name: 'Polo' }, 2, { style_code: 'ST-9', bom: [{ kind: 'trim', item: 'Buttons', description: '18L' }], poms: [], construction: ['Twin needle hem'], colourways: [], print_colours: [] } as never, [{ area: 'bom', ref: 'Buttons', detail: 'Button colour?', answer: 'DTM', decided_at: '2026-12-08T00:00:00Z' }]);
+  const marked = packText(p, 'Nice Tones', true);
+  assert.match(marked, /^# Style ST-9/);
+  assert.match(marked, /^## MATERIALS$/m);
+  assert.match(marked, /^> Confirmed by the customer: DTM/m);
+  assert.equal(unmark(marked), packText(p, 'Nice Tones'));
+  assert.deepEqual(runs('面料 100% 棉').map((r) => r.script), ['cjk', 'latin', 'cjk']);
+  assert.deepEqual(runs('গ্রাহক: ১০০।').map((r) => r.script), ['bn', 'latin', 'bn']);
+  assert.equal(pdfReady('Vải chính 面料 কাপড়'), true);
+  assert.equal(pdfReady('کپڑا'), false);
+  const pdf = await packPdf(marked + '\n面料 কাপড়', { company: 'Nice Tones', code: 'ST-9', version: 2, lang: 'zh', date: '10 Dec 2026', extract: false });
+  assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
+  assert.ok(pdf.length > 3000 && pdf.length < 600000);
+});

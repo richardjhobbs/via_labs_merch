@@ -2107,14 +2107,15 @@
       "filesTitle": "Files to send with it",
       "filesNote": "The draft carries the pack as text. Tick the files that go with it as email attachments. The approver sees the list before anything is sent.",
       "filesNoteOwn": "The customer's tech pack file is not offered for an extract: it carries the measurements, the make, the other suppliers and the customer's name.",
-      "filesNone": "No file on this style can go with this pack.",
       "route": "On approval it goes as a new email from {from} to {to}.",
       "cap": "This mailbox carries up to {cap} of files.",
       "routeNoBox": "You have no connected mailbox, so the approved draft will wait and not be sent. Connect Gmail or Outlook first.",
       "routeNoEmail": "{party} has no contact with an email address, so the approved draft will wait and not be sent. Add the address first.",
       "openConnections": "Open Connections",
       "tooBig": "The files are {size} and this mailbox carries up to {cap}. Untick some, or send the large file another way.",
-      "tooMany": "Up to {n} files on one draft."
+      "tooMany": "Up to {n} files on one draft.",
+      "pdfFile": "The pack as a PDF in {lang}, with the confirmed answers beside each section",
+      "pdfFailed": "The PDF could not be made. Untick it and send the pack as text, or try again."
     }
   },
   "samples": {

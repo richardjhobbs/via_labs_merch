@@ -15,7 +15,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
   const since = new Date(new Date().setHours(0, 0, 0, 0)).toISOString();
   const { track } = await trackFor(sb, slug, tenant.id, membership);
   const [{ data: draftsAll }, { data: decided }, { data: people }] = await Promise.all([
-    sb.from('drafts').select('id, seq, priority, stream, title, impact, body, body_en, lang, gate_level, status, created_at, party_id, assignee_user_id, waiting_layer, to_addr, out:channels!drafts_channel_id_fkey(kind, account, status), files:draft_attachments(filename, bytes), orders(po, customer_id), styles(id, code, customer_id), parties(name, short, channel_pref), source:messages!drafts_source_message_id_fkey(sender_name, from_addr, text_en, text, thread_id, raw, channel:channels(kind, account, status))').eq('tenant_id', tenant.id).eq('track', track).in('status', ['queued', 'escalated']).order('created_at', { ascending: false }),
+    sb.from('drafts').select('id, seq, priority, stream, title, impact, body, body_en, lang, gate_level, status, created_at, party_id, assignee_user_id, waiting_layer, to_addr, out:channels!drafts_channel_id_fkey(kind, account, status), files:draft_attachments(id, filename, bytes), orders(po, customer_id), styles(id, code, customer_id), parties(name, short, channel_pref), source:messages!drafts_source_message_id_fkey(sender_name, from_addr, text_en, text, thread_id, raw, channel:channels(kind, account, status))').eq('tenant_id', tenant.id).eq('track', track).in('status', ['queued', 'escalated']).order('created_at', { ascending: false }),
     sb.from('drafts').select('id, seq, title, status, decided_at, decision_note, orders(po), styles(code)').eq('tenant_id', tenant.id).eq('track', track).in('status', ['approved', 'sent', 'rejected']).gte('decided_at', since).order('decided_at', { ascending: false }).limit(20),
     sb.from('memberships').select('user_id, display_name').eq('tenant_id', tenant.id),
   ]);
@@ -39,7 +39,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
           // where an approved reply really goes: back out through the mailbox the original came in on, else a person sends it
           const box = src?.channel && ['email_gmail', 'email_m365'].includes(src.channel.kind) ? src.channel : null;
           const chat = src?.channel && ['whatsapp', 'zalo'].includes(src.channel.kind) ? src.channel : null;
-          const fresh = !src && d.to_addr ? (d.out as unknown as { kind: string; account: string | null; status: string } | null) : null, files = (d.files as unknown as { filename: string; bytes: number }[] | null) || [];
+          const fresh = !src && d.to_addr ? (d.out as unknown as { kind: string; account: string | null; status: string } | null) : null, files = (d.files as unknown as { id: string; filename: string; bytes: number }[] | null) || [];
           const replyTo = (src?.raw?.gmail || src?.raw?.m365)?.reply_to || src?.from_addr || '';
           return (
             <div key={d.id} className="card" style={{ borderLeft: `3px solid ${d.priority === 1 ? 'var(--crit)' : d.priority === 2 ? '#c9a24a' : 'var(--line)'}` }}>
@@ -56,7 +56,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
               <h2 className="mt-2" style={{ fontSize: 16 }}>{d.title}</h2>
               {d.impact && <div className="small mt-1" style={{ color: 'var(--fg2)' }}><span className="muted">{t('impact')}:</span> {d.impact}</div>}
               <div className="small mt-1"><span className="muted">{t('to')}:</span> {party?.name || '—'} · {fresh ? t('viaNew', { to: d.to_addr || '', from: fresh.account || '' }) : box ? t('viaEmail', { to: replyTo, from: box.account || '' }) : chat ? t('viaChat', { app: chat.kind === 'zalo' ? 'Zalo OA' : 'WhatsApp Business', to: src?.sender_name || src?.from_addr || '' }) : t('manual', { channel: party?.channel_pref || '—' })}</div>
-              {!!files.length && <div className="small mt-1"><span className="muted">{t('files', { n: files.length })}:</span> {files.map((f) => f.filename).join(', ')}</div>}
+              {!!files.length && <div className="small mt-1"><span className="muted">{t('files', { n: files.length })}:</span> {files.map((f, i) => <span key={f.id}>{i ? ', ' : ''}<a style={{ textDecoration: "underline" }} href={`/api/drafts/file?id=${f.id}`} target="_blank" rel="noreferrer">{f.filename}</a></span>)}</div>}
               {src && <details className="small mt-2"><summary className="muted" style={{ cursor: 'pointer' }}>{t('source')} {src.sender_name || src.from_addr}</summary><blockquote className="mt-1 pl-3" style={{ borderLeft: '2px solid var(--line)', whiteSpace: 'pre-wrap', color: 'var(--fg2)' }}>{src.text_en || src.text}</blockquote>{src.thread_id && <Link className="btn sm" href={`/app/${slug}/threads/${src.thread_id}`}>{t('openThread')}</Link>}</details>}
               <form action={approveDraft} className="mt-3 grid gap-2">
                 <input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={d.id} />

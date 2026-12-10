@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
   // When this build started: lib/helpdesk/shipped.ts treats a merge recorded before it as included in the build.
   env: { MERCH_BUILD_AT: new Date().toISOString(), MERCH_BUILD_SHA: process.env.VERCEL_GIT_COMMIT_SHA || '' },
   // No staleTimes for dynamic pages: a cached workspace page could outlive a sign-out or account switch in another tab.
+  // pdfkit reads its own data files and the Noto fonts from disk (lib/pack-pdf.ts): keep it out of the bundle
+  // and ship the fonts with the route that writes the pack's draft.
+  serverExternalPackages: ['pdfkit'],
+  outputFileTracingIncludes: { '/app/*/styles/*/pack': ['./assets/fonts/*'] },
   experimental: { serverActions: { bodySizeLimit: '4.4mb' } },
   headers: async () => [{ source: '/(.*)', headers: [
     { key: 'X-Frame-Options', value: 'DENY' },

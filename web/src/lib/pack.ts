@@ -60,26 +60,31 @@ export const packCount = (p: Pack) => p.clar.general.length + p.clar.materials.l
 
 // The pack as plain text, for the draft that sends it (English; the caller translates). The channel decides the
 // final formatting, so no tables: one line per material and per point of measure.
-export function packText(p: Pack, sender: string | null) {
+// With `marks` the lines carry what the PDF needs to set them (`# ` title, `## ` section, `### ` the heading of
+// confirmed answers, `> ` a confirmed answer); `unmark` gives the plain message back, also after translation.
+export function packText(p: Pack, sender: string | null, marks = false) {
+  const H = marks ? '## ' : '', H3 = marks ? '### ' : '', Q = marks ? '> ' : '  ';
   const day = (d: string | null) => (d ? ` (confirmed ${d.slice(0, 10)})` : '');
-  const cl = (title: string, cs: Clarification[]) => (cs.length ? `\n${title}\n${cs.map((c) => `- ${c.detail.replace(/\s+/g, ' ').slice(0, 300)}\n  Confirmed by the customer: ${c.answer}${day(c.decided_at)}`).join('\n')}` : '');
+  const cl = (title: string, cs: Clarification[]) => (cs.length ? `\n${title}\n${cs.map((c) => `- ${c.detail.replace(/\s+/g, ' ').slice(0, 300)}\n${Q}Confirmed by the customer: ${c.answer}${day(c.decided_at)}`).join('\n')}` : '');
   const h = p.head;
   const out: string[] = [];
-  out.push(`Style ${p.style.code}${p.style.name ? ` ${p.style.name}` : ''}${p.version ? `, tech pack version ${p.version}` : ''}${h.label ? ` (${h.label})` : ''}`);
+  out.push(`${marks ? '# ' : ''}Style ${p.style.code}${p.style.name ? ` ${p.style.name}` : ''}${p.version ? `, tech pack version ${p.version}` : ''}${h.label ? ` (${h.label})` : ''}`);
   out.push(p.extract ? 'This is the part of the tech pack that concerns the materials you supply, with what the customer has since confirmed about them.' : 'This is the confirmed tech pack for the sample, with what the customer has since confirmed set beside each section. Where a confirmation and the tech pack differ, the confirmation is the later instruction.');
   const head = [p.customer && `Customer: ${p.customer}`, h.season && `Season: ${h.season}`, h.category && `Product: ${h.category}`, h.gender && `Gender: ${h.gender}`, h.sizes && `Sizes: ${h.sizes}`, h.fabric && `Main fabric: ${h.fabric}`, h.description && `Description: ${h.description}`].filter(Boolean);
   if (head.length) out.push(head.join('\n'));
-  if (p.clar.general.length) out.push(cl('CONFIRMED BY THE CUSTOMER, GENERAL', p.clar.general).trim());
-  if (p.colourways.length) out.push(`COLOURWAYS\n${p.colourways.map((c) => `- ${[c.name, c.code, c.standard].filter(Boolean).join(', ')}`).join('\n')}`);
-  if (p.printColours.length) out.push(`PRINT COLOURS\n${p.printColours.map((c) => `- ${[c.name, c.code, c.standard].filter(Boolean).join(', ')}`).join('\n')}`);
-  if (p.bom.length || p.clar.materials.length) out.push(`MATERIALS\n${p.bom.map((b) => `- ${b.item}: ${[b.description, b.composition, b.construction, b.weight, b.colour && `colour ${b.colour}`, b.placement && `at ${b.placement}`, b.qty && `qty ${b.qty}`, !p.extract && b.supplier && `supplier ${b.supplier}`].filter(Boolean).join('; ') || 'as per tech pack'}`).join('\n')}${cl('Confirmed by the customer:', p.clar.materials)}`);
-  if (p.poms.length || p.clar.measurements.length) out.push(`MEASUREMENTS\n${p.poms.map((m) => `- ${[m.code, m.name].filter(Boolean).join(' ')}: ${m.base_value != null ? `${m.base_value}${m.unit ? ` ${m.unit}` : ''}` : 'not stated'}${m.base_size ? ` in ${m.base_size}` : ''}${m.tol_minus != null || m.tol_plus != null ? `, tolerance -${m.tol_minus ?? '?'} / +${m.tol_plus ?? '?'}` : ''}${m.by_size ? `; ${m.by_size}` : ''}`).join('\n')}${cl('Confirmed by the customer:', p.clar.measurements)}`);
-  if (p.construction.length || p.clar.construction.length) out.push(`CONSTRUCTION\n${p.construction.map((l, i) => `${i + 1}. ${l}`).join('\n')}${cl('Confirmed by the customer:', p.clar.construction)}`);
+  if (p.clar.general.length) out.push(cl(`${H}CONFIRMED BY THE CUSTOMER, GENERAL`, p.clar.general).trim());
+  if (p.colourways.length) out.push(`${H}COLOURWAYS\n${p.colourways.map((c) => `- ${[c.name, c.code, c.standard].filter(Boolean).join(', ')}`).join('\n')}`);
+  if (p.printColours.length) out.push(`${H}PRINT COLOURS\n${p.printColours.map((c) => `- ${[c.name, c.code, c.standard].filter(Boolean).join(', ')}`).join('\n')}`);
+  if (p.bom.length || p.clar.materials.length) out.push(`${H}MATERIALS\n${p.bom.map((b) => `- ${b.item}: ${[b.description, b.composition, b.construction, b.weight, b.colour && `colour ${b.colour}`, b.placement && `at ${b.placement}`, b.qty && `qty ${b.qty}`, !p.extract && b.supplier && `supplier ${b.supplier}`].filter(Boolean).join('; ') || 'as per tech pack'}`).join('\n')}${cl(`${H3}Confirmed by the customer:`, p.clar.materials)}`);
+  if (p.poms.length || p.clar.measurements.length) out.push(`${H}MEASUREMENTS\n${p.poms.map((m) => `- ${[m.code, m.name].filter(Boolean).join(' ')}: ${m.base_value != null ? `${m.base_value}${m.unit ? ` ${m.unit}` : ''}` : 'not stated'}${m.base_size ? ` in ${m.base_size}` : ''}${m.tol_minus != null || m.tol_plus != null ? `, tolerance -${m.tol_minus ?? '?'} / +${m.tol_plus ?? '?'}` : ''}${m.by_size ? `; ${m.by_size}` : ''}`).join('\n')}${cl(`${H3}Confirmed by the customer:`, p.clar.measurements)}`);
+  if (p.construction.length || p.clar.construction.length) out.push(`${H}CONSTRUCTION\n${p.construction.map((l, i) => `${i + 1}. ${l}`).join('\n')}${cl(`${H3}Confirmed by the customer:`, p.clar.construction)}`);
   const tail = [p.labelling && `Labelling: ${p.labelling}`, p.packaging && `Packaging: ${p.packaging}`, p.testing && `Testing: ${p.testing}`, p.notes && `Notes: ${p.notes}`].filter(Boolean);
   if (tail.length) out.push(tail.join('\n'));
   out.push(`Please confirm you have received this and tell us at once if anything is unclear or cannot be made as written.${sender ? `\n\n${sender}` : ''}`);
   return out.join('\n\n');
 }
+
+export const unmark = (text: string) => text.split('\n').map((l) => l.replace(/^\s*#{1,3}\s+/, '').replace(/^\s*>\s?/, '  ')).join('\n');
 
 // Files a person may put on the pack's draft, from the style's records. Never a costing, a brief, a fit comment
 // or an inspection report; of the tech packs only the confirmed version the pack is built from; a spec, BOM or

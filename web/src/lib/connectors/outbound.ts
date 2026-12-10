@@ -13,14 +13,16 @@ type Client = SupabaseClient<any, 'merch', any>; // eslint-disable-line @typescr
 // The files a person put on the draft, read through the record at send time (the row holds no path of its own),
 // so a file removed from the style since the draft was written stops the send instead of going out stale.
 export async function draftFiles(sb: Client, tenantId: string, draftId: string): Promise<OutFile[]> {
-  const { data: rows } = await sb.from('draft_attachments').select('filename, records(storage_path, mime, kind, tenant_id)').eq('tenant_id', tenantId).eq('draft_id', draftId).order('created_at').limit(MAX_FILES);
+  const { data: rows } = await sb.from('draft_attachments').select('filename, storage_path, mime, records(storage_path, mime, kind, tenant_id)').eq('tenant_id', tenantId).eq('draft_id', draftId).order('created_at').limit(MAX_FILES);
   const out: OutFile[] = [];
   for (const a of rows || []) {
     const r = a.records as unknown as { storage_path: string | null; mime: string | null; kind: string; tenant_id: string } | null;
-    if (!r?.storage_path || r.tenant_id !== tenantId || r.kind === 'costing') throw new Error(`the file ${a.filename} is no longer on the style`);
-    const { data: blob, error } = await sb.storage.from('merch-development').download(r.storage_path);
+    // a file of the style is read through its record; the pack's own PDF sits under the company's folder
+    const own = !r && a.storage_path && String(a.storage_path).startsWith(`${tenantId}/`) ? String(a.storage_path) : null;
+    if (!own && (!r?.storage_path || r.tenant_id !== tenantId || r.kind === 'costing')) throw new Error(`the file ${a.filename} is no longer on the style`);
+    const { data: blob, error } = await sb.storage.from('merch-development').download(own || (r!.storage_path as string));
     if (error || !blob) throw new Error(`the file ${a.filename} could not be read`);
-    out.push({ filename: a.filename, mime: r.mime || 'application/octet-stream', data: Buffer.from(await blob.arrayBuffer()) });
+    out.push({ filename: a.filename, mime: (own ? a.mime : r!.mime) || 'application/octet-stream', data: Buffer.from(await blob.arrayBuffer()) });
   }
   return out;
 }

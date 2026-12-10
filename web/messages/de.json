@@ -2107,14 +2107,15 @@
       "filesTitle": "Dateien zum Mitsenden",
       "filesNote": "Der Entwurf enthält den Pack als Text. Markieren Sie die Dateien, die als E-Mail-Anhänge mitgesendet werden sollen. Die freigebende Person sieht die Liste, bevor etwas gesendet wird.",
       "filesNoteOwn": "Die Tech-Pack-Datei des Kunden wird nicht für einen Auszug angeboten: Sie enthält die Maße, die Verarbeitung, die anderen Lieferanten und den Namen des Kunden.",
-      "filesNone": "Keine Datei dieses Styles kann mit diesem Pack gesendet werden.",
       "route": "Nach der Freigabe wird es als neue E-Mail von {from} an {to} gesendet.",
       "cap": "Dieses Postfach überträgt Dateien bis insgesamt {cap}.",
       "routeNoBox": "Sie haben kein verbundenes Postfach, daher wartet der freigegebene Entwurf und wird nicht gesendet. Verbinden Sie zuerst Gmail oder Outlook.",
       "routeNoEmail": "{party} hat keinen Kontakt mit einer E-Mail-Adresse, daher wartet der freigegebene Entwurf und wird nicht gesendet. Fügen Sie zuerst die Adresse hinzu.",
       "openConnections": "Verbindungen öffnen",
       "tooBig": "Die Dateien umfassen {size}, dieses Postfach überträgt bis zu {cap}. Wählen Sie einige ab oder senden Sie die große Datei auf einem anderen Weg.",
-      "tooMany": "Bis zu {n} Dateien pro Entwurf."
+      "tooMany": "Bis zu {n} Dateien pro Entwurf.",
+      "pdfFile": "Der Pack als PDF auf {lang}, mit den bestätigten Antworten neben jedem Abschnitt",
+      "pdfFailed": "Das PDF konnte nicht erstellt werden. Wählen Sie es ab und senden Sie den Pack als Text, oder versuchen Sie es erneut."
     }
   },
   "samples": {
