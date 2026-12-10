@@ -86,7 +86,11 @@ export async function processInbound(messageId: string) {
   // reading, then the sender's default, then production. Development only when the company runs that track.
   const byThread = devOn && !orderId && !named.length && inThread?.style_id ? (styles || []).find((st) => st.id === inThread.style_id) || null : null;
   const styleHit = named[0] || byThread || null;
-  const why = named.length > 1 ? `it names ${named.map((x) => x.code).join(' and ')}, so check which one each point is about` : named.length ? 'the message names that code' : byThread ? 'it came in on the same mail conversation as our message below and names no code itself' : '';
+  // a message we answered may have carried several styles: the reply can be about any of them
+  const { data: sib } = byThread && prior.length ? await sb.from('records').select('style_id').eq('tenant_id', T).in('source_message_id', prior.map((x) => x.id)) : { data: null };
+  const others = [...new Set((sib || []).map((x) => x.style_id as string))].filter((id) => id !== byThread?.id).map((id) => (styles || []).find((st) => st.id === id)?.code).filter(Boolean);
+  const why0 = named.length > 1 ? `it names ${named.map((x) => x.code).join(' and ')}, so check which one each point is about` : named.length ? 'the message names that code' : byThread ? 'it came in on the same mail conversation as our message below and names no code itself' : '';
+  const why = others.length ? `${why0}; that conversation also covers ${others.join(', ')}, so read each of those styles and set every point of the sender against the style it belongs to` : why0;
   let track: Track = 'production';
   let unsure = false;
   if (orderId) track = 'production';
@@ -126,22 +130,27 @@ export async function processInbound(messageId: string) {
   const intakeKind = (a: { filename: string; bytes: number | null }) => { const k = recordKindOf(a.filename); return DOC_KINDS.includes(k) ? k : ['photo', 'scan'].includes(k) && (a.bytes || 0) >= 150_000 ? 'tech_pack' as const : null; };
   const isCustomer = !!party && ['brand', 'retailer', 'store', 'buying_office', 'trading'].includes(party.kind);
   const intake = track === 'development' && !styleId && !orderId && isCustomer ? (atts || []).filter((a) => !a.record_id && intakeKind(a)) : [];
+  // One file, one style: a customer who sends two tech packs in one message has sent two styles. Each document gets
+  // its own placeholder; two files that turn out to carry the same code are joined by the reading (file_on_match).
+  const styleOfAtt = new Map<string, string>();
   let opened: string | null = null;
-  if (intake.length) {
+  for (const a of intake) {
     const code = `NEW-${Date.now().toString(36).slice(-4).toUpperCase()}${Math.random().toString(36).slice(2, 4).toUpperCase()}`;
-    const { data: ns } = await sb.from('styles').insert({ tenant_id: T, code, status: 'brief', currency: (tn as { currency?: string } | null)?.currency || 'USD', customer_id: partyId, meta: { provisional: true, file_on_match: true, from_file: intake[0].filename, from_message: messageId } }).select('id').single();
-    if (ns) {
+    const { data: ns } = await sb.from('styles').insert({ tenant_id: T, code, status: 'brief', currency: (tn as { currency?: string } | null)?.currency || 'USD', customer_id: partyId, meta: { provisional: true, file_on_match: true, from_file: a.filename, from_message: messageId } }).select('id').single();
+    if (!ns) continue;
+    styleOfAtt.set(a.id as string, ns.id as string);
+    await sb.rpc('ledger_append', { p_tenant: T, p_channel: (m.raw as { channel?: string })?.channel || 'Inbound', p_actor: 'VIA', p_actor_user: null, p_counterparty: party?.name || null, p_stream: 'Design briefs', p_order: null, p_what: `Style opened from ${a.filename}, sent by ${party?.name}; code, name and season follow from the reading`, p_gate: 'AUTO · capture', p_gated: false, p_ref: { style_id: ns.id, message_id: messageId }, p_track: 'development', p_style: ns.id });
+    if (!opened) {
       opened = styleId = ns.id as string;
       await sb.from('messages').update({ style_id: styleId }).eq('id', messageId);
       if (threadId) await sb.from('threads').update({ style_id: styleId }).eq('id', threadId).is('order_id', null);
-      await sb.rpc('ledger_append', { p_tenant: T, p_channel: (m.raw as { channel?: string })?.channel || 'Inbound', p_actor: 'VIA', p_actor_user: null, p_counterparty: party?.name || null, p_stream: 'Design briefs', p_order: null, p_what: `Style opened from ${intake[0].filename}, sent by ${party?.name}; code, name and season follow from the reading`, p_gate: 'AUTO · capture', p_gated: false, p_ref: { style_id: styleId, message_id: messageId }, p_track: 'development', p_style: styleId });
     }
   }
   // files that will be read and assessed get their reply from the draft job once that is done, not now
   let reviewing = 0;
   if (track === 'development' && styleId) {
     const plm = plmOf(m.from_addr as string | null);
-    for (const a of atts || []) { try { const kind = opened ? intakeKind(a) : recordKindOf(a.filename); if (opened && !kind) continue; await fileAttachmentAsRecord(sb, a, styleId, { source: plm ? 'plm' : 'email', actor: plm || party?.name || m.sender_name || 'Inbound', sourceRef: plm ? `${plm} notification` : null, ...(opened && kind ? { kind } : {}) }); filed.push(a.filename); if (kind && DOC_KINDS.includes(kind) && readableRecord(a.filename, kind) && hasLlm()) reviewing++; } catch (e) { console.error('[inbound] file attachment', a.filename, e instanceof Error ? e.message : String(e)); } }
+    for (const a of atts || []) { try { const kind = opened ? intakeKind(a) : recordKindOf(a.filename); if (opened && !kind) continue; await fileAttachmentAsRecord(sb, a, styleOfAtt.get(a.id as string) || styleId, { source: plm ? 'plm' : 'email', actor: plm || party?.name || m.sender_name || 'Inbound', sourceRef: plm ? `${plm} notification` : null, ...(opened && kind ? { kind } : {}) }); filed.push(a.filename); if (kind && DOC_KINDS.includes(kind) && readableRecord(a.filename, kind) && hasLlm()) reviewing++; } catch (e) { console.error('[inbound] file attachment', a.filename, e instanceof Error ? e.message : String(e)); } }
   }
   const attNote = (atts || []).length ? `\nAttachments: ${(atts || []).map((a) => a.filename).join(', ')}${filed.length ? ` (filed on the style as records, being read; a person confirms them)` : styleId ? '' : ' (not filed: no style matched; a person can file them from the conversation)'}.` : '';
   await sb.rpc('ledger_append', { p_tenant: T, p_channel: (m.raw as { channel?: string })?.channel || 'Inbound', p_actor: party?.name || m.sender_name || m.from_addr || 'Unknown sender', p_actor_user: null, p_counterparty: null, p_stream: stream, p_order: orderId, p_what: `Inbound${unsure ? ' (track unsure)' : ''}: ${(parsed?.text_en || m.text).slice(0, 140)}`, p_gate: 'Logged', p_gated: false, p_ref: { message_id: messageId }, p_track: track, p_style: styleId });

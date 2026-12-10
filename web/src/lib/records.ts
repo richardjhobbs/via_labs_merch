@@ -233,12 +233,12 @@ export function diffTechPack(prev: TechPack | null, next: TechPack | null): Chan
 // targets from the first reading. The customer is linked only when the name matches a customer on file; a code
 // already used for that customer and season keeps the placeholder code and says so (meta.duplicate_of).
 const CUSTOMER_KINDS = ['brand', 'retailer', 'store', 'buying_office', 'trading'];
-export async function adoptStyleFromTechPack(tenantId: string, styleId: string | null, recordId: string, tp: TechPack) {
-  if (!styleId) return;
+export async function adoptStyleFromTechPack(tenantId: string, styleId: string | null, recordId: string, tp: TechPack): Promise<{ joined: string; code: string } | null> {
+  if (!styleId) return null;
   const admin = supabaseAdmin();
   const { data: s } = await admin.from('styles').select('id, code, meta, customer_id').eq('id', styleId).eq('tenant_id', tenantId).maybeSingle();
   const meta = (s?.meta as Record<string, unknown>) || {};
-  if (!s || !meta.provisional) return;
+  if (!s || !meta.provisional) return null;
   const { findPartyLoose: findParty } = await import('./documents');
   const { data: parties } = await admin.from('parties').select('id, name').eq('tenant_id', tenantId).is('archived_at', null).in('kind', CUSTOMER_KINDS);
   // a style opened from a customer's own message keeps that customer when the document names none on file
@@ -252,6 +252,13 @@ export async function adoptStyleFromTechPack(tenantId: string, styleId: string |
     q = season ? q.eq('season', season) : q.is('season', null);
     clash = (await q).data?.[0]?.id || null;
   }
+  // two files of one message that carry the same code are one style: the later reading joins the first
+  if (clash && meta.file_on_match) {
+    await admin.from('records').update({ style_id: clash }).eq('id', recordId).eq('tenant_id', tenantId);
+    await admin.from('styles').update({ status: 'dropped', meta: { ...meta, provisional: false, merged_into: clash, matched: 'same style code' } }).eq('id', styleId).eq('tenant_id', tenantId);
+    await admin.rpc('ledger_append', { p_tenant: tenantId, p_channel: 'Console', p_actor: 'VIA', p_actor_user: null, p_counterparty: tp.customer, p_stream: 'Tech packs and specs', p_order: null, p_what: `A second file names style ${code}: filed on that style instead of opening another`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: recordId, style_id: clash, placeholder: styleId }, p_track: 'development', p_style: clash });
+    return { joined: clash, code };
+  }
   const iso = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
   const patch = {
     code: clash ? s.code : code, name: tp.style_name?.slice(0, 200) || null, season, category: tp.category?.slice(0, 80) || null, customer_id,
@@ -260,8 +267,9 @@ export async function adoptStyleFromTechPack(tenantId: string, styleId: string |
     meta: { ...meta, provisional: false, from_tech_pack: recordId, ...(tp.customer && !customer_id ? { customer_name: tp.customer.slice(0, 120) } : {}), ...(clash ? { duplicate_of: clash } : {}) },
   };
   const { error } = await admin.from('styles').update(patch).eq('id', styleId).eq('tenant_id', tenantId);
-  if (error) { console.error('[records] style adopt failed', styleId, error.message); return; }
+  if (error) { console.error('[records] style adopt failed', styleId, error.message); return null; }
   await admin.rpc('ledger_append', { p_tenant: tenantId, p_channel: 'Console', p_actor: 'VIA', p_actor_user: null, p_counterparty: tp.customer, p_stream: 'Design briefs', p_order: null, p_what: `Style ${patch.code}${patch.name ? ` ${patch.name}` : ''}${season ? ` (${season})` : ''} set up from its tech pack${tp.customer && !customer_id ? `; customer ${tp.customer} is not on file yet` : ''}${clash ? `; code ${code} is already used for this customer and season, so the placeholder code stays` : ''}`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: recordId, style_id: styleId }, p_track: 'development', p_style: styleId });
+  return null;
 }
 
 // A file handed to the assistant opens a placeholder style marked meta.file_on_match. The reading's style code is
@@ -326,7 +334,7 @@ export async function readRecordJob(recordId: string) {
       await admin.from('styles').update({ status: 'dropped', meta: { ...((ph?.meta as Record<string, unknown>) || {}), provisional: false, merged_into: home.id, matched: home.why } }).eq('id', r.style_id).eq('tenant_id', r.tenant_id);
       await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: 'VIA', p_actor_user: null, p_counterparty: null, p_stream: 'Tech packs and specs', p_order: null, p_what: `${r.filename} names style ${parsed.style_code}, matched to style ${home.code} on file (${home.why}): filed there for a check instead of opening a second style`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: r.id, style_id: home.id, placeholder: r.style_id }, p_track: 'development', p_style: home.id });
       r.style_id = home.id;
-    } else await adoptStyleFromTechPack(r.tenant_id, r.style_id, r.id, parsed);
+    } else { const j = await adoptStyleFromTechPack(r.tenant_id, r.style_id, r.id, parsed); if (j) r.style_id = j.joined; }
     await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: 'VIA', p_actor_user: null, p_counterparty: null, p_stream: 'Tech packs and specs', p_order: null, p_what: `${kind.replace('_', ' ')} read: ${r.filename} (${parsed.bom.length} BOM lines, ${parsed.poms.length} points of measure, ${parsed.construction.length} construction notes), awaiting a check`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: r.id, model: usage.model }, p_track: 'development', p_style: r.style_id });
   } catch (e) { await fail(e instanceof Error ? e.message : String(e)); }
 }
