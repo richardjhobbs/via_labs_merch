@@ -7,6 +7,7 @@ import { hasTokenKey } from '@/lib/crypto';
 import { storeAttachments, readableAttachment, type IncomingFile } from './attachments';
 import { ingestInbound } from '@/lib/agents/inbound';
 import { ReauthError, channelToken, knownSenders, newPart, type Channel, type MailConfig, type Reply, type FoundMail, type SearchInput } from './mail';
+import { safeName, type OutFile } from './mime';
 
 type Client = SupabaseClient<any, 'merch', any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -121,13 +122,21 @@ async function save(sb: Client, ch: Channel, patch: Partial<OutlookConfig>) {
 
 // Reply in the same conversation: create the reply draft (Outlook threads and addresses it), put our
 // plain-text body in place of the quoted original, send. The sent message keeps the draft's immutable id.
-export async function sendReply(sb: Client, ch: Channel, r: Reply, body: string) {
-  if (!r.provider_id) throw new Error('no original message to reply to');
+// A draft that answers nothing (`fresh`) is a new email through sendMail, which returns no id. Files ride inside
+// the request, so Outlook carries about 3 MB of them until the connection holds Mail.ReadWrite (upload sessions).
+const fileOf = (f: OutFile) => ({ '@odata.type': '#microsoft.graph.fileAttachment', name: safeName(f.filename), contentType: f.mime || 'application/octet-stream', contentBytes: f.data.toString('base64') });
+export async function sendReply(sb: Client, ch: Channel, r: Reply, body: string, files: OutFile[] = []) {
   const token = await accessToken(sb, ch);
+  if (r.fresh) {
+    await graph(token, '/sendMail', { method: 'POST', body: JSON.stringify({ message: { subject: r.subject || '(no subject)', body: { contentType: 'Text', content: body }, toRecipients: [{ emailAddress: { address: r.to } }], ...(files.length ? { attachments: files.map(fileOf) } : {}) }, saveToSentItems: true }) });
+    return { id: '', threadId: '' };
+  }
+  if (!r.provider_id) throw new Error('no original message to reply to');
   const d = await graph<{ id: string; conversationId?: string }>(token, `/messages/${r.provider_id}/createReply`, { method: 'POST', body: '{}' });
   const patch: Record<string, unknown> = { body: { contentType: 'Text', content: body } };
   if (r.to) patch.toRecipients = [{ emailAddress: { address: r.to } }];
   await graph(token, `/messages/${d.id}`, { method: 'PATCH', body: JSON.stringify(patch) });
+  for (const f of files) await graph(token, `/messages/${d.id}/attachments`, { method: 'POST', body: JSON.stringify(fileOf(f)) });
   await graph(token, `/messages/${d.id}/send`, { method: 'POST', body: '{}' });
   return { id: d.id, threadId: d.conversationId || r.thread_id || '' };
 }

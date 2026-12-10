@@ -8,7 +8,8 @@ import { requireTenant } from '@/lib/tenant';
 import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { recordUsage, translate, hasLlm } from '@/lib/llm';
 import { gateOf } from '@/lib/agents/tools';
-import { loadPack } from '@/lib/pack-load';
+import { loadPack, packRoute } from '@/lib/pack-load';
+import { capFor, mb, MAX_FILES } from '@/lib/connectors/mime';
 import { packText, packCount } from '@/lib/pack';
 
 const CAN_WRITE = ['owner', 'manager', 'merchandiser', 'qc', 'compliance', 'logistics'];
@@ -26,7 +27,14 @@ export async function draftPack(form: FormData) {
   if (!L.pack || !L.party) back({ error: t('noPack') });
   if (L.isCustomer) back({ error: t('notCustomer') });
   const pack = L.pack!, party = L.party!;
-  const { data: contact } = await admin.from('contacts').select('id').eq('tenant_id', T).eq('party_id', party.id).order('is_primary', { ascending: false }).limit(1).maybeSingle();
+  // the files a person ticked, checked again against what this pack may carry, and how the draft will travel
+  const ids = new Set(form.getAll('file').map(String));
+  const files = L.files.filter((f) => ids.has(f.id));
+  const route = await packRoute(admin, T, me.user.id, party.id);
+  if (files.length > MAX_FILES) back({ error: t('tooMany', { n: MAX_FILES }) });
+  const size = files.reduce((n, f) => n + f.bytes, 0), cap = capFor(route.box?.kind);
+  if (size > cap) back({ error: t('tooBig', { size: mb(size), cap: mb(cap) }) });
+  const contact = route.contactId ? { id: route.contactId } : null;
   const english = packText(pack, me.tenant.name);
   const lang = (party.lang || 'en').slice(0, 5);
   let body = english;
@@ -37,9 +45,14 @@ export async function draftPack(form: FormData) {
   const g = await gateOf(T, 'development', STREAM);
   const n = packCount(pack);
   const title = `${own ? 'Materials extract' : 'Tech pack'} for ${L.style!.code}${L.version ? ` v${L.version}` : ''}${n ? ` with ${n} confirmed point${n === 1 ? '' : 's'}` : ''}`;
-  const impact = `${party.name} works from this. ${L.open ? `${L.open} point${L.open === 1 ? ' is' : 's are'} still open with the customer and not in it. ` : ''}${body === english && lang !== 'en' ? 'It could not be translated and is in English. ' : ''}Check it against the tech pack before approving.`;
-  const { data: dr, error } = await admin.from('drafts').insert({ tenant_id: T, role: 'merchandiser', priority: 2, stream: STREAM, track: 'development', style_id: styleId, party_id: party.id, contact_id: contact?.id || null, title, impact, body, body_en: english, lang: body === english ? 'en' : lang, gate_level: g.level }).select('id, seq').single();
+  const impact = `${party.name} works from this. ${L.open ? `${L.open} point${L.open === 1 ? ' is' : 's are'} still open with the customer and not in it. ` : ''}${body === english && lang !== 'en' ? 'It could not be translated and is in English. ' : ''}${files.length ? `${files.length} file${files.length === 1 ? '' : 's'} attached (${mb(size)}): ${files.map((f) => f.filename).join(', ').slice(0, 300)}. ` : 'No file attached: the drawings are not in the text. '}${!route.box ? 'No mailbox is connected for the person who drafted it, so it will wait after approval. ' : !route.to ? 'The recipient has no email address on file, so it will wait after approval. ' : ''}Check it against the tech pack before approving.`;
+  const { data: dr, error } = await admin.from('drafts').insert({ tenant_id: T, role: 'merchandiser', priority: 2, stream: STREAM, track: 'development', style_id: styleId, party_id: party.id, contact_id: contact?.id || null, title, impact, body, body_en: english, lang: body === english ? 'en' : lang, gate_level: g.level, channel_id: route.box && route.to ? route.box.id : null, to_addr: route.box && route.to ? route.to : null }).select('id, seq').single();
   if (error || !dr) back({ error: error?.message || 'draft failed' });
-  await sb.rpc('ledger_append', { p_tenant: T, p_channel: 'Console', p_actor: me.membership.display_name || me.user.email || 'member', p_actor_user: me.user.id, p_counterparty: party.name, p_stream: STREAM, p_order: null, p_what: `Draft Q-${dr!.seq}: ${title}`, p_gate: `L${g.level}${g.locked != null ? ' · capped' : ''}`, p_gated: true, p_ref: { draft_id: dr!.id, record_id: L.recordId, extract: own, clarifications: n }, p_track: 'development', p_style: styleId });
+  if (files.length) {
+    const { error: fe } = await admin.from('draft_attachments').insert(files.map((f) => ({ tenant_id: T, draft_id: dr!.id, record_id: f.id, filename: f.filename, bytes: f.bytes })));
+    // a draft whose files did not attach must not sit in the queue looking complete
+    if (fe) { await admin.from('drafts').delete().eq('id', dr!.id); back({ error: fe.message }); }
+  }
+  await sb.rpc('ledger_append', { p_tenant: T, p_channel: 'Console', p_actor: me.membership.display_name || me.user.email || 'member', p_actor_user: me.user.id, p_counterparty: party.name, p_stream: STREAM, p_order: null, p_what: `Draft Q-${dr!.seq}: ${title}${files.length ? ` with ${files.length} file${files.length === 1 ? '' : 's'}` : ''}`, p_gate: `L${g.level}${g.locked != null ? ' · capped' : ''}`, p_gated: true, p_ref: { draft_id: dr!.id, record_id: L.recordId, extract: own, clarifications: n, files: files.map((f) => f.filename) }, p_track: 'development', p_style: styleId });
   back({ drafted: String(dr!.seq) });
 }

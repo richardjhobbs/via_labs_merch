@@ -80,3 +80,20 @@ export function packText(p: Pack, sender: string | null) {
   out.push(`Please confirm you have received this and tell us at once if anything is unclear or cannot be made as written.${sender ? `\n\n${sender}` : ''}`);
   return out.join('\n\n');
 }
+
+// Files a person may put on the pack's draft, from the style's records. Never a costing, a brief, a fit comment
+// or an inspection report; of the tech packs only the confirmed version the pack is built from; a spec, BOM or
+// measurement sheet only once confirmed. A supplier's extract is offered reference files only: the tech pack's
+// original carries the measurements, the make, every other supplier and the customer's name.
+export const EXTRACT_FILE_KINDS = ['colourway', 'photo', 'reference', 'test_report', 'model_3d', 'other'];
+const NEVER_FILE = ['costing', 'brief', 'fit_comment', 'inspection_report'];
+export type PackFile = { id: string; kind: string; filename: string; bytes: number; ticked: boolean };
+export function packFiles(records: { id: string; kind: string; storage_path: string | null; filename: string | null; bytes: number | null; confirmed_at: string | null; source: string }[], own: boolean, packRecordId: string | null): PackFile[] {
+  return records.filter((r) => {
+    if (!r.storage_path || !r.filename || NEVER_FILE.includes(r.kind) || r.source === 'portal') return false;
+    if (own) return EXTRACT_FILE_KINDS.includes(r.kind);
+    if (r.kind === 'tech_pack') return r.id === packRecordId;
+    if (['spec', 'bom', 'measurement_sheet'].includes(r.kind)) return !!r.confirmed_at;
+    return true;
+  }).map((r) => ({ id: r.id, kind: r.kind, filename: r.filename as string, bytes: r.bytes || 0, ticked: !own && r.id === packRecordId }));
+}

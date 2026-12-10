@@ -227,7 +227,9 @@
     "mine": "Meine ({n})",
     "forYou": "Für Sie",
     "forName": "Für {name}",
-    "forManagers": "Für Inhaber und Manager"
+    "forManagers": "Für Inhaber und Manager",
+    "viaNew": "Neue E-Mail an {to}, gesendet von {from}",
+    "files": "Angehängte Dateien ({n})"
   },
   "admin": {
     "title": "VIA-Verwaltung",
@@ -2101,7 +2103,18 @@
       "noteAll": "{n} bestätigte Antworten des Kunden sind neben den Abschnitten gesetzt, zu denen sie gehören. Wo eine Antwort und das Tech Pack voneinander abweichen, ist die Antwort die spätere Anweisung.",
       "confirmed": "Vom Kunden bestätigt",
       "viewer": "Ihre Rolle kann kein Pack senden.",
-      "noPack": "Es gibt nichts zu senden: Wählen Sie einen Empfänger, und weisen Sie für einen Auszug zuerst dessen Materialien zu."
+      "noPack": "Es gibt nichts zu senden: Wählen Sie einen Empfänger, und weisen Sie für einen Auszug zuerst dessen Materialien zu.",
+      "filesTitle": "Dateien zum Mitsenden",
+      "filesNote": "Der Entwurf enthält den Pack als Text. Markieren Sie die Dateien, die als E-Mail-Anhänge mitgesendet werden sollen. Die freigebende Person sieht die Liste, bevor etwas gesendet wird.",
+      "filesNoteOwn": "Die Tech-Pack-Datei des Kunden wird nicht für einen Auszug angeboten: Sie enthält die Maße, die Verarbeitung, die anderen Lieferanten und den Namen des Kunden.",
+      "filesNone": "Keine Datei dieses Styles kann mit diesem Pack gesendet werden.",
+      "route": "Nach der Freigabe wird es als neue E-Mail von {from} an {to} gesendet.",
+      "cap": "Dieses Postfach überträgt Dateien bis insgesamt {cap}.",
+      "routeNoBox": "Sie haben kein verbundenes Postfach, daher wartet der freigegebene Entwurf und wird nicht gesendet. Verbinden Sie zuerst Gmail oder Outlook.",
+      "routeNoEmail": "{party} hat keinen Kontakt mit einer E-Mail-Adresse, daher wartet der freigegebene Entwurf und wird nicht gesendet. Fügen Sie zuerst die Adresse hinzu.",
+      "openConnections": "Verbindungen öffnen",
+      "tooBig": "Die Dateien umfassen {size}, dieses Postfach überträgt bis zu {cap}. Wählen Sie einige ab oder senden Sie die große Datei auf einem anderen Weg.",
+      "tooMany": "Bis zu {n} Dateien pro Entwurf."
     }
   },
   "samples": {

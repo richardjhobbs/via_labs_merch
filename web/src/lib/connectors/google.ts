@@ -13,6 +13,7 @@ import { storeAttachments, readableAttachment, type IncomingFile } from './attac
 import { ingestInbound } from '@/lib/agents/inbound';
 import { ReauthError, channelToken, knownSenders, newPart, addresses, type Auth, type Channel, type MailConfig, type Reply, type FoundMail, type SearchInput } from './mail';
 export type { Channel } from './mail';
+import { buildMime, type OutFile } from './mime';
 
 export { sealAuth } from './mail';
 type Client = SupabaseClient<any, 'merch', any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -190,18 +191,29 @@ async function saveConfig(sb: Client, ch: Channel, patch: Partial<GmailConfig>) 
 
 // ------------------------------------------------------------------ outbound
 
-const mimeWord = (s: string) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${Buffer.from(s, 'utf8').toString('base64')}?=`);
 const b64url = (b: Buffer) => b.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const UPLOAD = 'https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send';
 
-export async function sendReply(sb: Client, ch: Channel, r: Reply, body: string) {
+// A reply goes into the thread of the original; a draft that answers nothing (`fresh`) is a new email. With
+// files the message goes through Gmail's upload route, which takes up to 35 MB (the JSON route stops far lower).
+export async function sendReply(sb: Client, ch: Channel, r: Reply, body: string, files: OutFile[] = []) {
   const token = await accessToken(sb, ch);
-  const subject = r.subject ? (/^re:/i.test(r.subject) ? r.subject : `Re: ${r.subject}`) : 'Re:';
-  const head = [`From: ${ch.account}`, `To: ${r.to}`, `Subject: ${mimeWord(subject)}`, 'MIME-Version: 1.0', 'Content-Type: text/plain; charset="UTF-8"', 'Content-Transfer-Encoding: base64'];
-  if (r.message_id) { head.push(`In-Reply-To: ${r.message_id}`); head.push(`References: ${[r.references, r.message_id].filter(Boolean).join(' ')}`); }
-  const raw = head.join('\r\n') + '\r\n\r\n' + (Buffer.from(body, 'utf8').toString('base64').match(/.{1,76}/g) || []).join('\r\n');
-  return gmail<{ id: string; threadId: string }>(token, '/messages/send', { method: 'POST', body: JSON.stringify({ raw: b64url(Buffer.from(raw, 'utf8')), ...(r.thread_id ? { threadId: r.thread_id } : {}) }) });
+  const subject = r.fresh ? (r.subject || '(no subject)') : r.subject ? (/^re:/i.test(r.subject) ? r.subject : `Re: ${r.subject}`) : 'Re:';
+  const raw = buildMime({ from: ch.account || '', to: r.to, subject, body, files, inReplyTo: r.fresh ? null : r.message_id, references: r.references });
+  if (!files.length) return gmail<{ id: string; threadId: string }>(token, '/messages/send', { method: 'POST', body: JSON.stringify({ raw: b64url(raw), ...(r.thread_id && !r.fresh ? { threadId: r.thread_id } : {}) }) });
+  const thread = r.thread_id && !r.fresh ? r.thread_id : null;
+  let res: Response;
+  if (!thread) res = await fetch(`${UPLOAD}?uploadType=media`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'message/rfc822' }, body: new Uint8Array(raw) });
+  else {
+    const bd = `rel_${Date.now().toString(36)}`;
+    const pre = Buffer.from(`--${bd}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ threadId: thread })}\r\n--${bd}\r\nContent-Type: message/rfc822\r\n\r\n`, 'utf8');
+    res = await fetch(`${UPLOAD}?uploadType=multipart`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': `multipart/related; boundary=${bd}` }, body: new Uint8Array(Buffer.concat([pre, raw, Buffer.from(`\r\n--${bd}--`, 'utf8')])) });
+  }
+  const j = await res.json().catch(() => ({}));
+  if (res.status === 401) throw new ReauthError('Gmail refused the token');
+  if (!res.ok) throw new Error(`Gmail ${res.status}: ${j?.error?.message || res.statusText}`);
+  return j as { id: string; threadId: string };
 }
-
 
 // ------------------------------------------------------------------ search (older mail, on demand)
 

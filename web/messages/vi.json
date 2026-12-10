@@ -227,7 +227,9 @@
     "mine": "Của tôi ({n})",
     "forYou": "Chờ bạn",
     "forName": "Chờ {name}",
-    "forManagers": "Chờ chủ sở hữu và quản lý"
+    "forManagers": "Chờ chủ sở hữu và quản lý",
+    "viaNew": "Email mới đến {to}, được gửi từ {from}",
+    "files": "Tệp đính kèm ({n})"
   },
   "admin": {
     "title": "Quản trị VIA",
@@ -2101,7 +2103,18 @@
       "noteAll": "{n} câu trả lời đã xác nhận từ Khách hàng được đặt bên cạnh các phần tương ứng. Khi câu trả lời và tech pack khác nhau, câu trả lời là chỉ dẫn sau.",
       "confirmed": "Được Khách hàng xác nhận",
       "viewer": "Vai trò của bạn không thể gửi bộ tài liệu.",
-      "noPack": "Không có gì để gửi: hãy chọn người nhận, và với bản trích xuất hãy gán nguyên phụ liệu của họ trước."
+      "noPack": "Không có gì để gửi: hãy chọn người nhận, và với bản trích xuất hãy gán nguyên phụ liệu của họ trước.",
+      "filesTitle": "Tệp gửi kèm",
+      "filesNote": "Bản nháp chứa bộ tài liệu dưới dạng văn bản. Vui lòng đánh dấu các tệp sẽ gửi kèm làm tệp đính kèm email. Người phê duyệt sẽ xem danh sách trước khi bất cứ nội dung nào được gửi đi.",
+      "filesNoteOwn": "Tệp tech pack của khách hàng không được đưa vào phần trích xuất: tệp chứa số đo, cách may, các nhà cung cấp khác và tên khách hàng.",
+      "filesNone": "Không có tệp nào của kiểu này có thể gửi kèm bộ tài liệu này.",
+      "route": "Khi được phê duyệt, bộ tài liệu sẽ được gửi dưới dạng email mới từ {from} đến {to}.",
+      "cap": "Hộp thư này gửi được tổng cộng tối đa {cap} tệp đính kèm.",
+      "routeNoBox": "Quý vị chưa kết nối hộp thư nào, vì vậy bản nháp đã được phê duyệt sẽ chờ và không được gửi đi. Vui lòng kết nối Gmail hoặc Outlook trước.",
+      "routeNoEmail": "{party} chưa có thông tin liên hệ kèm địa chỉ email, vì vậy bản nháp đã được phê duyệt sẽ chờ và không được gửi đi. Vui lòng thêm địa chỉ trước.",
+      "openConnections": "Mở phần Kết nối",
+      "tooBig": "Các tệp có dung lượng {size}, hộp thư này gửi được tối đa {cap}. Vui lòng bỏ đánh dấu một số tệp hoặc gửi tệp lớn bằng cách khác.",
+      "tooMany": "Tối đa {n} tệp trong một bản nháp."
     }
   },
   "samples": {

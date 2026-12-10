@@ -227,7 +227,9 @@
     "mine": "Míos ({n})",
     "forYou": "Para ti",
     "forName": "Para {name}",
-    "forManagers": "Para propietarios y gerentes"
+    "forManagers": "Para propietarios y gerentes",
+    "viaNew": "Correo nuevo a {to}, enviado desde {from}",
+    "files": "Archivos adjuntos ({n})"
   },
   "admin": {
     "title": "Administración VIA",
@@ -2101,7 +2103,18 @@
       "noteAll": "{n} respuestas confirmadas del cliente se colocan junto a las secciones a las que pertenecen. Cuando una respuesta y la ficha técnica difieren, la respuesta es la instrucción posterior.",
       "confirmed": "Confirmado por el cliente",
       "viewer": "Su rol no puede enviar un paquete.",
-      "noPack": "No hay nada que enviar: elija un destinatario y, para un extracto, asigne primero sus materiales."
+      "noPack": "No hay nada que enviar: elija un destinatario y, para un extracto, asigne primero sus materiales.",
+      "filesTitle": "Archivos para enviar con el paquete",
+      "filesNote": "El borrador incluye el paquete como texto. Marque los archivos que se envían con él como adjuntos del correo. El aprobador ve la lista antes de que se envíe nada.",
+      "filesNoteOwn": "El archivo de la ficha técnica del cliente no se ofrece para un extracto: contiene las medidas, la confección, los demás proveedores y el nombre del cliente.",
+      "filesNone": "Ningún archivo de este estilo puede enviarse con este paquete.",
+      "route": "Tras la aprobación se envía como un correo nuevo de {from} a {to}.",
+      "cap": "Este buzón admite hasta {cap} de archivos.",
+      "routeNoBox": "No tiene ningún buzón conectado, por lo que el borrador aprobado quedará en espera y no se enviará. Conecte Gmail u Outlook primero.",
+      "routeNoEmail": "{party} no tiene ningún contacto con dirección de correo, por lo que el borrador aprobado quedará en espera y no se enviará. Añada la dirección primero.",
+      "openConnections": "Abrir Conexiones",
+      "tooBig": "Los archivos suman {size} y este buzón admite hasta {cap}. Desmarque algunos o envíe el archivo grande por otra vía.",
+      "tooMany": "Hasta {n} archivos en un borrador."
     }
   },
   "samples": {

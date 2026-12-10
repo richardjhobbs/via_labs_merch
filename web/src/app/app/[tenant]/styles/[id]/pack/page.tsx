@@ -6,7 +6,8 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant } from '@/lib/tenant';
 import { supabaseServer } from '@/lib/supabase/server';
-import { loadPack } from '@/lib/pack-load';
+import { loadPack, packRoute } from '@/lib/pack-load';
+import { capFor, mb } from '@/lib/connectors/mime';
 import { packCount, type Clarification } from '@/lib/pack';
 import { LANG_NAMES } from '@/lib/llm';
 import { SubmitButton } from '@/components/submit-button';
@@ -18,14 +19,15 @@ const CUSTOMER = ['brand', 'retailer', 'store', 'buying_office', 'trading'];
 
 export default async function PackPage({ params, searchParams }: { params: Promise<{ tenant: string; id: string }>; searchParams: Promise<{ for?: string; part?: string; drafted?: string; error?: string }> }) {
   const { tenant: slug, id } = await params; const q = await searchParams;
-  const { tenant, membership } = await requireTenant(slug);
-  const [t, tp, sb] = await Promise.all([getTranslations('styles.pack'), getTranslations('styles.tp'), supabaseServer()]);
+  const { tenant, membership, user } = await requireTenant(slug);
+  const [t, tp, tr, sb] = await Promise.all([getTranslations('styles.pack'), getTranslations('styles.tp'), getTranslations('styles'), supabaseServer()]);
   const own = q.part === 'own';
   const [L, { data: parties }] = await Promise.all([
     loadPack(sb, tenant.id, id, q.for || null, own),
     sb.from('parties').select('id, name, kind').eq('tenant_id', tenant.id).is('archived_at', null).order('name'),
   ]);
   if (!L.style) notFound();
+  const route = L.party && L.pack && !L.isCustomer ? await packRoute(sb, tenant.id, user.id, L.party.id) : null;
   const s = L.style, p = L.pack, base = `/app/${slug}/styles/${id}`;
   const canEdit = membership.role !== 'viewer' && membership.id !== 'admin';
   const makers = (parties || []).filter((x) => !CUSTOMER.includes(x.kind));
@@ -59,10 +61,15 @@ export default async function PackPage({ params, searchParams }: { params: Promi
         {L.party && own && !L.canExtract && <p className="small mt-2" style={{ color: 'var(--crit)' }}>{t('noLines', { party: L.party.name })} <Link className="btn sm" href={`/app/${slug}/materials`}>{t('openMaterials')}</Link></p>}
         {L.party && !own && L.canExtract && <p className="muted small mt-2">{t('hasLines', { party: L.party.name, n: L.supplies.length })}</p>}
         {L.party && L.isCustomer && <p className="small mt-2">{t('notCustomer')}</p>}
-        {L.party && p && !L.isCustomer && canEdit && <form action={draftPack} className="flex items-center gap-2 flex-wrap mt-3">
+        {L.party && p && !L.isCustomer && canEdit && <form action={draftPack} className="mt-4">
           <input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={id} /><input type="hidden" name="for" value={L.party.id} /><input type="hidden" name="part" value={own ? 'own' : 'all'} />
-          <SubmitButton className="btn primary">{t('draft', { party: L.party.name })}</SubmitButton>
-          <span className="muted small">{t('draftNote', { lang: LANG_NAMES[(L.party.lang || 'en').slice(0, 2)] || L.party.lang || 'English' })}</span></form>}
+          <b>{t('filesTitle')}</b>
+          <p className="muted small mt-1">{t('filesNote')}{own ? ` ${t('filesNoteOwn')}` : ''}</p>
+          {!L.files.length ? <p className="small mt-2">{t('filesNone')}</p> : <div className="grid gap-1 mt-2">{L.files.map((f) => <label key={f.id} className="flex items-center gap-2 small"><input type="checkbox" name="file" value={f.id} defaultChecked={f.ticked} /><span>{f.filename}</span><span className="pill">{tr(`kinds.${f.kind}`)}</span><span className="muted">{mb(f.bytes)}</span></label>)}</div>}
+          {route && <p className="small mt-3" style={route.box && route.to ? undefined : { color: 'var(--crit)' }}>{!route.box ? t('routeNoBox') : !route.to ? t('routeNoEmail', { party: L.party.name }) : `${t('route', { from: route.box.account || '', to: route.to })} ${t('cap', { cap: mb(capFor(route.box.kind)) })}`}{!route.box && <> <Link className="btn sm" href={`/app/${slug}/connections`}>{t('openConnections')}</Link></>}</p>}
+          <div className="flex items-center gap-2 flex-wrap mt-3">
+            <SubmitButton className="btn primary">{t('draft', { party: L.party.name })}</SubmitButton>
+            <span className="muted small">{t('draftNote', { lang: LANG_NAMES[(L.party.lang || 'en').slice(0, 2)] || L.party.lang || 'English' })}</span></div></form>}
       </div>}
 
       {p && <div className="card mt-3 small">
