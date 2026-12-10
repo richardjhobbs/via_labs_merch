@@ -1,4 +1,5 @@
 // Invite link: if signed in with the invited email, attach the membership; else send to login.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { supabaseAdmin, currentUser } from '@/lib/supabase/server';
@@ -12,7 +13,7 @@ export default async function Invite({ params }: { params: Promise<{ token: stri
   if (new Date(inv.expires_at) < new Date()) return <Shell><h1>Invite expired</h1><p className="muted">Ask your manager for a new one.</p></Shell>;
   const user = await currentUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(`/invite/${token}`)}`);
-  if ((user.email || '').toLowerCase() !== inv.email.toLowerCase()) return <Shell><h1>Wrong account</h1><p className="muted">This invite is for {inv.email}. You are signed in as {user.email}.</p><form action="/auth/signout" method="post" className="mt-3"><button className="btn">Sign out</button></form></Shell>;
+  if ((user.email || '').toLowerCase() !== inv.email.toLowerCase()) return <Shell><h1>Wrong account</h1><p className="muted">This invite is for {inv.email}. You are signed in as {user.email}.</p><form action="/auth/signout" method="post" className="mt-3"><SubmitButton className="btn">Sign out</SubmitButton></form></Shell>;
   const initials = (inv.display_name || inv.email).split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((s: string) => s[0]?.toUpperCase()).join('');
   // a partner invite carries the party it speaks for; an existing workspace membership is never downgraded by one
   const { data: had } = await sb.from('memberships').select('role').eq('tenant_id', inv.tenant_id).eq('user_id', user.id).maybeSingle();

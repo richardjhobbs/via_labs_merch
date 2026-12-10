@@ -1,4 +1,5 @@
 // Bank accounts on the customer or supplier page: what awaits confirmation, what is confirmed, and the history.
+import { SubmitButton } from '@/components/submit-button';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { CONFIRM_METHODS, canAddBank, canDecideBank, maskAccount, type BankRow } from '@/lib/bank';
 import { addBank, confirmBank, rejectBank } from '../bank-actions';
@@ -31,7 +32,7 @@ export async function BankSection({ slug, partyId, role, accounts }: { slug: str
                 <label className="f"><span>{t('method')}</span><select className="input" name="method" required defaultValue=""><option value="" disabled>{t('methodPick')}</option>{CONFIRM_METHODS.map((m) => <option key={m} value={m}>{t(`methods.${m}`)}</option>)}</select></label>
                 <label className="f"><span>{t('note')}</span><input className="input" name="note" required minLength={3} maxLength={300} placeholder={t('notePlaceholder')} /></label>
                 <label className="flex items-start gap-2 small mb-3"><input type="checkbox" name="checked" required style={{ marginTop: 3 }} /><span>{t('attest')}</span></label>
-                <div className="flex gap-2"><button className="btn primary">{t('confirm')}</button><button className="btn red" formAction={rejectBank} formNoValidate>{t('reject')}</button></div>
+                <div className="flex gap-2"><SubmitButton className="btn primary">{t('confirm')}</SubmitButton><SubmitButton className="btn red" formAction={rejectBank} formNoValidate>{t('reject')}</SubmitButton></div>
               </form>
             </> : <p className="small mt-2">{t('askManager')}</p>}
           </div>
@@ -60,7 +61,7 @@ export async function BankSection({ slug, partyId, role, accounts }: { slug: str
             <label className="f"><span>{t('branchCode')}</span><input className="input" name="branch_code" maxLength={20} /></label>
             <label className="f"><span>{t('currency')}</span><input className="input" name="currency" maxLength={3} placeholder="USD" /></label>
           </div>
-          <button className="btn">{t('addBtn')}</button>
+          <SubmitButton className="btn">{t('addBtn')}</SubmitButton>
         </form>
       </details>}
     </div>

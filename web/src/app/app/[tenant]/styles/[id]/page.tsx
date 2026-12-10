@@ -1,5 +1,6 @@
 // The style file: the record, the confirmed tech pack and its versions, records awaiting a check, every
 // conversation on the style, the drafts waiting, and the ledger of what happened to it.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -66,7 +67,7 @@ export default async function StylePage({ params, searchParams }: { params: Prom
         <form action={updateStyle} className="card mt-4 grid gap-4"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} />
           <StyleFields s={s} customers={parties || []} currency={tenant.currency} />
           <label className="f"><span>{t('colStatus')}</span><select className="input" name="status" defaultValue={s.status} style={{ maxWidth: 260 }}>{STYLE_STATUSES.map((x) => <option key={x} value={x}>{t(`status.${x}`)}</option>)}</select></label>
-          <div className="flex gap-2"><button className="btn primary">{t('save')}</button><Link className="btn" href={base}>{t('cancel')}</Link></div>
+          <div className="flex gap-2"><SubmitButton className="btn primary">{t('save')}</SubmitButton><Link className="btn" href={base}>{t('cancel')}</Link></div>
         </form>
       )}
       <div className="grid gap-4 mt-4 lg:grid-cols-[1.5fr_1fr]">
@@ -81,7 +82,7 @@ export default async function StylePage({ params, searchParams }: { params: Prom
             {latest?.parsed && <details className="mt-3" open={!changes.length}><summary className="small font-medium" style={{ cursor: 'pointer' }}>{t('showTechPack')}</summary><div className="mt-3"><TechPackView tp={latest.parsed} lang={Object.keys(latest.parsed.translations || {})[0]} /></div></details>}
             {latest && !latest.parsed && <p className="muted small mt-2">{t('notRead')}</p>}
             {latest?.parsed && canEdit && !!latest.parsed.construction.length && <form action={translateRecord} className="flex gap-2 items-center mt-3 small flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={id} /><input type="hidden" name="id" value={latest.id} />
-              <span className="muted">{t('translateFor')}</span><select name="lang" className="input sm" style={{ width: 'auto' }} defaultValue={s.customer?.lang === 'zh' ? 'bn' : 'zh'}>{['zh', 'bn', 'vi', 'ja', 'tr', 'es', 'pt', 'ur', 'hi', 'de', 'en'].map((l) => <option key={l} value={l}>{LANG_NAMES[l] || l}</option>)}</select><button className="btn sm">{t('translate')}</button>
+              <span className="muted">{t('translateFor')}</span><select name="lang" className="input sm" style={{ width: 'auto' }} defaultValue={s.customer?.lang === 'zh' ? 'bn' : 'zh'}>{['zh', 'bn', 'vi', 'ja', 'tr', 'es', 'pt', 'ur', 'hi', 'de', 'en'].map((l) => <option key={l} value={l}>{LANG_NAMES[l] || l}</option>)}</select><SubmitButton className="btn sm">{t('translate')}</SubmitButton>
               {!!Object.keys(latest.parsed.translations || {}).length && <span className="muted">{t('translated', { langs: Object.keys(latest.parsed.translations!).map((l) => LANG_NAMES[l] || l).join(', ') })}</span>}</form>}
             {tps.length > 1 && <div className="mt-3 small"><span className="muted">{t('versions')}:</span> {tps.map((r) => <Link key={r.id} className="pill mr-1" href={`${base}/records/${r.id}`}>v{r.version}{r.parsed?.version_label ? ` ${r.parsed.version_label}` : ''} · {new Date(r.confirmed_at!).toLocaleDateString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short' })}</Link>)}</div>}
           </div>

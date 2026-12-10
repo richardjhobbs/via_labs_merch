@@ -1,5 +1,6 @@
 // A PO with no factory yet (the company is the vendor and places the work itself): the agent's proposal with its
 // reasons, and a person places the order with that factory or another one on file (placeWithFactory).
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -25,7 +26,7 @@ export async function FactoryCard({ slug, tenantId, orderId, proposal, canPlace 
       {canPlace && list.length > 0 && <form action={placeWithFactory} className="mt-3 grid gap-2">
         <input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={orderId} />
         <select name="factory_id" className="input" defaultValue={def}>{list.map((f) => <option key={f.id} value={f.id}>{f.name}{f.city ? ` · ${f.city}` : ''}{f.id === proposal?.party_id ? ` (${t('factoryProposed')})` : ''}</option>)}</select>
-        <button className="btn primary sm">{t('factoryPlace')}</button>
+        <SubmitButton className="btn primary sm">{t('factoryPlace')}</SubmitButton>
         <p className="muted">{t('factoryPlaceNote')}</p>
       </form>}
     </div>

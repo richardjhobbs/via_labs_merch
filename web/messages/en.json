@@ -217,7 +217,7 @@
     "autonomy": "Autonomy",
     "note": "Reason (optional)",
     "decided": "Decided today",
-    "approvedNote": "Approved drafts go out when the channel is connected; until then VIA Labs sends them with you.",
+    "approvedNote": "Approved. A draft is sent within about a minute from the connected mailbox or channel, and then shows as sent below. One with no mailbox or address to go from stays approved until a channel is connected.",
     "source": "In reply to",
     "openThread": "Open the conversation",
     "viaEmail": "Email to {to}, sent from {from}",

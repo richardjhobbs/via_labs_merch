@@ -56,7 +56,7 @@ export default async function PackPage({ params, searchParams }: { params: Promi
             <select className="input mt-1" name="for" defaultValue={q.for || ''}><option value="">{t('pick')}</option>{makers.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
           <label className="small" style={{ minWidth: 220 }}>{t('part')}
             <select className="input mt-1" name="part" defaultValue={own ? 'own' : 'all'}><option value="all">{t('partAll')}</option><option value="own">{t('partOwn')}</option></select></label>
-          <button className="btn">{t('show')}</button>
+          <SubmitButton className="btn">{t('show')}</SubmitButton>
         </form>
         {L.party && own && !L.canExtract && <p className="small mt-2" style={{ color: 'var(--crit)' }}>{t('noLines', { party: L.party.name })} <Link className="btn sm" href={`/app/${slug}/materials`}>{t('openMaterials')}</Link></p>}
         {L.party && !own && L.canExtract && <p className="muted small mt-2">{t('hasLines', { party: L.party.name, n: L.supplies.length })}</p>}

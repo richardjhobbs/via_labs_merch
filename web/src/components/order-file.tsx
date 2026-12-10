@@ -1,5 +1,6 @@
 // The order file: every conversation on a PO, grouped by party and function, with the agent's
 // summary of where the order stands across all of them.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -27,7 +28,7 @@ export async function OrderFile({ slug, tenantId, orderId, po, tz }: { slug: str
   return (
     <div className="card mt-4">
       <div className="flex items-center gap-2 flex-wrap"><h2>{t('orderFile')}</h2><span className="muted small">{t('fileCount', { threads: threads?.length || 0, messages: total, parties: groups.size })}</span>
-        <form action={refreshOrderSummary} className="ml-auto"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={orderId} /><input type="hidden" name="po" value={po} /><button className="btn sm">{t('refresh')}</button></form></div>
+        <form action={refreshOrderSummary} className="ml-auto"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={orderId} /><input type="hidden" name="po" value={po} /><SubmitButton className="btn sm">{t('refresh')}</SubmitButton></form></div>
       {sum.summary ? (
         <div className="mt-3 p-3" style={{ background: 'var(--accent-soft)', borderRadius: 10 }}>
           <div className="small font-medium" style={{ color: 'var(--accent)' }}>{t('whereWeAre')} <span className="muted" style={{ fontWeight: 400 }}>· {sum.at ? new Date(sum.at).toLocaleString('en-GB', { timeZone: tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</span></div>

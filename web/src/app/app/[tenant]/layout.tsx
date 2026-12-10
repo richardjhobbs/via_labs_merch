@@ -1,3 +1,4 @@
+import { SubmitButton } from '@/components/submit-button';
 import { Logo } from '@/components/logo';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
@@ -54,7 +55,7 @@ export default async function TenantLayout({ children, params }: { children: Rea
       <div className="flex items-center gap-2"><Avatar path={membership.avatar_path} name={membership.display_name} initials={membership.initials} /><b>{membership.display_name || 'You'}</b></div>
       <a href={deskLink(`/${slug}`)} target="_blank" rel="noopener" className="block mt-1">{t('nav.help')}</a>
       {bell}
-      <div className="flex items-center gap-2 mt-2"><LangSwitch compact up /><form action="/auth/signout" method="post"><button className="btn sm">{t('nav.signout')}</button></form></div>
+      <div className="flex items-center gap-2 mt-2"><LangSwitch compact up /><form action="/auth/signout" method="post"><SubmitButton className="btn sm">{t('nav.signout')}</SubmitButton></form></div>
     </>;
     const pitems = [['shared', t('nav.shared')]] as [string, string][];
     return (
@@ -91,7 +92,7 @@ export default async function TenantLayout({ children, params }: { children: Rea
     {bell}
     {isAdmin && <Link href="/admin" className="block mt-1">{t('nav.admin')}</Link>}
     {isAdmin && <ViewAs slug={slug} current={viewingAs || ''} members={(team || []).map((m) => ({ id: m.id, name: m.display_name || '?', role: t(`roles.${m.role}`) }))} label={t('viewas.label')} self={t('viewas.self')} />}
-    <div className="flex items-center gap-2 mt-2"><LangSwitch compact up /><form action="/auth/signout" method="post"><button className="btn sm">{t('nav.signout')}</button></form></div>
+    <div className="flex items-center gap-2 mt-2"><LangSwitch compact up /><form action="/auth/signout" method="post"><SubmitButton className="btn sm">{t('nav.signout')}</SubmitButton></form></div>
   </>;
   const tabs = [['', t('nav.short.day')], ['queue', t('nav.short.queue')], track === 'development' ? ['styles', t('nav.short.styles')] : ['orders', t('nav.short.orders')], ['threads', t('nav.short.threads')]] as [string, string][];
   const sub = tracks.length > 1 ? `${tenant.kind.replace('_', ' ')} · ${trackLabels[track]}` : tenant.kind.replace('_', ' ');

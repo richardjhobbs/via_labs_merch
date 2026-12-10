@@ -1,5 +1,6 @@
 // One sample round: what was requested, sent and received; the measurements against the spec of the tech pack
 // version it was made to; comments and the decision. The decision is a person's action, here only.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -61,7 +62,7 @@ export default async function SamplePage({ params, searchParams }: { params: Pro
                 <p className="muted small" style={{ margin: 0 }}>{t('decisionNote')}</p>
                 <div className="flex gap-3 flex-wrap small">{DECISIONS.map((d) => <label key={d} className="flex items-center gap-1"><input type="radio" name="decision" value={d} defaultChecked={smp.decision === d} />{t(`decision.${d}`)}</label>)}<label className="flex items-center gap-1"><input type="radio" name="decision" value="" defaultChecked={!smp.decision} />{t('decision.none')}</label></div>
                 <div className="flex gap-2 flex-wrap items-end"><label className="f" style={{ margin: 0 }}><span>{t('decidedBy')}</span><select className="input sm" name="decision_source" defaultValue={smp.decision_source || 'workspace'}>{DECISION_SOURCES.map((x) => <option key={x} value={x}>{t(`source.${x}`)}</option>)}</select></label><label className="f" style={{ margin: 0, flex: '1 1 200px' }}><span>{t('customerName')}</span><input className="input sm" name="decided_by_name" maxLength={160} placeholder={t('customerNameHint')} /></label></div>
-                <div><button className="btn primary">{t('saveReview')}</button></div>
+                <div><SubmitButton className="btn primary">{t('saveReview')}</SubmitButton></div>
               </div>}
             </form>
           </div>
@@ -80,7 +81,7 @@ export default async function SamplePage({ params, searchParams }: { params: Pro
               <label className="f"><span>{t('awb')}</span><input className="input sm mono" name="awb" defaultValue={smp.awb || ''} maxLength={80} readOnly={!canEdit} /></label>
             </div>
             <label className="f"><span>{t('fNote')}</span><input className="input sm" name="note" defaultValue={smp.note || ''} maxLength={500} readOnly={!canEdit} /></label>
-            {canEdit && <div><button className="btn sm">{t('saveEvents')}</button></div>}
+            {canEdit && <div><SubmitButton className="btn sm">{t('saveEvents')}</SubmitButton></div>}
           </form>
           <div className="card small"><h3>{ts('ledger')}</h3>{(ledger || []).map((r) => <div key={r.id} className="mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 6 }}><div className="muted">{when(r.at)} · {r.actor}</div><div>{r.what}</div></div>)}{!ledger?.length && <p className="muted mt-2">{ts('noLedger')}</p>}</div>
         </div>

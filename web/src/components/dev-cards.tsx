@@ -1,4 +1,5 @@
 // Stage B cards on the style file: sample rounds, materials with sourcing status, and the development schedule.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { sampleState, STATE_PILL, MATERIAL_PILL, SAMPLE_TYPES, MATERIAL_STATUSES, type SampleRow, type MaterialRow, type DevMilestoneRow } from '@/lib/samples';
@@ -31,7 +32,7 @@ export async function SamplesCard({ slug, styleId, samples, parties, canEdit, tz
           <label className="f"><span>{t('fColourway')}</span><input className="input" name="colourway" maxLength={80} /></label>
           <label className="f"><span>{t('fDue')}</span><input className="input" type="date" name="due_at" /></label>
           <label className="f" style={{ gridColumn: '1 / -1' }}><span>{t('fNote')}</span><input className="input" name="note" maxLength={500} placeholder={techPackVersion ? t('againstNote', { v: techPackVersion }) : ''} /></label>
-          <div><button className="btn primary sm">{t('request')}</button></div>
+          <div><SubmitButton className="btn primary sm">{t('request')}</SubmitButton></div>
         </form></details>}
     </div>
   );
@@ -44,7 +45,7 @@ export async function MaterialsCard({ slug, styleId, materials, parties, canEdit
   return (
     <div className="card" id="materials">
       <div className="flex items-center gap-2 flex-wrap"><h2>{t('title')}</h2><span className="muted small">{materials.length ? t('count', { n: materials.length, open }) : ''}</span>
-        {canEdit && hasBom && <form action={importMaterials} className="ml-auto"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={styleId} /><button className="btn sm">{materials.length ? t('refreshFromBom') : t('fromBom')}</button></form>}</div>
+        {canEdit && hasBom && <form action={importMaterials} className="ml-auto"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={styleId} /><SubmitButton className="btn sm">{materials.length ? t('refreshFromBom') : t('fromBom')}</SubmitButton></form>}</div>
       {!materials.length && <p className="muted small mt-2">{hasBom ? t('noneBom') : t('none')}</p>}
       {materials.map((m) => (
         <details key={m.id} className="small mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}>
@@ -56,7 +57,7 @@ export async function MaterialsCard({ slug, styleId, materials, parties, canEdit
             <label className="f"><span>{t('fLead')}</span><input className="input sm" name="lead_days" inputMode="numeric" defaultValue={m.lead_days ?? ''} /></label>
             <label className="f"><span>{t('fPrice')}</span><div className="flex gap-1"><input className="input sm" name="currency" defaultValue={m.currency || currency} maxLength={3} style={{ width: 56 }} /><input className="input sm" name="price" inputMode="decimal" defaultValue={m.price ?? ''} /></div></label>
             <label className="f" style={{ gridColumn: '1 / -1' }}><span>{t('fNote')}</span><input className="input sm" name="note" defaultValue={m.note || ''} maxLength={500} /></label>
-            <div><button className="btn sm">{t('save')}</button></div>
+            <div><SubmitButton className="btn sm">{t('save')}</SubmitButton></div>
           </form>}
         </details>
       ))}
@@ -73,13 +74,13 @@ export async function ScheduleCard({ slug, styleId, rows, targetDelivery, canEdi
   return (
     <div className="card" id="schedule">
       <div className="flex items-center gap-2 flex-wrap"><h2>{t('title')}</h2>{!!rows.length && <span className={`pill ${h.state === 'red' ? 'crit' : h.state === 'amber' ? 'warn' : 'ok'}`}>{h.slip > 0 ? t('slip', { n: h.slip }) : t('onPlan')}</span>}
-        {canEdit && <form action={buildSchedule} className="ml-auto flex gap-2 items-center flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={styleId} /><input className="input sm" type="date" name="target_delivery" defaultValue={targetDelivery || ''} style={{ width: 'auto' }} title={t('deliveryHint')} /><button className="btn sm">{rows.length ? t('rebuild') : t('build')}</button></form>}</div>
+        {canEdit && <form action={buildSchedule} className="ml-auto flex gap-2 items-center flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={styleId} /><input className="input sm" type="date" name="target_delivery" defaultValue={targetDelivery || ''} style={{ width: 'auto' }} title={t('deliveryHint')} /><SubmitButton className="btn sm">{rows.length ? t('rebuild') : t('build')}</SubmitButton></form>}</div>
       <p className="muted small mt-1">{t('note')}</p>
       {!rows.length && <p className="muted small mt-2">{t('none')}</p>}
       {!!points.length && <div className="tw mt-2"><table className="t stack"><thead><tr><th>{t('colStep')}</th><th>{t('colOwner')}</th><th>{t('colPlan')}</th><th>{t('colForecast')}</th><th>{t('colStatus')}</th>{canEdit && <th>{t('colUpdate')}</th>}</tr></thead><tbody>
         {points.map((p) => (
           <tr key={p.key}><td className="font-medium">{p.label}</td><td data-l={t('colOwner')} className="muted small">{t(`owner.${p.owner}`, { default: p.owner })}</td><td data-l={t('colPlan')} className="small">{d(p.plan)}</td><td data-l={t('colForecast')} className="small">{p.status === 'done' ? d(p.actual) : d(p.f)}{p.slip > 0 && p.status !== 'done' ? <span className="muted"> (+{p.slip}d)</span> : null}</td><td data-l={t('colStatus')}><span className={`pill ${PILL[p.status]}`}>{t(`status.${p.status}`)}</span></td>
-            {canEdit && <td><form action={setDevMilestone} className="flex gap-1 items-center flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={styleId} /><input type="hidden" name="key" value={p.key} /><select name="field" className="input sm" style={{ width: 'auto' }} defaultValue="expected"><option value="expected">{t('expected')}</option><option value="actual">{t('actual')}</option></select><input className="input sm" type="date" name="date" style={{ width: 'auto' }} required /><button className="btn sm">{t('save')}</button></form></td>}</tr>))}
+            {canEdit && <td><form action={setDevMilestone} className="flex gap-1 items-center flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={styleId} /><input type="hidden" name="key" value={p.key} /><select name="field" className="input sm" style={{ width: 'auto' }} defaultValue="expected"><option value="expected">{t('expected')}</option><option value="actual">{t('actual')}</option></select><input className="input sm" type="date" name="date" style={{ width: 'auto' }} required /><SubmitButton className="btn sm">{t('save')}</SubmitButton></form></td>}</tr>))}
       </tbody></table></div>}
     </div>
   );

@@ -1,3 +1,4 @@
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { purgeDate } from '@/lib/party-lifecycle';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -55,7 +56,7 @@ export default async function Parties({ params, searchParams }: { params: Promis
           <form action={addParty} className="card">
             <h2 className="mb-3">{t('add')}</h2><input type="hidden" name="tenant" value={slug} />
             <PartyFields />
-            <button className="btn primary">{t('save')}</button>
+            <SubmitButton className="btn primary">{t('save')}</SubmitButton>
           </form>
         </div>}
       </div>

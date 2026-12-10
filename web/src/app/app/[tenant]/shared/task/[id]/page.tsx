@@ -1,5 +1,6 @@
 // One task in the partner portal: what is asked, the versions so far, and, when it is for the partner's
 // company and still open, the form to supply it.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -45,7 +46,7 @@ export default async function SharedTask({ params, searchParams }: { params: Pro
         <label className="f"><span>{t('howMeasured')}</span><input className="input" name="note" maxLength={2000} /></label>
         <label className="f"><span>{t('evidenceFiles')}</span><input className="input" type="file" name="evidence" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xls,.xlsx,.csv,.doc,.docx" /></label>
         <p className="muted small mb-3">{tp('submitNote', { company: tenant.name })}</p>
-        <button className="btn primary">{t('submitBtn')}</button>
+        <SubmitButton className="btn primary">{t('submitBtn')}</SubmitButton>
       </form>}
       <div className="card mt-4"><h2>{t('history')}</h2>
         {!subs?.length && <p className="muted small mt-2">{t('noSubmissions')}</p>}

@@ -1,3 +1,4 @@
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -57,7 +58,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
                 {path.stated.length > 0 && <p className="mt-2 muted">{t('pathStated', { list: path.stated.map((k) => LABELS[k]).join(', ') })}</p>}
                 {!o.factory && <p className="mt-2">{t('pathNoFactory')}</p>}
                 <p className="mt-2">{t('pathReview')}</p>
-                {canConfirm && <form action={confirmPath} className="mt-2"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={o.id} /><button className="btn primary sm">{t('pathConfirm')}</button></form>}
+                {canConfirm && <form action={confirmPath} className="mt-2"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={o.id} /><SubmitButton className="btn primary sm">{t('pathConfirm')}</SubmitButton></form>}
               </div>}
               {path?.status === 'confirmed' && <p className="small muted mt-2">{t('pathConfirmed', { agent: path.by, who: path.confirmed_by || '' })}</p>}
             </div>
@@ -67,7 +68,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
                   <td className="small muted" style={{ minWidth: 180 }}>{row.actual_date ? `actual ${row.actual_date}` : row.expected_date ? `expected ${row.expected_date}` : ''}{row.note ? ` · ${row.note}` : ''}</td>
                   {canEdit && <td className="pt-2 md:pt-0"><form action={setMilestone} className="flex gap-1 items-center flex-wrap min-[1600px]:flex-nowrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={o.id} /><input type="hidden" name="key" value={k} />
                     <select name="field" className="input" style={{ width: 'auto', padding: '3px 6px' }} defaultValue="expected">{provisional && <option value="plan">{t('plan')}</option>}<option value="expected">{t('expected')}</option><option value="actual">{t('actual')}</option></select>
-                    <input type="date" name="date" className="input" style={{ width: 'auto', padding: '3px 6px' }} defaultValue={row.actual_date || row.expected_date || ''} /><button className="btn sm">{t('save')}</button></form></td>}
+                    <input type="date" name="date" className="input" style={{ width: 'auto', padding: '3px 6px' }} defaultValue={row.actual_date || row.expected_date || ''} /><SubmitButton className="btn sm">{t('save')}</SubmitButton></form></td>}
                 </tr>); })}
             </tbody></table>
           </div>
@@ -82,7 +83,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
           <ComplianceCard slug={slug} tenantId={tenant.id} orderId={o.id} />
           <div className="card small"><h3>{t('order')}</h3><dl className="mt-2 grid gap-1" style={{ gridTemplateColumns: 'auto 1fr', columnGap: 12 }}>
             <dt className="muted">{t('customer')}</dt><dd>{o.customer?.name}</dd><dt className="muted">{t('factory')}</dt><dd>{o.factory?.name}</dd><dt className="muted">Mill</dt><dd>{o.mill?.name || '–'}</dd><dt className="muted">Fibre</dt><dd>{o.fibre?.name || '–'}</dd>
-            <dt className="muted">{t('qty')}</dt><dd>{o.qty?.toLocaleString('en-GB')}</dd><dt className="muted">FOB</dt><dd>{o.currency} {o.fob?.toFixed(2)} · {o.incoterm}</dd><dt className="muted">{t('route')}</dt><dd>{o.pol} → {o.pod}</dd><dt className="muted">{t('destination')}</dt><dd>{canEdit ? <form action={setDestination} className="flex gap-1"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={o.id} /><input type="hidden" name="po" value={o.po} /><input className="input" name="destination" defaultValue={o.destination || ''} maxLength={2} style={{ width: 52, padding: '2px 6px' }} placeholder="DE" /><button className="btn sm">{t('save')}</button></form> : o.destination}</dd><dt className="muted">{t('instore')}</dt><dd>{o.instore_date}</dd><dt className="muted">{t('composition')}</dt><dd>{o.composition}</dd>
+            <dt className="muted">{t('qty')}</dt><dd>{o.qty?.toLocaleString('en-GB')}</dd><dt className="muted">FOB</dt><dd>{o.currency} {o.fob?.toFixed(2)} · {o.incoterm}</dd><dt className="muted">{t('route')}</dt><dd>{o.pol} → {o.pod}</dd><dt className="muted">{t('destination')}</dt><dd>{canEdit ? <form action={setDestination} className="flex gap-1"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={o.id} /><input type="hidden" name="po" value={o.po} /><input className="input" name="destination" defaultValue={o.destination || ''} maxLength={2} style={{ width: 52, padding: '2px 6px' }} placeholder="DE" /><SubmitButton className="btn sm">{t('save')}</SubmitButton></form> : o.destination}</dd><dt className="muted">{t('instore')}</dt><dd>{o.instore_date}</dd><dt className="muted">{t('composition')}</dt><dd>{o.composition}</dd>
           </dl></div>
           <div className="card small"><h3>{t('sizes')}</h3><div className="mt-2 flex gap-3 flex-wrap">{Object.entries(o.sizes || {}).map(([s, n]) => <span key={s}><b>{s}</b> {n}</span>)}</div><div className="mt-2">{o.colours.map((c) => <span key={c} className="pill mr-1">{c}</span>)}</div></div>
         </div>

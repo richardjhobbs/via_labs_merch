@@ -1,6 +1,7 @@
 // A compliance report back to the issuer. Draft: the agent's summary is edited and the figures refreshed.
 // Approved by an owner or manager, it is fixed (the database refuses changes) and downloaded or printed for
 // sending; recording who it went to closes it. Reports to lenders are claims, so nothing here sends itself.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -49,7 +50,7 @@ export default async function Report({ params, searchParams }: { params: Promise
         {draft && lead ? (
           <form action={saveReportSummary} className="mt-2 no-print"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} />
             <textarea className="input" name="summary" rows={9} maxLength={8000} defaultValue={rep.summary || ''} />
-            <div className="flex gap-2 mt-2"><button className="btn sm">{t('saveSummary')}</button><button className="btn sm" formAction={refreshReport}>{t('refresh')}</button></div>
+            <div className="flex gap-2 mt-2"><SubmitButton className="btn sm">{t('saveSummary')}</SubmitButton><SubmitButton className="btn sm" formAction={refreshReport}>{t('refresh')}</SubmitButton></div>
           </form>
         ) : null}
         <div className={draft && lead ? 'print-only' : 'mt-2'} style={{ whiteSpace: 'pre-wrap', color: 'var(--fg2)' }}>{rep.summary}</div>
@@ -70,7 +71,7 @@ export default async function Report({ params, searchParams }: { params: Promise
         <div className="flex gap-2 flex-wrap items-center">
           <a className="btn" href={`/api/export/esg?tenant=${slug}&report=${id}`}>{t('downloadXlsx')}</a>
           <PrintButton label={t('print')} />
-          {draft && approver && <form action={approveReport}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} /><button className="btn primary">{t('approve')}</button></form>}
+          {draft && approver && <form action={approveReport}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} /><SubmitButton className="btn primary">{t('approve')}</SubmitButton></form>}
           {draft && !approver && <span className="muted small">{t('approverNote')}</span>}
         </div>
         {draft && <p className="muted small mt-2">{t('approveHelp')}</p>}
@@ -78,7 +79,7 @@ export default async function Report({ params, searchParams }: { params: Promise
           <input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} />
           <label className="f" style={{ margin: 0 }}><span>{t('sentToLabel')}</span><input className="input" name="sent_to" required maxLength={200} defaultValue={[issuer, p.parties?.contacts?.find((c) => c.email)?.email].filter(Boolean).join(', ')} /></label>
           <label className="f" style={{ margin: 0 }}><span>{t('sentNote')}</span><input className="input" name="sent_note" maxLength={500} placeholder={t('sentNotePh')} /></label>
-          <button className="btn primary">{t('markSent')}</button>
+          <SubmitButton className="btn primary">{t('markSent')}</SubmitButton>
         </form>}
       </div>
     </div>

@@ -1,6 +1,7 @@
 // Settings, Team: owners and managers invite people and set each person's role, job title, customers and tracks.
 // The rules are in lib/team.ts; the writes in team-actions.ts. Desk authority (what each layer may approve) is
 // on the Agents page; this section links there.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
@@ -71,10 +72,10 @@ export async function TeamAdmin({ slug, tenantId, role, userId, msg }: { slug: s
                 <label className="f" style={{ margin: 0 }}><span>{t('team.jobTitle')}</span><input className="input" name="title" defaultValue={m.title || ''} maxLength={80} placeholder={t('team.jobTitlePh')} /></label>
               </div>
               {access(m)}
-              <div className="flex gap-2 flex-wrap"><button className="btn primary sm">{t('team.save')}</button></div>
+              <div className="flex gap-2 flex-wrap"><SubmitButton className="btn primary sm">{t('team.save')}</SubmitButton></div>
             </form>}
             {editable && canRemove(role, m.role, self, owners) && <form action={removeMember} className="mt-2"><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={m.id} />
-              <button className="btn sm red">{t('team.remove')}</button> <span className="muted small">{t('team.removeHelp')}</span></form>}
+              <SubmitButton className="btn sm red">{t('team.remove')}</SubmitButton> <span className="muted small">{t('team.removeHelp')}</span></form>}
           </details>);
       })}</div>
 
@@ -85,8 +86,8 @@ export async function TeamAdmin({ slug, tenantId, role, userId, msg }: { slug: s
             <b className="min-w-0">{i.email}</b><span className="pill">{t(`roles.${i.role}` as never)}</span>
             <span className="muted">{t('team.expires', { when: new Date(i.expires_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) })}</span>
             {roles.includes(i.role) && <span className="ml-auto flex gap-2">
-              <form action={resendTeamInvite}><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={i.id} /><button className="btn sm">{t('team.resend')}</button></form>
-              <form action={cancelTeamInvite}><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={i.id} /><button className="btn sm red">{t('team.cancel')}</button></form></span>}
+              <form action={resendTeamInvite}><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={i.id} /><SubmitButton className="btn sm">{t('team.resend')}</SubmitButton></form>
+              <form action={cancelTeamInvite}><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={i.id} /><SubmitButton className="btn sm red">{t('team.cancel')}</SubmitButton></form></span>}
           </li>))}</ul>
       </div>}
 
@@ -100,7 +101,7 @@ export async function TeamAdmin({ slug, tenantId, role, userId, msg }: { slug: s
           </div>
           {access({ role: 'merchandiser', scopes: null, tracks: ['production'] })}
           <p className="muted small">{t('team.rolesHelp')}</p>
-          <div><button className="btn primary sm">{t('team.send')}</button></div>
+          <div><SubmitButton className="btn primary sm">{t('team.send')}</SubmitButton></div>
         </form>
       </details>
     </section>

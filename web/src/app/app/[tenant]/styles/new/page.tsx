@@ -1,3 +1,4 @@
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -28,7 +29,7 @@ export default async function NewStyle({ params, searchParams }: { params: Promi
       <form action={createStyle} className="card grid gap-4">
         <input type="hidden" name="tenant" value={slug} />
         <StyleFields customers={parties || []} currency={tenant.currency} />
-        <div className="flex gap-2"><button className="btn primary">{t('create')}</button><Link className="btn" href={`/app/${slug}/styles`}>{t('cancel')}</Link></div>
+        <div className="flex gap-2"><SubmitButton className="btn primary">{t('create')}</SubmitButton><Link className="btn" href={`/app/${slug}/styles`}>{t('cancel')}</Link></div>
       </form>
     </div>
   );

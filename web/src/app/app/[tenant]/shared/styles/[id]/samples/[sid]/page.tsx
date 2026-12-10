@@ -1,6 +1,7 @@
 // One sample round in the shared portal: what was sent and received, the measurements against the spec, the
 // merchandiser's comments and the decision, the comments and photos the partner's people posted, and the form
 // to post one. A partner comments; the decision stays with the people in the workspace.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -51,7 +52,7 @@ export default async function SharedSample({ params, searchParams }: { params: P
             <label className="f"><span>{t('yourComment')}</span><textarea className="input" name="text" rows={4} maxLength={4000} placeholder={t('yourCommentHint')} /></label>
             <label className="f"><span>{t('photos')}</span><input className="input" type="file" name="photos" multiple accept=".png,.jpg,.jpeg,.webp,.pdf" /></label>
             <p className="muted small" style={{ margin: 0 }}>{t('commentNote', { company: tenant.name })}</p>
-            <div><button className="btn primary">{t('post')}</button></div>
+            <div><SubmitButton className="btn primary">{t('post')}</SubmitButton></div>
           </form>}
         </div>
       </div>

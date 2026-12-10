@@ -1,4 +1,5 @@
 // Ledger & autonomy: the signed record and the gate per stream.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant } from '@/lib/tenant';
@@ -59,7 +60,7 @@ export default async function Ledger({ params, searchParams }: { params: Promise
                   <td>{canSet ? (
                     <form action={setGate} className="flex gap-1 items-center"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="track" value={track} /><input type="hidden" name="stream" value={g.stream} />
                       <select name="level" defaultValue={g.level} className="input sm" style={{ width: 64 }}>{[0, 1, 2, 3].filter((l) => g.locked == null || l <= g.locked).map((l) => <option key={l} value={l}>L{l}</option>)}</select>
-                      <button className="btn sm">{t('save')}</button></form>
+                      <SubmitButton className="btn sm">{t('save')}</SubmitButton></form>
                   ) : <span className="pill agent">L{g.level}</span>}</td>
                   <td className="small muted">{g.locked != null ? `L${g.locked}` : ''}</td></tr>
               ))}

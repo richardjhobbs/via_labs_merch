@@ -1,5 +1,6 @@
 // Agents page, learning: lessons the agents proposed from people's corrections (used only once confirmed),
 // the company library the agents search, and the daily spending limit.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -38,14 +39,14 @@ export async function LearningSection({ slug, tenantId, role, tz }: { slug: stri
             <div className="flex gap-2 flex-wrap items-center"><span className="pill warn">{t('proposed')}</span><span className="muted">{appliesTo(l.scope, l.scope_id)}{(l.drafts as unknown as { seq: number } | null)?.seq ? ` · Q-${(l.drafts as unknown as { seq: number }).seq}` : ''}{l.source === 'chat' ? ` · ${t('fromChat')}` : ''} · {when(l.created_at)}</span></div>
             {director ? <form action={decideLesson} className="grid gap-2 mt-2"><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={l.id} />
               <textarea className="input" name="text" defaultValue={l.text} rows={2} maxLength={400} />
-              <div className="flex gap-2 flex-wrap"><button className="btn primary sm" name="decision" value="confirm">{t('confirm')}</button><button className="btn sm" name="decision" value="reject">{t('reject')}</button></div>
+              <div className="flex gap-2 flex-wrap"><SubmitButton className="btn primary sm" name="decision" value="confirm">{t('confirm')}</SubmitButton><SubmitButton className="btn sm" name="decision" value="reject">{t('reject')}</SubmitButton></div>
             </form> : <p className="mt-1">{l.text}</p>}
           </div>))}
         {!!confirmed.length && <div className="mt-4">
           <div className="muted" style={{ fontSize: 11, letterSpacing: '.06em', textTransform: 'uppercase' }}>{t('inUse', { n: confirmed.length })}</div>
           <ul className="mt-1 grid gap-2 small">{confirmed.map((l) => (
             <li key={l.id} className="flex gap-2 items-start"><span className="min-w-0 flex-1"><b>{appliesTo(l.scope, l.scope_id)}:</b> {l.text}</span>
-              {director && <form action={decideLesson}><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={l.id} /><button className="btn sm" name="decision" value="retire">{t('retire')}</button></form>}</li>))}</ul>
+              {director && <form action={decideLesson}><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={l.id} /><SubmitButton className="btn sm" name="decision" value="retire">{t('retire')}</SubmitButton></form>}</li>))}</ul>
         </div>}
       </div>
 
@@ -56,7 +57,7 @@ export async function LearningSection({ slug, tenantId, role, tz }: { slug: stri
         {!!docs?.length && <ul className="mt-3 grid gap-2 small">{docs.map((d) => (
           <li key={d.id} className="flex gap-2 items-center flex-wrap" style={{ borderTop: '1px solid var(--line2)', paddingTop: 6 }}>
             <b className="min-w-0">{d.title}</b><span className="muted">{appliesTo(d.scope, d.scope_id)} · {t('words', { n: String(d.body || '').split(/\s+/).length })} · {when(d.created_at)}</span>
-            {director && <form action={deleteDoc} className="ml-auto"><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={d.id} /><button className="btn sm red">{t('remove')}</button></form>}
+            {director && <form action={deleteDoc} className="ml-auto"><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={d.id} /><SubmitButton className="btn sm red">{t('remove')}</SubmitButton></form>}
           </li>))}</ul>}
         {director && <details className="mt-4"><summary className="btn sm" style={{ listStyle: 'none', display: 'inline-flex' }}>{t('add')}</summary>
           <form action={addDoc} className="grid gap-3 mt-3"><input type="hidden" name="slug" value={slug} />
@@ -67,7 +68,7 @@ export async function LearningSection({ slug, tenantId, role, tz }: { slug: stri
             </div>
             <label className="f" style={{ margin: 0 }}><span>{t('file')}</span><input type="file" name="file" accept=".pdf,.txt,.md,.csv,application/pdf,text/plain" className="small" /></label>
             <label className="f" style={{ margin: 0 }}><span>{t('text')}</span><textarea className="input" name="body" rows={6} placeholder={t('textPh')} /></label>
-            <div><button className="btn primary sm">{t('save')}</button></div>
+            <div><SubmitButton className="btn primary sm">{t('save')}</SubmitButton></div>
           </form></details>}
       </div>
 
@@ -81,7 +82,7 @@ export async function LearningSection({ slug, tenantId, role, tz }: { slug: stri
         {cap > 0 && spent >= cap && <div className="notice warn mt-3">{t('reached')}</div>}
         {owner ? <form action={setCap} className="flex gap-2 items-end flex-wrap mt-3"><input type="hidden" name="slug" value={slug} />
           <label className="f" style={{ margin: 0 }}><span>{t('setLimit')}</span><input className="input" name="cap" type="number" min={0} max={1000} step="0.5" defaultValue={cap || ''} placeholder="0" style={{ width: 140 }} /></label>
-          <button className="btn sm">{t('save')}</button></form> : <p className="muted small mt-3">{t('ownerOnly')}</p>}
+          <SubmitButton className="btn sm">{t('save')}</SubmitButton></form> : <p className="muted small mt-3">{t('ownerOnly')}</p>}
         <p className="muted small mt-2"><Link className="btn sm" href={`/app/${slug}/agents/tree`}>{t('costByLayer')}</Link></p>
       </div>
     </div>

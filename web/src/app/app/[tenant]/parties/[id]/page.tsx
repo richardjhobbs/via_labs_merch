@@ -1,3 +1,4 @@
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
@@ -39,7 +40,7 @@ export default async function EditParty({ params, searchParams }: { params: Prom
       <form action={updateParty} className="card mt-4">
         <input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={p.id} />
         <PartyFields defaults={{ name: p.name, kind: p.kind, country: p.country, city: p.city, address: (p.meta as { address?: string })?.address, lang: p.lang, tier: p.tier, channel_pref: p.channel_pref, contact_name: c?.name, contact_email: c?.email, contact_phone: c?.phone }} />
-        <div className="flex gap-2 mt-2"><button className="btn primary">{t('save')}</button><Link className="btn" href={`/app/${slug}/parties`}>{t('cancel')}</Link></div>
+        <div className="flex gap-2 mt-2"><SubmitButton className="btn primary">{t('save')}</SubmitButton><Link className="btn" href={`/app/${slug}/parties`}>{t('cancel')}</Link></div>
       </form>
       <div className="mt-4"><ComplianceCard slug={slug} tenantId={tenant.id} partyId={p.id} /></div>
       <PartnerAccess slug={slug} tenantId={tenant.id} partyId={p.id} role={membership.id === 'admin' ? 'viewer' : membership.role} />
@@ -49,12 +50,12 @@ export default async function EditParty({ params, searchParams }: { params: Prom
           <h2>{p.archived_at ? tr('restoreTitle') : act.total ? tr('archiveTitle') : tr('deleteTitle')}</h2>
           {p.archived_at ? (
             <form action={restoreParty} className="mt-2"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={p.id} />
-              <p className="muted small">{tr('restoreHelp')}</p><button className="btn mt-2">{tr('restore')}</button></form>
+              <p className="muted small">{tr('restoreHelp')}</p><SubmitButton className="btn mt-2">{tr('restore')}</SubmitButton></form>
           ) : (
             <form action={removeParty} className="mt-2"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={p.id} /><input type="hidden" name="mode" value={act.total ? 'archive' : 'delete'} />
               <p className="muted small">{act.total ? tr('archiveHelp', { records: Object.entries(act.by).map(([k, n]) => tr(`kinds.${k}`, { n })).join(', ') }) : tr('deleteHelp')}</p>
               <label className="flex items-center gap-2 mt-2 small"><input type="checkbox" required />{act.total ? tr('confirmArchive', { name: p.name }) : tr('confirmDelete', { name: p.name })}</label>
-              <button className="btn red mt-2">{act.total ? tr('archive') : tr('delete')}</button>
+              <SubmitButton className="btn red mt-2">{act.total ? tr('archive') : tr('delete')}</SubmitButton>
             </form>
           )}
         </div>

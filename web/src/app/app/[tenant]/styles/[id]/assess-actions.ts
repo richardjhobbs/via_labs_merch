@@ -3,7 +3,7 @@
 // the customer as one draft in the approval queue, record the customer's answer, dismiss a finding, or run the
 // check again. Findings are written only here, under the service role after a role check; every action is a
 // ledger row on the development track. The draft is never sent from here: the gate and a person decide.
-import { signOff } from '@/lib/agents/signoff';
+import { signOff, greet } from '@/lib/agents/signoff';
 import { packRoute } from '@/lib/pack-load';
 import { redirect } from 'next/navigation';
 import { after } from 'next/server';
@@ -53,7 +53,7 @@ export async function askFindings(form: FormData) {
   if (!s!.customer_id) back(path, { error: t('assess.noCustomer') });
   const [{ data: party }, { data: contact }] = await Promise.all([
     admin.from('parties').select('id, name, lang').eq('tenant_id', T).eq('id', s!.customer_id).maybeSingle(),
-    admin.from('contacts').select('id').eq('party_id', s!.customer_id).order('is_primary', { ascending: false }).limit(1).maybeSingle(),
+    admin.from('contacts').select('id, name').eq('party_id', s!.customer_id).order('is_primary', { ascending: false }).limit(1).maybeSingle(),
   ]);
   if (!party) back(path, { error: t('assess.noCustomer') });
   // in the order shown on the page, each in the person's wording when they changed it
@@ -63,7 +63,7 @@ export async function askFindings(form: FormData) {
   const own = techPackOf(full as { kind: string; parsed: RecordParsed | null } | null);
   const sheet = querySheet({ code: s!.code, name: s!.name }, r.confirmed_at ? `${r.kind.replace('_', ' ')} v${r.version}` : r.title || r.filename, picked.map((f) => ({ text: f.question, blocker: f.blocker })), own?.proposed_from ? own : null);
   // signed by the person who sends the questions
-  const english = signOff(sheet, { agent: '', signer: me.membership.display_name || null, company: me.tenant.name });
+  const english = signOff(greet(`Hello,\n\n${sheet}`, (contact as { name?: string | null } | null)?.name), { agent: '', signer: me.membership.display_name || null, company: me.tenant.name });
   const lang = (party!.lang || 'en').slice(0, 5);
   let body = english, body_en: string | null = english;
   if (lang !== 'en') {

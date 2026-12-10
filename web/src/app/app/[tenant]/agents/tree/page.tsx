@@ -1,6 +1,7 @@
 // Director view: every agent in every layer on one page. Mira, each desk, each order agent with its health,
 // what is waiting and for whom, cost over 7 days, and the messages between the layers. Owners and managers can
 // pause or resume an agent, move an order to another desk and close a decision left for a person.
+import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant, scopeOf } from '@/lib/tenant';
@@ -52,7 +53,7 @@ export default async function AgentTree({ params, searchParams }: { params: Prom
 
   const pauseBtn = (a: A) => director && (
     <form action={setAgentStatus}><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={a.id} /><input type="hidden" name="to" value={a.status === 'paused' ? 'active' : 'paused'} />
-      <button className={`btn sm ${a.status === 'paused' ? 'primary' : ''}`}>{a.status === 'paused' ? t('resume') : t('pause')}</button></form>
+      <SubmitButton className={`btn sm ${a.status === 'paused' ? 'primary' : ''}`}>{a.status === 'paused' ? t('resume') : t('pause')}</SubmitButton></form>
   );
   const orderRows = (list: A[]) => (
     <div className="card tw mt-2" style={{ padding: 0 }}><table className="t stack"><thead><tr><th>PO</th><th>{t('health')}</th><th>{t('status')}</th><th>{t('waiting')}</th><th>{t('person')}</th><th className="text-right">{t('cost7')}</th>{director && <th>{t('override')}</th>}</tr></thead><tbody>
@@ -66,7 +67,7 @@ export default async function AgentTree({ params, searchParams }: { params: Prom
           {director && <td className="small"><div className="flex gap-1 flex-wrap items-center">{pauseBtn(a)}
             {!!desks.length && <form action={pinOrder} className="flex gap-1 items-center"><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={a.id} />
               <select name="desk" className="input" defaultValue={a.pinned_parent_id || ''} style={{ width: 'auto', padding: '3px 6px' }}><option value="">{t('byRules')}</option>{desks.filter((d) => d.status === 'active').map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
-              <button className="btn sm">{t('move')}</button></form>}</div></td>}
+              <SubmitButton className="btn sm">{t('move')}</SubmitButton></form>}</div></td>}
         </tr>); })}
       {!list.length && <tr><td colSpan={7} className="muted">{t('noOrders')}</td></tr>}
     </tbody></table></div>
@@ -98,7 +99,7 @@ export default async function AgentTree({ params, searchParams }: { params: Prom
           <div key={m.id} className="small mt-3" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}>
             <div className="flex gap-2 flex-wrap items-center"><span className="pill warn">{nameOf.get(m.from_agent_id as string) || '?'}</span><b>{b.person_question}</b><span className="muted ml-auto">{age(m.created_at)}</span></div>
             <div className="muted mt-1">{b.factory}: {(b.priority || []).join(' > ')}. {b.rationale}</div>
-            {director && <form action={resolveDecision} className="flex gap-2 mt-2 flex-wrap"><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={m.id} /><input className="input" name="note" placeholder={t('notePh')} maxLength={500} style={{ flex: '1 1 240px' }} /><button className="btn sm primary">{t('resolve')}</button></form>}
+            {director && <form action={resolveDecision} className="flex gap-2 mt-2 flex-wrap"><input type="hidden" name="slug" value={slug} /><input type="hidden" name="id" value={m.id} /><input className="input" name="note" placeholder={t('notePh')} maxLength={500} style={{ flex: '1 1 240px' }} /><SubmitButton className="btn sm primary">{t('resolve')}</SubmitButton></form>}
           </div>); })}
         {(waiting || []).slice(0, 15).map((w) => (
           <div key={w.id} className="small mt-2 flex gap-2 flex-wrap items-center" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}>
@@ -136,7 +137,7 @@ export default async function AgentTree({ params, searchParams }: { params: Prom
           <label className="f" style={{ margin: 0 }}><span>{t('kind')}</span><select className="input" name="kind" defaultValue={q.kind || ''} style={{ width: 'auto' }}><option value="">{t('all')}</option>{['report', 'escalation', 'instruction', 'decision'].map((k) => <option key={k} value={k}>{t(`kinds.${k}` as never)}</option>)}</select></label>
           <label className="f" style={{ margin: 0 }}><span>PO</span><input className="input" name="po" defaultValue={q.po || ''} style={{ width: 120 }} /></label>
           {!!desks.length && <label className="f" style={{ margin: 0 }}><span>{t('desk')}</span><select className="input" name="desk" defaultValue={q.desk || ''} style={{ width: 'auto' }}><option value="">{t('all')}</option>{desks.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>}
-          <button className="btn sm">{t('filter')}</button>
+          <SubmitButton className="btn sm">{t('filter')}</SubmitButton>
         </form>
         {!log.length && <p className="muted small mt-3">{t('logNone')}</p>}
         <div className="mt-2 grid gap-2">
