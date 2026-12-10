@@ -2137,6 +2137,31 @@
       "jsonFile": "Bộ tài liệu dạng tệp JSON",
       "jsonNote": "cho hệ thống hoặc agent đọc dữ liệu thay vì PDF; các tệp đính kèm được liệt kê theo tên trong đó",
       "jsonFailed": "Không tạo được tệp JSON. Bỏ chọn hoặc thử lại."
+    },
+    "next": {
+      "waitTitle": "Bước tiếp theo: chờ mẫu proto từ nhà máy",
+      "waitNote": "Bộ hồ sơ đã gửi cho {party} ngày {date}. Khi họ báo ngày hoặc gửi mẫu, hãy thêm vòng mẫu bên dưới.",
+      "addRound": "Thêm vòng",
+      "open": "Mở {round}",
+      "receiveTitle": "Bước tiếp theo: nhận {round}",
+      "receiveNote": "Đã gửi ngày {date} qua {courier}. Khi mẫu đến, ghi ngày trên trang mẫu và kiểm tra.",
+      "dueTitle": "Bước tiếp theo: nhận {round} từ bên làm mẫu",
+      "dueNote": "Chưa có ngày gửi. Ghi lại trên trang mẫu khi bên làm mẫu gửi.",
+      "checkTitle": "Bước tiếp theo: kiểm tra {round}",
+      "checkNote": "Đo mẫu theo tech pack, thêm nhận xét từ mẫu thực tế, rồi lưu.",
+      "checkNoteReport": "Báo cáo đo của bên làm mẫu đã có. Điền bảng từ báo cáo, đối chiếu từng dòng với mẫu thực tế, thêm nhận xét, rồi lưu.",
+      "fill": "Điền bảng",
+      "sendTitle": "Bước tiếp theo: gửi {round} cho khách hàng",
+      "sendNote": "Số đo đã lưu. Gửi phiếu đánh giá và các tệp bạn chọn cho {customer} để họ quyết định. Gửi dưới dạng bản nháp bạn duyệt.",
+      "queueTitle": "Bước tiếp theo: duyệt đánh giá trong hàng chờ",
+      "queueNote": "Bản đánh giá cho {customer} đã soạn và chờ bạn duyệt.",
+      "queue": "Mở hàng chờ",
+      "decisionTitle": "Chờ quyết định của {customer} về {round}",
+      "decisionNote": "Khi họ trả lời, ghi quyết định trên trang mẫu. Chỉ một người ghi quyết định.",
+      "approvedTitle": "{round} đã duyệt",
+      "approvedNote": "Thêm vòng tiếp theo bên dưới, hoặc chuyển mã hàng sang sản xuất khi sẵn sàng.",
+      "againTitle": "Bước tiếp theo: vòng tiếp theo",
+      "againNote": "{customer} yêu cầu sửa {round}. Báo nhà máy và thêm vòng tiếp theo."
     }
   },
   "samples": {

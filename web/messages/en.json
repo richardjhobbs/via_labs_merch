@@ -2137,6 +2137,31 @@
       "jsonFile": "The pack as a JSON file",
       "jsonNote": "for a system or agent that reads data instead of a PDF; attached files are listed in it by name",
       "jsonFailed": "The JSON file could not be made. Untick it, or try again."
+    },
+    "next": {
+      "waitTitle": "Next step: wait for the proto from the factory",
+      "waitNote": "The pack went to {party} on {date}. When they give a date or send the sample, add the round below.",
+      "addRound": "Add a round",
+      "open": "Open {round}",
+      "receiveTitle": "Next step: receive {round}",
+      "receiveNote": "Sent {date} by {courier}. When it arrives, record the date on the sample page and check it.",
+      "dueTitle": "Next step: get {round} from the maker",
+      "dueNote": "No sent date yet. Record it on the sample page when the maker sends it.",
+      "checkTitle": "Next step: check {round}",
+      "checkNote": "Measure the sample against the tech pack, add your comments from the sample in hand, then save.",
+      "checkNoteReport": "The maker's measurement report is here. Fill the grid from it, check each row against the sample in hand, add your comments, then save.",
+      "fill": "Fill the grid",
+      "sendTitle": "Next step: send {round} to the customer",
+      "sendNote": "The measurements are saved. Send the review form and the files you choose to {customer} for their decision. It goes as a draft you approve.",
+      "queueTitle": "Next step: approve the review in the queue",
+      "queueNote": "The review for {customer} is drafted and waits for your approval.",
+      "queue": "Open the queue",
+      "decisionTitle": "Waiting for {customer}'s decision on {round}",
+      "decisionNote": "When they reply, record the decision on the sample page. Only a person records it.",
+      "approvedTitle": "{round} approved",
+      "approvedNote": "Add the next round below, or hand the style over to production when it is ready.",
+      "againTitle": "Next step: the next round",
+      "againNote": "{customer} asked for changes on {round}. Brief the factory and add the next round."
     }
   },
   "samples": {

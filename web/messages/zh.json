@@ -2137,6 +2137,31 @@
       "jsonFile": "资料包的 JSON 文件",
       "jsonNote": "供读取数据而非 PDF 的系统或代理使用；附件按文件名列在其中",
       "jsonFailed": "无法生成 JSON 文件。请取消勾选或重试。"
+    },
+    "next": {
+      "waitTitle": "下一步：等待工厂的初样",
+      "waitNote": "资料包已于 {date} 发给 {party}。对方给出日期或寄出样品后，在下方添加样品轮次。",
+      "addRound": "添加轮次",
+      "open": "打开 {round}",
+      "receiveTitle": "下一步：接收 {round}",
+      "receiveNote": "已于 {date} 通过 {courier} 寄出。到达后在样品页面记录日期并检查。",
+      "dueTitle": "下一步：从制作方取得 {round}",
+      "dueNote": "尚无寄出日期。制作方寄出后在样品页面记录。",
+      "checkTitle": "下一步：检查 {round}",
+      "checkNote": "按工艺单测量样品，填写您对实物的意见，然后保存。",
+      "checkNoteReport": "制作方的尺寸报告已到。用它填充表格，逐行对照实物检查，填写意见，然后保存。",
+      "fill": "填充表格",
+      "sendTitle": "下一步：将 {round} 发给客户",
+      "sendNote": "尺寸已保存。将评审表和您选择的文件发给 {customer} 做决定。它以您审批的草稿发出。",
+      "queueTitle": "下一步：在审批队列中批准评审",
+      "queueNote": "给 {customer} 的评审已起草，等待您批准。",
+      "queue": "打开队列",
+      "decisionTitle": "等待 {customer} 对 {round} 的决定",
+      "decisionNote": "对方回复后，在样品页面记录决定。只能由人记录。",
+      "approvedTitle": "{round} 已批准",
+      "approvedNote": "在下方添加下一轮，或在准备好时将款式移交生产。",
+      "againTitle": "下一步：下一轮",
+      "againNote": "{customer} 要求修改 {round}。通知工厂并添加下一轮。"
     }
   },
   "samples": {

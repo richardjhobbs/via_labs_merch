@@ -86,7 +86,7 @@ export default async function SamplePage({ params, searchParams }: { params: Pro
               </div>}
             </form>
           </div>
-          {canSend && <div className="card">
+          {canSend && <div className="card" id="send">
             <h2>{t('sendTitle')}</h2>
             <p className="muted small mt-1">{s.customer ? t('sendNote', { customer: s.customer.name }) : t('sendNoCustomer')}</p>
             {s.customer && <form action={draftSampleReview} className="mt-3 grid gap-3"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={id} /><input type="hidden" name="id" value={sid} />

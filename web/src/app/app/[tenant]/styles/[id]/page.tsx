@@ -24,7 +24,7 @@ const CUSTOMER = ['brand', 'retailer', 'store', 'buying_office', 'trading'];
 export default async function StylePage({ params, searchParams }: { params: Promise<{ tenant: string; id: string }>; searchParams: Promise<{ saved?: string; error?: string; edit?: string }> }) {
   const { tenant: slug, id } = await params; const q = await searchParams;
   const { tenant, membership } = await requireTenant(slug);
-  const [t, tt] = await Promise.all([getTranslations('styles'), getTranslations('threads')]);
+  const [t, tt, tsm] = await Promise.all([getTranslations('styles'), getTranslations('threads'), getTranslations('samples')]);
   const sb = await supabaseServer();
   const s = await getStyle(tenant.id, id, sb);
   if (!s) notFound();
@@ -50,6 +50,29 @@ export default async function StylePage({ params, searchParams }: { params: Prom
   const canEdit = membership.role !== 'viewer' && membership.id !== 'admin';
   const base = `/app/${slug}/styles/${id}`;
   const when = (x: string) => new Date(x).toLocaleString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+  // The next step follows where the style stands (founder, 10 Dec 2026): pack to the factory, the round on its way,
+  // checking it, sending it to the customer, their decision. Read from what happened, never set by hand.
+  const round = samples[0] || null;
+  const [{ data: packDr }, { count: measured }, { data: reviewDr }] = await Promise.all([
+    sb.from('drafts').select('created_at, parties(name)').eq('tenant_id', tenant.id).eq('style_id', id).eq('stream', 'Tech packs and specs').in('status', ['approved', 'sent']).order('created_at', { ascending: false }).limit(1),
+    round ? sb.from('measurements').select('id', { count: 'exact', head: true }).eq('tenant_id', tenant.id).eq('sample_id', round.id).not('measured', 'is', null) : Promise.resolve({ count: 0 }),
+    round?.received_at && s.customer?.id ? sb.from('drafts').select('status').eq('tenant_id', tenant.id).eq('style_id', id).eq('stream', 'Sample comments and approvals').eq('party_id', s.customer?.id).gte('created_at', round.received_at).in('status', ['queued', 'escalated', 'approved', 'sent']) : Promise.resolve({ data: [] as { status: string }[] }),
+  ]);
+  const roundName = round ? `${tsm(`type.${round.type}`)} R${round.round}` : '';
+  const roundHref = round ? `${base}/samples/${round.id}` : '';
+  const report = round ? records.find((r) => r.kind === 'measurement_sheet' && (r.parsed as { doc?: string } | null)?.doc === 'measurement_report') : null;
+  const custName = s.customer?.name || '';
+  const next: { title: string; note: string; href?: string; cta?: string } | null = !latest ? null
+    : !round && !packDr?.length ? { title: t('pack.nextTitle'), note: t('pack.nextNote'), href: `${base}/pack`, cta: `${t('pack.link')} →` }
+    : !round ? { title: t('next.waitTitle'), note: t('next.waitNote', { party: ((packDr![0].parties as { name?: string } | null)?.name) || '', date: when(packDr![0].created_at as string) }), href: `${base}#samples`, cta: t('next.addRound') }
+    : round.decision === 'approved' || round.decision === 'approved_with_comments' ? { title: t('next.approvedTitle', { round: roundName }), note: t('next.approvedNote'), href: roundHref, cta: t('next.open', { round: roundName }) }
+    : round.decision ? { title: t('next.againTitle'), note: t('next.againNote', { customer: custName, round: roundName }), href: `${base}#samples`, cta: t('next.addRound') }
+    : !round.received_at && round.sent_at ? { title: t('next.receiveTitle', { round: roundName }), note: t('next.receiveNote', { date: round.sent_at.slice(0, 10), courier: [round.courier, round.awb].filter(Boolean).join(' ') || '-' }), href: roundHref, cta: t('next.open', { round: roundName }) }
+    : !round.received_at ? { title: t('next.dueTitle', { round: roundName }), note: t('next.dueNote'), href: roundHref, cta: t('next.open', { round: roundName }) }
+    : !measured ? { title: t('next.checkTitle', { round: roundName }), note: t(report ? 'next.checkNoteReport' : 'next.checkNote'), href: report ? `${roundHref}?fill=${report.id}` : roundHref, cta: report ? t('next.fill') : t('next.open', { round: roundName }) }
+    : !reviewDr?.length ? { title: t('next.sendTitle', { round: roundName }), note: t('next.sendNote', { customer: custName }), href: `${roundHref}#send`, cta: t('next.open', { round: roundName }) }
+    : reviewDr.some((d) => d.status === 'queued' || d.status === 'escalated') ? { title: t('next.queueTitle'), note: t('next.queueNote', { customer: custName }), href: `/app/${slug}/queue`, cta: t('next.queue') }
+    : { title: t('next.decisionTitle', { customer: custName, round: roundName }), note: t('next.decisionNote'), href: roundHref, cta: t('next.open', { round: roundName }) };
   const labels = { waiting: tt('pendingReply'), approve: tt('approve'), hold: tt('hold'), reject: tt('reject'), impact: tt('impact'), english: tt('english') };
   return (
     <div className="max-w-5xl">
@@ -78,7 +101,7 @@ export default async function StylePage({ params, searchParams }: { params: Prom
           <div className="card">
             <div className="flex items-center gap-2 flex-wrap"><h2>{t('techPack')}</h2>{latest ? <span className="pill ok">v{latest.version}{latest.parsed?.version_label ? ` · ${latest.parsed.version_label}` : ''}</span> : <span className="muted small">{t('noTechPack')}</span>}
               {latest && <a className="btn sm ml-auto" href={`/api/records/file?id=${latest.id}`} target="_blank" rel="noopener">{t('openFile')}</a>}</div>
-            {latest && <div className="mt-3 p-3 flex items-center gap-3 flex-wrap" style={{ background: 'var(--accent-soft)', borderRadius: 10 }}><div className="small" style={{ flex: '1 1 320px' }}><b>{t('pack.nextTitle')}</b><div className="muted mt-1">{t('pack.nextNote')}</div></div><Link className="btn primary" href={`${base}/pack`}>{t('pack.link')} →</Link></div>}
+            {next && <div className="mt-3 p-3 flex items-center gap-3 flex-wrap" style={{ background: 'var(--accent-soft)', borderRadius: 10 }}><div className="small" style={{ flex: '1 1 320px' }}><b>{next.title}</b><div className="muted mt-1">{next.note}</div></div>{next.href && <Link className="btn primary" href={next.href}>{next.cta}</Link>}</div>}
             {latest && !!changes.length && <div className="mt-3 p-3 small" style={{ background: 'var(--accent-soft)', borderRadius: 10 }}><b style={{ color: 'var(--accent)' }}>{t('changedSince', { v: prev!.version })}</b><ul className="mt-1 grid gap-1" style={{ paddingLeft: 18 }}>{changes.slice(0, 12).map((c, i) => <li key={i}><span className="muted">{t(`area.${c.area}`)}:</span> {c.what}</li>)}{changes.length > 12 && <li className="muted">{t('moreChanges', { n: changes.length - 12 })}</li>}</ul></div>}
             {latest?.parsed && <details className="mt-3" open={!changes.length}><summary className="small font-medium" style={{ cursor: 'pointer' }}>{t('showTechPack')}</summary><div className="mt-3"><TechPackView tp={latest.parsed} lang={Object.keys(latest.parsed.translations || {})[0]} /></div></details>}
             {latest && !latest.parsed && <p className="muted small mt-2">{t('notRead')}</p>}
