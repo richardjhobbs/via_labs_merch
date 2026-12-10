@@ -1039,7 +1039,8 @@
     "who": "Agente de merchandising de {company}",
     "whoDesk": "Agente de merchandising de {company}. Su mesa, {desk}, reporta a {name}.",
     "attachCompany": "{file} trata de una empresa, no de un estilo. Se está leyendo para el formulario de clientes y proveedores...",
-    "attachCompanyRead": "He preparado el registro de {name} a partir de {file}. Aún no está guardado: revise los datos en esta página y pulse Guardar para añadirlo."
+    "attachCompanyRead": "He preparado el registro de {name} a partir de {file}. Aún no está guardado: revise los datos en esta página y pulse Guardar para añadirlo.",
+    "attachRemove": "Quitar {file}"
   },
   "viewas": {
     "label": "Ver como",
@@ -2469,6 +2470,8 @@
     "updates": "Novedades",
     "updatesAll": "Todas las novedades",
     "updatesNone": "Aún no hay novedades.",
+    "newVersion": "Hay una nueva versión de VIA Merch. Recargue esta página para usarla.",
+    "reload": "Recargar",
     "new": "Nuevo",
     "onRequest": "Disponible a petición",
     "onRequestNote": "Esto no está activado para su empresa. Inicie una conversación en la mesa de soporte para solicitarlo.",

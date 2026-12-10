@@ -1039,7 +1039,8 @@
     "who": "{company} 的跟单代理",
     "whoDesk": "{company} 的跟单代理。您的业务组 {desk} 向 {name} 汇报。",
     "attachCompany": "{file} 是关于公司的文件，不是款式文件。正在读取到客户和供应商表单...",
-    "attachCompanyRead": "我已根据 {file} 准备好 {name} 的记录。尚未保存：请在本页核对信息，然后点击保存以添加。"
+    "attachCompanyRead": "我已根据 {file} 准备好 {name} 的记录。尚未保存：请在本页核对信息，然后点击保存以添加。",
+    "attachRemove": "移除 {file}"
   },
   "viewas": {
     "label": "查看身份",
@@ -2469,6 +2470,8 @@
     "updates": "更新",
     "updatesAll": "全部更新",
     "updatesNone": "暂无更新。",
+    "newVersion": "VIA Merch 有新版本。请刷新本页以使用。",
+    "reload": "刷新",
     "new": "新",
     "onRequest": "可按需开通",
     "onRequestNote": "贵公司尚未开通此功能。请在支持台发起对话进行申请。",

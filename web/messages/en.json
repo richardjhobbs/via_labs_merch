@@ -1039,7 +1039,8 @@
     "who": "{company}'s merchandising agent",
     "whoDesk": "{company}'s merchandising agent. Your desk, {desk}, reports to {name}.",
     "attachCompany": "{file} is about a company, not a style. Reading it for the customer and supplier form...",
-    "attachCompanyRead": "I have prepared the record for {name} from {file}. It is not saved yet: cross-check the details on this page and press Save to add it."
+    "attachCompanyRead": "I have prepared the record for {name} from {file}. It is not saved yet: cross-check the details on this page and press Save to add it.",
+    "attachRemove": "Remove {file}"
   },
   "viewas": {
     "label": "View as",
@@ -2469,6 +2470,8 @@
     "updates": "Updates",
     "updatesAll": "All updates",
     "updatesNone": "No updates yet.",
+    "newVersion": "A new version of VIA Merch is ready. Reload this page to use it.",
+    "reload": "Reload",
     "new": "New",
     "onRequest": "Available on request",
     "onRequestNote": "This is not switched on for your company. Start a conversation at the support desk to ask for it.",
