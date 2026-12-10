@@ -52,7 +52,12 @@ export async function answerFindingsJob(messageId: string) {
   const T = m.tenant_id as string;
   // the styles this reply can be about: the one the message was filed on, else this customer's styles with open points
   const { data: styles } = await admin.from('styles').select('id, code, name').eq('tenant_id', T).eq('customer_id', m.party_id).not('status', 'in', '("dropped")');
-  const mine = (styles || []).filter((s) => !m.style_id || s.id === m.style_id);
+  // a conversation that began with several files covers several styles: the reply may answer any of them
+  const { data: th } = m.style_id ? await admin.from('messages').select('thread_id').eq('id', messageId).maybeSingle() : { data: null };
+  const { data: inTh } = th?.thread_id ? await admin.from('messages').select('id').eq('tenant_id', T).eq('thread_id', th.thread_id).limit(200) : { data: null };
+  const { data: sib } = inTh?.length ? await admin.from('records').select('style_id').eq('tenant_id', T).in('source_message_id', inTh.map((x) => x.id)) : { data: null };
+  const also = new Set((sib || []).map((x) => x.style_id as string));
+  const mine = (styles || []).filter((s) => !m.style_id || s.id === m.style_id || also.has(s.id));
   if (!mine.length) return;
   const { data: rows } = await admin.from('record_findings').select('id, record_id, style_id, severity, ref, detail, question, status').eq('tenant_id', T).in('style_id', mine.map((s) => s.id)).in('status', ['open', 'asked']).is('proposed_answer', null).order('created_at').limit(60);
   if (!rows?.length) return;
