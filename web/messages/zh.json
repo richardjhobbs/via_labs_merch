@@ -34,10 +34,7 @@
     },
     "samples": "样品",
     "materials": "物料",
-    "help": "帮助与支持",
-    "errorTitle": "此页面未能加载",
-    "errorBody": "连接中断或服务器响应超时。您的工作已保存。",
-    "errorRetry": "重试"
+    "help": "帮助与支持"
   },
   "landing": {
     "kicker": "面向采购办、品牌、工厂和贸易公司",
