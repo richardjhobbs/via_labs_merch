@@ -1114,7 +1114,8 @@
     "poOrStyle": "PO o estilo",
     "unsure": "Vía dudosa: elija",
     "unsureLong": "El agente no pudo saber si esto es desarrollo o producción.",
-    "keepOn": "Mantener en {track}"
+    "keepOn": "Mantener en {track}",
+    "reading": "Leyéndose"
   },
   "settings": {
     "support": "Acceso de soporte de VIA",

@@ -1114,7 +1114,8 @@
     "poOrStyle": "PO oder Style",
     "unsure": "Bereich unklar: wählen",
     "unsureLong": "Der Agent konnte nicht erkennen, ob dies Entwicklung oder Produktion ist.",
-    "keepOn": "Bei {track} lassen"
+    "keepOn": "Bei {track} lassen",
+    "reading": "Wird gelesen"
   },
   "settings": {
     "support": "VIA-Support-Zugang",
