@@ -84,7 +84,13 @@ export async function processInbound(messageId: string) {
   const inThread = prior.find((x) => x.order_id || x.style_id) || null;
   const answered = prior.find((x) => x.direction === 'out') || null;
   const po = parsed?.po_numbers.map((x) => x.replace(/^PO\s*#?/i, '').trim()).find((x) => said(x) && !!byPo(x)) || null;
-  const named = devOn ? (parsed?.style_codes || []).map((x) => x.trim().toLowerCase()).filter(said).map((x) => (styles || []).find((st) => st.code.toLowerCase() === x && (!partyId || !st.customer_id || st.customer_id === partyId))).filter(Boolean) as NonNullable<typeof styles> : [];
+  // a customer's code counts on that customer's styles; a factory, mill or lab writes about its customers' styles,
+  // so from a supplier a code counts when exactly one style carries it (founder, 10 Dec 2026: a factory's proto
+  // reports naming the style were left unfiled because the factory is not the style's customer)
+  const senderKind = (parties || []).find((p) => p.id === partyId)?.kind || null;
+  const fromSupplier = !!senderKind && !['brand', 'retailer', 'store', 'buying_office', 'trading'].includes(senderKind);
+  const styleFor = (x: string) => { const L = (styles || []).filter((st) => st.code.toLowerCase() === x); return L.find((st) => !partyId || !st.customer_id || st.customer_id === partyId) || (fromSupplier && L.length === 1 ? L[0] : undefined); };
+  const named = devOn ? (parsed?.style_codes || []).map((x) => x.trim().toLowerCase()).filter(said).map(styleFor).filter(Boolean) as NonNullable<typeof styles> : [];
   // a style already handed over lives on its PO: a message about it is production on that order
   const handed = !po && named.length === 1 && named[0].status === 'handed_over' ? (orders || []).find((o) => o.style_id === named[0].id) || null : null;
   const orderId = po ? byPo(po)!.id : handed ? handed.id : named.length ? null : (inThread?.order_id && (orders || []).some((o) => o.id === inThread.order_id) ? inThread.order_id : null);
