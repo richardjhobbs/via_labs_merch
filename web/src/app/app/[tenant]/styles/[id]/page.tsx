@@ -58,7 +58,7 @@ export default async function StylePage({ params, searchParams }: { params: Prom
     round ? sb.from('measurements').select('id', { count: 'exact', head: true }).eq('tenant_id', tenant.id).eq('sample_id', round.id).not('measured', 'is', null) : Promise.resolve({ count: 0 }),
     round?.received_at && s.customer?.id ? sb.from('drafts').select('status').eq('tenant_id', tenant.id).eq('style_id', id).eq('stream', 'Sample comments and approvals').eq('party_id', s.customer?.id).gte('created_at', round.received_at).in('status', ['queued', 'escalated', 'approved', 'sent']) : Promise.resolve({ data: [] as { status: string }[] }),
   ]);
-  const roundName = round ? `${tsm(`type.${round.type}`)} R${round.round}` : '';
+  const roundName = round ? `${tsm(`type.${round.type}`)}${round.round > 1 ? ` ${round.round}` : ''}` : ''; // "Proto", "Proto 2", "PP sample"
   const roundHref = round ? `${base}/samples/${round.id}` : '';
   const report = round ? records.find((r) => r.kind === 'measurement_sheet' && (r.parsed as { doc?: string } | null)?.doc === 'measurement_report') : null;
   const custName = s.customer?.name || '';
@@ -67,11 +67,11 @@ export default async function StylePage({ params, searchParams }: { params: Prom
     : !round ? { title: t('next.waitTitle'), note: t('next.waitNote', { party: ((packDr![0].parties as { name?: string } | null)?.name) || '', date: when(packDr![0].created_at as string) }), href: `${base}#samples`, cta: t('next.addRound') }
     : round.decision === 'approved' || round.decision === 'approved_with_comments' ? { title: t('next.approvedTitle', { round: roundName }), note: t('next.approvedNote'), href: roundHref, cta: t('next.open', { round: roundName }) }
     : round.decision ? { title: t('next.againTitle'), note: t('next.againNote', { customer: custName, round: roundName }), href: `${base}#samples`, cta: t('next.addRound') }
-    : !round.received_at && round.sent_at ? { title: t('next.receiveTitle', { round: roundName }), note: t('next.receiveNote', { date: round.sent_at.slice(0, 10), courier: [round.courier, round.awb].filter(Boolean).join(' ') || '-' }), href: roundHref, cta: t('next.open', { round: roundName }) }
+    : !round.received_at && round.sent_at ? { title: t('next.receiveTitle', { round: roundName }), note: t('next.receiveNote', { date: round.sent_at.slice(0, 10), courier: [round.courier, round.awb].filter(Boolean).join(' ') || '-' }), href: roundHref, cta: t('next.logArrival') }
     : !round.received_at ? { title: t('next.dueTitle', { round: roundName }), note: t('next.dueNote'), href: roundHref, cta: t('next.open', { round: roundName }) }
     : !measured ? { title: t('next.checkTitle', { round: roundName }), note: t(report ? 'next.checkNoteReport' : 'next.checkNote'), href: report ? `${roundHref}?fill=${report.id}` : roundHref, cta: report ? t('next.fill') : t('next.open', { round: roundName }) }
-    : !reviewDr?.length ? { title: t('next.sendTitle', { round: roundName }), note: t('next.sendNote', { customer: custName }), href: `${roundHref}#send`, cta: t('next.open', { round: roundName }) }
-    : reviewDr.some((d) => d.status === 'queued' || d.status === 'escalated') ? { title: t('next.queueTitle'), note: t('next.queueNote', { customer: custName }), href: `/app/${slug}/queue`, cta: t('next.queue') }
+    : !reviewDr?.length ? { title: t('next.sendTitle', { round: roundName, customer: custName }), note: t('next.sendNote', { customer: custName }), href: `${roundHref}#send`, cta: t('next.open', { round: roundName }) }
+    : reviewDr.some((d) => d.status === 'queued' || d.status === 'escalated') ? { title: t('next.queueTitle', { customer: custName }), note: t('next.queueNote', { customer: custName, round: roundName }), href: `/app/${slug}/queue`, cta: t('next.queue') }
     : { title: t('next.decisionTitle', { customer: custName, round: roundName }), note: t('next.decisionNote'), href: roundHref, cta: t('next.open', { round: roundName }) };
   const labels = { waiting: tt('pendingReply'), approve: tt('approve'), hold: tt('hold'), reject: tt('reject'), impact: tt('impact'), english: tt('english') };
   return (
