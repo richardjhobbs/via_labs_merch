@@ -4,17 +4,22 @@ import { getTranslations } from 'next-intl/server';
 import { requireTenant, scopeOf } from '@/lib/tenant';
 import { supabaseServer } from '@/lib/supabase/server';
 import { RowLink } from '@/components/row-link';
-import { trackFor } from '@/lib/tracks';
+import { trackFor, inboxView } from '@/lib/tracks';
+import { moveThread } from '../styles/actions';
+import { SubmitButton } from '@/components/submit-button';
 
-export default async function Threads({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ side?: string }> }) {
+export default async function Threads({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ side?: string; view?: string }> }) {
   const { tenant: slug } = await params; const q = await searchParams;
   const { tenant, membership } = await requireTenant(slug);
   const scope = scopeOf(membership);
   const t = await getTranslations('threads');
   const sb = await supabaseServer();
-  const { track } = await trackFor(sb, slug, tenant.id, membership);
+  const { tracks } = await trackFor(sb, slug, tenant.id, membership);
+  const { view, shown: onTracks } = inboxView(q.view, tracks), both = tracks.length > 1;
+  const tl = await getTranslations('nav.track');
+  const canMove = !['viewer'].includes(membership.role) && membership.id !== 'admin';
   const [{ data: threads }, { data: lastMsgs }, { data: drafts }] = await Promise.all([
-    sb.from('threads').select('id, subject, kind, last_message_at, summary, party_id, order_id, style_id, parties(name, kind), orders(po, customer_id), styles(id, code, customer_id)').eq('tenant_id', tenant.id).eq('track', track).order('last_message_at', { ascending: false }).limit(200),
+    sb.from('threads').select('id, subject, kind, track, track_unsure, last_message_at, summary, party_id, order_id, style_id, parties(name, kind), orders(po, customer_id), styles(id, code, customer_id)').eq('tenant_id', tenant.id).in('track', onTracks).order('last_message_at', { ascending: false }).limit(200),
     sb.from('messages').select('thread_id, direction, sender_name, text, text_en, received_at').eq('tenant_id', tenant.id).order('received_at', { ascending: false }).limit(600),
     sb.from('drafts').select('seq, title, source_message_id, party_id, order_id').eq('tenant_id', tenant.id).in('status', ['queued', 'escalated']),
   ]);
@@ -29,13 +34,14 @@ export default async function Threads({ params, searchParams }: { params: Promis
     <div className="max-w-6xl">
       <h1>{t('title')}</h1>
       <p className="muted mt-1" style={{ maxWidth: '70ch' }}>{t('sub')}</p>
-      <div className="flex gap-2 mt-4 flex-wrap">{(['all', 'customers', 'suppliers'] as const).map((s) => <Link key={s} className={`btn sm ${side === s ? 'primary' : ''}`} href={`/app/${slug}/threads${s === 'all' ? '' : `?side=${s}`}`}>{t(`side.${s}`)}</Link>)}</div>
+      <div className="flex gap-2 mt-4 flex-wrap">{(['all', 'customers', 'suppliers'] as const).map((s) => <Link key={s} className={`btn sm ${side === s ? 'primary' : ''}`} href={`/app/${slug}/threads?${new URLSearchParams({ ...(s === 'all' ? {} : { side: s }), ...(view === 'all' || !both ? {} : { view }) })}`}>{t(`side.${s}`)}</Link>)}</div>
+      {both && <div className="flex gap-2 mt-2 flex-wrap">{(['all', 'development', 'production'] as const).map((v) => <Link key={v} className={`btn sm ${view === v ? 'primary' : ''}`} href={`/app/${slug}/threads?${new URLSearchParams({ ...(side === 'all' ? {} : { side }), ...(v === 'all' ? {} : { view: v }) })}`}>{v === 'all' ? t('viewAll') : tl(v)}</Link>)}</div>}
       <div className="card tw mt-4" style={{ padding: 0 }}>
-        <table className="t stack"><thead><tr><th>{t('party')}</th><th>{track === 'development' ? t('style') : t('po')}</th><th>{t('subject')}</th><th>{t('last')}</th><th></th></tr></thead><tbody>
+        <table className="t stack"><thead><tr><th>{t('party')}</th><th>{onTracks.length > 1 ? t('poOrStyle') : onTracks[0] === 'development' ? t('style') : t('po')}</th><th>{t('subject')}</th><th>{t('last')}</th><th></th></tr></thead><tbody>
           {rows.map((th) => { const p = th.parties as unknown as { name: string; kind: string } | null, o = th.orders as unknown as { po: string } | null, st = th.styles as unknown as { id: string; code: string } | null, last = lastOf.get(th.id); return (
             <RowLink key={th.id} href={`/app/${slug}/threads/${th.id}`}>
               <td><Link href={`/app/${slug}/threads/${th.id}`} className="font-medium">{p?.name || '—'}</Link><div className="muted small">{CUSTOMER.includes(p?.kind || '') ? t('customer') : t(`kind.${p?.kind || 'other'}`, { default: p?.kind || '' })} · {th.kind}</div></td>
-              <td data-l={o?.po || st ? t('po') : undefined}>{o?.po && <Link className="mono small" href={`/app/${slug}/orders/${encodeURIComponent(o.po)}`}>{o.po}</Link>}{!o?.po && st && <Link className="small" href={`/app/${slug}/styles/${st.id}`}>{st.code}</Link>}</td>
+              <td data-l={o?.po || st ? t('po') : undefined}>{both && !th.track_unsure && <span className={`pill ${th.track === 'development' ? 'agent' : ''}`} style={{ marginRight: 6 }}>{tl((th.track || 'production') as 'development' | 'production')}</span>}{th.track_unsure && <div className="mb-1"><span className="pill warn">{t('unsure')}</span>{canMove && <span className="flex gap-1 mt-1">{(['development', 'production'] as const).map((k) => <form key={k} action={moveThread}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={th.id} /><input type="hidden" name="track" value={k} /><input type="hidden" name="back" value={`/app/${slug}/threads`} /><SubmitButton className="btn sm">{tl(k)}</SubmitButton></form>)}</span>}</div>}{o?.po && <Link className="mono small" href={`/app/${slug}/orders/${encodeURIComponent(o.po)}`}>{o.po}</Link>}{!o?.po && st && <Link className="small" href={`/app/${slug}/styles/${st.id}`}>{st.code}</Link>}</td>
               <td className="small">{th.subject || t('conversation')}<div className="muted">{countOf.get(th.id) || 0} {t('messages')}</div></td>
               <td className="small" style={{ maxWidth: 420 }}>{last && <><span className="muted">{last.direction === 'in' ? '← ' : '→ '}{last.sender_name} · {new Date(last.received_at).toLocaleDateString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short' })}</span><div>{(last.text_en || last.text).slice(0, 110)}{(last.text_en || last.text).length > 110 ? '…' : ''}</div></>}</td>
               <td className="small">{(() => { const w = waiting(th); return w ? <><span className="pill warn">{t('replyWaiting')}</span><div className="muted mt-1"><span className="mono">Q-{w.seq}</span> {w.title}</div></> : last?.direction === 'out' ? <span className="pill ok">{t('ours')}</span> : last?.direction === 'in' ? <span className="pill">{t('theirs')}</span> : null; })()}</td>

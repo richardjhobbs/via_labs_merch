@@ -54,3 +54,12 @@ export function streamForTrack(stream: string | null | undefined, track: Track):
   const mapped = track === 'development' ? TO_DEV[stream || ''] : TO_PROD[stream || ''];
   return mapped && list.includes(mapped) ? mapped : 'General enquiries';
 }
+
+// One inbox across tracks (founder, 10 Dec 2026): Conversations and the approval queue show both tracks to a
+// person who has both, each item labelled, with All, Develop and Produce as filters; the work pages keep the switch.
+export type InboxView = 'all' | Track;
+export function inboxView(asked: string | undefined, tracks: Track[]): { view: InboxView; shown: Track[] } {
+  if (tracks.length < 2) return { view: tracks[0] || 'production', shown: tracks.length ? tracks : ['production'] };
+  const v = asked === 'development' || asked === 'production' ? asked : 'all';
+  return { view: v, shown: v === 'all' ? tracks : [v] };
+}

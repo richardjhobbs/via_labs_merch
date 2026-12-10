@@ -231,7 +231,8 @@
     "viaNew": "New email to {to}, sent from {from}",
     "files": "Files attached ({n})",
     "draftedTitle": "Draft {ref} is ready for your approval.",
-    "draftedNote": "It is highlighted below: check the message and the files, then approve, edit or reject. Nothing is sent until you approve."
+    "draftedNote": "It is highlighted below: check the message and the files, then approve, edit or reject. Nothing is sent until you approve.",
+    "viewAll": "All"
   },
   "admin": {
     "title": "VIA admin",
@@ -1108,7 +1109,12 @@
     "attachments": "Attachments",
     "filed": "Filed on the style",
     "fileTo": "File on a style…",
-    "file": "File"
+    "file": "File",
+    "viewAll": "All",
+    "poOrStyle": "PO or style",
+    "unsure": "Track unsure: choose",
+    "unsureLong": "The agent could not tell whether this is development or production.",
+    "keepOn": "Keep on {track}"
   },
   "settings": {
     "support": "VIA support access",

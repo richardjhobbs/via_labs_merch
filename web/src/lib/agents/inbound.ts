@@ -46,7 +46,7 @@ export async function processInbound(messageId: string) {
   const T = m.tenant_id as string;
   const [{ data: parties }, { data: orders }, { data: styles }, { data: tn }] = await Promise.all([
     sb.from('parties').select('id, name, short, kind, lang, channel_pref, meta').eq('tenant_id', T),
-    sb.from('orders').select('id, po, customer_id, factory_id, mill_id').eq('tenant_id', T),
+    sb.from('orders').select('id, po, customer_id, factory_id, mill_id, style_id').eq('tenant_id', T),
     sb.from('styles').select('id, code, season, customer_id, status').eq('tenant_id', T).not('status', 'in', '("dropped")').order('created_at', { ascending: false }),
     sb.from('tenants').select('settings, currency').eq('id', T).single(),
   ]);
@@ -83,7 +83,9 @@ export async function processInbound(messageId: string) {
   const answered = prior.find((x) => x.direction === 'out') || null;
   const po = parsed?.po_numbers.map((x) => x.replace(/^PO\s*#?/i, '').trim()).find((x) => said(x) && !!byPo(x)) || null;
   const named = devOn ? (parsed?.style_codes || []).map((x) => x.trim().toLowerCase()).filter(said).map((x) => (styles || []).find((st) => st.code.toLowerCase() === x && (!partyId || !st.customer_id || st.customer_id === partyId))).filter(Boolean) as NonNullable<typeof styles> : [];
-  const orderId = po ? byPo(po)!.id : named.length ? null : (inThread?.order_id && (orders || []).some((o) => o.id === inThread.order_id) ? inThread.order_id : null);
+  // a style already handed over lives on its PO: a message about it is production on that order
+  const handed = !po && named.length === 1 && named[0].status === 'handed_over' ? (orders || []).find((o) => o.style_id === named[0].id) || null : null;
+  const orderId = po ? byPo(po)!.id : handed ? handed.id : named.length ? null : (inThread?.order_id && (orders || []).some((o) => o.id === inThread.order_id) ? inThread.order_id : null);
   // which track: a matched PO is production; a matched style with no PO is development; otherwise the model's
   // reading, then the sender's default, then production. Development only when the company runs that track.
   const byThread = devOn && !orderId && !named.length && inThread?.style_id ? (styles || []).find((st) => st.id === inThread.style_id) || null : null;
@@ -116,8 +118,8 @@ export async function processInbound(messageId: string) {
       if (threadId) { const { count } = await sb.from('messages').select('id', { count: 'exact', head: true }).eq('thread_id', threadId); if (!count) await sb.from('threads').delete().eq('id', threadId); }
       threadId = home;
     }
-    await sb.from('threads').update({ party_id: partyId, order_id: orderId, style_id: orderId ? null : styleId, track, last_message_at: new Date().toISOString() }).eq('id', threadId);
-  } else if (threadId) await sb.from('threads').update({ track, style_id: styleId, last_message_at: new Date().toISOString() }).eq('id', threadId);
+    await sb.from('threads').update({ party_id: partyId, order_id: orderId, style_id: orderId ? null : styleId, track, track_unsure: unsure, last_message_at: new Date().toISOString() }).eq('id', threadId);
+  } else if (threadId) await sb.from('threads').update({ track, track_unsure: unsure, style_id: styleId, last_message_at: new Date().toISOString() }).eq('id', threadId);
   // the order agent's brief carries the order's history, so only the last few messages of the thread come along
   const hasBrief = !!orderId && !!(await sb.from('agent_memory').select('id').eq('order_id', orderId).limit(1).maybeSingle()).data;
   const history = threadId ? (await threadMessages(sb, threadId)).filter((x) => x.id !== messageId).slice(hasBrief ? -3 : -8) : [];

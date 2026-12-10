@@ -231,7 +231,8 @@
     "viaNew": "Neue E-Mail an {to}, gesendet von {from}",
     "files": "Angehängte Dateien ({n})",
     "draftedTitle": "Entwurf {ref} wartet auf Ihre Freigabe.",
-    "draftedNote": "Er ist unten markiert: Prüfen Sie Nachricht und Dateien, dann freigeben, bearbeiten oder ablehnen. Nichts wird gesendet, bevor Sie freigeben."
+    "draftedNote": "Er ist unten markiert: Prüfen Sie Nachricht und Dateien, dann freigeben, bearbeiten oder ablehnen. Nichts wird gesendet, bevor Sie freigeben.",
+    "viewAll": "Alle"
   },
   "admin": {
     "title": "VIA-Verwaltung",
@@ -1108,7 +1109,12 @@
     "attachments": "Anhänge",
     "filed": "Auf dem Style abgelegt",
     "fileTo": "Auf einem Style ablegen…",
-    "file": "Ablegen"
+    "file": "Ablegen",
+    "viewAll": "Alle",
+    "poOrStyle": "PO oder Style",
+    "unsure": "Bereich unklar: wählen",
+    "unsureLong": "Der Agent konnte nicht erkennen, ob dies Entwicklung oder Produktion ist.",
+    "keepOn": "Bei {track} lassen"
   },
   "settings": {
     "support": "VIA-Support-Zugang",
