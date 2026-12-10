@@ -12,10 +12,12 @@ import { getSample, sampleMeasurements, sampleState, specRows, STATE_PILL, DECIS
 import { updateSampleEvents, reviewSample } from '../../sample-actions';
 import { draftSampleReview } from '../../sample-send-actions';
 import { SEND_KINDS } from '@/lib/sample-send';
+import { fillFromReport } from '@/lib/measure-fill';
+import type { MeasurementReport } from '@/lib/records';
 
 const MAKERS = ['factory', 'sample_room', 'mill', 'trim_supplier', 'other'];
 
-export default async function SamplePage({ params, searchParams }: { params: Promise<{ tenant: string; id: string; sid: string }>; searchParams: Promise<{ saved?: string; error?: string; drafted?: string }> }) {
+export default async function SamplePage({ params, searchParams }: { params: Promise<{ tenant: string; id: string; sid: string }>; searchParams: Promise<{ saved?: string; error?: string; drafted?: string; fill?: string }> }) {
   const { tenant: slug, id, sid } = await params; const q = await searchParams;
   const { tenant, membership } = await requireTenant(slug);
   const [t, ts] = await Promise.all([getTranslations('samples'), getTranslations('styles')]);
@@ -34,6 +36,14 @@ export default async function SamplePage({ params, searchParams }: { params: Pro
   const spec = specRows(against?.parsed || null, smp.size);
   // the grid: saved measurements when there are any, else the spec rows ready to be measured
   const grid = measured.length ? measured.map((m) => ({ code: m.pom_code, name: m.pom_name, spec: m.spec, tolm: m.tol_minus, tolp: m.tol_plus, measured: m.measured, unit: m.unit, pass: m.pass, comment: m.comment })) : spec.map((p) => ({ code: p.pom_code, name: p.pom_name, spec: p.spec, tolm: p.tol_minus, tolp: p.tol_plus, measured: null as number | null, unit: p.unit, pass: null as boolean | null, comment: null as string | null }));
+  // a measurement report on the style fills the grid as a proposal: nothing is saved until a person presses Save
+  const reports = records.filter((r) => r.kind === 'measurement_sheet');
+  const fillRec = q.fill ? reports.find((r) => r.id === q.fill && (r.parsed as { doc?: string } | null)?.doc === 'measurement_report') || null : null;
+  const rep = fillRec ? (fillRec.parsed as unknown as MeasurementReport) : null;
+  const filled = rep ? fillFromReport(grid, rep.rows) : null;
+  const rows = grid.map((r, i) => { const f = filled?.fills[i]; return f ? { ...r, measured: f.measured ?? r.measured, comment: f.comment ?? r.comment, from: f.from } : { ...r, from: null as string | null }; });
+  const nFilled = filled ? filled.fills.filter(Boolean).length : 0;
+  const sizeOff = !!(rep?.size && smp.size && rep.size.trim().toLowerCase() !== smp.size.trim().toLowerCase());
   const fails = measured.filter((m) => m.pass === false).length;
   const state = sampleState(smp);
   const canEdit = membership.role !== 'viewer' && membership.id !== 'admin';
@@ -51,10 +61,16 @@ export default async function SamplePage({ params, searchParams }: { params: Pro
         <div className="grid gap-4">
           <div className="card">
             <div className="flex items-center gap-2 flex-wrap"><h2>{t('measurements')}</h2><span className="muted small">{against ? t('againstSpec', { v: against.version, size: smp.size || against.parsed?.poms[0]?.base_size || '' }) : t('noSpec')}</span>{measured.length ? <span className={`pill ${fails ? 'crit' : 'ok'}`}>{t('fails', { n: fails })}</span> : null}</div>
+            {canEdit && !!reports.length && <div className="mt-3 p-3 grid gap-2 small" style={{ border: '1px solid var(--card-line)', borderRadius: 10 }}>
+              <div className="font-medium">{t('fillTitle')}</div>
+              <p className="muted" style={{ margin: 0 }}>{t('fillNote')}</p>
+              {reports.map((r) => <div key={r.id} className="flex items-center gap-2 flex-wrap"><a href={`/api/records/file?id=${r.id}`} target="_blank" rel="noopener">{r.title || r.filename}</a>{r.read_status === 'done' && (r.parsed as { doc?: string } | null)?.doc === 'measurement_report' ? <Link className={`btn sm ${q.fill === r.id ? '' : 'primary'}`} href={`${base}/samples/${sid}?fill=${r.id}`}>{t('fillButton')}</Link> : r.read_status === 'pending' ? <span className="muted">{t('fillReading')}</span> : <span className="muted">{t('fillUnread')}</span>}</div>)}
+            </div>}
+            {rep && fillRec && <div className="notice ok mt-3"><b>{t('fillDone', { file: fillRec.title || fillRec.filename || '', n: nFilled, of: rows.length })}</b> {t('fillCheck')}{sizeOff && <div className="mt-1">{t('fillSize', { report: rep.size || '', sample: smp.size || '' })}</div>}{!!filled?.unmatched.length && <div className="mt-1">{t('fillUnmatched', { list: filled.unmatched.map((u) => `${u.code ? `${u.code} ` : ''}${u.name}${u.measured != null ? ` ${u.measured}` : ''}`).join('; ') })}</div>}{rep.remarks && <div className="mt-1 muted">{t('fillRemarks')}: {rep.remarks.slice(0, 600)}</div>} <Link className="btn sm" href={`${base}/samples/${sid}`}>{t('fillCancel')}</Link></div>}
             <form action={reviewSample} className="mt-3 grid gap-3"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={id} /><input type="hidden" name="id" value={sid} /><input type="hidden" name="m_count" value={grid.length} />
               {!!grid.length && <div className="tw"><table className="t" style={{ minWidth: 640 }}><thead><tr><th>{t('pomCode')}</th><th>{t('pomName')}</th><th className="text-right">{t('spec')}</th><th className="text-right">{t('tol')}</th><th>{t('measured')}</th><th>{t('result')}</th><th>{t('comment')}</th></tr></thead><tbody>
-                {grid.map((r, i) => <tr key={i}><td className="mono muted small" style={{ whiteSpace: 'nowrap' }}>{r.code}<input type="hidden" name={`m_${i}_code`} value={r.code || ''} /><input type="hidden" name={`m_${i}_name`} value={r.name} /><input type="hidden" name={`m_${i}_spec`} value={r.spec ?? ''} /><input type="hidden" name={`m_${i}_tolm`} value={r.tolm ?? ''} /><input type="hidden" name={`m_${i}_tolp`} value={r.tolp ?? ''} /><input type="hidden" name={`m_${i}_unit`} value={r.unit || ''} /></td>
-                  <td className="small" style={{ minWidth: 160 }}>{r.name}</td><td className="text-right small" style={{ whiteSpace: 'nowrap' }}>{r.spec ?? '—'}{r.unit ? ` ${r.unit}` : ''}</td><td className="text-right small muted" style={{ whiteSpace: 'nowrap' }}>{r.tolm != null || r.tolp != null ? `−${r.tolm ?? 0} / +${r.tolp ?? 0}` : '—'}</td>
+                {rows.map((r, i) => <tr key={`${q.fill || ''}-${i}`} style={r.from ? { background: 'var(--accent-soft)' } : undefined}><td className="mono muted small" style={{ whiteSpace: 'nowrap' }}>{r.code}<input type="hidden" name={`m_${i}_code`} value={r.code || ''} /><input type="hidden" name={`m_${i}_name`} value={r.name} /><input type="hidden" name={`m_${i}_spec`} value={r.spec ?? ''} /><input type="hidden" name={`m_${i}_tolm`} value={r.tolm ?? ''} /><input type="hidden" name={`m_${i}_tolp`} value={r.tolp ?? ''} /><input type="hidden" name={`m_${i}_unit`} value={r.unit || ''} /></td>
+                  <td className="small" style={{ minWidth: 160 }}>{r.name}{r.from && <div className="muted" style={{ fontSize: 11 }}>{t('fillFrom', { row: r.from })}</div>}</td><td className="text-right small" style={{ whiteSpace: 'nowrap' }}>{r.spec ?? '—'}{r.unit ? ` ${r.unit}` : ''}</td><td className="text-right small muted" style={{ whiteSpace: 'nowrap' }}>{r.tolm != null || r.tolp != null ? `−${r.tolm ?? 0} / +${r.tolp ?? 0}` : '—'}</td>
                   <td>{canEdit ? <input className="input sm" name={`m_${i}_measured`} inputMode="decimal" defaultValue={r.measured ?? ''} style={{ width: 84 }} /> : <span className="small">{r.measured ?? '—'}</span>}</td>
                   <td>{r.pass == null ? <span className="muted small">—</span> : <span className={`pill ${r.pass ? 'ok' : 'crit'}`}>{r.pass ? t('pass') : t('fail')}</span>}</td>
                   <td>{canEdit ? <input className="input sm" name={`m_${i}_comment`} defaultValue={r.comment || ''} maxLength={300} /> : <span className="small">{r.comment}</span>}</td></tr>)}

@@ -2245,7 +2245,19 @@
     "sendTooBig": "Các tệp nặng {size}; hộp thư này gửi được tối đa {cap}. Hãy bỏ chọn bớt tệp.",
     "sendJson": "Phiếu duyệt dạng tệp JSON",
     "sendJsonNote": "cho hệ thống hoặc agent đọc dữ liệu thay vì PDF",
-    "sendJsonFailed": "Không tạo được tệp JSON. Bỏ chọn hoặc thử lại."
+    "sendJsonFailed": "Không tạo được tệp JSON. Bỏ chọn hoặc thử lại.",
+    "fillTitle": "Điền từ báo cáo đo",
+    "fillNote": "Lấy số đo từ báo cáo nhà máy gửi. Bảng được điền sẵn để bạn kiểm tra; không lưu gì cho đến khi bạn bấm Lưu.",
+    "fillButton": "Điền bảng",
+    "fillReading": "đang đọc",
+    "fillUnread": "không đọc được: hãy nhập số",
+    "fillDone": "Đã điền {n} trên {of} điểm đo từ {file}.",
+    "fillCheck": "Đối chiếu từng số với báo cáo, rồi bấm Lưu.",
+    "fillSize": "Báo cáo đo cỡ {report}; vòng này là cỡ {sample}.",
+    "fillUnmatched": "Không khớp với điểm đo nào: {list}",
+    "fillRemarks": "Ghi chú trong báo cáo",
+    "fillCancel": "Xóa",
+    "fillFrom": "từ báo cáo: {row}"
   },
   "materials": {
     "title": "Nguyên phụ liệu và tìm nguồn",

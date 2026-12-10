@@ -21,6 +21,8 @@ export async function fileAttachment(form: FormData) {
   ]);
   if (!a || !s) redirect(`${path}?error=not%20found`);
   const plm = plmOf((a.messages as unknown as { from_addr: string | null } | null)?.from_addr);
+  // a person filing by hand answers nothing new: the message already had its reply, so the draft job stands down
+  if (a.message_id) await supabaseAdmin().from('messages').update({ auto_draft_at: new Date().toISOString() }).eq('tenant_id', me.tenant.id).eq('id', a.message_id).is('auto_draft_at', null);
   // the copy into the development bucket and the record insert run under the service role after this check
   await fileAttachmentAsRecord(supabaseAdmin(), { ...a, record_id: a.record_id }, styleId, { source: plm ? 'plm' : 'email', actor: me.membership.display_name || me.user.email || 'member', actorUser: me.user.id, sourceRef: plm ? `${plm} notification` : null });
   if (!a.record_id) await sb.from('threads').update({ style_id: styleId, track: 'development' }).eq('id', threadId).is('style_id', null);
