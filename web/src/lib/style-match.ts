@@ -12,7 +12,9 @@ export const codeKey = (c: string | null | undefined) => (c || '').toUpperCase()
 // the longest run of digits, the part people keep when they shorten a reference ("2701")
 export const codeDigits = (c: string | null | undefined) => (codeKey(c).match(/\d+/g) || []).sort((a, b) => b.length - a.length)[0] || '';
 // a revision or colour suffix on an otherwise equal code ("MC2701A", "MC2701-V2", "MC2701 NAVY")
-const stem = (k: string) => k.replace(/(REV|VER|V)?[A-Z]?\d?$/, '');
+// A suffix always carries a letter after the number: a bare last digit is the next style in a run ("SS27-001",
+// "SS27-002"), never a revision.
+const stem = (k: string) => k.replace(/(?<=\d)((REV|VER|V)\d{0,2}|[A-Z]\d?)$/, '');
 const words = (s: string | null | undefined) => new Set((s || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2));
 const alike = (a: string | null | undefined, b: string | null | undefined) => { const A = words(a), B = words(b); if (!A.size || !B.size) return 0; let n = 0; for (const w of A) if (B.has(w)) n++; return n / Math.min(A.size, B.size); };
 const season = (s: string | null | undefined) => (s || '').toUpperCase().replace(/SPRING\s*\/?\s*SUMMER/, 'SS').replace(/AUTUMN\s*\/?\s*WINTER|FALL\s*\/?\s*WINTER/, 'AW').replace(/^FW/, 'AW').replace(/20(\d\d)/, '$1').replace(/[^A-Z0-9]+/g, '');

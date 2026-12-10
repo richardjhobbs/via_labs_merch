@@ -37,3 +37,10 @@ test('the same number at another customer is another style', () => {
   assert.equal(m.sure?.id, 'c');
 });
 test('no match', () => { const m = matchStyle(doc('MC-2733', { customer_id: C1 }), S); assert.equal(m.sure, null); assert.equal(m.possible.length, 0); });
+test('the next number in a run is another style, not a revision', () => {
+  const run = [{ id: 'x', code: 'RHTH-SS27-001', name: 'Heavyweight pocket tee', customer_id: C1, season: 'SS27' }];
+  const m = matchStyle({ code: 'RHTH-SS27-002', name: 'Loopback crew sweatshirt', customer_id: C1, season: 'SS27' }, run);
+  assert.equal(m.sure, null); assert.equal(m.possible.length, 0);
+  assert.equal(matchStyle({ code: 'RHTH-SS27-001 V2', name: null, customer_id: C1, season: 'SS27' }, run).sure?.id, 'x');
+  assert.equal(matchStyle({ code: 'MC-2702', name: null, customer_id: C1, season: null }, [{ id: 'y', code: 'MC-2701', name: null, customer_id: C1, season: null }]).sure, null);
+});
