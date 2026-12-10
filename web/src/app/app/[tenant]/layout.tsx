@@ -16,6 +16,7 @@ import { TrackSwitch } from '@/components/track-switch';
 import { memberTracks, currentTrack } from '@/lib/tracks';
 import { deskLink, unseenForPerson } from '@/lib/helpdesk/desk';
 import { updatesFor } from '@/lib/helpdesk/updates';
+import { BuildWatch } from '@/components/build-watch';
 import { UpdatesBell, UpdateNotice, TicketNotice, type BellItem } from '@/components/updates-bell';
 
 export default async function TenantLayout({ children, params }: { children: React.ReactNode; params: Promise<{ tenant: string }> }) {
@@ -43,7 +44,7 @@ export default async function TenantLayout({ children, params }: { children: Rea
   const N = { updates: t('help.updates'), all: t('help.updatesAll'), isNew: t('help.new'), readMore: t('help.readMore'), dismiss: t('help.dismiss'), none: t('help.updatesNone') };
   const bell = <UpdatesBell items={news} href={newsHref} labels={N} />;
   const fresh = news.find((n) => n.unread && !n.tag);
-  const notice = <>{mine.slice(0, 2).map((x) => <TicketNotice key={x.id} slug={slug} item={x} labels={N} />)}{fresh ? <UpdateNotice key={fresh.id} slug={slug} item={fresh} href={newsHref} labels={N} /> : null}</>;
+  const notice = <><BuildWatch labels={{ text: t('help.newVersion'), reload: t('help.reload') }} />{mine.slice(0, 2).map((x) => <TicketNotice key={x.id} slug={slug} item={x} labels={N} />)}{fresh ? <UpdateNotice key={fresh.id} slug={slug} item={fresh} href={newsHref} labels={N} /> : null}</>;
   const ck = (await cookies()).get('merch_theme')?.value;
   const theme = ck === 'dark' || ck === 'system' ? ck : 'light';
   // a partner sees the shared compliance portal only: no workspace navigation and no agent

@@ -2470,6 +2470,8 @@
     "updates": "Novedades",
     "updatesAll": "Todas las novedades",
     "updatesNone": "Aún no hay novedades.",
+    "newVersion": "Hay una nueva versión de VIA Merch. Recargue esta página para usarla.",
+    "reload": "Recargar",
     "new": "Nuevo",
     "onRequest": "Disponible a petición",
     "onRequestNote": "Esto no está activado para su empresa. Inicie una conversación en la mesa de soporte para solicitarlo.",

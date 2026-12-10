@@ -2470,6 +2470,8 @@
     "updates": "Updates",
     "updatesAll": "All updates",
     "updatesNone": "No updates yet.",
+    "newVersion": "A new version of VIA Merch is ready. Reload this page to use it.",
+    "reload": "Reload",
     "new": "New",
     "onRequest": "Available on request",
     "onRequestNote": "This is not switched on for your company. Start a conversation at the support desk to ask for it.",

@@ -2470,6 +2470,8 @@
     "updates": "更新",
     "updatesAll": "全部更新",
     "updatesNone": "暂无更新。",
+    "newVersion": "VIA Merch 有新版本。请刷新本页以使用。",
+    "reload": "刷新",
     "new": "新",
     "onRequest": "可按需开通",
     "onRequestNote": "贵公司尚未开通此功能。请在支持台发起对话进行申请。",
