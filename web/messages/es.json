@@ -1039,7 +1039,7 @@
     "who": "Agente de merchandising de {company}",
     "whoDesk": "Agente de merchandising de {company}. Su mesa, {desk}, reporta a {name}.",
     "attachCompany": "{file} trata de una empresa, no de un estilo. Se está leyendo para el formulario de clientes y proveedores...",
-    "attachCompanyRead": "{file} es un documento de empresa de {name}, no una ficha técnica, por lo que no se abrió ningún estilo. Se ha leído en el formulario: revise los datos y guarde para añadir la empresa."
+    "attachCompanyRead": "He preparado el registro de {name} a partir de {file}. Aún no está guardado: revise los datos en esta página y pulse Guardar para añadirlo."
   },
   "viewas": {
     "label": "Ver como",

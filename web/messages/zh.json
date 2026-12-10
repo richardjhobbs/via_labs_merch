@@ -1039,7 +1039,7 @@
     "who": "{company} 的跟单代理",
     "whoDesk": "{company} 的跟单代理。您的业务组 {desk} 向 {name} 汇报。",
     "attachCompany": "{file} 是关于公司的文件，不是款式文件。正在读取到客户和供应商表单...",
-    "attachCompanyRead": "{file} 是 {name} 的公司文件，不是工艺单，因此没有新建款式。内容已读入表单：请核对信息并保存以添加该公司。"
+    "attachCompanyRead": "我已根据 {file} 准备好 {name} 的记录。尚未保存：请在本页核对信息，然后点击保存以添加。"
   },
   "viewas": {
     "label": "查看身份",

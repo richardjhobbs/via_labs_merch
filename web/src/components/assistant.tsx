@@ -150,10 +150,14 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, la
 
   // Typing stays open while the agent works: a message sent meanwhile is shown at once,
   // marked queued, and goes to the agent (joined with any others) when the current reply lands.
+  // a reply still on its way when a file went to the review form is out of date ("attach the file"), so it is dropped
+  const runSeq = useRef(0), dropTo = useRef(0);
   const run = (text: string, history: ChatTurn[]) => {
+    const n = ++runSeq.current;
     start(async () => {
       const r = await askAgent(slug, history, text, lang, screen === 'order' ? `PO ${po}` : screen);
       // a known model failure shows the translated sentence, never the raw API error
+      if (n <= dropTo.current) return;
       const err = r.errorKind ? labels[{ key: 'aiKey', busy: 'aiBusy', down: 'aiDown' }[r.errorKind]] : r.error;
       setTurns((t) => [...t, { role: 'assistant', text: r.text || (err ? (r.errorKind ? err : `(${err})`) : ''), calls: r.calls, drafts: r.drafts, error: err }]);
       if (r.nav) {
@@ -190,11 +194,11 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, la
   const [dragging, setDragging] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const patch = (id: string, p: Partial<Turn>) => setTurns((t) => t.map((m) => (m.id === id ? { ...m, ...p } : m)));
-  async function attachOne(f: File, hint = '') {
+  async function attachOne(f: File, hint = '', shown = false) {
     const id = `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, uid = `${id}u`;
     const say = (k: string) => labels[k].replace('{file}', f.name);
     // the person's line waits (held) until the file is read; the status line under it follows the upload
-    setTurns((t) => [...t, { role: 'user', text: hint ? `${say('attached')}\n${hint}` : say('attached'), id: uid, queued: true, hold: true }, { role: 'assistant', text: say('attachUploading'), id, note: true }]);
+    setTurns((t) => [...t, { role: 'user', text: hint && !shown ? `${say('attached')}\n${hint}` : say('attached'), id: uid, queued: true, hold: true }, { role: 'assistant', text: say('attachUploading'), id, note: true }]);
     const stop = (text: string, error = true, href?: string) => { patch(id, { text, error: error ? text : undefined, href }); patch(uid, { queued: false, hold: false, note: true }); };
     try {
       // think before filing: a company profile, proforma, invoice or PO is not a style. It is read into the
@@ -208,7 +212,8 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, la
           if (!read.draft) return stop(read.error || say('attachFailed'));
           try { sessionStorage.setItem(`merch_doc_draft_${slug}`, JSON.stringify(read.draft)); } catch { /* the form can still take the file again */ }
           const who = read.draft.doc.buyer.name || read.draft.doc.seller.name || f.name;
-          stop(say('attachCompanyRead').replace('{name}', who), false, `${base}/parties/document?from=agent`);
+          dropTo.current = runSeq.current;
+          stop(say('attachCompanyRead').replace('{name}', who), false);
           router.push(`${base}/parties/document?from=agent`);
           return;
         }
@@ -259,7 +264,7 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, la
     const last = turns.slice(-2).reverse().find((m) => m.role === 'user' && !m.note && !m.id && !m.send);
     const hint = (q.trim() || last?.text || '').slice(0, 600);
     if (q.trim()) setQ('');
-    Array.from(list).slice(0, 4).forEach((f) => void attachOne(f, hint));
+    Array.from(list).slice(0, 4).forEach((f) => void attachOne(f, hint, !q.trim()));
     if (fileRef.current) fileRef.current.value = '';
   };
 

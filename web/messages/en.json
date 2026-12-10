@@ -1039,7 +1039,7 @@
     "who": "{company}'s merchandising agent",
     "whoDesk": "{company}'s merchandising agent. Your desk, {desk}, reports to {name}.",
     "attachCompany": "{file} is about a company, not a style. Reading it for the customer and supplier form...",
-    "attachCompanyRead": "{file} is a company document for {name}, not a tech pack, so no style was opened. It is read into the form: check the details and save to add them."
+    "attachCompanyRead": "I have prepared the record for {name} from {file}. It is not saved yet: cross-check the details on this page and press Save to add it."
   },
   "viewas": {
     "label": "View as",
