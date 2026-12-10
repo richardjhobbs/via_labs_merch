@@ -3,7 +3,8 @@
 // Conversation lives in sessionStorage per company (gone when the browser closes, like the session).
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { askAgent, decideFromAssistant, attachedStatus, type ChatTurn, type AskResult } from '@/app/app/[tenant]/assistant-actions';
+import { askAgent, decideFromAssistant, attachedStatus, sortAttached, type ChatTurn, type AskResult } from '@/app/app/[tenant]/assistant-actions';
+import { readDocument } from '@/app/app/[tenant]/parties/actions';
 import { startStyleFromTechPack, readUploaded } from '@/app/app/[tenant]/styles/actions';
 import type { DraftRef } from '@/lib/agents/tools';
 
@@ -189,13 +190,29 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, la
   const [dragging, setDragging] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const patch = (id: string, p: Partial<Turn>) => setTurns((t) => t.map((m) => (m.id === id ? { ...m, ...p } : m)));
-  async function attachOne(f: File) {
+  async function attachOne(f: File, hint = '') {
     const id = `f${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, uid = `${id}u`;
     const say = (k: string) => labels[k].replace('{file}', f.name);
     // the person's line waits (held) until the file is read; the status line under it follows the upload
-    setTurns((t) => [...t, { role: 'user', text: say('attached'), id: uid, queued: true, hold: true }, { role: 'assistant', text: say('attachUploading'), id, note: true }]);
+    setTurns((t) => [...t, { role: 'user', text: hint ? `${say('attached')}\n${hint}` : say('attached'), id: uid, queued: true, hold: true }, { role: 'assistant', text: say('attachUploading'), id, note: true }]);
     const stop = (text: string, error = true, href?: string) => { patch(id, { text, error: error ? text : undefined, href }); patch(uid, { queued: false, hold: false, note: true }); };
     try {
+      // think before filing: a company profile, proforma, invoice or PO is not a style. It is read into the
+      // customer and supplier review form, where a person checks it and saves; no style is opened for it.
+      if (f.size <= 4_000_000) {
+        const fd = new FormData(); fd.set('tenant', slug); fd.set('file', f); if (hint) fd.set('hint', hint);
+        const sorted = await sortAttached(fd).catch(() => null);
+        if (sorted?.is === 'company') {
+          patch(id, { text: say('attachCompany') });
+          const read = await readDocument({}, fd);
+          if (!read.draft) return stop(read.error || say('attachFailed'));
+          try { sessionStorage.setItem(`merch_doc_draft_${slug}`, JSON.stringify(read.draft)); } catch { /* the form can still take the file again */ }
+          const who = read.draft.doc.buyer.name || read.draft.doc.seller.name || f.name;
+          stop(say('attachCompanyRead').replace('{name}', who), false, `${base}/parties/document?from=agent`);
+          router.push(`${base}/parties/document?from=agent`);
+          return;
+        }
+      }
       const link = await startStyleFromTechPack(slug, f.name, f.size, true);
       if (!link.ok) return stop(link.error);
       const put = await fetch(link.url, { method: 'PUT', headers: { 'content-type': f.type || 'application/octet-stream', 'x-upsert': 'true' }, body: f });
@@ -226,7 +243,9 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, la
           const body = proposed
             ? ` The file is a brief, not a tech pack, so a proposed tech pack was developed from it: awaiting_check is that proposal (proposed_from_brief), with our suggested fabric, BOM, measurements and make, and open_questions are the proposals and the few things only the customer can supply. Read what the customer sent and what we propose.${match}${draft} The draft thanks them for the brief, says we have developed it into a proposed tech pack so they and the factory have one reference, gives the proposal in a few lines (product, fabric, sizes and key measurements, trims), then the numbered points, each a proposal with its reason and a request to confirm or correct us (keep the proposed values exactly), and plain requests only for what cannot be proposed. I still have to check the proposal on its page. In this chat reply in two or three short lines only: which document and style it is, the count of points raised (or that it is clear), and that the draft is waiting to be checked in the approval queue or approved here. Do NOT repeat the proposals, the questions or the draft's text in chat: the draft card under your reply shows them.`
             : ` Read the document and what is missing, unclear or contradictory. Say plainly in one line if the style was already on file and this is a new version.${match}${draft} If there are open questions, the draft opens with a line that we have reviewed the tech pack and suggest the following to keep the sample moving, then the blockers and queries as numbered points, each one a proposal with its reason and a request to confirm or correct us, as open_questions gives them (keep the proposed values exactly); no notes, and nothing the document already states. If there are no open questions at all, the draft is a short acknowledgement: we have received the ${kind} (name the document and its version), been through it, found it complete and clear, and are moving it to the next stage (materials and the first sample); promise no date. I still have to check and confirm the reading on its page. In this chat reply in two or three short lines only: which document and style it is, the count of points raised (or that it is clear), and that the draft is waiting to be checked in the approval queue or approved here. Do NOT repeat the proposals, the questions or the draft's text in chat: the draft card under your reply shows them.`;
-          patch(uid, { hold: false, send: lead + body });
+          // what the person typed with the file is their direction for it: the agent follows it within its rules
+          const said = hint ? ` With the file I wrote: "${hint}". Take that as my direction for this file. Where it asks for something else than the above, do what I asked as far as your tools and rules allow, and say plainly what stays with a person.` : '';
+          patch(uid, { hold: false, send: lead + body + said });
           router.refresh();
           return;
         }
@@ -236,7 +255,11 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, la
   }
   const attachFiles = (list: FileList | null | undefined) => {
     if (!attach || !live || !list?.length) return;
-    Array.from(list).slice(0, 4).forEach((f) => void attachOne(f));
+    // what the person typed goes with the file: the text in the box, else what they last said, if that was just now
+    const last = turns.slice(-2).reverse().find((m) => m.role === 'user' && !m.note && !m.id && !m.send);
+    const hint = (q.trim() || last?.text || '').slice(0, 600);
+    if (q.trim()) setQ('');
+    Array.from(list).slice(0, 4).forEach((f) => void attachOne(f, hint));
     if (fileRef.current) fileRef.current.value = '';
   };
 

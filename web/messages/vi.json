@@ -1037,7 +1037,9 @@
     "attachDeveloping": "{file} là bản brief, chưa phải tech pack. Đang phát triển thành tech pack đề xuất, mất vài phút...",
     "attachProposed": "{file} đã được đọc và phát triển thành tech pack đề xuất. Hãy kiểm tra đề xuất trên trang của nó.",
     "who": "Tác tử merchandising của {company}",
-    "whoDesk": "Tác tử merchandising của {company}. Nhóm của bạn, {desk}, báo cáo cho {name}."
+    "whoDesk": "Tác tử merchandising của {company}. Nhóm của bạn, {desk}, báo cáo cho {name}.",
+    "attachCompany": "{file} là tài liệu về công ty, không phải về kiểu hàng. Đang đọc vào biểu mẫu khách hàng và nhà cung cấp...",
+    "attachCompanyRead": "{file} là tài liệu công ty của {name}, không phải tech pack, nên không mở kiểu mới. Nội dung đã được đọc vào biểu mẫu: vui lòng kiểm tra và lưu để thêm công ty."
   },
   "viewas": {
     "label": "Xem dưới vai trò",

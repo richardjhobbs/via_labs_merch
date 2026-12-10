@@ -83,3 +83,13 @@ test('marked text sets the PDF and unmark gives the same message back', async ()
   assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
   assert.ok(pdf.length > 3000 && pdf.length < 600000);
 });
+
+test('a handed-over file is sorted by a clear name: a company document never opens a style', async () => {
+  const { sortByName } = await import('./documents');
+  assert.equal(sortByName('RH-TH-Imports-company-profile.pdf'), 'company');
+  assert.equal(sortByName('Proforma PI-2291.pdf'), 'company');
+  assert.equal(sortByName('PO 48845.xlsx'), 'company');
+  assert.equal(sortByName('RHTH-SS27-001-tech-pack.pdf'), 'style');
+  assert.equal(sortByName('ST-100 BOM v2.xlsx'), 'style');
+  assert.equal(sortByName('scan0042.pdf'), null);
+});

@@ -3,7 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { requireTenant, scopeOf } from '@/lib/tenant';
 import { runAgent } from '@/lib/agents/run';
-import { hasLlm, type ModelErrorKind } from '@/lib/llm';
+import { hasLlm, extract, recordUsage, type ModelErrorKind } from '@/lib/llm';
+import { documentContent, sortByName, SortSchema, SORT_SYSTEM, type Sorted } from '@/lib/documents';
 import { decideDraft } from '@/lib/drafts';
 import type { DraftRef } from '@/lib/agents/tools';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -60,4 +61,29 @@ export async function attachedStatus(slug: string, recordId: string): Promise<At
   // styles on file the document may belong to, where the match was not clear enough to file it there
   const pm = ((r.style as unknown as { meta: { possible_matches?: { code: string; name: string | null; why: string }[] } | null } | null)?.meta?.possible_matches || []).map((x) => `${x.code}${x.name ? ` ${x.name}` : ''} (${x.why})`);
   return { state, styleId: r.style_id, code, kind: r.kind, possible: pm, proposalId: dev.developed || null };
+}
+
+// Before a handed-over file opens a style: is it about a style at all? A company profile, proforma, invoice or PO
+// goes to the customer and supplier review form instead (parties/document), where a person checks it and saves.
+// What the person typed with the file comes first; with nothing typed a clear file name decides; otherwise one small look at the file. Unclear, unreadable or large files stay on the
+// style path, which is what the paperclip did before.
+export async function sortAttached(form: FormData): Promise<{ is: Sorted; what: string | null }> {
+  const slug = String(form.get('tenant')), file = form.get('file') as File | null;
+  const { tenant, membership } = await requireTenant(slug);
+  if (!file || !file.size || membership.role === 'viewer') return { is: 'style', what: null };
+  // what the person typed with the file is their direction for it, so it is read with the file and the name alone no longer decides
+  const hint = String(form.get('hint') || '').trim().slice(0, 600);
+  const byName = sortByName(file.name);
+  if (byName && !hint) return { is: byName, what: null };
+  if (!hasLlm() || file.size > 4_000_000) return { is: byName || 'style', what: null };
+  try {
+    const content = await documentContent(file);
+    if (!content) return { is: byName || 'style', what: null };
+    const said = `File name: ${file.name}\n${hint ? `The merchandiser wrote with the file: "${hint}"` : 'The merchandiser wrote nothing with the file.'}`;
+    const input = typeof content === 'string' ? `${said}\n\nThe document:\n${content}` : [{ type: 'text' as const, text: said }, ...content];
+    const { data, usage } = await extract(SortSchema, SORT_SYSTEM, input, { maxTokens: 200 });
+    await recordUsage(tenant.id, { tokensIn: usage.tokensIn, tokensOut: usage.tokensOut, cost: usage.cost }, 'read');
+    if (data?.is === 'unclear' && byName) return { is: byName, what: data.what?.slice(0, 80) || null };
+    return { is: data?.is === 'company' ? 'company' : 'style', what: data?.what?.slice(0, 80) || null };
+  } catch (e) { console.error('[assistant] sort failed', file.name, e instanceof Error ? e.message : e); return { is: 'style', what: null }; }
 }

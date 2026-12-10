@@ -1,6 +1,6 @@
 'use client';
 // Add from a document: upload, then a review of what was read. Nothing is saved until the person presses Save.
-import { useActionState, useRef, useState, type ReactNode } from 'react';
+import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
 import { DrivePicker } from '@/components/drive-picker';
 import { useTranslations } from 'next-intl';
 import { readDocument, saveDocument, type ReadState } from '../actions';
@@ -111,6 +111,13 @@ export function DocumentForm({ tenant, existing, canBank }: { tenant: string; ex
   const [dismissed, setDismissed] = useState<DocDraft | null>(null);
   const formRef = useRef<HTMLFormElement>(null), fileRef = useRef<HTMLInputElement>(null), driveRef = useRef<HTMLInputElement>(null);
   const [picked, setPicked] = useState({ id: '', name: '' });
+  // a document handed to the agent arrives here already read (components/assistant.tsx): the reading waits in this
+  // tab's own storage, is taken once and is checked and saved like any other. Nothing was written for it.
+  const [handed, setHanded] = useState<DocDraft | null>(null);
+  useEffect(() => {
+    try { const k = `merch_doc_draft_${tenant}`, raw = sessionStorage.getItem(k); if (raw) { sessionStorage.removeItem(k); setHanded(JSON.parse(raw) as DocDraft); } } catch { /* start from the upload */ }
+  }, [tenant]);
+  if (handed && !state.draft) return <Review key={`h${handed.file}`} tenant={tenant} draft={handed} existing={existing} canBank={canBank} onReset={() => setHanded(null)} />;
   if (state.draft && state.draft !== dismissed) return <Review key={state.draft.file} tenant={tenant} draft={state.draft} existing={existing} canBank={canBank} onReset={() => setDismissed(state.draft!)} />;
   return (
     <form action={action} className="card" ref={formRef}>
