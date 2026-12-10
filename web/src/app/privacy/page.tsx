@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { LegalPage, type LegalSection } from '@/components/legal-page';
 
 export const metadata: Metadata = { title: 'Privacy policy · VIA Merch' };
-const UPDATED = '2 December 2026';
+const UPDATED = '10 December 2026';
 
 const S: LegalSection[] = [
   { h: 'Who we are', p: [
@@ -25,7 +25,7 @@ const S: LegalSection[] = [
     'A person can connect their own Gmail mailbox, and Google Drive files, by signing in with Google. VIA Merch asks only for these permissions:',
     [
       'Read Gmail (gmail.readonly): to read new emails from the person\'s known customers and suppliers (their contact addresses and company domains), or under one Gmail label the person chooses, starting from the moment they connect; and, when that person asks the agent about older correspondence, to search their mailbox for emails with those same customers and suppliers.',
-      'Send Gmail (gmail.send): to send a reply from the person\'s mailbox, in the same email thread, only after a person in their company has approved that reply, or the company has set the agent to send that kind of routine reply itself.',
+      'Send Gmail (gmail.send): to send a reply from the person\'s mailbox, in the same email thread, only after a person in their company has approved that reply, or the company has set the agent to send that kind of routine reply itself. The same permission sends a new email to a supplier or factory on the company\'s record when a person has prepared it (for example a tech pack for the factory) and a person has approved it, with the files from the company\'s own records that the person chose to attach.',
       'Google Drive files (drive.file), as a separate connection: to open only the files the person picks in Google\'s file picker, such as an order sheet to import or a proforma invoice to read. A picked file is read like an upload; the original file is not stored.',
     ],
     'What we store: emails from known customers and suppliers (sender, recipients, subject, text and attachment names) become part of the company\'s order record so the team and the agent can work from them. Emails from anyone else are not fetched in full and are not stored. Results of a search of older mail are shown to the person who asked and are not stored. Each search is recorded in the company\'s ledger.',
@@ -35,7 +35,7 @@ const S: LegalSection[] = [
     'Disconnecting: a person can disconnect Gmail or Google Drive at any time on the Connections page. We then delete the stored token, and for Gmail we also revoke our access at Google. You can also remove VIA Merch from your Google account at myaccount.google.com/permissions, which ends all of its access.',
   ] },
   { h: 'Microsoft 365 data', p: [
-    'A person can connect their own Outlook mailbox by signing in with Microsoft. VIA Merch asks to read mail, send mail and keep access while the connection stays on (offline access). Mail is handled exactly as described for Gmail above: only new mail from known customers and suppliers or one chosen folder, searches of older mail only when the person asks and without storing the results, and replies only after approval. Disconnecting deletes the stored token; you can also remove the app from your Microsoft account settings.',
+    'A person can connect their own Outlook mailbox by signing in with Microsoft. VIA Merch asks to read mail, send mail and keep access while the connection stays on (offline access). Mail is handled exactly as described for Gmail above: only new mail from known customers and suppliers or one chosen folder, searches of older mail only when the person asks and without storing the results, replies only after approval, and a new email with chosen files to a supplier or factory only when a person prepared and approved it. Disconnecting deletes the stored token; you can also remove the app from your Microsoft account settings.',
   ] },
   { h: 'Company WhatsApp and Zalo accounts', p: [
     'A company can connect its own WhatsApp Business number (through Meta\'s WhatsApp Business Platform) or its own Zalo Official Account. These are the company\'s business channels, so every message sent to the connected number or Official Account becomes part of the company\'s order record, linked to a customer or supplier where the sender can be matched. Replies go out from the same number or Official Account only after approval. The access tokens are encrypted and readable only by our server. Personal WhatsApp, WeChat and Zalo accounts are never connected.',

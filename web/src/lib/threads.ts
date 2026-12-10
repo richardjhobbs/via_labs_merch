@@ -75,6 +75,22 @@ export async function recordOutbound(tenantId: string, draft: { id: string; body
       if (ch && ['email_gmail', 'email_m365'].includes(ch.kind)) { channelId = ch.id; send = { send: 'pending', reply: { to: g.reply_to || src.from_addr, subject: r.subject || null, message_id: g.message_id || null, references: g.references || null, thread_id: g.thread_id || g.conversation_id || null, provider_id: g.id || null } }; }
     }
   }
+  // A draft that answers no incoming message (a pack for the factory) goes out as NEW mail from the connected
+  // mailbox named on it, and only to an address that is a contact of the draft's party.
+  if (!channelId && !draft.source_message_id && draft.party_id) {
+    const { data: d } = await sb.from('drafts').select('channel_id, to_addr, title').eq('tenant_id', tenantId).eq('id', draft.id).maybeSingle();
+    const to = (d?.to_addr || '').trim().toLowerCase();
+    if (d?.channel_id && to) {
+      const [{ data: ch }, { data: cs }] = await Promise.all([
+        sb.from('channels').select('id, kind').eq('tenant_id', tenantId).eq('id', d.channel_id).maybeSingle(),
+        sb.from('contacts').select('email, parties!inner(archived_at)').eq('tenant_id', tenantId).eq('party_id', draft.party_id).not('email', 'is', null).is('parties.archived_at', null),
+      ]);
+      if (ch && ['email_gmail', 'email_m365'].includes(ch.kind) && (cs || []).some((c) => String(c.email).trim().toLowerCase() === to)) {
+        channelId = ch.id; kind = kind || 'email';
+        send = { send: 'pending', reply: { to, subject: d.title || null, message_id: null, references: null, thread_id: null, provider_id: null, fresh: true } };
+      }
+    }
+  }
   if (!threadId) threadId = await findOrCreateThread(sb, tenantId, draft.party_id, draft.order_id, kind, null, { track, styleId: draft.style_id || null });
   const { data: m } = await sb.from('messages').insert({ tenant_id: tenantId, thread_id: threadId, channel_id: channelId, direction: 'out', party_id: draft.party_id, order_id: draft.order_id, style_id: draft.style_id || null, track, sender_name: who, lang: draft.lang, text: draft.body, text_en: draft.body_en || (draft.lang === 'en' || !draft.lang ? draft.body : null), stream: draft.stream, sent_at: null, raw: { draft_id: draft.id, ...send } }).select('id').single();
   await sb.from('threads').update({ last_message_at: new Date().toISOString() }).eq('id', threadId);
