@@ -258,14 +258,20 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, la
       stop(say('attachSlow'), false, page(null));
     } catch (e) { stop(e instanceof Error && e.message ? `${say('attachFailed')} (${e.message.slice(0, 120)})` : say('attachFailed')); }
   }
+  // A chosen or dropped file waits beside the box (founder, 10 Dec 2026): nothing is uploaded until the person
+  // presses Send, so they can say what to do with it first. What they typed goes with the file as their direction.
+  const [staged, setStaged] = useState<File[]>([]);
   const attachFiles = (list: FileList | null | undefined) => {
     if (!attach || !live || !list?.length) return;
-    // what the person typed goes with the file: the text in the box, else what they last said, if that was just now
-    const last = turns.slice(-2).reverse().find((m) => m.role === 'user' && !m.note && !m.id && !m.send);
-    const hint = (q.trim() || last?.text || '').slice(0, 600);
-    if (q.trim()) setQ('');
-    Array.from(list).slice(0, 4).forEach((f) => void attachOne(f, hint, !q.trim()));
+    const add = Array.from(list);
+    setStaged((cur) => [...cur, ...add.filter((f) => !cur.some((c) => c.name === f.name && c.size === f.size))].slice(0, 4));
     if (fileRef.current) fileRef.current.value = '';
+    boxRef.current?.focus();
+  };
+  const sendStaged = (text: string) => {
+    const files = staged, hint = text.trim().slice(0, 600);
+    setStaged([]); setQ('');
+    files.forEach((f) => void attachOne(f, hint));
   };
 
   const decide = (draftId: string, status: 'approved' | 'rejected', ti: number) => start(async () => {
@@ -314,7 +320,17 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, la
         {pending && <div className="msg ai muted">{labels.working}</div>}
       </div>
       {micError && <div className="small px-3" style={{ color: 'var(--crit)' }}>{micError}</div>}
-      <form onSubmit={(e) => { e.preventDefault(); if (!q.trim()) return; endDictationForSend(); ask(q); }}>
+      {staged.length > 0 && (
+        <div className="flex flex-wrap gap-2 mb-2">
+          {staged.map((f, i) => (
+            <span key={`${f.name}${f.size}`} className="pill" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, maxWidth: '100%' }}>
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</span>
+              <button type="button" className="btn sm" style={{ padding: '0 6px', minHeight: 0, lineHeight: '18px' }} aria-label={labels.attachRemove.replace('{file}', f.name)} title={labels.attachRemove.replace('{file}', f.name)} onClick={() => setStaged((cur) => cur.filter((_, n) => n !== i))}>×</button>
+            </span>
+          ))}
+        </div>
+      )}
+      <form onSubmit={(e) => { e.preventDefault(); if (staged.length) { endDictationForSend(); sendStaged(q); return; } if (!q.trim()) return; endDictationForSend(); ask(q); }}>
         {/* Enter adds a line; Ctrl+Enter (Cmd+Enter on a Mac) or Send sends */}
         <textarea ref={boxRef} rows={1} className="input flex-1" value={q} onChange={(e) => setQ(e.target.value)} placeholder={transcribing ? labels.transcribing : listening ? labels.listening : labels.placeholder} disabled={!live} autoFocus aria-describedby="asst-hint"
           onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.nativeEvent.isComposing) { e.preventDefault(); e.currentTarget.form?.requestSubmit(); } }} />
@@ -331,7 +347,7 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, la
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{listening ? <rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" /> : <><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></>}</svg>
           </button>
         )}
-        <button className="btn primary" disabled={!live || !q.trim()}>{labels.send}</button>
+        <button className="btn primary" disabled={!live || (!q.trim() && !staged.length)}>{labels.send}</button>
       </form>
       {live && <div id="asst-hint" className="muted asst-hint">{labels.sendHint.replace('{keys}', mac ? '⌘ + Enter' : 'Ctrl + Enter')}</div>}
     </div>

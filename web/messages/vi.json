@@ -1039,7 +1039,8 @@
     "who": "Tác tử merchandising của {company}",
     "whoDesk": "Tác tử merchandising của {company}. Nhóm của bạn, {desk}, báo cáo cho {name}.",
     "attachCompany": "{file} là tài liệu về công ty, không phải về kiểu hàng. Đang đọc vào biểu mẫu khách hàng và nhà cung cấp...",
-    "attachCompanyRead": "Tôi đã chuẩn bị hồ sơ cho {name} từ {file}. Hồ sơ chưa được lưu: vui lòng đối chiếu thông tin trên trang này và nhấn Lưu để thêm."
+    "attachCompanyRead": "Tôi đã chuẩn bị hồ sơ cho {name} từ {file}. Hồ sơ chưa được lưu: vui lòng đối chiếu thông tin trên trang này và nhấn Lưu để thêm.",
+    "attachRemove": "Gỡ {file}"
   },
   "viewas": {
     "label": "Xem dưới vai trò",
