@@ -2245,7 +2245,19 @@
     "sendTooBig": "The files are {size}; this mailbox carries up to {cap}. Untick some files.",
     "sendJson": "The review as a JSON file",
     "sendJsonNote": "for a system or agent that reads data instead of a PDF",
-    "sendJsonFailed": "The JSON file could not be made. Untick it, or try again."
+    "sendJsonFailed": "The JSON file could not be made. Untick it, or try again.",
+    "fillTitle": "Fill from a measurement report",
+    "fillNote": "Take the measured values from a report the factory sent. The grid is filled for you to check; nothing is saved until you press Save.",
+    "fillButton": "Fill the grid",
+    "fillReading": "being read",
+    "fillUnread": "could not be read: type the values",
+    "fillDone": "{n} of {of} points filled from {file}.",
+    "fillCheck": "Check each value against the report, then press Save.",
+    "fillSize": "The report measured size {report}; this round is size {sample}.",
+    "fillUnmatched": "Not matched to a point of measure: {list}",
+    "fillRemarks": "Remarks on the report",
+    "fillCancel": "Clear",
+    "fillFrom": "from the report: {row}"
   },
   "materials": {
     "title": "Materials and sourcing",

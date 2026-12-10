@@ -2245,7 +2245,19 @@
     "sendTooBig": "ファイルは合計 {size} です。このメールボックスで送れるのは {cap} までです。ファイルをいくつか外してください。",
     "sendJson": "レビューのJSONファイル",
     "sendJsonNote": "PDFではなくデータを読むシステムやエージェント向け",
-    "sendJsonFailed": "JSONファイルを作成できませんでした。チェックを外すか、もう一度お試しください。"
+    "sendJsonFailed": "JSONファイルを作成できませんでした。チェックを外すか、もう一度お試しください。",
+    "fillTitle": "寸法レポートから入力",
+    "fillNote": "工場から届いたレポートの実測値を取り込みます。確認用に表が入力されます。保存を押すまで何も保存されません。",
+    "fillButton": "表に入力",
+    "fillReading": "読み取り中",
+    "fillUnread": "読み取れません：値を入力してください",
+    "fillDone": "{file} から {of} 点中 {n} 点を入力しました。",
+    "fillCheck": "各値をレポートと照合してから保存を押してください。",
+    "fillSize": "レポートはサイズ {report} を測定しています。このラウンドはサイズ {sample} です。",
+    "fillUnmatched": "寸法点に対応しなかった行：{list}",
+    "fillRemarks": "レポートの備考",
+    "fillCancel": "クリア",
+    "fillFrom": "レポートより：{row}"
   },
   "materials": {
     "title": "資材とソーシング",

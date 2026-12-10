@@ -2245,7 +2245,19 @@
     "sendTooBig": "Die Dateien haben {size}; dieses Postfach überträgt bis zu {cap}. Wählen Sie einige Dateien ab.",
     "sendJson": "Die Prüfung als JSON-Datei",
     "sendJsonNote": "für ein System oder einen Agenten, der Daten statt eines PDFs liest",
-    "sendJsonFailed": "Die JSON-Datei konnte nicht erstellt werden. Abwählen oder erneut versuchen."
+    "sendJsonFailed": "Die JSON-Datei konnte nicht erstellt werden. Abwählen oder erneut versuchen.",
+    "fillTitle": "Aus einem Messbericht übernehmen",
+    "fillNote": "Übernimmt die Messwerte aus einem Bericht der Fabrik. Das Raster wird zur Prüfung ausgefüllt; nichts wird gespeichert, bevor Sie auf Speichern drücken.",
+    "fillButton": "Raster ausfüllen",
+    "fillReading": "wird gelesen",
+    "fillUnread": "nicht lesbar: Werte eingeben",
+    "fillDone": "{n} von {of} Punkten aus {file} übernommen.",
+    "fillCheck": "Prüfen Sie jeden Wert gegen den Bericht und drücken Sie dann Speichern.",
+    "fillSize": "Der Bericht misst Größe {report}; diese Runde ist Größe {sample}.",
+    "fillUnmatched": "Keinem Messpunkt zugeordnet: {list}",
+    "fillRemarks": "Bemerkungen im Bericht",
+    "fillCancel": "Leeren",
+    "fillFrom": "aus dem Bericht: {row}"
   },
   "materials": {
     "title": "Materialien und Beschaffung",

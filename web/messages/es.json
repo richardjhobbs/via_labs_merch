@@ -2245,7 +2245,19 @@
     "sendTooBig": "Los archivos ocupan {size}; este buzón admite hasta {cap}. Desmarque algunos archivos.",
     "sendJson": "La revisión como archivo JSON",
     "sendJsonNote": "para un sistema o agente que lee datos en lugar de un PDF",
-    "sendJsonFailed": "No se pudo crear el archivo JSON. Desmárquelo o inténtelo de nuevo."
+    "sendJsonFailed": "No se pudo crear el archivo JSON. Desmárquelo o inténtelo de nuevo.",
+    "fillTitle": "Rellenar desde un informe de medidas",
+    "fillNote": "Toma las medidas del informe que envió la fábrica. La tabla se rellena para que la revise; no se guarda nada hasta que pulse Guardar.",
+    "fillButton": "Rellenar la tabla",
+    "fillReading": "leyéndose",
+    "fillUnread": "no se pudo leer: escriba los valores",
+    "fillDone": "{n} de {of} puntos rellenados desde {file}.",
+    "fillCheck": "Compare cada valor con el informe y pulse Guardar.",
+    "fillSize": "El informe midió la talla {report}; esta ronda es talla {sample}.",
+    "fillUnmatched": "Sin punto de medida correspondiente: {list}",
+    "fillRemarks": "Observaciones del informe",
+    "fillCancel": "Borrar",
+    "fillFrom": "del informe: {row}"
   },
   "materials": {
     "title": "Materiales y aprovisionamiento",
