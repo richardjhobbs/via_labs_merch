@@ -2076,7 +2076,7 @@
       "addonOff": "Brief a ficha técnica es un complemento. Pide a VIA Labs que lo active."
     },
     "pack": {
-      "link": "Paquete para la fábrica",
+      "link": "Enviar a la fábrica",
       "title": "Paquete para la fábrica",
       "titleOwn": "Extracto de materiales para un proveedor",
       "version": "Ficha técnica v{v}",
@@ -2118,7 +2118,9 @@
       "tooBig": "Los archivos suman {size} y este buzón admite hasta {cap}. Desmarque algunos o envíe el archivo grande por otra vía.",
       "tooMany": "Hasta {n} archivos en un borrador.",
       "pdfFile": "El paquete en PDF en {lang}, con las respuestas confirmadas junto a cada sección",
-      "pdfFailed": "No se pudo crear el PDF. Desmárquelo y envíe el paquete como texto, o inténtelo de nuevo."
+      "pdfFailed": "No se pudo crear el PDF. Desmárquelo y envíe el paquete como texto, o inténtelo de nuevo.",
+      "nextTitle": "Siguiente paso: informar a la fábrica o a un proveedor",
+      "nextNote": "Esta ficha técnica está confirmada. Abra el paquete para enviarlo, con las respuestas confirmadas del cliente junto a cada sección, a la fábrica o a un proveedor. Sale como borrador que usted aprueba; desde aquí no se envía nada."
     }
   },
   "samples": {

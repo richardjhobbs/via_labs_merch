@@ -2076,7 +2076,7 @@
       "addonOff": "Briefing zu Tech Pack ist ein Add-on. Bitten Sie VIA Labs, es einzuschalten."
     },
     "pack": {
-      "link": "Pack für die Fabrik",
+      "link": "An die Fabrik senden",
       "title": "Pack für die Fabrik",
       "titleOwn": "Materialauszug für einen Lieferanten",
       "version": "Tech Pack v{v}",
@@ -2118,7 +2118,9 @@
       "tooBig": "Die Dateien umfassen {size}, dieses Postfach überträgt bis zu {cap}. Wählen Sie einige ab oder senden Sie die große Datei auf einem anderen Weg.",
       "tooMany": "Bis zu {n} Dateien pro Entwurf.",
       "pdfFile": "Der Pack als PDF auf {lang}, mit den bestätigten Antworten neben jedem Abschnitt",
-      "pdfFailed": "Das PDF konnte nicht erstellt werden. Wählen Sie es ab und senden Sie den Pack als Text, oder versuchen Sie es erneut."
+      "pdfFailed": "Das PDF konnte nicht erstellt werden. Wählen Sie es ab und senden Sie den Pack als Text, oder versuchen Sie es erneut.",
+      "nextTitle": "Nächster Schritt: Fabrik oder Lieferanten briefen",
+      "nextNote": "Dieses Tech Pack ist bestätigt. Öffnen Sie das Paket, um es mit den bestätigten Antworten des Kunden neben jedem Abschnitt an die Fabrik oder einen Lieferanten zu senden. Es geht als Entwurf, den Sie freigeben; von hier wird nichts gesendet."
     }
   },
   "samples": {

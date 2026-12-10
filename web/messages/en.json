@@ -2076,7 +2076,7 @@
       "addonOff": "Brief to tech pack is an add-on. Ask VIA Labs to switch it on."
     },
     "pack": {
-      "link": "Pack for the factory",
+      "link": "Send to the factory",
       "title": "Pack for the factory",
       "titleOwn": "Materials extract for a supplier",
       "version": "Tech pack v{v}",
@@ -2118,7 +2118,9 @@
       "tooBig": "The files are {size} and this mailbox carries up to {cap}. Untick some, or send the large file another way.",
       "tooMany": "Up to {n} files on one draft.",
       "pdfFile": "The pack as a PDF in {lang}, with the confirmed answers beside each section",
-      "pdfFailed": "The PDF could not be made. Untick it and send the pack as text, or try again."
+      "pdfFailed": "The PDF could not be made. Untick it and send the pack as text, or try again.",
+      "nextTitle": "Next step: brief the factory or a supplier",
+      "nextNote": "This tech pack is confirmed. Open the pack to send it, with the customer's confirmed answers beside each section, to the factory or one supplier. It goes as a draft you approve; nothing is sent from here."
     }
   },
   "samples": {

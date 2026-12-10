@@ -2076,7 +2076,7 @@
       "addonOff": "Brief thành tech pack là tiện ích bổ sung. Hãy yêu cầu VIA Labs bật."
     },
     "pack": {
-      "link": "Bộ tài liệu cho nhà máy",
+      "link": "Gửi cho nhà máy",
       "title": "Bộ tài liệu cho nhà máy",
       "titleOwn": "Trích xuất nguyên phụ liệu cho nhà cung cấp",
       "version": "Tech pack v{v}",
@@ -2118,7 +2118,9 @@
       "tooBig": "Các tệp có dung lượng {size}, hộp thư này gửi được tối đa {cap}. Vui lòng bỏ đánh dấu một số tệp hoặc gửi tệp lớn bằng cách khác.",
       "tooMany": "Tối đa {n} tệp trong một bản nháp.",
       "pdfFile": "Bộ tài liệu dạng PDF bằng {lang}, kèm các câu trả lời đã xác nhận bên cạnh từng phần",
-      "pdfFailed": "Không thể tạo PDF. Vui lòng bỏ đánh dấu và gửi bộ tài liệu dạng văn bản, hoặc thử lại."
+      "pdfFailed": "Không thể tạo PDF. Vui lòng bỏ đánh dấu và gửi bộ tài liệu dạng văn bản, hoặc thử lại.",
+      "nextTitle": "Bước tiếp theo: giao tài liệu cho nhà máy hoặc nhà cung cấp",
+      "nextNote": "Tech pack này đã được xác nhận. Mở bộ tài liệu để gửi cho nhà máy hoặc một nhà cung cấp, kèm các câu trả lời đã xác nhận của khách hàng bên cạnh từng phần. Nó đi dưới dạng bản nháp do bạn phê duyệt; không có gì được gửi từ đây."
     }
   },
   "samples": {
