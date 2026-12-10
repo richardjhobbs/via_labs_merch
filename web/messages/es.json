@@ -2076,7 +2076,7 @@
       "addonOff": "Brief a ficha técnica es un complemento. Pide a VIA Labs que lo active."
     },
     "pack": {
-      "link": "Paquete para la fábrica",
+      "link": "Enviar a la fábrica",
       "title": "Paquete para la fábrica",
       "titleOwn": "Extracto de materiales para un proveedor",
       "version": "Ficha técnica v{v}",
@@ -2094,7 +2094,7 @@
       "part": "Qué recibe",
       "partAll": "El paquete completo",
       "partOwn": "Solo los materiales que suministra",
-      "show": "Mostrar",
+      "show": "Aplicar",
       "noLines": "Ningún material de este estilo está asignado a {party}, así que no hay nada que extraer. Asigne primero el proveedor en la página Materiales.",
       "openMaterials": "Abrir Materiales",
       "hasLines": "{party} suministra {n} materiales en este estilo. Elija \"Solo los materiales que suministra\" para enviar solo esos.",
@@ -2118,7 +2118,16 @@
       "tooBig": "Los archivos suman {size} y este buzón admite hasta {cap}. Desmarque algunos o envíe el archivo grande por otra vía.",
       "tooMany": "Hasta {n} archivos en un borrador.",
       "pdfFile": "El paquete en PDF en {lang}, con las respuestas confirmadas junto a cada sección",
-      "pdfFailed": "No se pudo crear el PDF. Desmárquelo y envíe el paquete como texto, o inténtelo de nuevo."
+      "pdfFailed": "No se pudo crear el PDF. Desmárquelo y envíe el paquete como texto, o inténtelo de nuevo.",
+      "nextTitle": "Siguiente paso: informar a la fábrica o a un proveedor",
+      "nextNote": "Esta ficha técnica está confirmada. Abra el paquete para enviarlo, con las respuestas confirmadas del cliente junto a cada sección, a la fábrica o a un proveedor. Sale como borrador que usted aprueba; desde aquí no se envía nada.",
+      "stepPick": "Paso 1: elija quién recibe este paquete",
+      "stepPickNote": "No se puede redactar nada hasta que elija una fábrica o un proveedor. Elija uno abajo y pulse Continuar: entonces aparecen aquí los archivos para adjuntar y el botón de borrador.",
+      "pickLong": "Elija una fábrica o un proveedor",
+      "continue": "Continuar",
+      "jsonFile": "El paquete como archivo JSON",
+      "jsonNote": "para un sistema o agente que lee datos en lugar de un PDF; los archivos adjuntos figuran en él por nombre",
+      "jsonFailed": "No se pudo crear el archivo JSON. Desmárquelo o inténtelo de nuevo."
     }
   },
   "samples": {
@@ -2225,7 +2234,10 @@
     "sendOpenQueue": "Abrir la cola",
     "sendRole": "Su rol no puede enviar una muestra para revisión.",
     "sendPdfFailed": "No se pudo crear el formulario de revisión de muestra. Inténtelo de nuevo.",
-    "sendTooBig": "Los archivos ocupan {size}; este buzón admite hasta {cap}. Desmarque algunos archivos."
+    "sendTooBig": "Los archivos ocupan {size}; este buzón admite hasta {cap}. Desmarque algunos archivos.",
+    "sendJson": "La revisión como archivo JSON",
+    "sendJsonNote": "para un sistema o agente que lee datos en lugar de un PDF",
+    "sendJsonFailed": "No se pudo crear el archivo JSON. Desmárquelo o inténtelo de nuevo."
   },
   "materials": {
     "title": "Materiales y aprovisionamiento",

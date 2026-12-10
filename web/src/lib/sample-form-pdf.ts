@@ -6,6 +6,7 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import PDFDocument from 'pdfkit';
+import './pdf-std-font';
 
 const DIR = path.join(process.cwd(), 'assets', 'fonts');
 export type FormRow = { code: string | null; name: string; spec: number | null; tolm: number | null; tolp: number | null; measured: number | null; unit: string | null; pass: boolean | null; comment: string | null };

@@ -2076,7 +2076,7 @@
       "addonOff": "Briefing zu Tech Pack ist ein Add-on. Bitten Sie VIA Labs, es einzuschalten."
     },
     "pack": {
-      "link": "Pack für die Fabrik",
+      "link": "An die Fabrik senden",
       "title": "Pack für die Fabrik",
       "titleOwn": "Materialauszug für einen Lieferanten",
       "version": "Tech Pack v{v}",
@@ -2094,7 +2094,7 @@
       "part": "Was sie erhalten",
       "partAll": "Das ganze Pack",
       "partOwn": "Nur die Materialien, die sie liefern",
-      "show": "Anzeigen",
+      "show": "Übernehmen",
       "noLines": "Kein Material in diesem Style ist {party} zugewiesen, daher gibt es nichts zu extrahieren. Weisen Sie den Lieferanten zuerst auf der Seite Materialien zu.",
       "openMaterials": "Materialien öffnen",
       "hasLines": "{party} liefert {n} Materialien in diesem Style. Wählen Sie \"Nur die Materialien, die sie liefern\", um nur diese zu senden.",
@@ -2118,7 +2118,16 @@
       "tooBig": "Die Dateien umfassen {size}, dieses Postfach überträgt bis zu {cap}. Wählen Sie einige ab oder senden Sie die große Datei auf einem anderen Weg.",
       "tooMany": "Bis zu {n} Dateien pro Entwurf.",
       "pdfFile": "Der Pack als PDF auf {lang}, mit den bestätigten Antworten neben jedem Abschnitt",
-      "pdfFailed": "Das PDF konnte nicht erstellt werden. Wählen Sie es ab und senden Sie den Pack als Text, oder versuchen Sie es erneut."
+      "pdfFailed": "Das PDF konnte nicht erstellt werden. Wählen Sie es ab und senden Sie den Pack als Text, oder versuchen Sie es erneut.",
+      "nextTitle": "Nächster Schritt: Fabrik oder Lieferanten briefen",
+      "nextNote": "Dieses Tech Pack ist bestätigt. Öffnen Sie das Paket, um es mit den bestätigten Antworten des Kunden neben jedem Abschnitt an die Fabrik oder einen Lieferanten zu senden. Es geht als Entwurf, den Sie freigeben; von hier wird nichts gesendet.",
+      "stepPick": "Schritt 1: Wählen Sie, wer dieses Paket erhält",
+      "stepPickNote": "Es kann nichts entworfen werden, bevor Sie eine Fabrik oder einen Lieferanten gewählt haben. Wählen Sie unten und drücken Sie Weiter: Dann erscheinen hier die Dateien zum Anhängen und die Schaltfläche für den Entwurf.",
+      "pickLong": "Fabrik oder Lieferanten wählen",
+      "continue": "Weiter",
+      "jsonFile": "Das Paket als JSON-Datei",
+      "jsonNote": "für ein System oder einen Agenten, der Daten statt eines PDFs liest; angehängte Dateien sind darin namentlich aufgeführt",
+      "jsonFailed": "Die JSON-Datei konnte nicht erstellt werden. Abwählen oder erneut versuchen."
     }
   },
   "samples": {
@@ -2225,7 +2234,10 @@
     "sendOpenQueue": "Warteschlange öffnen",
     "sendRole": "Ihre Rolle kann kein Muster zur Prüfung senden.",
     "sendPdfFailed": "Das Musterprüfformular konnte nicht erstellt werden. Bitte erneut versuchen.",
-    "sendTooBig": "Die Dateien haben {size}; dieses Postfach überträgt bis zu {cap}. Wählen Sie einige Dateien ab."
+    "sendTooBig": "Die Dateien haben {size}; dieses Postfach überträgt bis zu {cap}. Wählen Sie einige Dateien ab.",
+    "sendJson": "Die Prüfung als JSON-Datei",
+    "sendJsonNote": "für ein System oder einen Agenten, der Daten statt eines PDFs liest",
+    "sendJsonFailed": "Die JSON-Datei konnte nicht erstellt werden. Abwählen oder erneut versuchen."
   },
   "materials": {
     "title": "Materialien und Beschaffung",

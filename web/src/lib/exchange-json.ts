@@ -1,0 +1,58 @@
+// Machine-readable copies of what we send (founder, 10 Dec 2026: "agents to agents won't necessarily need PDF;
+// a JSON file and attached images will work, so let's be prepared"). Each document a person sends as a PDF can
+// also travel as one JSON file in a stable, versioned shape, so a receiving system or agent reads it without a
+// PDF parser. The JSON holds exactly what the PDF and the message hold, never more: no target price, costing,
+// open or unconfirmed point, and for a supplier's extract no customer name. Files that travel with it are listed
+// by name so the receiver can pair them. Pure, so the build can test it.
+import type { Pack } from './pack';
+import type { FormRow } from './sample-form-pdf';
+
+export const EXCHANGE_VERSION = 1;
+const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const text = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+
+type Envelope = { from: string; to: string; generated_at: string; files?: { filename: string; role: string }[] };
+const envelope = (format: string, e: Envelope) => ({
+  format, format_version: EXCHANGE_VERSION, generated_by: 'VIA Merch', generated_at: e.generated_at,
+  from: { company: e.from }, to: { company: e.to },
+  note: 'Data for the receiving system. Values are as written in the confirmed tech pack; clarifications are the customer\'s later confirmed instructions and take precedence where they differ.',
+  files: e.files || [],
+});
+
+// The pack for the factory or one supplier: the confirmed tech pack with the customer's confirmed answers.
+export function packJson(p: Pack, e: Envelope) {
+  return {
+    ...envelope(p.extract ? 'via.merch.materials_extract' : 'via.merch.tech_pack', e),
+    style: { code: p.style.code, name: text(p.style.name), season: text(p.head.season), category: text(p.head.category), gender: text(p.head.gender), customer: p.extract ? null : text(p.customer) },
+    tech_pack: { version: p.version, label: text(p.head.label), date: text(p.head.date), description: text(p.head.description), sizes: text(p.head.sizes), fabric_summary: text(p.head.fabric) },
+    colourways: (p.colourways || []).map((c) => ({ code: text(c.code), name: text(c.name), standard: text(c.standard) })),
+    print_colours: p.printColours || [],
+    bill_of_materials: p.bom.map((b) => ({ kind: b.kind, item: b.item, description: text(b.description), composition: text(b.composition), construction: text(b.construction), weight: text(b.weight), colour: text(b.colour), placement: text(b.placement), quantity: text(b.qty), supplier: text(b.supplier) })),
+    points_of_measure: (p.poms || []).map((m) => ({ code: text(m.code), name: m.name, unit: text(m.unit), base_size: text(m.base_size), base_value: num(m.base_value), tolerance_minus: num(m.tol_minus), tolerance_plus: num(m.tol_plus), by_size: gradeOf(m.by_size) })),
+    construction: p.construction,
+    labelling: text(p.labelling), packaging: text(p.packaging), testing: text(p.testing), notes: text(p.notes),
+    clarifications: (['general', 'materials', 'measurements', 'construction'] as const).flatMap((section) => p.clar[section].map((c) => ({ section, about: c.ref || null, point: c.detail, instruction: c.answer, confirmed_at: c.decided_at }))),
+  };
+}
+
+// "S:54, L:60" → { S: 54, L: 60 }; anything unreadable is kept as written
+export function gradeOf(s: string | null | undefined): Record<string, number | string> | null {
+  if (!s) return null;
+  const out: Record<string, number | string> = {};
+  for (const part of s.split(/[,;]\s*/)) { const [k, v] = part.split(':').map((x) => x.trim()); if (!k || v == null) continue; const n = Number(v); out[k] = Number.isFinite(n) && v !== '' ? n : v; }
+  return Object.keys(out).length ? out : null;
+}
+
+// The sample review sent to the customer: our measurements and comments, and the decision that is theirs to give.
+export function sampleReviewJson(d: { code: string; name: string | null; season: string | null; sample: { type: string; round: number; size: string | null; colourway: string | null; maker: string | null; made_to_version: number | null; dispatch: string | null }; rows: FormRow[]; comments: string | null; preparedBy: string }, e: Envelope) {
+  return {
+    ...envelope('via.merch.sample_review', e),
+    style: { code: d.code, name: text(d.name), season: text(d.season) },
+    sample: { ...d.sample },
+    measurements: d.rows.map((r) => ({ code: text(r.code), name: r.name, unit: text(r.unit), spec: num(r.spec), tolerance_minus: num(r.tolm), tolerance_plus: num(r.tolp), measured: num(r.measured), difference: r.spec != null && r.measured != null ? Math.round((r.measured - r.spec) * 100) / 100 : null, within_tolerance: r.pass, comment: text(r.comment) })),
+    comments: text(d.comments), prepared_by: d.preparedBy,
+    decision: { by: e.to, required: true, options: ['approved', 'approved_with_comments', 'rejected'], given: null, how_to_answer: 'Reply to the message this file came with, stating one option and any comments.' },
+  };
+}
+
+export const jsonBytes = (o: unknown) => Buffer.from(JSON.stringify(o, null, 2) + '\n', 'utf8');

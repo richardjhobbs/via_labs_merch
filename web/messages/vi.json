@@ -2076,7 +2076,7 @@
       "addonOff": "Brief thành tech pack là tiện ích bổ sung. Hãy yêu cầu VIA Labs bật."
     },
     "pack": {
-      "link": "Bộ tài liệu cho nhà máy",
+      "link": "Gửi cho nhà máy",
       "title": "Bộ tài liệu cho nhà máy",
       "titleOwn": "Trích xuất nguyên phụ liệu cho nhà cung cấp",
       "version": "Tech pack v{v}",
@@ -2094,7 +2094,7 @@
       "part": "Họ nhận được gì",
       "partAll": "Toàn bộ bộ tài liệu",
       "partOwn": "Chỉ nguyên phụ liệu họ cung cấp",
-      "show": "Hiển thị",
+      "show": "Áp dụng",
       "noLines": "Không có nguyên phụ liệu nào trên kiểu này được gán cho {party}, nên không có gì để trích xuất. Hãy gán nhà cung cấp trên trang Nguyên phụ liệu trước.",
       "openMaterials": "Mở Nguyên phụ liệu",
       "hasLines": "{party} cung cấp {n} nguyên phụ liệu trên kiểu này. Chọn \"Chỉ nguyên phụ liệu họ cung cấp\" để chỉ gửi những mục đó.",
@@ -2118,7 +2118,16 @@
       "tooBig": "Các tệp có dung lượng {size}, hộp thư này gửi được tối đa {cap}. Vui lòng bỏ đánh dấu một số tệp hoặc gửi tệp lớn bằng cách khác.",
       "tooMany": "Tối đa {n} tệp trong một bản nháp.",
       "pdfFile": "Bộ tài liệu dạng PDF bằng {lang}, kèm các câu trả lời đã xác nhận bên cạnh từng phần",
-      "pdfFailed": "Không thể tạo PDF. Vui lòng bỏ đánh dấu và gửi bộ tài liệu dạng văn bản, hoặc thử lại."
+      "pdfFailed": "Không thể tạo PDF. Vui lòng bỏ đánh dấu và gửi bộ tài liệu dạng văn bản, hoặc thử lại.",
+      "nextTitle": "Bước tiếp theo: giao tài liệu cho nhà máy hoặc nhà cung cấp",
+      "nextNote": "Tech pack này đã được xác nhận. Mở bộ tài liệu để gửi cho nhà máy hoặc một nhà cung cấp, kèm các câu trả lời đã xác nhận của khách hàng bên cạnh từng phần. Nó đi dưới dạng bản nháp do bạn phê duyệt; không có gì được gửi từ đây.",
+      "stepPick": "Bước 1: chọn bên nhận bộ tài liệu này",
+      "stepPickNote": "Chưa thể soạn gì cho đến khi bạn chọn một nhà máy hoặc nhà cung cấp. Chọn bên dưới và nhấn Tiếp tục: các tệp đính kèm và nút soạn thư sẽ hiện ra ở đây.",
+      "pickLong": "Chọn nhà máy hoặc nhà cung cấp",
+      "continue": "Tiếp tục",
+      "jsonFile": "Bộ tài liệu dạng tệp JSON",
+      "jsonNote": "cho hệ thống hoặc agent đọc dữ liệu thay vì PDF; các tệp đính kèm được liệt kê theo tên trong đó",
+      "jsonFailed": "Không tạo được tệp JSON. Bỏ chọn hoặc thử lại."
     }
   },
   "samples": {
@@ -2225,7 +2234,10 @@
     "sendOpenQueue": "Mở hàng chờ",
     "sendRole": "Vai trò của bạn không thể gửi mẫu để duyệt.",
     "sendPdfFailed": "Không tạo được phiếu duyệt mẫu. Hãy thử lại.",
-    "sendTooBig": "Các tệp nặng {size}; hộp thư này gửi được tối đa {cap}. Hãy bỏ chọn bớt tệp."
+    "sendTooBig": "Các tệp nặng {size}; hộp thư này gửi được tối đa {cap}. Hãy bỏ chọn bớt tệp.",
+    "sendJson": "Phiếu duyệt dạng tệp JSON",
+    "sendJsonNote": "cho hệ thống hoặc agent đọc dữ liệu thay vì PDF",
+    "sendJsonFailed": "Không tạo được tệp JSON. Bỏ chọn hoặc thử lại."
   },
   "materials": {
     "title": "Nguyên phụ liệu và tìm nguồn",
