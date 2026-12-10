@@ -32,6 +32,8 @@ export default async function TenantLayout({ children, params }: { children: Rea
     // the desk this person runs, if any: shown in the assistant so it is clear who reports to whom
     sb.from('agents').select('name').eq('tenant_id', tenant.id).eq('layer', 'desk').eq('status', 'active').eq('person_id', /^[0-9a-f-]{36}$/i.test(membership.id) ? membership.id : '00000000-0000-0000-0000-000000000000').order('created_at').limit(1),
     canDecide ? sb.from('support_access').select('id, reason').eq('tenant_id', tenant.id).eq('status', 'requested').limit(1).maybeSingle() : Promise.resolve({ data: null }),
+    // new entries per tab since this person last opened it (migration 0047)
+    sb.rpc('nav_flags', { p_tenant: tenant.id }).then((r) => r, () => ({ data: null })),
   ]));
   shell?.catch(() => null);
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
@@ -71,18 +73,19 @@ export default async function TenantLayout({ children, params }: { children: Rea
       </div>
     );
   }
-  const [{ data: team }, { data: tn }, { data: agentRows }, { data: myDesks }, { data: pendingSupport }] = await shell!;
+  const [{ data: team }, { data: tn }, { data: agentRows }, { data: myDesks }, { data: pendingSupport }, { data: navFlags }] = await shell!;
+  const flags = (navFlags || {}) as Record<string, number>;
   // the track on screen: development or production (docs/development-merchandising.md)
   const tracks = memberTracks(membership, tn?.settings as { tracks?: { development?: boolean } });
   const track = await currentTrack(slug, tracks);
   const agent = (agentRows || []).find((a) => a.track === track) || (agentRows || [])[0] || null;
   const A = { title: t('assistant.title'), placeholder: t('assistant.placeholder'), send: t('assistant.send'), working: t('assistant.working'), queued: t('assistant.queued'), used: t('assistant.used'), approve: t('assistant.approve'), hold: t('assistant.hold'), reject: t('assistant.reject'), approved: t('assistant.approved'), rejected: t('assistant.rejected'), inQueue: t('assistant.inQueue'), open: t('assistant.open'), close: t('assistant.close'), clear: t('assistant.clear'), you: t('assistant.you'), noKey: t('assistant.noKey'), mic: t('assistant.mic'), micStop: t('assistant.micStop'), micDenied: t('assistant.micDenied'), listening: t('assistant.listening'), micService: t('assistant.micService'), micDevice: t('assistant.micDevice'), micSilence: t('assistant.micSilence'), micKeyboard: t('assistant.micKeyboard'), micFailed: t('assistant.micFailed'), transcribing: t('assistant.transcribing'), aiKey: t('assistant.aiKey'), aiBusy: t('assistant.aiBusy'), aiDown: t('assistant.aiDown'), sendHint: t('assistant.sendHint'), attach: t.raw('assistant.attach'), attached: t.raw('assistant.attached'), attachUploading: t.raw('assistant.attachUploading'), attachReading: t.raw('assistant.attachReading'), attachChecking: t.raw('assistant.attachChecking'), attachReady: t.raw('assistant.attachReady'), attachDeveloping: t.raw('assistant.attachDeveloping'), attachProposed: t.raw('assistant.attachProposed'), attachStored: t.raw('assistant.attachStored'), attachFailed: t.raw('assistant.attachFailed'), attachSlow: t.raw('assistant.attachSlow'), attachOpen: t.raw('assistant.attachOpen'), attachCompany: t.raw('assistant.attachCompany'), attachCompanyRead: t.raw('assistant.attachCompanyRead'), attachRemove: t.raw('assistant.attachRemove') };
   const items = (track === 'development' ? [
-    ['', t('nav.day')], ['queue', t('nav.queue')], ['styles', t('nav.styles')], ['samples', t('nav.samples')], ['materials', t('nav.materials')], ['threads', t('nav.threads')], ['parties', t('nav.parties')],
+    ['', t('nav.day')], ['queue', t('nav.queue')], ['threads', t('nav.threads')], ['styles', t('nav.styles')], ['samples', t('nav.samples')], ['materials', t('nav.materials')], ['parties', t('nav.parties')],
     ['ledger', t('nav.ledger')], ['agents', t('nav.agents')], ['connections', t('nav.connections')], ['settings', t('nav.settings')],
   ] : [
-    ['', t('nav.day')], ['queue', t('nav.queue')], ['orders', t('nav.orders')], ['threads', t('nav.threads')], ['parties', t('nav.parties')],
-    ['esg', t('nav.esg')], ['ledger', t('nav.ledger')], ['agents', t('nav.agents')], ['connections', t('nav.connections')], ['settings', t('nav.settings')],
+    ['', t('nav.day')], ['queue', t('nav.queue')], ['threads', t('nav.threads')], ['orders', t('nav.orders')], ['parties', t('nav.parties')],
+    ['connections', t('nav.connections')], ['esg', t('nav.esg')], ['ledger', t('nav.ledger')], ['agents', t('nav.agents')], ['settings', t('nav.settings')],
   ]) as [string, string][];
   const trackLabels = { development: t('nav.track.development'), production: t('nav.track.production') };
   const sw = tracks.length > 1 ? <TrackSwitch slug={slug} track={track} labels={trackLabels} compact /> : null;
@@ -98,12 +101,12 @@ export default async function TenantLayout({ children, params }: { children: Rea
   const sub = tracks.length > 1 ? `${tenant.kind.replace('_', ' ')} · ${trackLabels[track]}` : tenant.kind.replace('_', ' ');
   return (
     <div data-theme={theme} className="ws min-h-screen md:grid md:grid-cols-[220px_minmax(0,1fr)]">
-      <MobileNav base={`/app/${slug}`} tenantName={tenant.name} sub={sub} items={items} tabs={tabs} labels={navLabels} brand={<CompanyLogo path={tenant.logo_path} name={tenant.name} />}>{sw && <div className="pb-3">{sw}</div>}{account}</MobileNav>
+      <MobileNav base={`/app/${slug}`} tenantName={tenant.name} sub={sub} items={items} tabs={tabs} labels={navLabels} tenantId={tenant.id} flags={flags} brand={<CompanyLogo path={tenant.logo_path} name={tenant.name} />}>{sw && <div className="pb-3">{sw}</div>}{account}</MobileNav>
       <aside className="rail hidden md:flex flex-col p-3 gap-1 sticky top-0 h-screen overflow-y-auto" style={{ borderRight: '1px solid var(--line)', background: 'var(--surface)' }}>
         <div className="flex items-center gap-2 px-2 py-2 mb-2"><Logo merch adaptive h={44} /></div>
         <div className="px-2 pb-2 flex items-center gap-2"><CompanyLogo path={tenant.logo_path} name={tenant.name} /><div className="min-w-0"><b className="small">{tenant.name}</b><div className="muted small">{tenant.kind.replace('_', ' ')}</div></div></div>
         {sw && <div className="px-2 pb-2">{sw}</div>}
-        <Rail base={`/app/${slug}`} items={items} />
+        <Rail base={`/app/${slug}`} items={items} tenantId={tenant.id} flags={flags} />
         <div className="mt-auto px-2 pt-3 small" style={{ borderTop: '1px solid var(--line2)' }}>{account}</div>
       </aside>
       <main className="app-main p-4 md:p-6 min-w-0" style={{ background: 'var(--paper)' }}>

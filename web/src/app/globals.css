@@ -134,11 +134,15 @@ table.t tr.click { cursor: pointer; } table.t tr.click:hover td { background: va
 .mtabs a, .mtabs button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 2px; border: 0; background: none; font: inherit; font-size: 11px; font-weight: 500; color: var(--muted); text-decoration: none; cursor: pointer; min-width: 0; }
 .mtabs span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mtabs .on { color: var(--accent); }
+/* new entries since the tab was last opened (migration 0047) */
+.nav-flag { margin-left: auto; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 600; line-height: 18px; text-align: center; }
+.mtabs a, .mtabs button { position: relative; }
+.mtabs .nav-flag { position: absolute; top: 4px; left: calc(50% + 6px); margin: 0; }
 .mtabs .on svg { stroke-width: 2.2; }
 .msheet-bg { position: fixed; inset: 0; z-index: 45; background: rgba(20,24,22,.35); display: flex; align-items: flex-end; }
 .msheet { width: 100%; max-height: 85vh; overflow-y: auto; background: var(--surface); border-radius: 16px 16px 0 0; padding: 16px 16px max(16px, env(safe-area-inset-bottom)); box-shadow: 0 -12px 40px rgba(20,24,22,.2); }
 .mlist { display: grid; gap: 2px; }
-.mlist a { display: block; padding: 12px 12px; border-radius: 8px; color: var(--fg); text-decoration: none; font-size: 15px; }
+.mlist a { display: flex; align-items: center; gap: 8px; padding: 12px 12px; border-radius: 8px; color: var(--fg); text-decoration: none; font-size: 15px; }
 .mlist a.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 @media (min-width: 768px) { .mbar, .mtabs, .msheet-bg { display: none; } }
 @media (max-width: 767px) {
