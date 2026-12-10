@@ -21,6 +21,7 @@ import { routeDraft } from './desks';
 import { localDay } from '@/lib/work-hours';
 import { ALL_STREAMS, type Track } from '@/lib/tracks';
 import { styleTools } from './style-tools';
+import { PartyFillSchema, cleanFill, type PartyFill } from '@/lib/party-fill';
 import type { Masker } from '@/lib/private-members-core';
 
 // The critical path's standing for the agent: provisional (drafted on receipt of the PO, awaiting a merchandiser) or confirmed.
@@ -39,7 +40,7 @@ export type AgentCtx = {
   sourceMessageId?: string | null;
   calls: { name: string; input: unknown; ok: boolean; ms: number }[];
   drafts: DraftRef[];              // drafts created in this run
-  nav: { screen: string; id?: string } | null;  // last navigate call, for the assistant panel
+  nav: { screen: string; id?: string; fill?: PartyFill } | null;  // last navigate call, for the assistant panel
   desk?: { id: string; name: string } | null;   // the desk the person in chat runs, if any
   mask?: Masker | null;            // private member lists: other members' names read "A colleague" (lib/private-members.ts)
 };
@@ -381,9 +382,9 @@ export function toolsFor(ctx: AgentCtx) {
 
   const navigate = betaZodTool({
     name: 'navigate',
-    description: 'Show a screen to the person so the workspace follows the conversation: day, orders, order (with id = PO), styles, style (with id = style id, development track), parties, queue, ledger (ledger and autonomy), agents, connections, settings, esg (ESG and compliance). Call it alongside your answer when the person asks to see or open something.',
-    inputSchema: z.object({ screen: z.enum(['day', 'orders', 'order', 'parties', 'queue', 'ledger', 'agents', 'connections', 'esg', 'styles', 'style', 'settings']), id: z.string().optional().describe('PO number for screen=order; style id for screen=style') }),
-    run: wrap('navigate', async (a) => { ctx.nav = { screen: a.screen, id: a.id }; return { ok: true }; }),
+    description: 'Show a screen to the person so the workspace follows the conversation: day, orders, order (with id = PO), styles, style (with id = style id, development track), parties, queue, ledger (ledger and autonomy), agents, connections, settings, esg (ESG and compliance). Call it alongside your answer when the person asks to see or open something. With screen=parties and fill, the Add a customer or supplier form opens filled in with what the person told you in this chat; nothing is saved until they check it and press Save. Put in fill only what they said (country as the ISO two-letter code); leave out what you do not know.',
+    inputSchema: z.object({ screen: z.enum(['day', 'orders', 'order', 'parties', 'queue', 'ledger', 'agents', 'connections', 'esg', 'styles', 'style', 'settings']), id: z.string().optional().describe('PO number for screen=order; style id for screen=style'), fill: PartyFillSchema.optional().describe('screen=parties only: the new customer or supplier as the person gave it in chat') }),
+    run: wrap('navigate', async (a) => { ctx.nav = { screen: a.screen, id: a.id, ...(a.screen === 'parties' && a.fill ? { fill: cleanFill(a.fill) } : {}) }; return { ok: true, ...(a.screen === 'parties' && a.fill ? { opened: 'the Add form, filled in and not saved: the person checks it and presses Save' } : {}) }; }),
   });
 
   // Older mail, on demand: the person's own connected mailboxes, bounded to known customers and suppliers.

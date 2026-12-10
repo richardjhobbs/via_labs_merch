@@ -583,7 +583,9 @@
         "bank": "bank accounts {n}",
         "supply": "linked suppliers {n}"
       }
-    }
+    },
+    "fillNote": "Filled in from your chat with the agent. Check every field, add what is missing, then press Save. Nothing is added until you do.",
+    "fillSame": "{name} is already on your list. Check it is not the same company before you save."
   },
   "connections": {
     "title": "Connections",

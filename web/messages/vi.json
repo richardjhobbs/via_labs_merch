@@ -583,7 +583,9 @@
         "bank": "tài khoản ngân hàng {n}",
         "supply": "nhà cung cấp liên kết {n}"
       }
-    }
+    },
+    "fillNote": "Đã điền từ cuộc trò chuyện của bạn với trợ lý. Hãy kiểm tra từng ô, bổ sung phần còn thiếu, rồi bấm Lưu. Chưa có gì được thêm cho đến khi bạn lưu.",
+    "fillSame": "{name} đã có trong danh sách của bạn. Hãy kiểm tra để chắc đây không phải cùng một công ty trước khi lưu."
   },
   "connections": {
     "title": "Kết nối",

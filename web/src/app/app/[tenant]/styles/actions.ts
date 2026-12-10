@@ -65,15 +65,18 @@ export async function updateStyle(form: FormData) {
 
 // Step 1 of an upload: a one-off signed link so the browser sends the file straight to the private bucket
 // (tech packs run to tens of megabytes, more than a server action may receive on Vercel Hobby).
-export type UploadLink = { ok: true; path: string; url: string } | { ok: false; error: string };
+export type UploadLink = { ok: true; path: string; url: string; styleId: string } | { ok: false; error: string };
 export async function prepareUpload(slug: string, styleId: string, filename: string, size: number): Promise<UploadLink> {
   const me = await requireTenant(slug), t = await getTranslations('styles');
   if (!CAN_WRITE.includes(me.membership.role) || me.membership.id === 'admin') return { ok: false, error: t('viewer') };
   if (!(size > 0) || size > MAX_RECORD_BYTES) return { ok: false, error: t('tooBig') };
   const sb = await supabaseServer();
-  const { data: s } = await sb.from('styles').select('id').eq('tenant_id', me.tenant.id).eq('id', styleId).maybeSingle();
+  const { data: s } = await sb.from('styles').select('id, status, meta').eq('tenant_id', me.tenant.id).eq('id', styleId).maybeSingle();
   if (!s) return { ok: false, error: 'not found' };
-  try { const u = await signedUpload(me.tenant.id, styleId, filename); return { ok: true, path: u.path, url: u.url }; }
+  // a placeholder that was merged into a style on file passes the file on to that style
+  const into = s.status === 'dropped' ? (s.meta as { merged_into?: string } | null)?.merged_into : null;
+  const target = into || styleId;
+  try { const u = await signedUpload(me.tenant.id, target, filename); return { ok: true, path: u.path, url: u.url, styleId: target }; }
   catch (e) { return { ok: false, error: e instanceof Error ? e.message : String(e) }; }
 }
 
@@ -134,9 +137,9 @@ export async function readFromDrive(form: FormData) {
   if (!up.ok) back(path, { error: up.error });
   const { error } = await supabaseAdmin().storage.from(DEV_BUCKET).upload(up.path, Buffer.from(await r.file.arrayBuffer()), { contentType: r.file.type || 'application/octet-stream', upsert: true });
   if (error) back(path, { error: error.message });
-  const res = await readUploaded(slug, styleId, up.path, r.file.name, r.file.type, kindHint, 'drive', driveId);
+  const res = await readUploaded(slug, up.styleId, up.path, r.file.name, r.file.type, kindHint, 'drive', driveId);
   if (!res.ok) back(path, { error: res.error });
-  redirect(`${path}/records/${res.recordId}`);
+  redirect(`/app/${slug}/styles/${up.styleId}/records/${res.recordId}`);
 }
 
 // The person has checked what was read: it becomes the next confirmed version of its kind on the style.

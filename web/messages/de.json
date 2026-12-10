@@ -583,7 +583,9 @@
         "bank": "Bankkonten {n}",
         "supply": "verknüpfte Lieferanten {n}"
       }
-    }
+    },
+    "fillNote": "Aus Ihrem Chat mit dem Agenten ausgefüllt. Prüfen Sie jedes Feld, ergänzen Sie, was fehlt, und klicken Sie dann auf Speichern. Erst dann wird etwas angelegt.",
+    "fillSame": "{name} steht bereits in Ihrer Liste. Prüfen Sie vor dem Speichern, dass es nicht dasselbe Unternehmen ist."
   },
   "connections": {
     "title": "Verbindungen",

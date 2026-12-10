@@ -5,8 +5,9 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { askAgent, decideFromAssistant, attachedStatus, sortAttached, type ChatTurn, type AskResult } from '@/app/app/[tenant]/assistant-actions';
 import { readDocument } from '@/app/app/[tenant]/parties/actions';
-import { startStyleFromTechPack, readUploaded } from '@/app/app/[tenant]/styles/actions';
+import { startStyleFromTechPack, prepareUpload, readUploaded } from '@/app/app/[tenant]/styles/actions';
 import type { DraftRef } from '@/lib/agents/tools';
+import { encodeFill } from '@/lib/party-fill';
 
 // note: shown, never sent to the agent as history. hold: a queued turn waiting for its file to be read.
 // send: what goes to the agent in place of the shown text. id and href: a status line the upload keeps up to date.
@@ -164,8 +165,8 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, st
       const err = r.errorKind ? labels[{ key: 'aiKey', busy: 'aiBusy', down: 'aiDown' }[r.errorKind]] : r.error;
       setTurns((t) => [...t, { role: 'assistant', text: r.text || (err ? (r.errorKind ? err : `(${err})`) : ''), calls: r.calls, drafts: r.drafts, error: err }]);
       if (r.nav) {
-        const to = r.nav.screen === 'day' ? base : r.nav.screen === 'order' && r.nav.id ? `${base}/orders/${encodeURIComponent(r.nav.id)}` : r.nav.screen === 'style' && r.nav.id ? `${base}/styles/${encodeURIComponent(r.nav.id)}` : `${base}/${r.nav.screen}`;
-        if (to !== path) router.push(to);
+        const to = r.nav.screen === 'day' ? base : r.nav.screen === 'order' && r.nav.id ? `${base}/orders/${encodeURIComponent(r.nav.id)}` : r.nav.screen === 'style' && r.nav.id ? `${base}/styles/${encodeURIComponent(r.nav.id)}` : r.nav.screen === 'parties' && r.nav.fill ? `${base}/parties?fill=${encodeFill(r.nav.fill)}#add` : `${base}/${r.nav.screen}`;
+        if (to !== path || r.nav.fill) router.push(to);
       }
       if (r.drafts.length) router.refresh();
     });
@@ -222,7 +223,10 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, st
         }
       }
       if (styleFiles !== 'here') return stop(say(styleFiles === 'switch' ? 'attachDevOnly' : 'attachNoDev'), false);
-      const link = await startStyleFromTechPack(slug, f.name, f.size, true);
+      // on a style's page the file goes to that style, as the Add card there does (founder, 10 Dec 2026); elsewhere
+      // it opens a placeholder style that joins one on file only when its reading's code clearly matches
+      const here = path.match(new RegExp(`^/app/${slug}/styles/([0-9a-f-]{36})(/|$)`))?.[1] || null;
+      const link = here ? await prepareUpload(slug, here, f.name, f.size) : await startStyleFromTechPack(slug, f.name, f.size, true);
       if (!link.ok) return stop(link.error);
       const put = await fetch(link.url, { method: 'PUT', headers: { 'content-type': f.type || 'application/octet-stream', 'x-upsert': 'true' }, body: f });
       if (!put.ok) return stop(`${say('attachFailed')} (${put.status})`);
@@ -246,7 +250,7 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, st
           const proposed = !!st.proposalId;
           patch(id, { text: say(proposed ? 'attachProposed' : 'attachReady'), href: proposed ? `${base}/styles/${st.styleId}/records/${st.proposalId}` : page(st.styleId) });
           const kind = (st.kind || 'tech pack').replace('_', ' ');
-          const lead = `I have just handed you the file "${f.name}". It was read and filed on style ${st.code || ''} (style id ${st.styleId}) as a ${kind}, and it is not confirmed yet. Call get_style with that style id and read awaiting_check and open_questions.`;
+          const lead = `I have just handed you the file "${f.name}"${here ? ' on the page of this style, so it was added to it' : ''}. It was read and filed on style ${st.code || ''} (style id ${st.styleId}) as a ${kind}, and it is not confirmed yet. Call get_style with that style id and read awaiting_check and open_questions.`;
           const match = st.possible?.length ? ` The style code did not match a style on file clearly, so a new style was opened, but it may belong to: ${st.possible.join('; ')}. Tell me that first, say what agrees and what differs, and ask me which style it is.` : '';
           const draft = ` Then queue ONE draft to the style's customer with queue_draft (stream "Tech packs and specs", the style code, the customer's language); it goes to the approval queue and is not sent, and say so. Order the draft by importance: the blockers first under the heading line NEEDED BEFORE WE CAN START THE SAMPLE (translated), then the other points under HOW WE WILL PROCEED UNLESS YOU ADVISE OTHERWISE, numbered on. awaiting_check is a machine reading no person has confirmed yet: say so in the draft's impact line. The open_questions come from a checker that had the document itself, so keep their values, their position and their references to earlier styles (check each against customer_precedent in get_style and keep it when the value is there). Tell me in chat, in one line, only about a value no open question covers that looks impossible; never put a doubt about our reading in the draft. Severity blocker goes under the first heading, with any point whose line asks the customer to choose or send something. Quote a draft's Q number only from the ref queue_draft returned for that same style. State nothing you have not read in get_style: name an earlier style for a value only if that style's tech pack holds it, and where something is unclear say so instead of guessing. Draft whenever the style and the customer are more likely right than not, and name any reference you were unsure of in the draft's impact line; if the customer is not on file or cannot be told, say that and draft nothing.`;
           const body = proposed
