@@ -1039,7 +1039,7 @@
     "who": "Merchandising-Agent von {company}",
     "whoDesk": "Merchandising-Agent von {company}. Ihr Desk, {desk}, berichtet an {name}.",
     "attachCompany": "{file} betrifft ein Unternehmen, keinen Style. Es wird für das Kunden- und Lieferantenformular gelesen...",
-    "attachCompanyRead": "{file} ist ein Unternehmensdokument von {name}, kein Tech Pack, daher wurde kein Style angelegt. Es wurde in das Formular eingelesen: Prüfen Sie die Angaben und speichern Sie, um das Unternehmen anzulegen."
+    "attachCompanyRead": "Ich habe den Eintrag für {name} aus {file} vorbereitet. Er ist noch nicht gespeichert: Prüfen Sie die Angaben auf dieser Seite und klicken Sie auf Speichern, um ihn anzulegen."
   },
   "viewas": {
     "label": "Ansicht als",
