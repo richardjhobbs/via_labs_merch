@@ -2212,7 +2212,20 @@
     "courier": "Courier",
     "awb": "AWB",
     "saveEvents": "Save",
-    "photos": "Photos and comment sheets"
+    "photos": "Photos and comment sheets",
+    "sendTitle": "Send to the customer for review",
+    "sendNote": "Queues one message to {customer} for approval, with the sample review form as a PDF: your measurements, your comments and a box for their decision. Save the measurements and comments above first. Nothing is sent until it is approved in the queue.",
+    "sendNoCustomer": "This style has no customer on file, so there is nobody to send the sample review to.",
+    "sendFiles": "Files that go with it",
+    "sendForm": "Sample review form (PDF, made from this page)",
+    "sendNoFiles": "No measurement report or photo is filed on this style yet.",
+    "sendDispatch": "Dispatched to the customer on",
+    "sendButton": "Draft for the customer",
+    "sendDrafted": "{ref} is in the approval queue with the sample review form attached.",
+    "sendOpenQueue": "Open the queue",
+    "sendRole": "Your role cannot send a sample for review.",
+    "sendPdfFailed": "The sample review form could not be made. Try again.",
+    "sendTooBig": "The files are {size}; this mailbox carries up to {cap}. Untick some files."
   },
   "materials": {
     "title": "Materials and sourcing",

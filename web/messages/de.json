@@ -2212,7 +2212,20 @@
     "courier": "Kurier",
     "awb": "AWB",
     "saveEvents": "Speichern",
-    "photos": "Fotos und Kommentarbögen"
+    "photos": "Fotos und Kommentarbögen",
+    "sendTitle": "Zur Prüfung an den Kunden senden",
+    "sendNote": "Stellt eine Nachricht an {customer} zur Freigabe in die Warteschlange, mit dem Musterprüfformular als PDF: Ihre Messungen, Ihre Kommentare und ein Feld für die Entscheidung des Kunden. Speichern Sie zuerst die Messungen und Kommentare oben. Nichts wird gesendet, bevor es in der Warteschlange freigegeben ist.",
+    "sendNoCustomer": "Für diesen Stil ist kein Kunde hinterlegt, daher kann die Musterprüfung an niemanden gesendet werden.",
+    "sendFiles": "Dateien, die mitgehen",
+    "sendForm": "Musterprüfformular (PDF, aus dieser Seite erstellt)",
+    "sendNoFiles": "Zu diesem Stil ist noch kein Messbericht oder Foto abgelegt.",
+    "sendDispatch": "An den Kunden versandt am",
+    "sendButton": "Entwurf für den Kunden",
+    "sendDrafted": "{ref} liegt mit dem Musterprüfformular in der Freigabe-Warteschlange.",
+    "sendOpenQueue": "Warteschlange öffnen",
+    "sendRole": "Ihre Rolle kann kein Muster zur Prüfung senden.",
+    "sendPdfFailed": "Das Musterprüfformular konnte nicht erstellt werden. Bitte erneut versuchen.",
+    "sendTooBig": "Die Dateien haben {size}; dieses Postfach überträgt bis zu {cap}. Wählen Sie einige Dateien ab."
   },
   "materials": {
     "title": "Materialien und Beschaffung",

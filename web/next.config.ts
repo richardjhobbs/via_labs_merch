@@ -13,7 +13,7 @@ const nextConfig: NextConfig = {
   // pdfkit reads its own data files and the Noto fonts from disk (lib/pack-pdf.ts): keep it out of the bundle
   // and ship the fonts with the route that writes the pack's draft.
   serverExternalPackages: ['pdfkit'],
-  outputFileTracingIncludes: { '/app/*/styles/*/pack': ['./assets/fonts/*'] },
+  outputFileTracingIncludes: { '/app/*/styles/*/pack': ['./assets/fonts/*'], '/app/*/styles/*/samples/*': ['./assets/fonts/*'] },
   experimental: { serverActions: { bodySizeLimit: '4.4mb' } },
   headers: async () => [{ source: '/(.*)', headers: [
     { key: 'X-Frame-Options', value: 'DENY' },

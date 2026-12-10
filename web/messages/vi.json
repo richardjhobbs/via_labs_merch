@@ -2212,7 +2212,20 @@
     "courier": "Hãng chuyển phát",
     "awb": "AWB",
     "saveEvents": "Lưu",
-    "photos": "Ảnh và bảng nhận xét"
+    "photos": "Ảnh và bảng nhận xét",
+    "sendTitle": "Gửi khách hàng duyệt",
+    "sendNote": "Đưa một thư gửi {customer} vào hàng chờ phê duyệt, kèm phiếu duyệt mẫu dạng PDF: số đo của bạn, nhận xét của bạn và ô để khách hàng ghi quyết định. Hãy lưu số đo và nhận xét ở trên trước. Không có gì được gửi cho đến khi được phê duyệt trong hàng chờ.",
+    "sendNoCustomer": "Mã hàng này chưa có khách hàng trong hồ sơ nên không có ai để gửi phiếu duyệt mẫu.",
+    "sendFiles": "Tệp gửi kèm",
+    "sendForm": "Phiếu duyệt mẫu (PDF, tạo từ trang này)",
+    "sendNoFiles": "Chưa có báo cáo đo hoặc ảnh nào được lưu cho mã hàng này.",
+    "sendDispatch": "Gửi cho khách hàng ngày",
+    "sendButton": "Soạn thư cho khách hàng",
+    "sendDrafted": "{ref} đã vào hàng chờ phê duyệt, kèm phiếu duyệt mẫu.",
+    "sendOpenQueue": "Mở hàng chờ",
+    "sendRole": "Vai trò của bạn không thể gửi mẫu để duyệt.",
+    "sendPdfFailed": "Không tạo được phiếu duyệt mẫu. Hãy thử lại.",
+    "sendTooBig": "Các tệp nặng {size}; hộp thư này gửi được tối đa {cap}. Hãy bỏ chọn bớt tệp."
   },
   "materials": {
     "title": "Nguyên phụ liệu và tìm nguồn",

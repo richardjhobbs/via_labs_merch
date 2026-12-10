@@ -10,10 +10,12 @@ import { getStyle } from '@/lib/styles';
 import { styleRecords, techPackVersions } from '@/lib/records';
 import { getSample, sampleMeasurements, sampleState, specRows, STATE_PILL, DECISIONS, DECISION_SOURCES, DECISION_PILL } from '@/lib/samples';
 import { updateSampleEvents, reviewSample } from '../../sample-actions';
+import { draftSampleReview } from '../../sample-send-actions';
+import { SEND_KINDS } from '@/lib/sample-send';
 
 const MAKERS = ['factory', 'sample_room', 'mill', 'trim_supplier', 'other'];
 
-export default async function SamplePage({ params, searchParams }: { params: Promise<{ tenant: string; id: string; sid: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
+export default async function SamplePage({ params, searchParams }: { params: Promise<{ tenant: string; id: string; sid: string }>; searchParams: Promise<{ saved?: string; error?: string; drafted?: string }> }) {
   const { tenant: slug, id, sid } = await params; const q = await searchParams;
   const { tenant, membership } = await requireTenant(slug);
   const [t, ts] = await Promise.all([getTranslations('samples'), getTranslations('styles')]);
@@ -35,13 +37,15 @@ export default async function SamplePage({ params, searchParams }: { params: Pro
   const fails = measured.filter((m) => m.pass === false).length;
   const state = sampleState(smp);
   const canEdit = membership.role !== 'viewer' && membership.id !== 'admin';
+  const canSend = ['owner', 'manager', 'merchandiser', 'qc'].includes(membership.role) && membership.id !== 'admin' && !smp.decision;
+  const sendable = records.filter((r) => r.storage_path && SEND_KINDS.includes(r.kind) && r.source !== 'portal');
   const base = `/app/${slug}/styles/${id}`;
   const when = (x: string) => new Date(x).toLocaleString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
   return (
     <div className="max-w-5xl">
       <Link href={base} className="btn sm">← {s.code}{s.name ? ` ${s.name}` : ''}</Link>
       <div className="flex items-baseline gap-3 mt-2 flex-wrap"><h1>{t(`type.${smp.type}`)} R{smp.round}</h1>{smp.size && <span className="pill">{smp.size}</span>}{smp.colourway && <span className="pill">{smp.colourway}</span>}<span className={`pill ${STATE_PILL[state]}`}>{t(`state.${state}`)}</span><span className="muted small">{smp.maker?.name || ''}{against ? ` · ${ts('techPack')} v${against.version}` : ''}</span></div>
-      {q.saved && <div className="notice mt-3">{ts('saved')}</div>}{q.error && <div className="notice crit mt-3">{q.error}</div>}
+      {q.saved && <div className="notice mt-3">{ts('saved')}</div>}{q.drafted && <div className="notice mt-3">{t('sendDrafted', { ref: `Q-${q.drafted}` })} <Link href={`/app/${slug}/queue`} className="btn sm">{t('sendOpenQueue')}</Link></div>}{q.error && <div className="notice crit mt-3">{q.error}</div>}
       {smp.decision && <div className={`notice mt-3 ${DECISION_PILL[smp.decision] === 'crit' ? 'crit' : DECISION_PILL[smp.decision] === 'warn' ? 'warn' : ''}`}><b>{t(`decision.${smp.decision}`)}</b> · {smp.decided_by_name}{smp.reviewed_at ? ` · ${when(smp.reviewed_at)}` : ''}</div>}
       <div className="grid gap-4 mt-4 lg:grid-cols-[1fr_340px]">
         <div className="grid gap-4">
@@ -66,6 +70,23 @@ export default async function SamplePage({ params, searchParams }: { params: Pro
               </div>}
             </form>
           </div>
+          {canSend && <div className="card">
+            <h2>{t('sendTitle')}</h2>
+            <p className="muted small mt-1">{s.customer ? t('sendNote', { customer: s.customer.name }) : t('sendNoCustomer')}</p>
+            {s.customer && <form action={draftSampleReview} className="mt-3 grid gap-3"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={id} /><input type="hidden" name="id" value={sid} />
+              <div className="small"><div className="font-medium">{t('sendFiles')}</div>
+                <label className="flex items-center gap-2 mt-2"><input type="checkbox" checked readOnly disabled /> <span>{t('sendForm')}</span></label>
+                {sendable.map((r) => <label key={r.id} className="flex items-center gap-2 mt-1"><input type="checkbox" name="file" value={r.id} defaultChecked={r.kind === 'measurement_sheet' || r.sample_id === sid} /> <span className="pill">{ts(`kinds.${r.kind}`)}</span> <a href={`/api/records/file?id=${r.id}`} target="_blank" rel="noopener">{r.title || r.filename}</a></label>)}
+                {!sendable.length && <p className="muted mt-1">{t('sendNoFiles')}</p>}
+              </div>
+              <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+                <label className="f"><span>{t('sendDispatch')}</span><input className="input sm" type="date" name="dispatch_at" /></label>
+                <label className="f"><span>{t('courier')}</span><input className="input sm" name="courier" maxLength={60} placeholder="DHL" /></label>
+                <label className="f"><span>{t('awb')}</span><input className="input sm mono" name="awb" maxLength={80} /></label>
+              </div>
+              <div><SubmitButton className="btn primary">{t('sendButton')}</SubmitButton></div>
+            </form>}
+          </div>}
           {!!photos?.length && <div className="card"><h2>{t('photos')}</h2>{photos.map((p) => <div key={p.id} className="small mt-2"><span className="pill">{ts(`kinds.${p.kind}`)}</span> <a href={`/api/records/file?id=${p.id}`} target="_blank" rel="noopener">{p.title || p.filename}</a> <span className="muted">· {p.created_by_name} · {when(p.created_at)}</span></div>)}</div>}
         </div>
         <div className="grid gap-4" style={{ alignContent: 'start' }}>

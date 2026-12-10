@@ -2212,7 +2212,20 @@
     "courier": "Mensajería",
     "awb": "AWB",
     "saveEvents": "Guardar",
-    "photos": "Fotos y hojas de comentarios"
+    "photos": "Fotos y hojas de comentarios",
+    "sendTitle": "Enviar al cliente para revisión",
+    "sendNote": "Pone en cola un mensaje para {customer}, pendiente de aprobación, con el formulario de revisión de muestra en PDF: sus mediciones, sus comentarios y una casilla para la decisión del cliente. Guarde primero las mediciones y los comentarios de arriba. No se envía nada hasta que se aprueba en la cola.",
+    "sendNoCustomer": "Este estilo no tiene cliente registrado, así que no hay a quién enviar la revisión de la muestra.",
+    "sendFiles": "Archivos que lo acompañan",
+    "sendForm": "Formulario de revisión de muestra (PDF, creado desde esta página)",
+    "sendNoFiles": "Todavía no hay informe de medidas ni foto en este estilo.",
+    "sendDispatch": "Enviada al cliente el",
+    "sendButton": "Redactar para el cliente",
+    "sendDrafted": "{ref} está en la cola de aprobación con el formulario de revisión de muestra adjunto.",
+    "sendOpenQueue": "Abrir la cola",
+    "sendRole": "Su rol no puede enviar una muestra para revisión.",
+    "sendPdfFailed": "No se pudo crear el formulario de revisión de muestra. Inténtelo de nuevo.",
+    "sendTooBig": "Los archivos ocupan {size}; este buzón admite hasta {cap}. Desmarque algunos archivos."
   },
   "materials": {
     "title": "Materiales y aprovisionamiento",

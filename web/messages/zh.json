@@ -2212,7 +2212,20 @@
     "courier": "快递",
     "awb": "AWB",
     "saveEvents": "保存",
-    "photos": "照片与意见表"
+    "photos": "照片与意见表",
+    "sendTitle": "发送给客户审核",
+    "sendNote": "将一封给 {customer} 的邮件放入审批队列，并附上 PDF 格式的样衣审核表：您的测量数据、您的意见以及供客户填写决定的方框。请先保存上方的测量数据和意见。在队列中批准之前不会发送任何内容。",
+    "sendNoCustomer": "此款式没有登记客户，因此无法发送样衣审核。",
+    "sendFiles": "随附文件",
+    "sendForm": "样衣审核表（PDF，由本页生成）",
+    "sendNoFiles": "此款式尚未归档测量报告或照片。",
+    "sendDispatch": "寄给客户的日期",
+    "sendButton": "为客户起草",
+    "sendDrafted": "{ref} 已进入审批队列，并附有样衣审核表。",
+    "sendOpenQueue": "打开队列",
+    "sendRole": "您的角色不能发送样衣供审核。",
+    "sendPdfFailed": "无法生成样衣审核表，请重试。",
+    "sendTooBig": "文件共 {size}；此邮箱最多可发送 {cap}。请取消勾选部分文件。"
   },
   "materials": {
     "title": "物料与采购",
