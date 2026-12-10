@@ -249,7 +249,9 @@ export function toolsFor(ctx: AgentCtx) {
       const o = ref;
       const st = a.style ? (await sb.from('styles').select('id, code, customer_id').eq('tenant_id', T).ilike('code', a.style.trim()).order('created_at', { ascending: false }).limit(1).maybeSingle()).data : null;
       if (st && ctx.scope && st.customer_id && !ctx.scope.includes(st.customer_id as string)) return { error: OUTSIDE };
-      const g = await gateOf(T, ctx.track, a.stream);
+      // a draft about a style with no PO is development work, whichever track the run started on
+      const trk: typeof ctx.track = st && !a.po ? 'development' : ctx.track;
+      const g = await gateOf(T, trk, a.stream);
       const { data: contact } = p ? await sb.from('contacts').select('id').eq('party_id', p.id).order('is_primary', { ascending: false }).limit(1).maybeSingle() : { data: null };
       // a draft a person asked for in chat answers no incoming message, so it carries its own way out: that person's
       // connected mailbox and the party's contact address. Once approved it goes as new mail; without either it waits.
@@ -259,7 +261,7 @@ export function toolsFor(ctx: AgentCtx) {
       const toName = toId ? ((await sb.from('contacts').select('name').eq('id', toId).maybeSingle()).data?.name as string | null) : null;
       a.body = greet(a.body, toName);
       if (body_en) body_en = lang === 'en' ? a.body : greet(body_en, toName);
-      const { data: dr, error } = await sb.from('drafts').insert({ tenant_id: T, agent_id: ctx.agentId, role: 'merchandiser', priority: a.priority || 2, stream: a.stream, track: ctx.track, style_id: st?.id || null, order_id: o?.id || null, party_id: p?.id || null, contact_id: route?.contactId || contact?.id || null, source_message_id: ctx.sourceMessageId || null, title: a.title, impact: a.impact || null, body: a.body, body_en, lang, gate_level: g.level, channel_id: route?.box?.id || null, to_addr: route?.box ? route.to : null }).select('id, seq').single();
+      const { data: dr, error } = await sb.from('drafts').insert({ tenant_id: T, agent_id: ctx.agentId, role: 'merchandiser', priority: a.priority || 2, stream: a.stream, track: trk, style_id: st?.id || null, order_id: o?.id || null, party_id: p?.id || null, contact_id: route?.contactId || contact?.id || null, source_message_id: ctx.sourceMessageId || null, title: a.title, impact: a.impact || null, body: a.body, body_en, lang, gate_level: g.level, channel_id: route?.box?.id || null, to_addr: route?.box ? route.to : null }).select('id, seq').single();
       if (error || !dr) throw new Error(error?.message || 'draft failed');
       ctx.drafts.push({ id: dr.id, seq: dr.seq, title: a.title, stream: a.stream, gate_level: g.level, party: p?.name || null, po: ref && !('error' in ref) ? ref.po : null, style: st?.code || null });
       await sb.rpc('ledger_append', { p_tenant: T, p_channel: 'Draft', p_actor: actorOf(ctx), p_actor_user: ctx.userId, p_counterparty: p?.name || a.party, p_stream: a.stream, p_order: o?.id || null, p_what: `Draft Q-${dr.seq}: ${a.title}`, p_gate: `L${g.level}${g.locked != null ? ' · capped' : ''}`, p_gated: true, p_ref: { draft_id: dr.id }, p_track: ctx.track, p_style: st?.id || null });

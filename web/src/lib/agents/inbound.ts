@@ -64,7 +64,9 @@ export async function processInbound(messageId: string) {
   const byPo = (x: string) => { const L = (orders || []).filter((o) => o.po === x); return L.length === 1 ? L[0] : L.find((o) => !!partyId && [o.customer_id, o.factory_id, o.mill_id].includes(partyId)) || null; };
   // A reference counts only when the message itself carries it: the reader is given the codes on file and can
   // hand one back that the sender never wrote.
-  const hay = `${(m.raw as { subject?: string })?.subject || ''}\n${m.text || ''}`.toLowerCase().replace(/\s+/g, ' ');
+  // a file's name counts too: a factory often sends a report with a bare subject and the code only in the file name
+  const { data: attNames } = await sb.from('attachments').select('filename').eq('message_id', messageId);
+  const hay = `${(m.raw as { subject?: string })?.subject || ''}\n${m.text || ''}\n${(attNames || []).map((a) => String(a.filename || '').replace(/[_]+/g, ' ')).join('\n')}`.toLowerCase().replace(/\s+/g, ' ');
   const said = (x: string) => !!x && hay.includes(x.toLowerCase().replace(/\s+/g, ' '));
   // The mail conversation it came in on: a reply with no reference belongs to the PO or style of the message it
   // answers, never to whichever file of that customer was touched last.
