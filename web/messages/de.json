@@ -232,7 +232,8 @@
     "files": "Angehängte Dateien ({n})",
     "draftedTitle": "Entwurf {ref} wartet auf Ihre Freigabe.",
     "draftedNote": "Er ist unten markiert: Prüfen Sie Nachricht und Dateien, dann freigeben, bearbeiten oder ablehnen. Nichts wird gesendet, bevor Sie freigeben.",
-    "viewAll": "Alle"
+    "viewAll": "Alle",
+    "overtaken": "Verfasst vor der Nachricht von {who} vom {when}. Prüfen Sie vor der Freigabe, ob er noch stimmt."
   },
   "admin": {
     "title": "VIA-Verwaltung",
