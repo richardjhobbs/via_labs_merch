@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Logo } from '@/components/logo';
+import { useFlags, navKey, Flag, Gear } from './rail';
 
 const ICONS: Record<string, React.ReactNode> = {
   '': <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
@@ -19,15 +20,18 @@ const ICONS: Record<string, React.ReactNode> = {
 };
 const Icon = ({ k }: { k: string }) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[k]}</svg>;
 
-export function MobileNav({ base, tenantName, sub, items, tabs, labels, brand, children }: {
+export function MobileNav({ base, tenantName, sub, items, tabs, labels, brand, children, tenantId, flags: initial = {} }: {
   base: string; tenantName: string; sub: string;
   items: [string, string][]; tabs: [string, string][];
   labels: { more: string; menu: string; close: string };
   brand?: React.ReactNode;
   children: React.ReactNode;
+  tenantId?: string; flags?: Record<string, number>;
 }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const { flags } = useFlags(base, tenantId, items, initial, false); // the rail, mounted at every width, records the visit
+  const moreFlag = items.filter(([seg]) => !tabs.some(([x]) => x === seg)).reduce((n, [seg]) => n + (flags[navKey(seg)] || 0), 0);
   const isOn = (seg: string) => { const href = seg ? `${base}/${seg}` : base; return seg ? path.startsWith(href) : path === base; };
   useEffect(() => { setOpen(false); }, [path]);
   useEffect(() => {
@@ -52,9 +56,9 @@ export function MobileNav({ base, tenantName, sub, items, tabs, labels, brand, c
       {!!tabs.length && (
         <nav className="mtabs md:hidden" aria-label={labels.menu}>
           {tabs.map(([seg, label]) => (
-            <Link key={seg} href={seg ? `${base}/${seg}` : base} className={isOn(seg) ? 'on' : ''} aria-current={isOn(seg) ? 'page' : undefined}><Icon k={seg} /><span>{label}</span></Link>
+            <Link key={seg} href={seg ? `${base}/${seg}` : base} className={isOn(seg) ? 'on' : ''} aria-current={isOn(seg) ? 'page' : undefined}><Icon k={seg} /><span>{label}</span><Flag n={flags[navKey(seg)]} /></Link>
           ))}
-          <button type="button" className={moreOn ? 'on' : ''} onClick={() => setOpen(true)} aria-expanded={open} aria-controls="m-sheet"><Icon k="more" /><span>{labels.more}</span></button>
+          <button type="button" className={moreOn ? 'on' : ''} onClick={() => setOpen(true)} aria-expanded={open} aria-controls="m-sheet"><Icon k="more" /><span>{labels.more}</span><Flag n={moreFlag} /></button>
         </nav>
       )}
       {open && (
@@ -66,7 +70,7 @@ export function MobileNav({ base, tenantName, sub, items, tabs, labels, brand, c
               <button className="btn sm" onClick={() => setOpen(false)} aria-label={labels.close}>×</button>
             </div>
             <nav className="mlist">
-              {items.map(([seg, label]) => <Link key={seg} href={seg ? `${base}/${seg}` : base} className={isOn(seg) ? 'on' : ''}>{label}</Link>)}
+              {items.map(([seg, label]) => <Link key={seg} href={seg ? `${base}/${seg}` : base} className={isOn(seg) ? 'on' : ''}>{label}{seg === 'settings' && <Gear />}<Flag n={flags[navKey(seg)]} /></Link>)}
             </nav>
             <div className="small pt-3 mt-2" style={{ borderTop: '1px solid var(--line2)' }}>{children}</div>
           </div>

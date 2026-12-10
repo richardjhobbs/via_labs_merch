@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant, scopeOf } from '@/lib/tenant';
 import { supabaseServer } from '@/lib/supabase/server';
-import { listSamples, sampleState, STATE_PILL, type SampleState } from '@/lib/samples';
+import { listSamples, sampleState, STATE_PILL, type SampleState, sampleName } from '@/lib/samples';
 import { RowLink } from '@/components/row-link';
 
 const RANK: Record<SampleState, number> = { rejected: 0, resubmit: 1, overdue: 2, awaiting: 3, in_transit: 4, planned: 5, approved: 6 };
@@ -34,7 +34,7 @@ export default async function Samples({ params, searchParams }: { params: Promis
       <div className="card tw mt-4" style={{ padding: 0 }}><table className="t stack"><thead><tr><th>{t('colRound')}</th><th>{t('colStyle')}</th><th>{t('colMaker')}</th><th>{t('colDue')}</th><th>{t('colSent')}</th><th>{t('colState')}</th></tr></thead><tbody>
         {all.map((s) => { const st = sampleState(s); return (
           <RowLink key={s.id} href={`/app/${slug}/styles/${s.style_id}/samples/${s.id}`}>
-            <td><Link href={`/app/${slug}/styles/${s.style_id}/samples/${s.id}`} className="font-medium">{t(`type.${s.type}`)} R{s.round}</Link>{s.size && <span className="muted small"> · {s.size}</span>}</td>
+            <td><Link href={`/app/${slug}/styles/${s.style_id}/samples/${s.id}`} className="font-medium">{sampleName(t(`type.${s.type}`), s.round)}</Link>{s.size && <span className="muted small"> · {s.size}</span>}</td>
             <td data-l={t('colStyle')}>{s.style ? <Link href={`/app/${slug}/styles/${s.style.id}`}>{s.style.code}</Link> : s.order?.po || '—'}<div className="muted small">{s.style?.name}</div></td>
             <td data-l={t('colMaker')}>{s.maker?.short || s.maker?.name || '—'}</td><td data-l={t('colDue')} className="small">{d(s.due_at)}</td><td data-l={t('colSent')} className="small">{d(s.sent_at)}{s.awb ? <div className="muted">{s.courier} {s.awb}</div> : null}</td>
             <td data-l={t('colState')}><span className={`pill ${STATE_PILL[st]}`}>{t(`state.${st}`)}</span></td>

@@ -85,3 +85,7 @@ export async function listDevMilestones(tenantId: string, styleId: string, clien
   const { data } = await sb.from('dev_milestones').select('id, key, label, owner_kind, owner_party_id, plan_date, expected_date, actual_date, sample_id, note').eq('tenant_id', tenantId).eq('style_id', styleId).order('plan_date');
   return (data || []) as unknown as DevMilestoneRow[];
 }
+
+// How a sample is named on screen and in mail (founder, 10 Dec 2026: "round" and "R1" are our words, not the
+// trade's): "Proto" for the first, "Proto 2" for the next, "PP sample".
+export const sampleName = (label: string, n: number) => (n > 1 ? `${label} ${n}` : label);

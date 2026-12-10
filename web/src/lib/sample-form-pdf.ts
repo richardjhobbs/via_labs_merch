@@ -60,7 +60,7 @@ export async function sampleFormPdf(d: FormData): Promise<Buffer> {
   const rowLine = (y: number) => doc.moveTo(L, y).lineTo(L + W, y).lineWidth(0.5).strokeColor(LINE).stroke();
   const header = () => { const y = doc.y; doc.rect(L, y, W, 16).fill('#eeeeee'); cols.forEach((c, i) => doc.font('b').fontSize(7.5).fillColor(INK).text(c.t, xs[i] + 3, y + 4, { width: c.w - 6, lineBreak: false })); doc.y = y + 16; };
   header();
-  if (!d.rows.length) { doc.font('r').fontSize(9).fillColor(SOFT).text('No measurements were recorded for this round.', L + 3, doc.y + 4); doc.y += 6; }
+  if (!d.rows.length) { doc.font('r').fontSize(9).fillColor(SOFT).text('No measurements were recorded for this sample.', L + 3, doc.y + 4); doc.y += 6; }
   for (const r of d.rows) {
     const diff = diffOf(r);
     const cells = [r.code || '', r.name, r.spec == null ? '' : `${n1(r.spec)}${r.unit ? ` ${r.unit}` : ''}`, r.tolm != null || r.tolp != null ? `-${n1(r.tolm ?? 0)} / +${n1(r.tolp ?? 0)}` : 'none', n1(r.measured), signed(diff), r.pass == null ? '' : r.pass ? 'Within' : 'Outside', r.comment || ''];

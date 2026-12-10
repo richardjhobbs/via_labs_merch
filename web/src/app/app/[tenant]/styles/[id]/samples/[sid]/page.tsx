@@ -8,7 +8,7 @@ import { requireTenant } from '@/lib/tenant';
 import { supabaseServer } from '@/lib/supabase/server';
 import { getStyle } from '@/lib/styles';
 import { styleRecords, techPackVersions } from '@/lib/records';
-import { getSample, sampleMeasurements, sampleState, specRows, STATE_PILL, DECISIONS, DECISION_SOURCES, DECISION_PILL } from '@/lib/samples';
+import { getSample, sampleMeasurements, sampleState, specRows, STATE_PILL, DECISIONS, DECISION_SOURCES, DECISION_PILL, sampleName } from '@/lib/samples';
 import { updateSampleEvents, reviewSample } from '../../sample-actions';
 import { draftSampleReview } from '../../sample-send-actions';
 import { SEND_KINDS } from '@/lib/sample-send';
@@ -54,7 +54,7 @@ export default async function SamplePage({ params, searchParams }: { params: Pro
   return (
     <div className="max-w-5xl">
       <Link href={base} className="btn sm">← {s.code}{s.name ? ` ${s.name}` : ''}</Link>
-      <div className="flex items-baseline gap-3 mt-2 flex-wrap"><h1>{t(`type.${smp.type}`)} R{smp.round}</h1>{smp.size && <span className="pill">{smp.size}</span>}{smp.colourway && <span className="pill">{smp.colourway}</span>}<span className={`pill ${STATE_PILL[state]}`}>{t(`state.${state}`)}</span><span className="muted small">{smp.maker?.name || ''}{against ? ` · ${ts('techPack')} v${against.version}` : ''}</span></div>
+      <div className="flex items-baseline gap-3 mt-2 flex-wrap"><h1>{sampleName(t(`type.${smp.type}`), smp.round)}</h1>{smp.size && <span className="pill">{smp.size}</span>}{smp.colourway && <span className="pill">{smp.colourway}</span>}<span className={`pill ${STATE_PILL[state]}`}>{t(`state.${state}`)}</span><span className="muted small">{smp.maker?.name || ''}{against ? ` · ${ts('techPack')} v${against.version}` : ''}</span></div>
       {q.saved && <div className="notice mt-3">{ts('saved')}</div>}{q.drafted && <div className="notice mt-3">{t('sendDrafted', { ref: `Q-${q.drafted}` })} <Link href={`/app/${slug}/queue`} className="btn sm">{t('sendOpenQueue')}</Link></div>}{q.error && <div className="notice crit mt-3">{q.error}</div>}
       {smp.decision && <div className={`notice mt-3 ${DECISION_PILL[smp.decision] === 'crit' ? 'crit' : DECISION_PILL[smp.decision] === 'warn' ? 'warn' : ''}`}><b>{t(`decision.${smp.decision}`)}</b> · {smp.decided_by_name}{smp.reviewed_at ? ` · ${when(smp.reviewed_at)}` : ''}</div>}
       <div className="grid gap-4 mt-4 lg:grid-cols-[1fr_340px]">
@@ -86,7 +86,7 @@ export default async function SamplePage({ params, searchParams }: { params: Pro
               </div>}
             </form>
           </div>
-          {canSend && <div className="card">
+          {canSend && <div className="card" id="send">
             <h2>{t('sendTitle')}</h2>
             <p className="muted small mt-1">{s.customer ? t('sendNote', { customer: s.customer.name }) : t('sendNoCustomer')}</p>
             {s.customer && <form action={draftSampleReview} className="mt-3 grid gap-3"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={id} /><input type="hidden" name="id" value={sid} />
