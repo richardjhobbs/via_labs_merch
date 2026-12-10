@@ -232,7 +232,8 @@
     "files": "Tệp đính kèm ({n})",
     "draftedTitle": "Bản nháp {ref} đã sẵn sàng để bạn duyệt.",
     "draftedNote": "Bản nháp được đánh dấu bên dưới: kiểm tra tin nhắn và tệp, rồi duyệt, sửa hoặc từ chối. Không có gì được gửi cho đến khi bạn duyệt.",
-    "viewAll": "Tất cả"
+    "viewAll": "Tất cả",
+    "overtaken": "Được viết trước tin nhắn của {who} lúc {when}. Hãy kiểm tra nội dung vẫn còn đúng trước khi duyệt."
   },
   "admin": {
     "title": "Quản trị VIA",

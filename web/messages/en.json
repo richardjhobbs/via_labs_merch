@@ -232,7 +232,8 @@
     "files": "Files attached ({n})",
     "draftedTitle": "Draft {ref} is ready for your approval.",
     "draftedNote": "It is highlighted below: check the message and the files, then approve, edit or reject. Nothing is sent until you approve.",
-    "viewAll": "All"
+    "viewAll": "All",
+    "overtaken": "Written before {who}'s message of {when}. Check it still holds before you approve."
   },
   "admin": {
     "title": "VIA admin",

@@ -232,7 +232,8 @@
     "files": "Archivos adjuntos ({n})",
     "draftedTitle": "El borrador {ref} está listo para su aprobación.",
     "draftedNote": "Está resaltado abajo: revise el mensaje y los archivos, luego apruebe, edite o rechace. No se envía nada hasta que usted lo apruebe.",
-    "viewAll": "Todo"
+    "viewAll": "Todo",
+    "overtaken": "Redactado antes del mensaje de {who} del {when}. Comprueba que sigue siendo válido antes de aprobarlo."
   },
   "admin": {
     "title": "Administración VIA",

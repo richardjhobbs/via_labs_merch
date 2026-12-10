@@ -232,7 +232,8 @@
     "files": "已附加文件（{n}）",
     "draftedTitle": "草稿 {ref} 已就绪，等待您批准。",
     "draftedNote": "已在下方突出显示：请检查消息和文件，然后批准、编辑或拒绝。在您批准之前不会发送任何内容。",
-    "viewAll": "全部"
+    "viewAll": "全部",
+    "overtaken": "此稿写于 {who} {when} 的消息之前。批准前请确认内容仍然适用。"
   },
   "admin": {
     "title": "VIA 管理",
