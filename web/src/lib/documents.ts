@@ -9,7 +9,7 @@ import { cleanClosure, type Closure } from './core/holidays';
 // Structured outputs allow at most 16 nullable (union) fields per schema, so the model returns plain strings
 // (empty when the document does not show a value) and normalizeDoc() turns them into nulls and numbers.
 const S = z.string();
-const DocPartyRaw = z.object({ name: S, address: S, city: S, country: S, contact_name: S, email: S, phone: S, lang: S.describe('ISO 639-1 language this party writes in, from its own text in the document, or empty') });
+const DocPartyRaw = z.object({ name: S, address: S, city: S, country: S, contact_name: S, email: S, phone: S, lang: S.describe('ISO 639-1 code of the language this party works in. A stated working, preferred or main language wins (the first one named when several are given, e.g. "Vietnamese; English for documents" is vi), even when the document itself is written in English; otherwise the language of its own text; otherwise empty. Never guess it from the country alone') });
 export const DocSchema = z.object({
   type: z.enum(['proforma_invoice', 'invoice', 'purchase_order', 'company_profile', 'other']),
   number: S, date: S, currency: S,
