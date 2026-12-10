@@ -217,7 +217,7 @@
     "autonomy": "Autonomía",
     "note": "Motivo (opcional)",
     "decided": "Decididos hoy",
-    "approvedNote": "Los borradores aprobados se envían cuando el canal está conectado; hasta entonces, VIA Labs los envía con usted.",
+    "approvedNote": "Aprobado. Un borrador se envía en aproximadamente un minuto desde el buzón o canal conectado y luego aparece abajo como enviado. Si no tiene buzón o dirección desde donde salir, queda aprobado hasta que se conecte un canal.",
     "source": "En respuesta a",
     "openThread": "Abrir la conversación",
     "viaEmail": "Correo a {to}, enviado desde {from}",

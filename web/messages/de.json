@@ -217,7 +217,7 @@
     "autonomy": "Autonomie",
     "note": "Grund (optional)",
     "decided": "Heute entschieden",
-    "approvedNote": "Freigegebene Entwürfe gehen raus, sobald der Kanal verbunden ist; bis dahin sendet VIA Labs sie mit Ihnen.",
+    "approvedNote": "Freigegeben. Ein Entwurf wird innerhalb von etwa einer Minute über das verbundene Postfach oder den verbundenen Kanal gesendet und erscheint dann unten als gesendet. Ohne Postfach oder Adresse bleibt er freigegeben, bis ein Kanal verbunden ist.",
     "source": "Als Antwort auf",
     "openThread": "Unterhaltung öffnen",
     "viaEmail": "E-Mail an {to}, gesendet von {from}",

@@ -217,7 +217,7 @@
     "autonomy": "Quyền tự chủ",
     "note": "Lý do (không bắt buộc)",
     "decided": "Đã quyết định hôm nay",
-    "approvedNote": "Bản nháp đã duyệt sẽ được gửi khi kênh được kết nối; trước đó VIA Labs cùng bạn gửi đi.",
+    "approvedNote": "Đã duyệt. Bản nháp được gửi trong khoảng một phút từ hộp thư hoặc kênh đã kết nối, sau đó hiển thị là đã gửi bên dưới. Bản nháp không có hộp thư hoặc địa chỉ để gửi sẽ ở trạng thái đã duyệt cho đến khi kết nối kênh.",
     "source": "Trả lời cho",
     "openThread": "Mở hội thoại",
     "viaEmail": "Email tới {to}, gửi từ {from}",
