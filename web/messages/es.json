@@ -231,7 +231,8 @@
     "viaNew": "Correo nuevo a {to}, enviado desde {from}",
     "files": "Archivos adjuntos ({n})",
     "draftedTitle": "El borrador {ref} está listo para su aprobación.",
-    "draftedNote": "Está resaltado abajo: revise el mensaje y los archivos, luego apruebe, edite o rechace. No se envía nada hasta que usted lo apruebe."
+    "draftedNote": "Está resaltado abajo: revise el mensaje y los archivos, luego apruebe, edite o rechace. No se envía nada hasta que usted lo apruebe.",
+    "viewAll": "Todo"
   },
   "admin": {
     "title": "Administración VIA",
@@ -1108,7 +1109,12 @@
     "attachments": "Adjuntos",
     "filed": "Archivado en el estilo",
     "fileTo": "Archivar en un estilo…",
-    "file": "Archivar"
+    "file": "Archivar",
+    "viewAll": "Todo",
+    "poOrStyle": "PO o estilo",
+    "unsure": "Vía dudosa: elija",
+    "unsureLong": "El agente no pudo saber si esto es desarrollo o producción.",
+    "keepOn": "Mantener en {track}"
   },
   "settings": {
     "support": "Acceso de soporte de VIA",

@@ -5,19 +5,21 @@ import { getTranslations } from 'next-intl/server';
 import { requireTenant, scopeOf } from '@/lib/tenant';
 import { supabaseServer } from '@/lib/supabase/server';
 import { approveDraft, rejectDraft } from './actions';
-import { trackFor } from '@/lib/tracks';
+import { trackFor, inboxView } from '@/lib/tracks';
 
-export default async function Queue({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ saved?: string; error?: string; mine?: string; drafted?: string }> }) {
+export default async function Queue({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ saved?: string; error?: string; mine?: string; drafted?: string; view?: string }> }) {
   const { tenant: slug } = await params; const q = await searchParams;
   const { tenant, membership, user } = await requireTenant(slug);
   const scope = scopeOf(membership);
   const t = await getTranslations('queue');
   const sb = await supabaseServer();
   const since = new Date(new Date().setHours(0, 0, 0, 0)).toISOString();
-  const { track } = await trackFor(sb, slug, tenant.id, membership);
+  const { tracks } = await trackFor(sb, slug, tenant.id, membership);
+  const { view, shown: onTracks } = inboxView(q.view, tracks), both = tracks.length > 1;
+  const tl = await getTranslations('nav.track');
   const [{ data: draftsAll }, { data: decided }, { data: people }] = await Promise.all([
-    sb.from('drafts').select('id, seq, priority, stream, title, impact, body, body_en, lang, gate_level, status, created_at, party_id, assignee_user_id, waiting_layer, to_addr, out:channels!drafts_channel_id_fkey(kind, account, status), files:draft_attachments(id, filename, bytes), orders(po, customer_id), styles(id, code, customer_id), parties(name, short, channel_pref), source:messages!drafts_source_message_id_fkey(sender_name, from_addr, text_en, text, thread_id, raw, channel:channels(kind, account, status))').eq('tenant_id', tenant.id).eq('track', track).in('status', ['queued', 'escalated']).order('created_at', { ascending: false }),
-    sb.from('drafts').select('id, seq, title, status, decided_at, decision_note, orders(po), styles(code)').eq('tenant_id', tenant.id).eq('track', track).in('status', ['approved', 'sent', 'rejected']).gte('decided_at', since).order('decided_at', { ascending: false }).limit(20),
+    sb.from('drafts').select('id, seq, track, priority, stream, title, impact, body, body_en, lang, gate_level, status, created_at, party_id, assignee_user_id, waiting_layer, to_addr, out:channels!drafts_channel_id_fkey(kind, account, status), files:draft_attachments(id, filename, bytes), orders(po, customer_id), styles(id, code, customer_id), parties(name, short, channel_pref), source:messages!drafts_source_message_id_fkey(sender_name, from_addr, text_en, text, thread_id, raw, channel:channels(kind, account, status))').eq('tenant_id', tenant.id).in('track', onTracks).in('status', ['queued', 'escalated']).order('created_at', { ascending: false }),
+    sb.from('drafts').select('id, seq, title, status, decided_at, decision_note, orders(po), styles(code)').eq('tenant_id', tenant.id).in('track', onTracks).in('status', ['approved', 'sent', 'rejected']).gte('decided_at', since).order('decided_at', { ascending: false }).limit(20),
     sb.from('memberships').select('user_id, display_name').eq('tenant_id', tenant.id),
   ]);
   const drafts = (draftsAll || []).filter((d) => !scope || (d.parties && scope.includes(d.party_id as string)) || scope.includes((d.orders as unknown as { customer_id: string } | null)?.customer_id || '') || scope.includes((d.styles as unknown as { customer_id: string } | null)?.customer_id || ''));
@@ -33,6 +35,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
       {q.error && <div className="notice crit mt-4">{q.error}</div>}
       {q.saved && <div className="notice ok mt-4">{t('approvedNote')}</div>}
       {q.drafted && <div className="notice ok mt-4"><b>{t('draftedTitle', { ref: `Q-${q.drafted}` })}</b> {t('draftedNote')}</div>}
+      {both && <div className="flex gap-2 mt-4 flex-wrap">{(['all', 'development', 'production'] as const).map((v) => <Link key={v} className={`btn sm ${view === v ? 'primary' : ''}`} href={`/app/${slug}/queue${v === 'all' ? '' : `?view=${v}`}`}>{v === 'all' ? t('viewAll') : tl(v)}</Link>)}</div>}
       {(mineCount > 0 || q.mine) && <div className="flex gap-2 mt-4 flex-wrap"><Link className={`btn sm ${q.mine ? '' : 'primary'}`} href={`/app/${slug}/queue`}>{t('all', { n: drafts.length })}</Link><Link className={`btn sm ${q.mine ? 'primary' : ''}`} href={`/app/${slug}/queue?mine=1`}>{t('mine', { n: mineCount })}</Link></div>}
       <div className="grid gap-4 mt-6">
         {!shown.length && <div className="card muted">{t('empty')}</div>}
@@ -48,6 +51,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="mono small muted">Q-{d.seq}</span>
                 <span className={`pill ${P[d.priority] || ''}`}>P{d.priority}</span>
+                {both && <span className={`pill ${d.track === 'development' ? 'agent' : ''}`}>{tl(d.track as 'development' | 'production')}</span>}
                 <span className="pill">{d.stream}</span>
                 <span className="pill agent">L{d.gate_level}</span>
                 {d.assignee_user_id === user.id ? <span className="pill warn">{t('forYou')}</span> : d.assignee_user_id ? <span className="pill">{t('forName', { name: nameOf.get(d.assignee_user_id) || '?' })}</span> : d.waiting_layer === 'manager' ? <span className="pill">{t('forManagers')}</span> : null}

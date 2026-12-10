@@ -231,7 +231,8 @@
     "viaNew": "发送至{to}的新电子邮件，由{from}发送",
     "files": "已附加文件（{n}）",
     "draftedTitle": "草稿 {ref} 已就绪，等待您批准。",
-    "draftedNote": "已在下方突出显示：请检查消息和文件，然后批准、编辑或拒绝。在您批准之前不会发送任何内容。"
+    "draftedNote": "已在下方突出显示：请检查消息和文件，然后批准、编辑或拒绝。在您批准之前不会发送任何内容。",
+    "viewAll": "全部"
   },
   "admin": {
     "title": "VIA 管理",
@@ -1108,7 +1109,12 @@
     "attachments": "附件",
     "filed": "已归档到款式",
     "fileTo": "归档到款式…",
-    "file": "归档"
+    "file": "归档",
+    "viewAll": "全部",
+    "poOrStyle": "PO 或款号",
+    "unsure": "轨道不确定：请选择",
+    "unsureLong": "代理无法判断这是开发还是生产。",
+    "keepOn": "保留在{track}"
   },
   "settings": {
     "support": "VIA 支持访问",

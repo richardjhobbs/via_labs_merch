@@ -231,7 +231,8 @@
     "viaNew": "Email mới đến {to}, được gửi từ {from}",
     "files": "Tệp đính kèm ({n})",
     "draftedTitle": "Bản nháp {ref} đã sẵn sàng để bạn duyệt.",
-    "draftedNote": "Bản nháp được đánh dấu bên dưới: kiểm tra tin nhắn và tệp, rồi duyệt, sửa hoặc từ chối. Không có gì được gửi cho đến khi bạn duyệt."
+    "draftedNote": "Bản nháp được đánh dấu bên dưới: kiểm tra tin nhắn và tệp, rồi duyệt, sửa hoặc từ chối. Không có gì được gửi cho đến khi bạn duyệt.",
+    "viewAll": "Tất cả"
   },
   "admin": {
     "title": "Quản trị VIA",
@@ -1108,7 +1109,12 @@
     "attachments": "Tệp đính kèm",
     "filed": "Đã lưu vào mã hàng",
     "fileTo": "Lưu vào mã hàng…",
-    "file": "Lưu vào"
+    "file": "Lưu vào",
+    "viewAll": "Tất cả",
+    "poOrStyle": "PO hoặc mã hàng",
+    "unsure": "Chưa rõ luồng: hãy chọn",
+    "unsureLong": "Trợ lý không xác định được đây là phát triển hay sản xuất.",
+    "keepOn": "Giữ ở {track}"
   },
   "settings": {
     "support": "Quyền hỗ trợ của VIA",

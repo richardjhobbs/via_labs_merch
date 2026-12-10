@@ -229,14 +229,19 @@ export async function translateRecord(form: FormData) {
 export async function moveThread(form: FormData) {
   const slug = String(form.get('tenant')), id = String(form.get('id')), track = String(form.get('track'));
   const me = await requireTenant(slug);
-  const path = `/app/${slug}/threads/${id}`;
+  const back0 = String(form.get('back') || '');
+  const path = back0.startsWith(`/app/${slug}/`) ? back0 : `/app/${slug}/threads/${id}`;
   if (!CAN_WRITE.includes(me.membership.role) || me.membership.id === 'admin' || !isTrack(track)) back(path, { error: 'not allowed' });
   const sb = await supabaseServer();
-  const { data: th } = await sb.from('threads').select('id, track, subject').eq('tenant_id', me.tenant.id).eq('id', id).maybeSingle();
-  if (!th || th.track === track) redirect(path);
-  await sb.from('threads').update({ track }).eq('id', id);
+  const { data: th } = await sb.from('threads').select('id, track, subject, track_unsure').eq('tenant_id', me.tenant.id).eq('id', id).maybeSingle();
+  if (!th) redirect(path);
+  // pressing the track it is already on settles an unsure flag; a move takes its waiting drafts along
+  if (th!.track === track) { if (th!.track_unsure) await sb.from('threads').update({ track_unsure: false }).eq('id', id); revalidatePath(`/app/${slug}/threads`); redirect(path); }
+  await sb.from('threads').update({ track, track_unsure: false }).eq('id', id);
   await sb.from('messages').update({ track }).eq('thread_id', id).eq('tenant_id', me.tenant.id);
+  const { data: ms } = await sb.from('messages').select('id').eq('thread_id', id).eq('tenant_id', me.tenant.id);
+  if (ms?.length) await supabaseAdmin().from('drafts').update({ track }).eq('tenant_id', me.tenant.id).in('source_message_id', ms.map((m) => m.id)).in('status', ['queued', 'escalated']);
   await sb.rpc('ledger_append', { p_tenant: me.tenant.id, p_channel: 'Console', p_actor: who(me), p_actor_user: me.user.id, p_counterparty: null, p_stream: null, p_order: null, p_what: `Conversation "${th.subject || id.slice(0, 8)}" moved from ${th.track} to ${track}`, p_gate: 'PERSON', p_gated: true, p_ref: { thread_id: id }, p_track: track });
-  revalidatePath(path); revalidatePath(`/app/${slug}/threads`);
+  revalidatePath(path); revalidatePath(`/app/${slug}/threads`); revalidatePath(`/app/${slug}/queue`);
   redirect(path);
 }

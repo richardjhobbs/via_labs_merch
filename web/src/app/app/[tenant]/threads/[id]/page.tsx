@@ -17,7 +17,7 @@ export default async function Thread({ params }: { params: Promise<{ tenant: str
   const { tenant, membership } = await requireTenant(slug);
   const t = await getTranslations('threads');
   const sb = await supabaseServer();
-  const { data: th } = await sb.from('threads').select('id, subject, kind, party_id, order_id, style_id, track, parties(name, kind, lang, channel_pref), orders(po, style, description), styles(id, code, name)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle();
+  const { data: th } = await sb.from('threads').select('id, subject, kind, party_id, order_id, style_id, track, track_unsure, parties(name, kind, lang, channel_pref), orders(po, style, description), styles(id, code, name)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle();
   if (!th) notFound();
   const [{ data: msgs }, { data: drafts }, sum, { data: contacts }, { data: atts }, { data: stylesList }] = await Promise.all([
     sb.from('messages').select('id, direction, sender_name, lang, text, text_en, stream, received_at, sent_at, contacts(role)').eq('thread_id', id).order('received_at'),
@@ -60,6 +60,7 @@ export default async function Thread({ params }: { params: Promise<{ tenant: str
           {!!open.length && <div className="card"><div className="small font-medium">{t('draftsHere')}</div>{open.map((d) => <div key={d.id} className="small mt-2"><span className="mono muted">Q-{d.seq}</span> {d.title}</div>)}<Link className="btn sm mt-3" href={`/app/${slug}/queue`}>{t('openQueue')}</Link></div>}
           {o && <Link className="btn sm" href={`/app/${slug}/orders/${encodeURIComponent(o.po)}`}>{t('openOrderFile')}</Link>}
           {(() => { const st = th.styles as unknown as { id: string; code: string; name: string | null } | null; return st ? <Link className="btn sm" href={`/app/${slug}/styles/${st.id}`}>{t('openStyle', { code: st.code })}</Link> : null; })()}
+          {th.track_unsure && <form action={moveThread} className="small flex gap-2 items-center flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} /><input type="hidden" name="track" value={th.track || 'production'} /><span className="pill warn">{t('unsureLong')}</span><SubmitButton className="btn sm">{t('keepOn', { track: t(`track.${th.track || 'production'}`) })}</SubmitButton></form>}
           <form action={moveThread} className="small muted flex gap-2 items-center flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} /><input type="hidden" name="track" value={th.track === 'development' ? 'production' : 'development'} />{t('onTrack', { track: t(`track.${th.track || 'production'}`) })}<SubmitButton className="btn sm">{t('moveTo', { track: t(`track.${th.track === 'development' ? 'production' : 'development'}`) })}</SubmitButton></form>
         </div>
       </div>

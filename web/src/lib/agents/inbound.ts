@@ -46,7 +46,7 @@ export async function processInbound(messageId: string) {
   const T = m.tenant_id as string;
   const [{ data: parties }, { data: orders }, { data: styles }, { data: tn }] = await Promise.all([
     sb.from('parties').select('id, name, short, kind, lang, channel_pref, meta').eq('tenant_id', T),
-    sb.from('orders').select('id, po, customer_id, factory_id, mill_id').eq('tenant_id', T),
+    sb.from('orders').select('id, po, customer_id, factory_id, mill_id, style_id').eq('tenant_id', T),
     sb.from('styles').select('id, code, season, customer_id, status').eq('tenant_id', T).not('status', 'in', '("dropped")').order('created_at', { ascending: false }),
     sb.from('tenants').select('settings, currency').eq('id', T).single(),
   ]);
@@ -64,7 +64,9 @@ export async function processInbound(messageId: string) {
   const byPo = (x: string) => { const L = (orders || []).filter((o) => o.po === x); return L.length === 1 ? L[0] : L.find((o) => !!partyId && [o.customer_id, o.factory_id, o.mill_id].includes(partyId)) || null; };
   // A reference counts only when the message itself carries it: the reader is given the codes on file and can
   // hand one back that the sender never wrote.
-  const hay = `${(m.raw as { subject?: string })?.subject || ''}\n${m.text || ''}`.toLowerCase().replace(/\s+/g, ' ');
+  // a file's name counts too: a factory often sends a report with a bare subject and the code only in the file name
+  const { data: attNames } = await sb.from('attachments').select('filename').eq('message_id', messageId);
+  const hay = `${(m.raw as { subject?: string })?.subject || ''}\n${m.text || ''}\n${(attNames || []).map((a) => String(a.filename || '').replace(/[_]+/g, ' ')).join('\n')}`.toLowerCase().replace(/\s+/g, ' ');
   const said = (x: string) => !!x && hay.includes(x.toLowerCase().replace(/\s+/g, ' '));
   // The mail conversation it came in on: a reply with no reference belongs to the PO or style of the message it
   // answers, never to whichever file of that customer was touched last.
@@ -81,7 +83,9 @@ export async function processInbound(messageId: string) {
   const answered = prior.find((x) => x.direction === 'out') || null;
   const po = parsed?.po_numbers.map((x) => x.replace(/^PO\s*#?/i, '').trim()).find((x) => said(x) && !!byPo(x)) || null;
   const named = devOn ? (parsed?.style_codes || []).map((x) => x.trim().toLowerCase()).filter(said).map((x) => (styles || []).find((st) => st.code.toLowerCase() === x && (!partyId || !st.customer_id || st.customer_id === partyId))).filter(Boolean) as NonNullable<typeof styles> : [];
-  const orderId = po ? byPo(po)!.id : named.length ? null : (inThread?.order_id && (orders || []).some((o) => o.id === inThread.order_id) ? inThread.order_id : null);
+  // a style already handed over lives on its PO: a message about it is production on that order
+  const handed = !po && named.length === 1 && named[0].status === 'handed_over' ? (orders || []).find((o) => o.style_id === named[0].id) || null : null;
+  const orderId = po ? byPo(po)!.id : handed ? handed.id : named.length ? null : (inThread?.order_id && (orders || []).some((o) => o.id === inThread.order_id) ? inThread.order_id : null);
   // which track: a matched PO is production; a matched style with no PO is development; otherwise the model's
   // reading, then the sender's default, then production. Development only when the company runs that track.
   const byThread = devOn && !orderId && !named.length && inThread?.style_id ? (styles || []).find((st) => st.id === inThread.style_id) || null : null;
@@ -114,8 +118,8 @@ export async function processInbound(messageId: string) {
       if (threadId) { const { count } = await sb.from('messages').select('id', { count: 'exact', head: true }).eq('thread_id', threadId); if (!count) await sb.from('threads').delete().eq('id', threadId); }
       threadId = home;
     }
-    await sb.from('threads').update({ party_id: partyId, order_id: orderId, style_id: orderId ? null : styleId, track, last_message_at: new Date().toISOString() }).eq('id', threadId);
-  } else if (threadId) await sb.from('threads').update({ track, style_id: styleId, last_message_at: new Date().toISOString() }).eq('id', threadId);
+    await sb.from('threads').update({ party_id: partyId, order_id: orderId, style_id: orderId ? null : styleId, track, track_unsure: unsure, last_message_at: new Date().toISOString() }).eq('id', threadId);
+  } else if (threadId) await sb.from('threads').update({ track, track_unsure: unsure, style_id: styleId, last_message_at: new Date().toISOString() }).eq('id', threadId);
   // the order agent's brief carries the order's history, so only the last few messages of the thread come along
   const hasBrief = !!orderId && !!(await sb.from('agent_memory').select('id').eq('order_id', orderId).limit(1).maybeSingle()).data;
   const history = threadId ? (await threadMessages(sb, threadId)).filter((x) => x.id !== messageId).slice(hasBrief ? -3 : -8) : [];
