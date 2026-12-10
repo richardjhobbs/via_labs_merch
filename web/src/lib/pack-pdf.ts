@@ -6,6 +6,7 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import PDFDocument from 'pdfkit';
+import './pdf-std-font';
 
 const DIR = path.join(process.cwd(), 'assets', 'fonts');
 type Script = 'latin' | 'cjk' | 'bn' | 'hi' | 'ta';
