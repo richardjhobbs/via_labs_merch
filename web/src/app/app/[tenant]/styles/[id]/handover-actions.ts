@@ -12,6 +12,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { MILESTONES, OWNERS, planFromEtd, dayOf, isoOf, today } from '@/lib/core/path';
 import { styleRecords, techPackVersions } from '@/lib/records';
 import { listMaterials } from '@/lib/samples';
+import { cleanSplit, sizeTotals, totalOf } from '@/lib/split';
 
 type Me = Awaited<ReturnType<typeof requireTenant>>;
 const CAN_WRITE = ['owner', 'manager', 'merchandiser'];
@@ -23,7 +24,7 @@ const uuid = (v: FormDataEntryValue | null) => (/^[0-9a-f-]{36}$/i.test(String(v
 const num = (v: FormDataEntryValue | null) => { const n = Number(String(v || '').replace(/[, ]/g, '')); return v && String(v).trim() && isFinite(n) ? n : null; };
 
 // The shared step: link an order to a style and carry the development record across.
-async function carryOver(me: Me, sb: Awaited<ReturnType<typeof supabaseServer>>, styleId: string, orderId: string, opts: { seedMilestones?: { etd: string; factoryCountry: string | null } }) {
+async function carryOver(me: Me, sb: Awaited<ReturnType<typeof supabaseServer>>, styleId: string, orderId: string, opts: { seedMilestones?: { etd: string; factoryCountry: string | null }; splitNote?: string }) {
   const [{ data: s }, { data: o }, records, materials, { data: samples }] = await Promise.all([
     sb.from('styles').select('id, code, name, status, customer_id').eq('id', styleId).single(),
     sb.from('orders').select('id, po, mill_id, meta').eq('id', orderId).single(),
@@ -53,7 +54,7 @@ async function carryOver(me: Me, sb: Awaited<ReturnType<typeof supabaseServer>>,
   await sb.from('styles').update({ status: 'handed_over' }).eq('id', styleId);
   const what = `Handed over to PO ${o.po}: tech pack ${tp ? `v${tp.version}` : 'none confirmed'}, ${materials.length} materials (${fabric.length} fabric approved${mill ? ', mill set from it' : ''}), ${moved.length} PP/TOP/shipment round${moved.length === 1 ? '' : 's'} moved to the order${lead ? `; fabric lead ${lead} days` : ''}`;
   await sb.rpc('ledger_append', { p_tenant: me.tenant.id, p_channel: 'Console', p_actor: who(me), p_actor_user: me.user.id, p_counterparty: null, p_stream: 'Handover', p_order: orderId, p_what: `Style ${s.code}${s.name ? ` ${s.name}` : ''}: ${what}`, p_gate: 'HANDOVER', p_gated: true, p_ref: { style_id: styleId, order_id: orderId, tech_pack: tp?.id || null }, p_track: 'development', p_style: styleId });
-  await sb.rpc('ledger_append', { p_tenant: me.tenant.id, p_channel: 'Console', p_actor: who(me), p_actor_user: me.user.id, p_counterparty: null, p_stream: 'Handover', p_order: orderId, p_what: `PO ${o.po} created from style ${s.code}: ${tp ? `tech pack v${tp.version} is the spec` : 'no confirmed tech pack'}; development records stay readable here, changes from now are Amendments`, p_gate: 'HANDOVER', p_gated: true, p_ref: { style_id: styleId, tech_pack: tp?.id || null }, p_track: 'production', p_style: styleId });
+  await sb.rpc('ledger_append', { p_tenant: me.tenant.id, p_channel: 'Console', p_actor: who(me), p_actor_user: me.user.id, p_counterparty: null, p_stream: 'Handover', p_order: orderId, p_what: `PO ${o.po} created from style ${s.code}: ${tp ? `tech pack v${tp.version} is the spec` : 'no confirmed tech pack'}; development records stay readable here, changes from now are Amendments${opts.splitNote ? `; ${opts.splitNote}` : ''}`, p_gate: 'HANDOVER', p_gated: true, p_ref: { style_id: styleId, tech_pack: tp?.id || null }, p_track: 'production', p_style: styleId });
   return { po: o.po, moved: moved.length };
 }
 
@@ -81,12 +82,15 @@ export async function handoverStyle(form: FormData) {
   const { data: factory } = factory_id ? await sb.from('parties').select('id, country').eq('id', factory_id).maybeSingle() : { data: null };
   const [records] = await Promise.all([styleRecords(sb, me.tenant.id, styleId)]);
   const tp = techPackVersions(records)[0]?.parsed || null;
+  // the colour and size table, when the person filled it: per-size totals on the PO, the full table in meta
+  let split = null as ReturnType<typeof cleanSplit>;
+  try { split = cleanSplit(JSON.parse(String(form.get('split') || 'null'))); } catch { split = null; }
   const { data: o, error } = await sb.from('orders').insert({
     tenant_id: me.tenant.id, po, customer_id: s.customer_id, factory_id: factory?.id || null, owner_user_id: me.user.id, style: s.code, description: [s.name, s.description].filter(Boolean).join(' · ') || tp?.description || null, category: s.category || tp?.category || null, composition: tp?.fabric_summary || null,
-    qty: num(form.get('qty')), fob: num(form.get('fob')), currency: clean(form.get('currency'), 3) || s.currency || 'USD', incoterm: clean(form.get('incoterm'), 10) || 'FOB', instore_date: date(form.get('instore_date')), destination: (clean(form.get('destination'), 2) || '').toUpperCase() || null, season: s.season, colours: (tp?.colourways || []).map((c) => c.name), status: 'open', source: 'handover', meta: {},
+    qty: split ? totalOf(split.grid) : num(form.get('qty')), sizes: split ? sizeTotals(split.sizes, split.grid) : {}, fob: num(form.get('fob')), currency: clean(form.get('currency'), 3) || s.currency || 'USD', incoterm: clean(form.get('incoterm'), 10) || 'FOB', instore_date: date(form.get('instore_date')), destination: (clean(form.get('destination'), 2) || '').toUpperCase() || null, season: s.season, colours: split ? split.colours : (tp?.colourways || []).map((c) => c.name), status: 'open', source: 'handover', meta: split ? { breakdown: { by_colour: split.grid, sizes: split.sizes, ratio: split.ratio.length ? split.ratio.join(':') : null } } : {},
   }).select('id').single();
   if (error || !o) back(path, { error: /duplicate|unique/i.test(error?.message || '') ? t('duplicatePo') : error?.message || 'failed' });
-  const r = await carryOver(me, sb, styleId, o.id, { seedMilestones: { etd, factoryCountry: (factory as { country?: string | null } | null)?.country || null } });
+  const r = await carryOver(me, sb, styleId, o.id, { seedMilestones: { etd, factoryCountry: (factory as { country?: string | null } | null)?.country || null }, splitNote: split ? `${totalOf(split.grid)} pieces: ${split.colours.map((c) => `${c} ${split!.sizes.map((z) => `${z} ${split!.grid[c][z]}`).join(' ')}`).join('; ')}` : undefined });
   revalidatePath(path); revalidatePath(`/app/${slug}/orders`); revalidatePath(`/app/${slug}/styles`);
   redirect(`/app/${slug}/orders/${encodeURIComponent(r.po)}?saved=1`);
 }

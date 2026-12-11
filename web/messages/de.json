@@ -400,7 +400,9 @@
     "factoryAdd": "Eine Fabrik aus einem Dokument hinzufügen (ein Fabrikprofil genügt)",
     "factoryPlace": "Order an diese Fabrik vergeben",
     "factoryPlaceNote": "Setzt die Fabrik an der PO und zeichnet den vorläufigen kritischen Pfad um ihre Schließzeiten neu. An die Fabrik wird nichts gesendet.",
-    "pathNoFactory": "Noch keine Fabrik, daher enthält dieser Pfad keine Schließzeiten einer Fabrik. Er wird neu gezeichnet, sobald die PO an eine Fabrik vergeben ist."
+    "pathNoFactory": "Noch keine Fabrik, daher enthält dieser Pfad keine Schließzeiten einer Fabrik. Er wird neu gezeichnet, sobald die PO an eine Fabrik vergeben ist.",
+    "splitColour": "Farbe",
+    "splitTotal": "Gesamt"
   },
   "parties": {
     "title": "Kunden & Lieferanten",
@@ -2395,7 +2397,18 @@
     "suggestTitle": "Dieser PO nennt einen Style in Entwicklung",
     "suggest": "Style {code} {name} ({season}) ist in Entwicklung. Verknüpfen Sie den PO, um Tech Pack, Materialien und Fit-Historie zu übernehmen.",
     "openStyle": "Style öffnen",
-    "link": "Mit dem Style verknüpfen"
+    "link": "Mit dem Style verknüpfen",
+    "splitTitle": "Farben und Größen",
+    "splitNote": "Gib die Farben und Größen ein, die der Kunde bestellt hat, das Größenverhältnis und die Stückzahl für jede Farbe. Die Tabelle berechnet die Stücke für jede Farbe und Größe. Wenn der Kunde genaue Zahlen genannt hat, trage sie direkt in die Tabelle ein. Die PO-Menge ist die Summe der Tabelle.",
+    "fColours": "Farben (durch Komma getrennt)",
+    "fSizes": "Größen, kleinste zuerst (durch Komma getrennt)",
+    "fRatio": "Größenverhältnis, kleinste Größe zuerst, z. B. 1:2:2:1",
+    "fPerColour": "Stücke pro Farbe",
+    "ratioMismatch": "Das Verhältnis hat {r} Zahlen, aber es gibt {s} Größen. Gib eine Zahl für jede Größe an.",
+    "colColour": "Farbe",
+    "colTotal": "Gesamt",
+    "splitTotal": "PO-Menge: {n} Stück",
+    "fQtyOnly": "Menge (wenn du die Tabelle nicht ausfüllst)"
   },
   "mcp": {
     "title": "Ihre Agenten",
