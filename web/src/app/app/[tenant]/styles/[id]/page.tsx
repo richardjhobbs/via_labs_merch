@@ -124,7 +124,7 @@ export default async function StylePage({ params, searchParams }: { params: Prom
           <ScheduleCard slug={slug} styleId={id} rows={milestones} targetDelivery={s.target_delivery} canEdit={canEdit} tz={tenant.tz} />
           <SamplesCard slug={slug} styleId={id} samples={samples} parties={allParties || []} canEdit={canEdit} tz={tenant.tz} techPackVersion={latest?.version ?? null} />
           <MaterialsCard slug={slug} styleId={id} materials={materials} parties={allParties || []} canEdit={canEdit} hasBom={!!latest?.parsed?.bom.length} currency={s.currency} />
-          <HandoverCard slug={slug} s={s} parties={allParties || []} orders={freeOrders || []} linked={linkedOrders || []} canEdit={canEdit && ['owner', 'manager', 'merchandiser'].includes(membership.role)} techPackVersion={latest?.version ?? null} />
+          <HandoverCard slug={slug} s={s} parties={allParties || []} orders={freeOrders || []} linked={linkedOrders || []} canEdit={canEdit && ['owner', 'manager', 'merchandiser'].includes(membership.role)} techPackVersion={latest?.version ?? null} colours={(latest?.parsed?.colourways || []).map((c) => c.name)} sizes={latest?.parsed?.sizes ?? null} />
           {canEdit && <UploadForm tenant={slug} styleId={id} live={hasLlm()} />}
           <div className="card"><div className="flex items-center gap-2"><h2>{t('styleFile')}</h2><span className="muted small">{t('fileCount', { n: threads?.length || 0 })}</span></div>
             {!threads?.length && <p className="muted small mt-2">{t('noConversations')}</p>}

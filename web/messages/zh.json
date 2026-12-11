@@ -400,7 +400,9 @@
     "factoryAdd": "从文件添加工厂（工厂简介即可）",
     "factoryPlace": "下单给此工厂",
     "factoryPlaceNote": "将工厂设到此 PO 上，并按其停工期重新起草临时关键路径。不会向工厂发送任何内容。",
-    "pathNoFactory": "尚未指定工厂，因此此路径不含工厂停工期。PO 下单给工厂后会重新起草。"
+    "pathNoFactory": "尚未指定工厂，因此此路径不含工厂停工期。PO 下单给工厂后会重新起草。",
+    "splitColour": "颜色",
+    "splitTotal": "总计"
   },
   "parties": {
     "title": "客户与供应商",
@@ -2395,7 +2397,18 @@
     "suggestTitle": "此 PO 提到一个开发中的款式",
     "suggest": "款式 {code} {name}（{season}）正在开发中。关联此 PO 可带入其工艺单、物料和试身记录。",
     "openStyle": "打开款式",
-    "link": "关联到款式"
+    "link": "关联到款式",
+    "splitTitle": "颜色和尺码",
+    "splitNote": "输入客户订购的颜色和尺码、尺码比例以及每个颜色的件数。表格会算出每个颜色和尺码的件数。如果客户给了确切数字，直接输入表格。PO 数量是表格的合计。",
+    "fColours": "颜色（每个之间用逗号分隔）",
+    "fSizes": "尺码，从小到大（每个之间用逗号分隔）",
+    "fRatio": "尺码比例，最小尺码在前，例如 1:2:2:1",
+    "fPerColour": "每个颜色的件数",
+    "ratioMismatch": "比例有 {r} 个数字，但有 {s} 个尺码。每个尺码给一个数字。",
+    "colColour": "颜色",
+    "colTotal": "合计",
+    "splitTotal": "PO 数量：{n} 件",
+    "fQtyOnly": "数量（不填表格时使用）"
   },
   "mcp": {
     "title": "您的代理",

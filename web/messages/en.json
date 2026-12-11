@@ -400,7 +400,9 @@
     "factoryAdd": "Add a factory from a document (a factory profile works)",
     "factoryPlace": "Place the order with this factory",
     "factoryPlaceNote": "Sets the factory on the PO and redraws a provisional critical path around its closures. Nothing is sent to the factory.",
-    "pathNoFactory": "No factory yet, so no factory closures are in this path. It is redrawn when the PO is placed with a factory."
+    "pathNoFactory": "No factory yet, so no factory closures are in this path. It is redrawn when the PO is placed with a factory.",
+    "splitColour": "Colour",
+    "splitTotal": "Total"
   },
   "parties": {
     "title": "Customers & suppliers",
@@ -2395,7 +2397,18 @@
     "suggestTitle": "This PO names a style in development",
     "suggest": "Style {code} {name} ({season}) is in development. Link the PO to carry over its tech pack, materials and fit history.",
     "openStyle": "Open the style",
-    "link": "Link to the style"
+    "link": "Link to the style",
+    "splitTitle": "Colours and sizes",
+    "splitNote": "Type the colours and the sizes the customer ordered, the size ratio and the number of pieces for each colour. The table works out the pieces for each colour and size. If the customer gave exact numbers, type them straight into the table. The PO quantity is the total of the table.",
+    "fColours": "Colours (a comma between each)",
+    "fSizes": "Sizes, smallest first (a comma between each)",
+    "fRatio": "Size ratio, smallest size first, e.g. 1:2:2:1",
+    "fPerColour": "Pieces per colour",
+    "ratioMismatch": "The ratio has {r} numbers but there are {s} sizes. Give one number for each size.",
+    "colColour": "Colour",
+    "colTotal": "Total",
+    "splitTotal": "PO quantity: {n} pieces",
+    "fQtyOnly": "Quantity (when you do not fill the table)"
   },
   "mcp": {
     "title": "Your agents",

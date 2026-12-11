@@ -400,7 +400,9 @@
     "factoryAdd": "Añadir una fábrica desde un documento (sirve un perfil de fábrica)",
     "factoryPlace": "Asignar el pedido a esta fábrica",
     "factoryPlaceNote": "Asigna la fábrica a la PO y vuelve a trazar la ruta crítica provisional según sus cierres. No se envía nada a la fábrica.",
-    "pathNoFactory": "Aún no hay fábrica, así que esta ruta no incluye cierres de fábrica. Se vuelve a trazar cuando la PO se asigna a una fábrica."
+    "pathNoFactory": "Aún no hay fábrica, así que esta ruta no incluye cierres de fábrica. Se vuelve a trazar cuando la PO se asigna a una fábrica.",
+    "splitColour": "Color",
+    "splitTotal": "Total"
   },
   "parties": {
     "title": "Clientes y proveedores",
@@ -2395,7 +2397,18 @@
     "suggestTitle": "Esta PO nombra un estilo en desarrollo",
     "suggest": "El estilo {code} {name} ({season}) está en desarrollo. Vincule la PO para traer su ficha técnica, materiales e historial de fit.",
     "openStyle": "Abrir el estilo",
-    "link": "Vincular al estilo"
+    "link": "Vincular al estilo",
+    "splitTitle": "Colores y tallas",
+    "splitNote": "Escribe los colores y las tallas que pidió el cliente, el ratio de tallas y el número de piezas por color. La tabla calcula las piezas por color y talla. Si el cliente dio números exactos, escríbelos directamente en la tabla. La cantidad del PO es el total de la tabla.",
+    "fColours": "Colores (una coma entre cada uno)",
+    "fSizes": "Tallas, de la más pequeña a la más grande (una coma entre cada una)",
+    "fRatio": "Ratio de tallas, talla más pequeña primero, p. ej. 1:2:2:1",
+    "fPerColour": "Piezas por color",
+    "ratioMismatch": "El ratio tiene {r} números pero hay {s} tallas. Pon un número por cada talla.",
+    "colColour": "Color",
+    "colTotal": "Total",
+    "splitTotal": "Cantidad del PO: {n} piezas",
+    "fQtyOnly": "Cantidad (cuando no rellenas la tabla)"
   },
   "mcp": {
     "title": "Sus agentes",

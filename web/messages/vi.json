@@ -400,7 +400,9 @@
     "factoryAdd": "Thêm nhà máy từ tài liệu (hồ sơ nhà máy là đủ)",
     "factoryPlace": "Đặt đơn hàng với nhà máy này",
     "factoryPlaceNote": "Gán nhà máy cho PO và vẽ lại lộ trình tới hạn tạm thời theo các đợt nghỉ của nhà máy. Không gửi gì cho nhà máy.",
-    "pathNoFactory": "Chưa có nhà máy nên lộ trình này chưa tính các đợt nghỉ của nhà máy. Lộ trình sẽ được vẽ lại khi PO được đặt với một nhà máy."
+    "pathNoFactory": "Chưa có nhà máy nên lộ trình này chưa tính các đợt nghỉ của nhà máy. Lộ trình sẽ được vẽ lại khi PO được đặt với một nhà máy.",
+    "splitColour": "Màu",
+    "splitTotal": "Tổng"
   },
   "parties": {
     "title": "Khách hàng & nhà cung cấp",
@@ -2395,7 +2397,18 @@
     "suggestTitle": "PO này nhắc đến một mã hàng đang phát triển",
     "suggest": "Mã hàng {code} {name} ({season}) đang phát triển. Liên kết PO để mang theo tech pack, nguyên phụ liệu và lịch sử fit của nó.",
     "openStyle": "Mở mã hàng",
-    "link": "Liên kết với mã hàng"
+    "link": "Liên kết với mã hàng",
+    "splitTitle": "Màu sắc và cỡ",
+    "splitNote": "Nhập màu sắc và cỡ khách đã đặt, tỷ lệ cỡ và số lượng cho từng màu. Bảng sẽ tự tính số lượng cho từng màu và cỡ. Nếu khách đã cho số lượng chính xác, nhập thẳng vào bảng. Số lượng PO là tổng của bảng.",
+    "fColours": "Màu sắc (cách nhau bằng dấu phẩy)",
+    "fSizes": "Cỡ, nhỏ nhất trước (cách nhau bằng dấu phẩy)",
+    "fRatio": "Tỷ lệ cỡ, cỡ nhỏ nhất trước, ví dụ 1:2:2:1",
+    "fPerColour": "Số lượng mỗi màu",
+    "ratioMismatch": "Tỷ lệ có {r} số nhưng có {s} cỡ. Hãy nhập một số cho mỗi cỡ.",
+    "colColour": "Màu",
+    "colTotal": "Tổng",
+    "splitTotal": "Số lượng PO: {n} chiếc",
+    "fQtyOnly": "Số lượng (khi không điền bảng)"
   },
   "mcp": {
     "title": "Agent của bạn",

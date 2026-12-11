@@ -4,11 +4,13 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { handoverStyle } from '@/app/app/[tenant]/styles/[id]/handover-actions';
 import type { StyleRow } from '@/lib/styles';
+import { HandoverSplit } from '@/components/handover-split';
+import { sizesFrom } from '@/lib/split';
 
 type Party = { id: string; name: string; kind: string };
 type Order = { id: string; po: string; style: string | null; customer_id: string | null; status: string };
 
-export async function HandoverCard({ slug, s, parties, orders, linked, canEdit, techPackVersion }: { slug: string; s: StyleRow; parties: Party[]; orders: Order[]; linked: { id: string; po: string; status: string }[]; canEdit: boolean; techPackVersion: number | null }) {
+export async function HandoverCard({ slug, s, parties, orders, linked, canEdit, techPackVersion, colours = [], sizes = null }: { slug: string; s: StyleRow; parties: Party[]; orders: Order[]; linked: { id: string; po: string; status: string }[]; canEdit: boolean; techPackVersion: number | null; colours?: string[]; sizes?: string | null }) {
   const t = await getTranslations('handover');
   const factories = parties.filter((p) => ['factory', 'trading', 'other'].includes(p.kind));
   const free = orders.filter((o) => !o.customer_id || o.customer_id === s.customer?.id);
@@ -22,11 +24,11 @@ export async function HandoverCard({ slug, s, parties, orders, linked, canEdit, 
           <form action={handoverStyle} className="grid gap-3 mt-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={s.id} />{s.status === 'handed_over' && <input type="hidden" name="again" value="1" />}
             <label className="f"><span>{t('fPo')}</span><input className="input" name="po" maxLength={60} placeholder="48840" /></label>
             <label className="f"><span>{t('fFactory')}</span><select className="input" name="factory_id" defaultValue=""><option value="">—</option>{factories.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-            <label className="f"><span>{t('fQty')}</span><input className="input" name="qty" inputMode="numeric" /></label>
             <label className="f"><span>FOB</span><div className="flex gap-1"><input className="input" name="currency" maxLength={3} defaultValue={s.currency} style={{ width: 64 }} /><input className="input" name="fob" inputMode="decimal" defaultValue={s.target_price ?? ''} /></div></label>
             <label className="f"><span>ETD</span><input className="input" type="date" name="etd" /></label>
             <label className="f"><span>{t('fInstore')}</span><input className="input" type="date" name="instore_date" defaultValue={s.target_delivery || ''} /></label>
             <label className="f"><span>{t('fDestination')}</span><input className="input" name="destination" maxLength={2} placeholder="GB" /></label>
+            <HandoverSplit colours={colours} sizes={sizesFrom(sizes)} />
             <div style={{ gridColumn: '1 / -1' }} className="flex gap-2 items-center flex-wrap"><SubmitButton className="btn primary">{t('createPo')}</SubmitButton><span className="muted small">{t('orLink')}</span>
               <select className="input sm" name="order_id" defaultValue="" style={{ width: 'auto' }}><option value="">—</option>{free.map((o) => <option key={o.id} value={o.id}>PO {o.po}{o.style ? ` · ${o.style}` : ''}</option>)}</select><SubmitButton className="btn sm" formNoValidate>{t('linkExisting')}</SubmitButton></div>
             <p className="muted small" style={{ gridColumn: '1 / -1', margin: 0 }}>{t('what')}</p>

@@ -15,6 +15,8 @@ import { OrderBrief } from '@/components/order-brief';
 import { DevHistory } from '@/components/dev-history';
 import { FactoryCard } from '@/components/factory-card';
 import type { FactoryProposal } from '@/lib/path-draft';
+import { SplitTable } from '@/components/split-table';
+import { splitOf } from '@/lib/split';
 
 export default async function OrderDetail({ params, searchParams }: { params: Promise<{ tenant: string; po: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
   const { tenant: slug, po } = await params; const { saved, error } = await searchParams;
@@ -42,6 +44,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
   const canEdit = membership.role !== 'viewer';
   const path = (o.meta as { path?: PathMeta } | null)?.path || null;
   const provisional = path?.status === 'provisional';
+  const split = splitOf(o.meta);
   const canConfirm = ['owner', 'manager', 'merchandiser'].includes(membership.role) && membership.id !== 'admin';
   return (
     <div className="max-w-[1760px]">
@@ -85,7 +88,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             <dt className="muted">{t('customer')}</dt><dd>{o.customer?.name}</dd><dt className="muted">{t('factory')}</dt><dd>{o.factory?.name}</dd><dt className="muted">Mill</dt><dd>{o.mill?.name || '–'}</dd><dt className="muted">Fibre</dt><dd>{o.fibre?.name || '–'}</dd>
             <dt className="muted">{t('qty')}</dt><dd>{o.qty?.toLocaleString('en-GB')}</dd><dt className="muted">FOB</dt><dd>{o.currency} {o.fob?.toFixed(2)} · {o.incoterm}</dd><dt className="muted">{t('route')}</dt><dd>{o.pol} → {o.pod}</dd><dt className="muted">{t('destination')}</dt><dd>{canEdit ? <form action={setDestination} className="flex gap-1"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={o.id} /><input type="hidden" name="po" value={o.po} /><input className="input" name="destination" defaultValue={o.destination || ''} maxLength={2} style={{ width: 52, padding: '2px 6px' }} placeholder="DE" /><SubmitButton className="btn sm">{t('save')}</SubmitButton></form> : o.destination}</dd><dt className="muted">{t('instore')}</dt><dd>{o.instore_date}</dd><dt className="muted">{t('composition')}</dt><dd>{o.composition}</dd>
           </dl></div>
-          <div className="card small"><h3>{t('sizes')}</h3><div className="mt-2 flex gap-3 flex-wrap">{Object.entries(o.sizes || {}).map(([s, n]) => <span key={s}><b>{s}</b> {n}</span>)}</div><div className="mt-2">{o.colours.map((c) => <span key={c} className="pill mr-1">{c}</span>)}</div></div>
+          <div className="card small"><h3>{t('sizes')}</h3>{split ? <SplitTable split={split} colour={t('splitColour')} total={t('splitTotal')} /> : <><div className="mt-2 flex gap-3 flex-wrap">{Object.entries(o.sizes || {}).map(([s, n]) => <span key={s}><b>{s}</b> {n}</span>)}</div><div className="mt-2">{o.colours.map((c) => <span key={c} className="pill mr-1">{c}</span>)}</div></>}</div>
         </div>
       </div>
       <OrderFile slug={slug} tenantId={tenant.id} orderId={o.id} po={o.po} tz={tenant.tz} />
