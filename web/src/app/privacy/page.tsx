@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import { LegalPage, type LegalSection } from '@/components/legal-page';
 
 export const metadata: Metadata = { title: 'Privacy policy · VIA Merch' };
-const UPDATED = '10 December 2026';
+const UPDATED = '13 December 2026';
 
 const S: LegalSection[] = [
   { h: 'Who we are', p: [
@@ -49,6 +49,8 @@ const S: LegalSection[] = [
 
     'The support desk has its own agent. It answers from our product guide and sees only your role, your tracks, your company\'s add-ons and the state of your connections; it cannot read the company\'s orders, parties, conversations, ledger or payment details. Support conversations are addressed to VIA Labs, so VIA Labs staff read them. To prepare the answer, a support conversation, including any screenshot you attach to it, is sent to DeepSeek, a model provider based in China; if DeepSeek cannot answer, the same conversation is sent to Anthropic instead. Do not put passwords, sign-in codes or bank details in a support conversation.',
 
+    'VIA Labs runs a monitor of its own, Merch Watch, separate from your company\'s agents. Once an hour it counts activity in each company\'s workspace (sign-ins by role, agent runs and errors, drafts waiting and decided, the state of connections, document reads, alerts and support conversations) and keeps those counts for 90 days. It does not read the content of any record, message or file, and it changes nothing in the workspace. Once a day the counts and the problems they show, without the company\'s name, are sent to DeepSeek, or to Anthropic if DeepSeek cannot answer, to write a short summary. What it finds is seen only by VIA Labs staff and VIA Labs\' internal operations agent.',
+
     'A member can also let an agent they run themselves, in any tool that supports the Model Context Protocol (MCP), work in the workspace through a personal token issued in Settings. That agent reads what the member can read and can place drafts and reported dates in the approval queue; it cannot send messages, approve drafts, take sample decisions or read payment details. The token is stored as a hash, expires after 90 days, can be revoked by the member or a manager, and every call is recorded in the company\'s run log.',
   ] },
   { h: 'The free WIP check (merch.getvia.xyz/fix)', p: [
@@ -61,7 +63,7 @@ const S: LegalSection[] = [
       'Supabase (database, sign-in and file storage, hosted in Singapore).',
       'Vercel (application hosting; our application runs in its Singapore region).',
       'Anthropic, and any other model provider named in a company\'s agreement (AI processing as described above).',
-      'DeepSeek (AI processing of support desk conversations, of translations of messages and updates, and of WIP checks from Hong Kong and mainland China).',
+      'DeepSeek (AI processing of support desk conversations, of translations of messages and updates, of WIP checks from Hong Kong and mainland China, and of the daily Merch Watch summaries, which hold usage counts only).',
       'Deepgram (writing down voice input from the Ask box where the browser cannot).',
       'Resend (delivery of sign-in codes, invitations and notifications by email, and receiving the messages a member forwards to their own VIA forwarding address).',
       'Google and Microsoft, when a person connects their account, to read and send the mail described above.',

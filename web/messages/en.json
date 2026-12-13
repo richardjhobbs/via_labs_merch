@@ -267,6 +267,7 @@
     "end": "End access now",
     "supportDesk": "Support desk",
     "updates": "Updates",
+    "watch": "Merch Watch",
     "fixerSource": "WIP fixer",
     "fixerStats": "{pos} POs · {factories} factories · {flags} flags",
     "fixerResult": "Open result",
@@ -1182,6 +1183,10 @@
       "title": "VIA Labs staff see nothing inside your records",
       "body": "Our people can see what is needed to run the service: your company's name and plan, who its members are, which autonomy levels are set, how many agent runs and messages there were, and what they cost. They cannot open your orders, parties, conversations, drafts or ledger. The same database rule that keeps other companies out keeps us out."
     },
+    "watch": {
+      "title": "VIA Labs watches how the service runs for you, not what is in it",
+      "body": "Our own monitor, Merch Watch, is separate from your company's agents. Once an hour it counts how the service is working for your company: how many people sign in, by role and not by name; how many agent runs succeed or fail; how long drafts wait for approval; whether your connections and document reads are working; and how many alerts and support conversations are open. It reads these counts only. It cannot open your orders, customers, suppliers, conversations, drafts, files or ledger, and it never changes anything in your workspace. Only VIA Labs sees what it finds, and we use it to fix problems early and to offer help before you have to ask."
+    },
     "support": {
       "title": "Support access is granted by you, for 72 hours, on the record",
       "body": "When we need to look inside, for set-up or troubleshooting, we ask. An owner or manager at your company sees the request and the reason in Settings and by email, and grants or declines. A grant lasts 72 hours, can be revoked at any moment, and the request, the grant, the first opening and the revocation are written to your ledger. Without a grant, our console does not even show your customer names."
@@ -1214,7 +1219,7 @@
       "title": "Your data stays yours",
       "body": "Export your orders, parties, conversations and ledger as xlsx, csv or json at any time. When you leave, ask and we delete your company's records, and confirm in writing when it is done."
     },
-    "updated": "Last updated 9 December 2026.",
+    "updated": "Last updated 13 December 2026.",
     "contact": "Questions:",
     "desk": {
       "title": "The support desk is addressed to us",

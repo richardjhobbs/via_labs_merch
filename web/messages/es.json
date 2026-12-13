@@ -267,6 +267,7 @@
     "end": "Terminar el acceso ahora",
     "supportDesk": "Mesa de soporte",
     "updates": "Novedades",
+    "watch": "Merch Watch",
     "fixerSource": "Revisión de WIP",
     "fixerStats": "{pos} POs · {factories} fábricas · {flags} avisos",
     "fixerResult": "Abrir resultado",
@@ -1182,6 +1183,10 @@
       "title": "El personal de VIA Labs no ve nada dentro de sus registros",
       "body": "Nuestro equipo puede ver lo necesario para prestar el servicio: el nombre y el plan de su empresa, quiénes son sus miembros, qué niveles de autonomía están configurados, cuántas ejecuciones del agente y cuántos mensajes hubo, y cuánto costaron. No puede abrir sus pedidos, clientes y proveedores, conversaciones, borradores ni su registro. La misma regla de la base de datos que deja fuera a otras empresas nos deja fuera a nosotros."
     },
+    "watch": {
+      "title": "VIA Labs vigila cómo funciona el servicio para usted, no lo que contiene",
+      "body": "Nuestro propio monitor, Merch Watch, está separado de los agentes de su empresa. Una vez por hora cuenta cómo está funcionando el servicio para su empresa: cuántas personas inician sesión, por rol y no por nombre; cuántas ejecuciones del agente salen bien o fallan; cuánto esperan los borradores su aprobación; si sus conexiones y la lectura de documentos funcionan; y cuántas alertas y conversaciones de soporte siguen abiertas. Solo lee estas cifras. No puede abrir sus pedidos, clientes, proveedores, conversaciones, borradores, archivos ni su registro, y nunca cambia nada en su espacio de trabajo. Solo VIA Labs ve lo que encuentra, y lo usamos para resolver problemas pronto y ofrecer ayuda antes de que tenga que pedirla."
+    },
     "support": {
       "title": "El acceso de soporte lo concede usted, por 72 horas, y queda registrado",
       "body": "Cuando necesitamos mirar dentro, para la configuración o para resolver un problema, lo pedimos. Un propietario o responsable de su empresa ve la solicitud y el motivo en Configuración y por correo electrónico, y la concede o la rechaza. Una concesión dura 72 horas, se puede revocar en cualquier momento, y la solicitud, la concesión, la primera apertura y la revocación quedan escritas en su registro. Sin una concesión, nuestra consola ni siquiera muestra los nombres de sus clientes."
@@ -1214,7 +1219,7 @@
       "title": "Sus datos siguen siendo suyos",
       "body": "Exporte sus pedidos, clientes y proveedores, conversaciones y registro en xlsx, csv o json en cualquier momento. Cuando se vaya, pídalo y eliminaremos los registros de su empresa, y le confirmaremos por escrito cuando esté hecho."
     },
-    "updated": "Última actualización: 9 de diciembre de 2026.",
+    "updated": "Última actualización: 13 de diciembre de 2026.",
     "contact": "Preguntas:",
     "desk": {
       "title": "La mesa de soporte se dirige a nosotros",

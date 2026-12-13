@@ -267,6 +267,7 @@
     "end": "Zugang jetzt beenden",
     "supportDesk": "Support-Desk",
     "updates": "Neuigkeiten",
+    "watch": "Merch Watch",
     "fixerSource": "WIP-Prüfung",
     "fixerStats": "{pos} POs · {factories} Fabriken · {flags} Hinweise",
     "fixerResult": "Ergebnis öffnen",
@@ -1182,6 +1183,10 @@
       "title": "VIA Labs sieht nichts in Ihren Datensätzen",
       "body": "Unsere Mitarbeiter sehen, was zum Betrieb nötig ist: Name und Tarif Ihres Unternehmens, wer Mitglied ist, welche Autonomiestufen gesetzt sind, wie viele Agentenläufe und Nachrichten es gab und was sie gekostet haben. Sie können Ihre Aufträge, Parteien, Gespräche, Entwürfe und das Ledger nicht öffnen. Dieselbe Datenbankregel, die andere Unternehmen fernhält, hält auch uns fern."
     },
+    "watch": {
+      "title": "VIA Labs beobachtet, wie der Dienst für Sie läuft, nicht was darin steht",
+      "body": "Unser eigener Monitor, Merch Watch, ist von den Agenten Ihres Unternehmens getrennt. Einmal pro Stunde zählt er, wie der Dienst für Ihr Unternehmen arbeitet: wie viele Personen sich anmelden, nach Rolle und nicht nach Namen; wie viele Agentenläufe gelingen oder scheitern; wie lange Entwürfe auf Freigabe warten; ob Ihre Verbindungen und das Lesen von Dokumenten funktionieren; und wie viele Warnungen und Support-Gespräche offen sind. Er liest nur diese Zahlen. Er kann Ihre Aufträge, Kunden, Lieferanten, Gespräche, Entwürfe, Dateien oder Ihr Ledger nicht öffnen und ändert nie etwas in Ihrem Arbeitsbereich. Nur VIA Labs sieht, was er findet, und wir nutzen es, um Probleme früh zu beheben und Hilfe anzubieten, bevor Sie fragen müssen."
+    },
     "support": {
       "title": "Support-Zugang gewähren Sie, für 72 Stunden, nachvollziehbar",
       "body": "Wenn wir zur Einrichtung oder Fehlersuche hineinsehen müssen, fragen wir. Ein Inhaber oder Manager Ihres Unternehmens sieht Anfrage und Grund in den Einstellungen und per E-Mail und gewährt oder lehnt ab. Ein Zugang gilt 72 Stunden, kann jederzeit widerrufen werden, und Anfrage, Gewährung, erstes Öffnen und Widerruf werden in Ihr Ledger geschrieben. Ohne Zugang zeigt unsere Konsole nicht einmal Ihre Kundennamen."
@@ -1214,7 +1219,7 @@
       "title": "Ihre Daten bleiben Ihre",
       "body": "Exportieren Sie Aufträge, Parteien, Gespräche und Ledger jederzeit als xlsx, csv oder json. Beim Ausscheiden löschen wir auf Wunsch die Daten Ihres Unternehmens und bestätigen das schriftlich."
     },
-    "updated": "Stand 9. Dezember 2026.",
+    "updated": "Stand 13. Dezember 2026.",
     "contact": "Fragen:",
     "desk": {
       "title": "Der Support-Desk richtet sich an uns",
