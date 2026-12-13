@@ -19,7 +19,10 @@ export default async function TenantAdmin({ params, searchParams }: { params: Pr
   const { data: tenant } = await sb.from('tenants').select('*').eq('id', id).maybeSingle();
   if (!tenant) notFound();
   // Records (customers, suppliers, ledger, sample loaders, the inbound test) only under an active support grant.
-  const [grant, pending, history] = await Promise.all([activeSupportGrant(id), pendingSupportRequest(id), supportHistory(id, 6)]);
+  const [grant, pending, history, { data: watchSig }, { data: watchLive }] = await Promise.all([activeSupportGrant(id), pendingSupportRequest(id), supportHistory(id, 6),
+    // Merch Watch: health and live findings, from counts only (lib/watch)
+    sb.from('watch_signals').select('health, summary, computed_at').eq('tenant_id', id).order('day', { ascending: false }).limit(1).maybeSingle(),
+    sb.from('watch_findings').select('id, severity, status, title').eq('tenant_id', id).in('status', ['open', 'acknowledged']).order('severity')]);
   const none = Promise.resolve({ data: [] as never[] });
   const [{ data: members }, { data: customers }, { data: customersAll }, { data: invites }, { data: gates }, { data: ledger }] = await Promise.all([
     sb.from('memberships').select('id, role, display_name, title, user_id, created_at, scopes, tracks').eq('tenant_id', id).order('created_at'),
@@ -43,6 +46,11 @@ export default async function TenantAdmin({ params, searchParams }: { params: Pr
       {sent && <div className="notice mt-3">{sent === 'support request' ? 'Support access requested. The owners and managers have been emailed.' : sent === 'agent instructions saved' ? 'Agent instructions saved.' : `Invite emailed to ${sent}.`}</div>}
       <div className="grid gap-6 mt-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="grid gap-5 min-w-0">
+          <div className="card">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><h2>Merch Watch</h2>{watchSig?.health ? <span className={`pill ${watchSig.health === 'act' ? 'crit' : watchSig.health === 'watch' ? 'warn' : 'ok'}`}>{watchSig.health === 'good' ? 'fine' : watchSig.health}</span> : <span className="pill">not checked</span>}<Link className="btn sm ml-auto" href="/admin/watch">Open Merch Watch</Link></div>
+            {watchSig?.summary && <p className="small mt-2">{watchSig.summary}</p>}
+            {(watchLive || []).length ? <ul className="small mt-2">{(watchLive || []).map((f) => <li key={f.id}><span className={`pill ${f.severity === 'act' ? 'crit' : 'warn'}`}>{f.severity}</span> {f.title}{f.status === 'acknowledged' ? ' (acknowledged)' : ''}</li>)}</ul> : <p className="muted small mt-2">Nothing raised.</p>}
+          </div>
           <div className="card" style={{ borderColor: grant ? 'var(--accent)' : undefined }}>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><h2>{t('admin.support')}</h2>{grant ? <span className="pill ok">until {when(grant.expires_at)}</span> : pending ? <span className="pill warn">requested {when(pending.requested_at)}</span> : <span className="pill">no access</span>}</div>
             <p className="muted small mt-2">{grant ? t('admin.supportActive', { who: grant.decided_by_name || 'the company', when: when(grant.expires_at) }) : pending ? t('admin.supportPending') : t('admin.supportNone')}</p>

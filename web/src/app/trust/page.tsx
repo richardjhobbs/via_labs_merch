@@ -6,7 +6,7 @@ import { PublicNav, PublicFoot } from '@/components/public-frame';
 // plain statement of the agent scopes (CLAUDE.md "Agent scopes and names", migration 0042).
 export default async function Trust() {
   const t = await getTranslations('trust');
-  const sections = ['isolation', 'staff', 'support', 'desk', 'agents', 'mcp', 'partners', 'models', 'infra', 'signin', 'yours'] as const;
+  const sections = ['isolation', 'staff', 'watch', 'support', 'desk', 'agents', 'mcp', 'partners', 'models', 'infra', 'signin', 'yours'] as const;
   return (
     <main className="lp min-h-screen">
       <PublicNav />

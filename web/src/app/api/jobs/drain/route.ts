@@ -25,6 +25,7 @@ import { notifyStuck } from '@/lib/helpdesk/stuck';
 import { checkModelKey } from '@/lib/model-health';
 import { runQueued } from '@/lib/fixer/queue';
 import { purgeExpired } from '@/lib/fixer/store';
+import { watchPass } from '@/lib/watch/run';
 
 export const maxDuration = 55;
 const BUDGET_MS = 40_000;
@@ -151,6 +152,9 @@ export async function POST(req: NextRequest) {
   // WIP fixer results live 7 days; the email link stops working with them
   if (new Date().getUTCMinutes() % 10 === 3 && left() > 5_000) { try { const n = await purgeExpired(); if (n) done.fixer_expired = n; } catch (e) { done.failed++; errors.push(`fixer purge: ${e instanceof Error ? e.message : String(e)}`); } }
   if (new Date().getUTCMinutes() === 17 && left() > 10_000) { try { done.purged = await purgeArchived(sb, t0 + BUDGET_MS); } catch (e) { done.failed++; errors.push(`purge: ${e instanceof Error ? e.message : String(e)}`); } }
+  // once an hour: Merch Watch counts each company's activity (no content), raises and clears findings, writes the
+  // daily reading and, at 01:47 UTC, emails VIA Labs the digest (lib/watch/run.ts)
+  if (new Date().getUTCMinutes() === 47 && left() > 15_000) { try { const r = await watchPass(t0 + BUDGET_MS); done.watch = r.companies; if (r.opened) done.watch_opened = r.opened; if (r.summaries) done.watch_summaries = r.summaries; } catch (e) { done.failed++; errors.push(`watch: ${e instanceof Error ? e.message : String(e)}`); } }
   const { data: depth } = await sb.rpc('queue_depth');
   return NextResponse.json({ ok: true, at: new Date().toISOString(), ms: Date.now() - t0, done, errors: errors.slice(0, 3), llm: hasLlm(), depth });
 }

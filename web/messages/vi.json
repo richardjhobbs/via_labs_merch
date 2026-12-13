@@ -267,6 +267,7 @@
     "end": "Kết thúc quyền ngay",
     "supportDesk": "Bàn hỗ trợ",
     "updates": "Cập nhật",
+    "watch": "Merch Watch",
     "fixerSource": "Kiểm tra WIP",
     "fixerStats": "{pos} PO · {factories} nhà máy · {flags} cảnh báo",
     "fixerResult": "Mở kết quả",
@@ -1182,6 +1183,10 @@
       "title": "Nhân viên VIA Labs không thấy gì bên trong hồ sơ của bạn",
       "body": "Nhân viên của chúng tôi chỉ thấy những gì cần để vận hành dịch vụ: tên và gói dịch vụ của công ty bạn, thành viên là ai, các mức tự chủ đang đặt, số lượt chạy agent và số tin nhắn, cùng chi phí. Họ không thể mở đơn hàng, đối tác, hội thoại, bản nháp hay sổ ghi của bạn. Chính quy tắc cơ sở dữ liệu ngăn các công ty khác cũng ngăn cả chúng tôi."
     },
+    "watch": {
+      "title": "VIA Labs theo dõi dịch vụ vận hành ra sao cho bạn, không phải nội dung bên trong",
+      "body": "Công cụ giám sát riêng của chúng tôi, Merch Watch, tách biệt với các agent của công ty bạn. Mỗi giờ một lần, nó đếm xem dịch vụ đang hoạt động thế nào cho công ty bạn: bao nhiêu người đăng nhập, theo vai trò chứ không theo tên; bao nhiêu lượt chạy agent thành công hay thất bại; bản nháp chờ duyệt bao lâu; các kết nối và việc đọc tài liệu có hoạt động không; và còn bao nhiêu cảnh báo và cuộc trò chuyện hỗ trợ đang mở. Nó chỉ đọc những con số này. Nó không thể mở đơn hàng, khách hàng, nhà cung cấp, cuộc trò chuyện, bản nháp, tệp hay sổ cái của bạn, và không bao giờ thay đổi gì trong không gian làm việc của bạn. Chỉ VIA Labs thấy những gì nó phát hiện, và chúng tôi dùng điều đó để xử lý sự cố sớm và hỗ trợ trước khi bạn phải hỏi."
+    },
     "support": {
       "title": "Quyền hỗ trợ do bạn cấp, trong 72 giờ, có ghi nhận",
       "body": "Khi cần xem bên trong để thiết lập hoặc xử lý sự cố, chúng tôi sẽ hỏi. Chủ sở hữu hoặc quản lý của công ty bạn nhận được yêu cầu và lý do trong Cài đặt và qua email, rồi cấp hoặc từ chối. Mỗi lần cấp có hiệu lực 72 giờ, có thể thu hồi bất cứ lúc nào, và yêu cầu, việc cấp quyền, lần truy cập đầu tiên và việc thu hồi đều được ghi vào sổ ghi của bạn. Khi chưa được cấp quyền, bảng điều khiển của chúng tôi thậm chí không hiển thị tên khách hàng của bạn."
@@ -1214,7 +1219,7 @@
       "title": "Dữ liệu của bạn vẫn là của bạn",
       "body": "Xuất đơn hàng, đối tác, hội thoại và sổ ghi dưới dạng xlsx, csv hoặc json bất cứ lúc nào. Khi ngừng sử dụng, chỉ cần yêu cầu, chúng tôi sẽ xóa hồ sơ của công ty bạn và xác nhận bằng văn bản khi hoàn tất."
     },
-    "updated": "Cập nhật lần cuối ngày 9 tháng 12 năm 2026.",
+    "updated": "Cập nhật lần cuối ngày 13 tháng 12 năm 2026.",
     "contact": "Câu hỏi:",
     "desk": {
       "title": "Bàn hỗ trợ là nơi gửi đến chúng tôi",
