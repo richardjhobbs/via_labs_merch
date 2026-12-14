@@ -24,7 +24,7 @@ const CUSTOMER = ['brand', 'retailer', 'store', 'buying_office', 'trading'];
 export default async function StylePage({ params, searchParams }: { params: Promise<{ tenant: string; id: string }>; searchParams: Promise<{ saved?: string; error?: string; edit?: string }> }) {
   const { tenant: slug, id } = await params; const q = await searchParams;
   const { tenant, membership } = await requireTenant(slug);
-  const [t, tt, tsm] = await Promise.all([getTranslations('styles'), getTranslations('threads'), getTranslations('samples')]);
+  const [t, tt, tsm, tco] = await Promise.all([getTranslations('styles'), getTranslations('threads'), getTranslations('samples'), getTranslations('costing')]);
   const sb = await supabaseServer();
   const s = await getStyle(tenant.id, id, sb);
   if (!s) notFound();
@@ -110,6 +110,7 @@ export default async function StylePage({ params, searchParams }: { params: Prom
               {!!Object.keys(latest.parsed.translations || {}).length && <span className="muted">{t('translated', { langs: Object.keys(latest.parsed.translations!).map((l) => LANG_NAMES[l] || l).join(', ') })}</span>}</form>}
             {tps.length > 1 && <div className="mt-3 small"><span className="muted">{t('versions')}:</span> {tps.map((r) => <Link key={r.id} className="pill mr-1" href={`${base}/records/${r.id}`}>v{r.version}{r.parsed?.version_label ? ` ${r.parsed.version_label}` : ''} · {new Date(r.confirmed_at!).toLocaleDateString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short' })}</Link>)}</div>}
           </div>
+          {['owner', 'manager', 'merchandiser'].includes(membership.role) && <div className="card"><div className="flex items-center gap-2 flex-wrap"><h2>{tco('ours')}</h2><Link className="btn sm ml-auto" href={`${base}/costing`}>{tco('openOurs')}</Link></div><p className="muted small mt-1">{tco('oursNote')}</p></div>}
           {cost && <div className="card"><div className="flex items-center gap-2 flex-wrap"><h2>{t('costing.title')}</h2><span className="pill ok">v{cost.version}{cost.parsed?.version_label ? ` · ${cost.parsed.version_label}` : ''}</span>{cost.parsed?.supplier && <span className="muted small">{cost.parsed.supplier}</span>}<Link className="btn sm ml-auto" href={`${base}/records/${cost.id}`}>{t('costing.open')}</Link></div>
             {cost.parsed && <div className="mt-3 flex gap-4 flex-wrap small">
               <div><div className="muted">{t('costing.price')}{cost.parsed.incoterm ? ` ${cost.parsed.incoterm}` : ''}</div><b style={{ fontSize: 18 }}>{cost.parsed.price != null ? `${cost.parsed.currency || ''} ${cost.parsed.price}` : '—'}</b></div>

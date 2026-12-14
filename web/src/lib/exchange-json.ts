@@ -55,4 +55,11 @@ export function sampleReviewJson(d: { code: string; name: string | null; season:
   };
 }
 
+// A price quote to the customer: exactly what the PDF and the message state. Never a cost line, a margin or a
+// factory's name: the customer gets the price and its terms.
+export function quoteJson(d: { code: string; name: string | null; season: string | null; quote_ref: string; date: string; currency: string; price: number; quantity: number | null; incoterm: string | null; lead_time: string | null; valid_until: string | null; payment: string | null; notes: string | null; preparedBy: string }, e: Envelope) {
+  return { ...envelope('via.merch.quote', e), note: 'Data for the receiving system. A price quote per piece on the stated terms; it is an offer until an order is confirmed in writing.',
+    style: { code: d.code, name: text(d.name), season: text(d.season) },
+    quote: { ref: d.quote_ref, date: d.date, currency: d.currency, price_per_piece: num(d.price), quantity: num(d.quantity), terms: text(d.incoterm), lead_time: text(d.lead_time), valid_until: text(d.valid_until), payment: text(d.payment), notes: text(d.notes), prepared_by: d.preparedBy } };
+}
 export const jsonBytes = (o: unknown) => Buffer.from(JSON.stringify(o, null, 2) + '\n', 'utf8');
