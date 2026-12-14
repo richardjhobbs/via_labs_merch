@@ -7,12 +7,12 @@ import { getTranslations } from 'next-intl/server';
 import { requireTenant } from '@/lib/tenant';
 import { supabaseServer } from '@/lib/supabase/server';
 import { getStyle } from '@/lib/styles';
-import { styleRecords, costingVersions } from '@/lib/records';
+import { styleRecords, costingVersions, techPackVersions } from '@/lib/records';
 import { buildUp, type Line } from '@/lib/costing/calc';
-import { COMPARE_ROWS, review, suggestions, type Flag } from '@/lib/costing/quote';
+import { COMPARE_ROWS, buyTarget, review, suggestions, type Flag } from '@/lib/costing/quote';
 import { COSTING_ROLES, RULES_ROLES, allSheets, loadRules, quoteCols, quoteLines, quoteTotals, sheetLines } from '@/lib/costing/load';
 import { SubmitButton } from '@/components/submit-button';
-import { addFactoryQuote, approveQuote, draftQuote, prepareQuote, setAsideSheet } from '../../quote-actions';
+import { addFactoryQuote, approveQuote, draftQuote, draftRfq, prepareQuote, setAsideSheet } from '../../quote-actions';
 
 const fmt = (v: number | null | undefined, d = 2) => (v == null ? '—' : v.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d >= 2 ? 4 : d }));
 
@@ -27,7 +27,7 @@ export default async function CostingReview({ params, searchParams }: { params: 
   if (!COSTING_ROLES.includes(membership.role)) return <div className="max-w-5xl">{back}<h1 className="mt-2">{t('review.title')}</h1><div className="notice mt-3">{t('noAccess')}</div></div>;
   const canEdit = membership.id !== 'admin', canApprove = canEdit && RULES_ROLES.includes(membership.role);
   const [sheets, R, records, partiesQ] = await Promise.all([allSheets(sb, tenant.id, id), loadRules(sb, tenant.id, s.customer?.id), styleRecords(sb, tenant.id, id),
-    sb.from('parties').select('id, name').eq('tenant_id', tenant.id).is('archived_at', null).order('name')]);
+    sb.from('parties').select('id, name, kind').eq('tenant_id', tenant.id).is('archived_at', null).order('name')]);
   const internal = sheets.filter((x) => x.kind === 'internal');
   const basis = internal.find((x) => x.status === 'confirmed' || x.status === 'approved') || null;
   const shown = basis || internal[0] || null;
@@ -40,8 +40,11 @@ export default async function CostingReview({ params, searchParams }: { params: 
   const { cols, flags } = review(ours, cols0, rules, cur, { qty, target, today: new Date().toLocaleDateString('en-CA', { timeZone: tenant.tz }) });
   const sugg = suggestions(basis ? ours : null, lines, rules, cols, { qty, target });
   const files = costingVersions(records).filter((r) => r.parsed && !fq.some((x) => x.record_id === r.id));
-  const parties = ((partiesQ.data || []) as { id: string; name: string }[]).filter((p) => p.id !== s.customer?.id);
+  const parties = ((partiesQ.data || []) as { id: string; name: string; kind: string }[]).filter((p) => p.id !== s.customer?.id);
   const guess = (name: string | null | undefined) => { const n = (name || '').trim().toLowerCase(); return n ? parties.find((p) => p.name.toLowerCase() === n || p.name.toLowerCase().includes(n) || n.includes(p.name.toLowerCase()))?.id || '' : ''; };
+  const factories = parties.filter((p) => p.kind === 'factory' || p.kind === 'trading');
+  const asked = shown ? buyTarget(lines, rules, { qty, price: target }) : null;
+  const tp = techPackVersions(records)[0] || null;
   const cq = sheets.find((x) => x.kind === 'customer_quote' && (x.status === 'confirmed' || x.status === 'approved')) || null;
   const cqT = cq ? quoteTotals(cq) : null;
   const date = (v: string | null) => (v ? new Date(v).toLocaleDateString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short', year: 'numeric' }) : '');
@@ -116,6 +119,25 @@ export default async function CostingReview({ params, searchParams }: { params: 
             <label className="f"><span>{t('fq.party')}</span><select className="input sm" name="party" required defaultValue={guess(files[0].parsed?.supplier)}><option value="">…</option>{parties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
             <div><SubmitButton className="btn primary sm">{t('fq.add')}</SubmitButton></div>
           </form> : <p className="muted mt-3">{t('fq.noFiles')}</p>)}
+        </div>
+
+        <div className="card small">
+          <h2>{t('rfq.title')}</h2>
+          <p className="muted mt-1">{t('rfq.note')}</p>
+          {!factories.length && <p className="muted mt-3">{t('rfq.none')}</p>}
+          {canEdit && factories.length > 0 && <form action={draftRfq} className="grid gap-2 mt-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+            {hidden}
+            <div style={{ gridColumn: '1 / -1' }}><div className="muted">{t('rfq.to')}</div>
+              <div className="flex gap-3 flex-wrap mt-1">{factories.map((p) => <label key={p.id} className="flex items-center gap-2"><input type="checkbox" name="to" value={p.id} />{p.name}{fq.some((x) => x.party_id === p.id) ? <span className="pill ok">{t('rfq.quoted')}</span> : null}</label>)}</div></div>
+            <label className="f" style={{ gridColumn: '1 / -1' }}><span>{t('rfq.target', { cur })}</span><input className="input sm" name="target" inputMode="decimal" required defaultValue={asked != null ? String(asked) : ''} style={{ maxWidth: 200 }} /><span className="muted" style={{ fontWeight: 400 }}>{asked != null ? t('rfq.targetHint') : t('rfq.targetEmpty')}</span></label>
+            <label className="f"><span>{t('f.quantity')}</span><input className="input sm" name="quantity" inputMode="numeric" defaultValue={qty != null ? String(qty) : ''} /></label>
+            <label className="f"><span>{t('f.incoterm')}</span><input className="input sm" name="incoterm" maxLength={12} defaultValue={shown?.incoterm || ''} /></label>
+            <label className="f"><span>{t('rfq.delivery')}</span><input className="input sm" type="date" name="delivery" defaultValue={s.target_delivery || ''} /></label>
+            <label className="f"><span>{t('rfq.replyBy')}</span><input className="input sm" type="date" name="reply_by" /></label>
+            <label className="f" style={{ gridColumn: '1 / -1' }}><span>{t('rfq.noteField')}</span><input className="input sm" name="note" maxLength={1000} /></label>
+            <div style={{ gridColumn: '1 / -1' }}>{tp ? <label className="flex items-center gap-2"><input type="checkbox" name="pack" value="1" defaultChecked />{t('rfq.pack', { v: tp.version })}</label> : <span className="muted">{t('rfq.noPack')}</span>}</div>
+            <div style={{ gridColumn: '1 / -1' }}><SubmitButton className="btn primary sm">{t('rfq.go')}</SubmitButton></div>
+          </form>}
         </div>
 
         <div className="card small">

@@ -11,7 +11,7 @@ import { requireTenant } from '@/lib/tenant';
 import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { recordUsage, translate, hasLlm } from '@/lib/llm';
 import { gateOf } from '@/lib/agents/tools';
-import { packRoute } from '@/lib/pack-load';
+import { loadPack, packRoute } from '@/lib/pack-load';
 import { capFor, mb } from '@/lib/connectors/mime';
 import { getStyle } from '@/lib/styles';
 import { num, styleRecords, costingVersions } from '@/lib/records';
@@ -185,4 +185,66 @@ export async function draftQuote(form: FormData) {
   if (fe) { await admin.from('drafts').delete().eq('id', dr.id); await undo(); return back({ error: fe.message }); }
   await sb.rpc('ledger_append', { p_tenant: T, p_channel: 'Console', p_actor: who(me), p_actor_user: me.user.id, p_counterparty: party!.name, p_stream: STREAM, p_order: null, p_what: `Draft Q-${dr.seq}: price quote ${ref} to the customer, approved by ${sheet!.approved_by_name || 'an owner or manager'}`, p_gate: `L${g.level}${g.locked != null ? ' · capped' : ''}`, p_gated: true, p_ref: { draft_id: dr.id, cost_sheet_id: sheet!.id, files: names }, p_track: 'development', p_style: styleId });
   redirect(`/app/${slug}/queue?drafted=${dr.seq}#q-${dr.seq}`);
+}
+
+const RFQ_KINDS = ['factory', 'trading'], RFQ_MAX = 8;
+/** A request for a quote: ONE gated draft per factory ticked, each stating our target price to the factory (always;
+ *  founder, 14 Dec 2026), never the customer's target, our cost or our margin, with the confirmed tech pack file. */
+export async function draftRfq(form: FormData) {
+  const { slug, me, t, sb, s, styleId, back, T } = await guard(form);
+  const admin = supabaseAdmin();
+  const ids = [...new Set(form.getAll('to').map((v) => uuid(v)).filter(Boolean) as string[])].slice(0, RFQ_MAX);
+  if (!ids.length) back({ error: t('rfq.noTo') });
+  const target = num(String(form.get('target') ?? ''));
+  if (target == null || target <= 0) back({ error: t('rfq.noTarget') });
+  const { data: found } = await sb.from('parties').select('id, name, kind, lang').eq('tenant_id', T).in('id', ids).in('kind', RFQ_KINDS).is('archived_at', null);
+  const parties = ((found || []) as { id: string; name: string; kind: string; lang: string | null }[]).filter((p) => p.id !== s.customer?.id);
+  if (!parties.length) back({ error: t('rfq.noTo') });
+  const basis = (await allSheets(sb, T, styleId)).find((x) => x.kind === 'internal');
+  const cur = basis?.currency || s.currency;
+  const qn = num(String(form.get('quantity') ?? '')), quantity = qn != null && qn > 0 ? Math.round(qn) : null;
+  const incoterm = clean(form.get('incoterm'), 12), delivery = day(form.get('delivery')), replyBy = day(form.get('reply_by')), note = clean(form.get('note'), 1000);
+  // the confirmed tech pack file, read as the person: their access decides what they may send
+  const L = form.get('pack') ? await loadPack(sb, T, styleId, null, false) : null;
+  const file = L?.files.find((f) => f.kind === 'tech_pack' && f.id === L.recordId) || null;
+
+  const english = [
+    `Please send us your price for style ${s.code}${s.name ? ` ${s.name}` : ''}${s.season ? ` (${s.season})` : ''}.`,
+    '',
+    quantity != null ? `Quantity: ${quantity.toLocaleString('en-GB')} pieces` : '',
+    delivery ? `Delivery: ${delivery}` : '',
+    incoterm ? `Terms: ${incoterm}` : '',
+    `Our target price: ${priceText(cur, target!)} per piece${incoterm ? ` ${incoterm}` : ''}`,
+    '',
+    'Please give your price per piece with its breakdown (fabric, trims, CM, packing, testing, freight, overhead and profit), your minimum order, your lead time and how long the price holds.',
+    'If you cannot meet the target, tell us the price you can offer and what would bring it down.',
+    replyBy ? `Please reply by ${replyBy}.` : '',
+    note ? `\n${note}` : '',
+    file ? `\nThe tech pack${L?.version ? ` v${L.version}` : ''} is attached.` : '',
+  ].filter((l, i, a) => !(l === '' && (i === 0 || a[i - 1] === ''))).join('\n').trim();
+  const sig = { agent: '', signer: me.membership.display_name || null, company: me.tenant.name };
+  const g = await gateOf(T, 'development', STREAM);
+  const tr = new Map<string, string>();
+  let first: number | null = null;
+  for (const party of parties) {
+    const route = await packRoute(admin, T, me.user.id, party.id);
+    const cap = capFor(route.box?.kind), fits = !file || file.bytes <= cap;
+    const lang = (party.lang || 'en').slice(0, 5);
+    if (lang !== 'en' && !tr.has(lang) && (hasLlm() || process.env.DEEPSEEK_API_KEY)) {
+      try { const r = await translate(english, lang, 'en'); await recordUsage(T, { tokensIn: r.usage.tokensIn, tokensOut: r.usage.tokensOut, cost: r.usage.cost }, 'pack'); tr.set(lang, r.text); }
+      catch (e) { console.error('[rfq] translation failed', e instanceof Error ? e.message : e); }
+    }
+    const text = tr.get(lang) || english;
+    const { data: contact } = route.contactId ? await admin.from('contacts').select('name').eq('id', route.contactId).maybeSingle() : { data: null };
+    const impact = `A request for a price to ${party.name}, one of ${parties.length} sent for this style. It states our target price to the factory: check the figure before approving, an edit to the message changes what the factory sees. It does not state the customer's target, our cost or our margin. ${file && fits ? `1 file attached (${mb(file.bytes)}): ${file.filename}. ` : file ? `The tech pack file (${mb(file.bytes)}) is too large for this mailbox (${mb(cap)}) and is not attached. ` : 'No tech pack attached. '}${text === english && lang !== 'en' ? 'It could not be translated and is in English. ' : ''}${!route.box ? 'No mailbox is connected for the person who drafted it, so it will wait after approval.' : !route.to ? 'The factory has no email address on file, so it will wait after approval.' : ''}`;
+    const { data: dr, error } = await admin.from('drafts').insert({ tenant_id: T, role: 'merchandiser', priority: 2, stream: STREAM, track: 'development', style_id: styleId, party_id: party.id, contact_id: route.contactId || null, title: `${s.code}: request for a quote`, impact, body: greet(signOff(text, sig), contact?.name || null), body_en: greet(signOff(english, sig), contact?.name || null), lang: text === english ? 'en' : lang, gate_level: g.level, channel_id: route.box && route.to ? route.box.id : null, to_addr: route.box && route.to ? route.to : null }).select('id, seq').single();
+    if (error || !dr) return back({ error: error?.message || 'draft failed' });
+    if (file && fits) {
+      const { error: fe } = await admin.from('draft_attachments').insert({ tenant_id: T, draft_id: dr.id, record_id: file.id, storage_path: null, mime: null, filename: file.filename, bytes: file.bytes });
+      if (fe) { await admin.from('drafts').delete().eq('id', dr.id); return back({ error: fe.message }); }
+    }
+    await sb.rpc('ledger_append', { p_tenant: T, p_channel: 'Console', p_actor: who(me), p_actor_user: me.user.id, p_counterparty: party.name, p_stream: STREAM, p_order: null, p_what: `Draft Q-${dr.seq}: request for a quote with our target price${file && fits ? ' and the tech pack' : ''}`, p_gate: `L${g.level}${g.locked != null ? ' · capped' : ''}`, p_gated: true, p_ref: { draft_id: dr.id, files: file && fits ? [file.filename] : [] }, p_track: 'development', p_style: styleId });
+    first = first ?? dr.seq;
+  }
+  redirect(`/app/${slug}/queue?drafted=${first}#q-${first}`);
 }

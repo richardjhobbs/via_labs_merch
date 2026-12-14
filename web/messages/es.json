@@ -2999,6 +2999,24 @@
       "ourMargin": "Con nuestro margen",
       "target": "Al precio objetivo del cliente",
       "buyLowest": "Comprando a la cotización más baja, con nuestro margen"
+    },
+    "rfq": {
+      "title": "Pedir cotización a las fábricas",
+      "note": "Un borrador por fábrica va a la cola de aprobación, en su idioma con el inglés debajo. Siempre indica su precio objetivo para la fábrica. Nunca indica el precio objetivo del cliente, su coste ni su margen.",
+      "none": "No hay ninguna fábrica ni empresa comercializadora registrada. Añada una en Clientes y proveedores.",
+      "to": "Fábricas",
+      "quoted": "cotización registrada",
+      "target": "Precio objetivo para la fábrica, por pieza ({cur})",
+      "targetHint": "Calculado a partir de su costeo: el precio de prenda que mantiene su margen. Cámbielo si quiere empezar más bajo.",
+      "targetEmpty": "Introduzca el precio que quiere que la fábrica alcance. Una solicitud nunca sale sin él.",
+      "delivery": "Entrega",
+      "replyBy": "Responder antes del",
+      "noteField": "Algo más para la fábrica",
+      "pack": "Adjuntar la ficha técnica confirmada (v{v})",
+      "noPack": "Este estilo no tiene ficha técnica confirmada, así que la solicitud sale sin ella.",
+      "go": "Redactar la solicitud",
+      "noTo": "Marque al menos una fábrica.",
+      "noTarget": "Introduzca el precio objetivo para la fábrica. Una solicitud nunca sale sin él."
     }
   }
 }

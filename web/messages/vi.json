@@ -2999,6 +2999,24 @@
       "ourMargin": "Với biên lợi nhuận của chúng ta",
       "target": "Ở giá mục tiêu của khách hàng",
       "buyLowest": "Mua ở báo giá thấp nhất, với biên lợi nhuận của chúng ta"
+    },
+    "rfq": {
+      "title": "Yêu cầu nhà máy báo giá",
+      "note": "Mỗi nhà máy một bản nháp vào hàng chờ phê duyệt, bằng ngôn ngữ của họ kèm tiếng Anh bên dưới. Bản nháp luôn nêu giá mục tiêu của bạn cho nhà máy. Không bao giờ nêu giá mục tiêu của khách hàng, chi phí hay biên lợi nhuận của bạn.",
+      "none": "Chưa có nhà máy hoặc công ty thương mại nào. Hãy thêm trong Khách hàng và nhà cung cấp.",
+      "to": "Nhà máy",
+      "quoted": "đã có báo giá",
+      "target": "Giá mục tiêu cho nhà máy, mỗi chiếc ({cur})",
+      "targetHint": "Tính từ bảng tính giá của bạn: giá thành phẩm giữ được biên lợi nhuận của bạn. Hãy sửa nếu bạn muốn mở đầu thấp hơn.",
+      "targetEmpty": "Nhập mức giá bạn muốn nhà máy đạt. Yêu cầu không bao giờ được gửi mà thiếu giá này.",
+      "delivery": "Giao hàng",
+      "replyBy": "Trả lời trước ngày",
+      "noteField": "Nội dung khác cho nhà máy",
+      "pack": "Đính kèm tech pack đã xác nhận (v{v})",
+      "noPack": "Mã hàng này chưa có tech pack đã xác nhận, nên yêu cầu được gửi không kèm.",
+      "go": "Soạn yêu cầu",
+      "noTo": "Chọn ít nhất một nhà máy.",
+      "noTarget": "Nhập giá mục tiêu cho nhà máy. Yêu cầu không bao giờ được gửi mà thiếu giá này."
     }
   }
 }

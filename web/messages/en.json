@@ -2999,6 +2999,24 @@
       "ourMargin": "At our margin",
       "target": "At the customer's target",
       "buyLowest": "Buying at the lowest quote, at our margin"
+    },
+    "rfq": {
+      "title": "Ask factories to quote",
+      "note": "One draft per factory goes to the approval queue, in their language with the English below it. It always states your target price to the factory. It never states the customer's target, your cost or your margin.",
+      "none": "No factory or trading company on file. Add one under Customers and suppliers.",
+      "to": "Factories",
+      "quoted": "quote on file",
+      "target": "Target price to the factory, per piece ({cur})",
+      "targetHint": "Worked out from your costing: the garment price that keeps your margin. Change it if you want to open lower.",
+      "targetEmpty": "Enter the price you want the factory to meet. A request never goes without one.",
+      "delivery": "Delivery",
+      "replyBy": "Reply by",
+      "noteField": "Anything else for the factory",
+      "pack": "Attach the confirmed tech pack (v{v})",
+      "noPack": "No confirmed tech pack on this style, so the request goes without one.",
+      "go": "Draft the request",
+      "noTo": "Tick at least one factory.",
+      "noTarget": "Enter the target price to the factory. A request never goes without one."
     }
   }
 }

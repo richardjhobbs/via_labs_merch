@@ -116,7 +116,7 @@ test('beside a factory quote, group by group, in our currency', () => {
 });
 
 // ---- the review before quoting (quote.ts)
-import { fromCosting, review, suggestions } from './quote';
+import { fromCosting, review, suggestions, buyTarget } from './quote';
 
 test('a costing file becomes quote lines and a header, groups we do not know dropped', () => {
   const q = fromCosting({ supplier: 'F', currency: 'usd', incoterm: 'FOB', quantity: 3000, moq: '1,000 pcs', lead_time: '90 days', valid_until: '2027-01-31', price: 9.5, total_cost: 8.5, margin_pct: null, lines: [{ group: 'fabric', item: 'Jersey', consumption: '1.2 m', unit_price: 3, amount: 3.6, note: null }, { group: 'mystery', item: 'x', consumption: null, unit_price: null, amount: 1, note: null }] });
@@ -148,4 +148,14 @@ test('the review flags what stands out, from figures on the page only', () => {
   assert.deepEqual(s.map((x) => x.key), ['ourMargin', 'target', 'buyLowest']);
   assert.equal(s[0].price, 8.25);
   assert.equal(s[1].margin_pct, 26.67);
+});
+
+test('the target to the factory is the build-up read backwards', () => {
+  const r = rules({ overhead_pct: 10, margin_pct: 20 });
+  const lines = [line({ group: 'garment', amount: 6 }), line({ group: 'freight', amount: 0.6 })];
+  // at our own price the target is the garment price we costed
+  assert.equal(buyTarget(lines, r), 6);
+  // at a customer target of 8: 8 x 0.8 = 6.4 cost, / 1.1 = 5.82 direct, less 0.6 freight
+  assert.equal(buyTarget(lines, r, { price: 8 }), 5.22);
+  assert.equal(buyTarget([line({ group: 'freight', amount: 9 })], r, { price: 8 }), null);
 });

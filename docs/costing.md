@@ -71,8 +71,15 @@ B. Compare and quote. BUILT (migration 0052, `lib/costing/quote.ts`, `lib/quote-
    quotes" to the style's customer with the quote as a PDF and, when ticked, JSON (`via.merch.quote`). The message,
    PDF and JSON carry the price and terms only: no cost, margin or factory name. The agent reads the costing for
    owners, managers and merchandisers in chat (`get_costing`, read only, not on MCP or inbound) and has no tool
-   that changes, approves or sends one. Not built in B: an RFQ to factories from the pack page, the previous
-   version as its own column, and a quote PDF in the customer's language (it is English).
+   that changes, approves or sends one. Request for a quote (`draftRfq`, card "Ask factories to quote" on the
+   review page): a person ticks factories or trading companies and ONE gated draft per factory is queued on
+   "Costing and quotes", bilingual like every message to a supplier, with the confirmed tech pack file when
+   ticked. It ALWAYS states our target price to the factory (founder, 14 Dec 2026): the action refuses a request
+   without one. That figure is the buy price we want, defaulted by `buyTarget()` (the build-up read backwards
+   from the customer's target or our own price, less the lines we pay ourselves) and editable; it is never the
+   customer's target, our cost or our margin. Not built in B: the previous version as its own column, a quote PDF
+   in the customer's language (it is English), and keeping the target we asked for beside the quotes that come
+   back.
 
 C. Libraries and learning. A company materials library with price history, fed by confirmed quotes and material
    prices. A brand library at customer scope, linkable to the company one. CM learned from confirmed quotes per

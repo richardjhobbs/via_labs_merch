@@ -73,3 +73,15 @@ export function suggestions(ours: BuildUp | null, lines: Line[], rules: Rules, c
   if (low) out.push({ key: 'buyLowest', price: low.buy!.price!, margin_pct: rules.margin_pct });
   return out;
 }
+
+/** The garment price a factory has to meet for us to keep our margin at the given selling price: the build-up
+ *  read backwards, less the lines we pay ourselves. This is the target a request for a quote states to the factory;
+ *  the customer's target is never given to one. Null when the sheet leaves nothing for the garment. */
+export function buyTarget(lines: Line[], rules: Rules, opts: { qty?: number | null; price?: number | null } = {}): number | null {
+  const b = buildUp(lines, rules, opts), price = opts.price != null && opts.price > 0 ? opts.price : b.price;
+  if (price == null) return null;
+  const keep = 1 - (rules.commission_pct + rules.margin_pct - rules.allowance_pct) / 100;
+  const direct = price * keep / (1 + (rules.overhead_pct + rules.finance_pct) / 100) / (1 + b.uplift_pct / 100);
+  const v = r2(direct - (b.direct - b.groups.garment));
+  return v > 0 ? v : null;
+}

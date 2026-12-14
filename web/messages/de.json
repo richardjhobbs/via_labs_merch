@@ -2999,6 +2999,24 @@
       "ourMargin": "Mit unserer Marge",
       "target": "Zum Zielpreis des Kunden",
       "buyLowest": "Einkauf zum niedrigsten Angebot, mit unserer Marge"
+    },
+    "rfq": {
+      "title": "Fabriken um ein Angebot bitten",
+      "note": "Pro Fabrik geht ein Entwurf in die Freigabeliste, in ihrer Sprache mit dem englischen Text darunter. Er nennt immer Ihren Zielpreis für die Fabrik. Er nennt nie den Zielpreis des Kunden, Ihre Kosten oder Ihre Marge.",
+      "none": "Keine Fabrik und kein Handelsunternehmen hinterlegt. Fügen Sie unter Kunden und Lieferanten eines hinzu.",
+      "to": "Fabriken",
+      "quoted": "Angebot liegt vor",
+      "target": "Zielpreis für die Fabrik, pro Stück ({cur})",
+      "targetHint": "Aus Ihrer Kalkulation berechnet: der Teilepreis, bei dem Ihre Marge bleibt. Ändern Sie ihn, wenn Sie niedriger einsteigen möchten.",
+      "targetEmpty": "Geben Sie den Preis ein, den die Fabrik erreichen soll. Eine Anfrage geht nie ohne ihn hinaus.",
+      "delivery": "Lieferung",
+      "replyBy": "Antwort bis",
+      "noteField": "Weiteres für die Fabrik",
+      "pack": "Bestätigtes Tech Pack anhängen (v{v})",
+      "noPack": "Dieser Style hat kein bestätigtes Tech Pack, die Anfrage geht daher ohne.",
+      "go": "Anfrage entwerfen",
+      "noTo": "Wählen Sie mindestens eine Fabrik.",
+      "noTarget": "Geben Sie den Zielpreis für die Fabrik ein. Eine Anfrage geht nie ohne ihn hinaus."
     }
   }
 }
