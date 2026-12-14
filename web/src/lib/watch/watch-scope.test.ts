@@ -38,7 +38,9 @@ test('Watch code reads only watch tables, tenant identity and its own config', (
 });
 
 test('the rollup only counts: every signal is a count, a duration, a flag or the plan', () => {
-  const sql = readFileSync(join(SRC, '..', '..', 'supabase', 'migrations', '0049_watch.sql'), 'utf8');
+  // the newest migration that defines the rollup is the one in force
+  const dir = join(SRC, '..', '..', 'supabase', 'migrations');
+  const sql = readdirSync(dir).filter((n) => /\.sql$/.test(n)).sort().map((n) => readFileSync(join(dir, n), 'utf8')).filter((t) => t.includes('create or replace function merch.watch_rollup')).pop()!;
   const body = sql.slice(sql.indexOf('create or replace function merch.watch_rollup'), sql.indexOf('revoke all on function merch.watch_rollup'));
   const pairs = [...body.matchAll(/^\s+'(\w+)', (.+?),?$/gm)];
   assert.ok(pairs.length > 40, 'the scan found the signals');
