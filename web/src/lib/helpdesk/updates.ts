@@ -47,11 +47,16 @@ export async function emailUpdate(id: string): Promise<number> {
   const base = (process.env.NEXT_PUBLIC_SUPPORT_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://merch.getvia.xyz').replace(/\/$/, '');
   const tr = (a.translations || {}) as Record<string, { title?: string; body?: string }>;
   let sent = 0;
+  // one email per address: a person who is owner or manager of several companies gets it once, from the first
+  // company it is for (the link opens that company's updates; the desk lists the same update for the others)
+  const done = new Set<string>();
   for (const t of tenants || []) {
     if (visibility(a.audience as Audience, t.id, t.settings as TenantSettings) !== 'yes') continue;
     for (const m of (leads || []).filter((x) => x.tenant_id === t.id && x.user_id)) {
       const to = (await sb.auth.admin.getUserById(m.user_id as string)).data?.user?.email;
-      if (!to) continue;
+      const key = to?.trim().toLowerCase();
+      if (!to || !key || done.has(key)) continue;
+      done.add(key);
       const l = (LOCALES as readonly string[]).includes(m.locale || '') ? (m.locale as string) : (LOCALES as readonly string[]).includes(t.locale || '') ? t.locale : 'en';
       const title = tr[l]?.title || a.title, body = tr[l]?.body || a.body;
       const label = ((await import(`../../../messages/${l}.json`)).default as { help: { readMore: string } }).help.readMore;
