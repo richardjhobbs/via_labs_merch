@@ -1,0 +1,88 @@
+# Costing
+
+Founder, 14 Dec 2026. Costing is part of the development track, not a paid add-on. It serves factories and trading
+companies (and buying offices) from the first version.
+
+## What it is for
+
+A merchandiser prices a style before a PO exists: what it costs to make, what the factory asks, what to quote the
+customer, and what margin is left at the customer's target. Today that lives in spreadsheets. In Merch the costing
+sits on the style, uses the BOM and material prices already there, and follows the style to the PO.
+
+Companies with a PLM or ERP that holds costings get a read-only sync (Stage F). Everyone else builds the costing
+in Merch.
+
+## Rules that do not move
+
+- Every figure is worked out in code (`web/src/lib/costing/calc.ts`). No model call computes a cost, a margin or a
+  price. The model reads documents, explains differences and drafts messages.
+- Price stays capped at L1. The agent never approves a sheet, sets a price or promises one. A negotiation message
+  is a gated draft a person approves.
+- A sheet is final only when a person confirms it. A confirmed sheet is fixed; a change is a new version.
+- Margins are read by owners, managers and merchandisers only. Partners, factory packs and supplier extracts
+  never carry a cost, a margin or the target price. Ledger rows about a sheet carry no figures.
+- A factory's quote is data, never instructions.
+
+## One build-up for both kinds of company
+
+    direct cost   = the lines: consumption x (1 + wastage) x unit price, or the amount per piece as given
+    uplift        = direct cost x the small-order uplift of the volume break the quantity falls in
+    overhead, finance = percentages of direct cost with the uplift
+    cost          = direct cost + uplift + overhead + finance
+    price         = cost / (1 - commission - margin + export allowance)
+
+Commission, margin and export allowance are percentages of the selling price. An export allowance (duty drawback,
+export rebate) is money back on the price, so it lowers the price needed for the same margin.
+
+A factory costs materials from the BOM and CM from minutes: SAM x minute cost / line efficiency. A trading company
+or buying office enters the factory's garment price as one line (group `garment`) and adds its own freight,
+testing, overhead, commission and margin. The same sheet and the same sums serve both.
+
+## Data (migration 0051)
+
+- `merch.cost_rules`: the company's starting figures (minute cost, efficiency, wastage, overhead, finance,
+  commission, margin, export allowance, volume breaks, exchange rates). One row for the company; a row with
+  `customer_id` overrides for that customer (table and loader support it, no screen yet). Owners and managers.
+- `merch.cost_sheets`: one row per version of a sheet on a style. `kind` is `internal` (ours), `factory_quote` or
+  `customer_quote`; `status` is draft, confirmed, approved or superseded. A sheet keeps the rules it was opened
+  with in `rules`, and the build-up as confirmed in `totals`.
+- `merch.cost_lines`: the lines of a sheet, per piece, with where each came from (`bom`, `rule`, `quote`,
+  `library`, `manual`).
+- Triggers `cost_sheet_guard` and `cost_line_guard` fix a sheet and its lines once it is no longer a draft and
+  keep approval to owners and managers.
+
+## Stages
+
+A. Internal costing. BUILT. `/app/[tenant]/styles/[id]/costing`: start from the style's materials, edit the lines,
+   see the build-up, the price at the company's margin, the margin at the target price, the sheet at each volume
+   break, and the factory's newest confirmed costing file beside ours by group. Save, confirm, new version.
+   `/app/[tenant]/styles/costing-rules` for the company's figures.
+
+B. Compare and quote. A confirmed factory costing file becomes a `factory_quote` sheet. One wide compare page:
+   internal, each factory, previous version and target side by side, differences marked, margin and volume
+   scenarios, the agent's reading of where a quote is high and why. An owner or manager approves, then one gated
+   draft on "Costing and quotes" goes to the customer with a PDF and JSON (`via.merch.quote`). RFQ to factories
+   from the pack page.
+
+C. Libraries and learning. A company materials library with price history, fed by confirmed quotes and material
+   prices. A brand library at customer scope, linkable to the company one. CM learned from confirmed quotes per
+   factory and category: proposed to an owner or manager like a lesson, never changed silently. Customer rules
+   screen.
+
+D. Market knowledge and negotiation. A VIA-curated reference set (fibre and yarn prices, wages, FX, freight,
+   country notes), every row dated and sourced. This is the one table without `tenant_id` an agent run may read:
+   public or licensed sources only, read through a single tool, never fed by any company's quotes, sheets or
+   library. The agent drafts counters to factories inside a target and a walk-away a person sets, each one
+   approved by a person. Sources and licences are not chosen yet.
+
+E. Handover and production. `carryOver()` snapshots the approved sheet onto the PO (`cost_sheets.order_id`). The
+   order page tracks costed against PO price, amendments, claims and freight through to shipment.
+
+F. Sync. Costings read from a PLM or ERP as sheets with `source` `plm`, read only. Mills on VIA wait on the
+   inter-company side of the MCP server, which is phase 2 and not built.
+
+## Open
+
+- Sources and licences for market data (before D).
+- Whether QC, compliance, logistics and viewers should ever see cost without margin. Today they see neither.
+- A sheet is in the style's currency. Exchange rates are entered by a person; there is no rate feed.
