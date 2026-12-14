@@ -1,9 +1,11 @@
 // VIA Labs console: updates for the support desk. Write a draft, choose who it is for, publish. A published
-// update is fixed; to change it, take it back to draft (people stop seeing it), edit, and publish again.
+// update is fixed; to change it, take it back to draft (people stop seeing it), edit, and publish again. A draft or
+// withdrawn update that should never go out is deleted.
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { FEATURES } from '@/lib/features';
 import type { Audience } from '@/lib/helpdesk/updates-rules';
-import { publishUpdate, saveUpdate, withdrawUpdate } from './actions';
+import { deleteUpdate, publishUpdate, saveUpdate, withdrawUpdate } from './actions';
+import { DeleteUpdateButton } from './delete-button';
 import { SubmitButton } from '@/components/submit-button';
 
 export const maxDuration = 60;
@@ -58,6 +60,7 @@ export default async function Updates({ searchParams }: { searchParams: Promise<
           <div className="muted small mb-2">U{r.number} · {audienceLabel(r.audience)}{r.created_by_email ? ` · drafted by ${r.created_by_email}` : ''}{r.change_proposals ? ` · P${r.change_proposals.number}` : ''}</div>
           {form(r)}
           <form action={publishUpdate} className="mt-3 flex items-center gap-2"><input type="hidden" name="id" value={r.id} /><SubmitButton className="btn primary sm">Publish</SubmitButton><span className="muted small">Save first if you edited. Publishing translates it and shows it to: {audienceLabel(r.audience)}.</span></form>
+          <form action={deleteUpdate} className="mt-2"><input type="hidden" name="id" value={r.id} /><DeleteUpdateButton /></form>
         </div>
       ))}{!drafts.length && <div className="muted small">None.</div>}</div>
 
@@ -74,7 +77,7 @@ export default async function Updates({ searchParams }: { searchParams: Promise<
         </div>
       ))}{!live.length && <div className="muted small">None.</div>}</div>
 
-      {!!gone.length && <>{head('Withdrawn')}<div className="grid gap-1 mt-3 small">{gone.map((r) => <form key={r.id} action={withdrawUpdate} className="flex items-center gap-2"><input type="hidden" name="id" value={r.id} /><input type="hidden" name="to" value="draft" /><span className="mono muted">U{r.number}</span> {r.title} <SubmitButton className="btn sm ml-auto">Back to draft</SubmitButton></form>)}</div></>}
+      {!!gone.length && <>{head('Withdrawn')}<div className="grid gap-1 mt-3 small">{gone.map((r) => <div key={r.id} className="flex items-center gap-2"><span className="mono muted">U{r.number}</span> {r.title}<form action={withdrawUpdate} className="ml-auto"><input type="hidden" name="id" value={r.id} /><input type="hidden" name="to" value="draft" /><SubmitButton className="btn sm">Back to draft</SubmitButton></form><form action={deleteUpdate}><input type="hidden" name="id" value={r.id} /><DeleteUpdateButton /></form></div>)}</div></>}
     </div>
   );
 }

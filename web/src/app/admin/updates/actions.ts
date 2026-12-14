@@ -1,5 +1,5 @@
 'use server';
-// VIA Labs console: write, publish and withdraw the updates shown on the support desk. Publishing is always a
+// VIA Labs console: write, publish, withdraw and delete the updates shown on the support desk. Publishing is always a
 // person's action here; it translates the text into the other interface languages once and stores the result.
 import { revalidatePath } from 'next/cache';
 import { after } from 'next/server';
@@ -62,4 +62,15 @@ export async function withdrawUpdate(form: FormData) {
   await supabaseAdmin().from('announcements').update({ status: to }).eq('id', id);
   revalidatePath('/admin/updates');
   back('saved=1');
+}
+
+// An update that is not relevant to circulate is deleted outright. Only a draft or a withdrawn update: a published
+// one is withdrawn first, so nothing disappears from under people mid-read. Read marks go with it (on delete cascade).
+export async function deleteUpdate(form: FormData) {
+  await requireAdmin();
+  const id = String(form.get('id') || '');
+  const { error } = await supabaseAdmin().from('announcements').delete().eq('id', id).in('status', ['draft', 'withdrawn']);
+  if (error) back(`error=${encodeURIComponent(error.message)}`);
+  revalidatePath('/admin/updates');
+  back(`saved=${encodeURIComponent('Deleted.')}`);
 }
