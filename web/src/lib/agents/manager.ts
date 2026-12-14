@@ -216,7 +216,7 @@ export async function deliverBriefs(sb: Client, deadline: number) {
     const link = `${APP}/app/${t.slug}`;
     for (const a of mine) {
       const b = latest.get(a.id as string)!.brief;
-      const paras = [b.headline, ...(b.top_actions || []).map((x) => `${x.po ? `PO ${x.po}: ` : ''}${x.what} (${x.who})`), ...(a.layer === 'desk' ? (b.sections?.[0]?.lines || []).slice(0, 10) : [])];
+      const paras = [b.headline, ...(b.top_actions || []).map((x) => `${x.po ? `PO ${x.po}: ` : ''}${x.what.replace(/\.\s*$/, '')}. Who: ${String(x.who || '').replace(/\s*\(([^)]*)\)/g, ', $1')}.`), ...(a.layer === 'desk' ? (b.sections?.[0]?.lines || []).slice(0, 10) : [])];
       const title = a.layer === 'manager' ? `${a.name}'s morning brief` : `${a.name} this morning`;
       await sendMail({ to, subject: `VIA Merch: ${title}${a.layer === 'manager' ? ` for ${t.name}` : ''}`, text: `${paras.join('\n')}\n\n${link}`, html: brandedHtml({ title, paragraphs: paras, cta: { label: 'Open My day', url: link } }) }).catch(() => null);
       sent++;

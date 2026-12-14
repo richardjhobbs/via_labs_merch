@@ -53,7 +53,10 @@ export async function runAlerts(sb: Client, tenantId: string) {
       if ((lastHeard.get(party.id) || 0) > since || (lastTouched.get(`${o.id}:${m.key}`) || 0) > since) continue;
       const days = lastHeard.get(party.id) ? Math.floor((now - lastHeard.get(party.id)!) / DAY) : null;
       seen.add(party.id);
-      want.push({ kind: 'silence', key: `silence:${o.id}:${m.key}:${isoOf(due)}`, order_id: o.id, party_id: party.id, message_id: null, milestone: m.key, due_date: isoOf(due), assignee_user_id: ownerOf.get(o.id) || null, detail: { po: o.po, party: party.name, label: LABELS[m.key as MilestoneKey], days_silent: days } });
+      // an overdue open milestone's forecast is always today, so the alert is keyed and dated on the date it was
+      // promised (the reported date, else the plan): the same gap stays one alert instead of a new one every day
+      const promised = m.expected ?? m.plan;
+      want.push({ kind: 'silence', key: `silence:${o.id}:${m.key}:${isoOf(promised)}`, order_id: o.id, party_id: party.id, message_id: null, milestone: m.key, due_date: isoOf(promised), assignee_user_id: ownerOf.get(o.id) || null, detail: { po: o.po, customer: o.customer?.name || null, party: party.name, owner: m.owner, label: LABELS[m.key as MilestoneKey], days_silent: days } });
     }
   }
   // development: a sample round due or overdue, not received, nothing heard from its maker for 5 days
@@ -111,14 +114,16 @@ export async function runAlerts(sb: Client, tenantId: string) {
     for (const a of toNotify) for (const u of a.assignee_user_id ? [a.assignee_user_id] : managers) byPerson.set(u, [...(byPerson.get(u) || []), a]);
     for (const [u, list] of byPerson) {
       const to = await emailOf(u); if (!to) continue;
-      await sendMail({ to, subject: `VIA Merch: ${list.length} thing${list.length > 1 ? 's' : ''} to check for ${tenant?.name}`, text: cap(list).join('\n') + `\n\n${link}`, html: brandedHtml({ title: 'Something should have arrived and hasn\'t', paragraphs: [...cap(list), 'If you heard on Zalo, WeChat, WhatsApp or by phone, forward it to your VIA address or update the date. Otherwise ask VIA to chase.'], cta: { label: 'Open My day', url: link } }) }).catch(() => null);
+      const body = [intro(list), ...cap(list), HOW];
+      await sendMail({ to, subject: `VIA Merch: ${subjectOf(list)} at ${tenant?.name}`, text: body.join('\n\n') + `\n\n${link}`, html: brandedHtml({ title: titleOf(list), paragraphs: body, cta: { label: 'Open My day', url: link } }) }).catch(() => null);
       out.notified += list.length;
     }
     await Promise.all(toNotify.map((a) => sb.from('alerts').update({ notified_at: new Date().toISOString() }).eq('id', a.id)));
     if (toEscalate.length) {
       for (const u of managers) {
         const to = await emailOf(u); if (!to) continue;
-        await sendMail({ to, subject: `VIA Merch: ${toEscalate.length} open for more than a day at ${tenant?.name}`, text: cap(toEscalate).join('\n') + `\n\n${link}`, html: brandedHtml({ title: 'Still open after 24 hours', paragraphs: cap(toEscalate), cta: { label: 'Open My day', url: link } }) }).catch(() => null);
+        const body = [`Nobody has acted on ${toEscalate.length === 1 ? 'this' : `these ${toEscalate.length}`} for more than a day. ${intro(toEscalate)}`, ...cap(toEscalate), HOW];
+        await sendMail({ to, subject: `VIA Merch: still open after a day, ${subjectOf(toEscalate)} at ${tenant?.name}`, text: body.join('\n\n') + `\n\n${link}`, html: brandedHtml({ title: 'Still open after a day', paragraphs: body, cta: { label: 'Open My day', url: link } }) }).catch(() => null);
       }
       await Promise.all(toEscalate.map((a) => sb.from('alerts').update({ escalated_at: new Date().toISOString() }).eq('id', a.id)));
       out.escalated += toEscalate.length;
@@ -127,13 +132,43 @@ export async function runAlerts(sb: Client, tenantId: string) {
   return out;
 }
 
-const cap = (list: { kind: string; detail: unknown; due_date: string | null }[]) => [...list.slice(0, 12).map(lineOf), ...(list.length > 12 ? [`And ${list.length - 12} more on My day.`] : [])];
+type Line = { kind: string; detail: unknown; due_date: string | null };
+const HOW = 'If you already heard on Zalo, WeChat, WhatsApp or by phone, forward the message to your VIA address or update the date on the order, and the alert clears. Otherwise open My day and press Chase: VIA drafts the reminder for you to approve.';
 
-function lineOf(a: { kind: string; detail: unknown; due_date: string | null }) {
-  const d = (a.detail || {}) as { po?: string; style?: string; party?: string; label?: string; days_silent?: number | null; title?: string; error?: string };
-  if (a.kind === 'silence') return `${d.po ? `PO ${d.po}` : `Style ${d.style || '-'}`}: ${d.label} is due ${a.due_date} and nothing has come in from ${d.party}${d.days_silent != null ? ` for ${d.days_silent} days` : ''}.`;
-  if (a.kind === 'unsent') return `PO ${d.po || '-'}: the approved reply to ${d.party || 'the party'} has not been sent yet.`;
-  return `PO ${d.po || '-'}: the reply to ${d.party || 'the party'} could not be sent${d.error ? ` (${d.error})` : ''}.`;
+// most overdue first, twelve lines, then a count
+export const cap = (list: Line[], T = today()) => [...[...list].sort((a, b) => (a.due_date || '9').localeCompare(b.due_date || '9')).slice(0, 12).map((a) => lineOf(a, T)), ...(list.length > 12 ? [`And ${list.length - 12} more on My day.`] : [])];
+
+export function subjectOf(list: Line[]) {
+  const silent = list.filter((a) => a.kind === 'silence').length, other = list.length - silent;
+  const parts = [silent ? `${silent} date${silent > 1 ? 's' : ''} with no word from the supplier or customer` : '', other ? `${other} repl${other > 1 ? 'ies' : 'y'} not sent` : ''].filter(Boolean);
+  return parts.join(', ');
+}
+const titleOf = (list: Line[]) => list.every((a) => a.kind === 'silence') ? 'Due soon or overdue, and nobody has told us' : 'Things to check today';
+const intro = (list: Line[]) => list.some((a) => a.kind === 'silence')
+  ? 'Each line is an order milestone that is overdue or due within 3 days, where the factory, mill or customer responsible has sent nothing for at least 5 days and nobody has updated the date.'
+  : 'Each line is an approved reply that VIA could not send.';
+
+const fmt = (iso: string) => new Date(iso.slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+// "was due 30 Nov, 14 days ago" / "is due today" / "is due 16 Dec, in 2 days"
+export function whenOf(iso: string, T = today()) {
+  const n = dayOf(iso.slice(0, 10)) - T;
+  if (n === 0) return 'is due today';
+  if (n === 1) return `is due tomorrow, ${fmt(iso)}`;
+  if (n > 1) return `is due ${fmt(iso)}, in ${n} days`;
+  return `was due ${fmt(iso)}, ${-n} day${n === -1 ? '' : 's'} ago`;
+}
+
+export function lineOf(a: Line, T = today()) {
+  const d = (a.detail || {}) as { po?: string; customer?: string | null; style?: string; party?: string; owner?: string; label?: string; days_silent?: number | null; title?: string; error?: string };
+  const what = d.po ? `PO ${d.po}${d.customer ? ` for ${d.customer}` : ''}` : `Style ${d.style || '-'}`;
+  if (a.kind === 'silence') {
+    // the customer approves lab dips, fits and PP samples; everyone else delivers
+    const label = d.owner === 'customer' ? `${d.label} approval from ${d.party}` : `${d.label} from ${d.party}`;
+    const heard = d.days_silent != null ? `Last message from them ${d.days_silent} day${d.days_silent === 1 ? '' : 's'} ago.` : 'No message from them in the last 30 days.';
+    return `${what}: ${label} ${a.due_date ? whenOf(a.due_date, T) : 'is due'}. ${heard}`;
+  }
+  if (a.kind === 'unsent') return `${what}: the approved reply to ${d.party || 'the party'} has not been sent yet.`;
+  return `${what}: the reply to ${d.party || 'the party'} could not be sent${d.error ? ` (${d.error})` : ''}.`;
 }
 
 // Hourly, for every company, within the drain's time budget.
