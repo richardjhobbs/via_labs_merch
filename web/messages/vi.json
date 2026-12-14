@@ -2935,7 +2935,10 @@
       "ifBuy": "Giá của chúng ta nếu mua ở giá này, với biên lợi nhuận {m}%",
       "ifBuyTarget": "Biên lợi nhuận của chúng ta ở giá mục tiêu nếu mua ở giá này",
       "obs": "Điểm nổi bật",
-      "obsNote": "So sánh các con số trên trang này, được tính bằng mã. Không có gì là ước tính."
+      "obsNote": "So sánh các con số trên trang này, được tính bằng mã. Không có gì là ước tính.",
+      "asked": "Chúng ta đã yêu cầu",
+      "overAsked": "cao hơn {diff}",
+      "metAsked": "đạt"
     },
     "flag": {
       "none": "Không có gì nổi bật.",
@@ -2948,7 +2951,9 @@
       "groupLow": "{party}: {group} thấp hơn của chúng ta {diff} ({pct}%).",
       "lowest": "{party} là báo giá thấp nhất, ở mức {price}.",
       "oursAboveTarget": "Giá của chúng ta với biên lợi nhuận của mình cao hơn giá mục tiêu của khách hàng {diff}. Ở giá mục tiêu, biên lợi nhuận của chúng ta là {margin}%.",
-      "oursWithinTarget": "Giá của chúng ta với biên lợi nhuận của mình thấp hơn giá mục tiêu của khách hàng {diff}. Ở giá mục tiêu, biên lợi nhuận của chúng ta là {margin}%."
+      "oursWithinTarget": "Giá của chúng ta với biên lợi nhuận của mình thấp hơn giá mục tiêu của khách hàng {diff}. Ở giá mục tiêu, biên lợi nhuận của chúng ta là {margin}%.",
+      "aboveAsked": "{party} báo giá cao hơn giá mục tiêu chúng ta đưa ra {diff}.",
+      "metAsked": "{party} đạt giá mục tiêu chúng ta đưa ra (thấp hơn {diff})."
     },
     "fq": {
       "title": "Báo giá của nhà máy",
@@ -3016,7 +3021,8 @@
       "noPack": "Mã hàng này chưa có tech pack đã xác nhận, nên yêu cầu được gửi không kèm.",
       "go": "Soạn yêu cầu",
       "noTo": "Chọn ít nhất một nhà máy.",
-      "noTarget": "Nhập giá mục tiêu cho nhà máy. Yêu cầu không bao giờ được gửi mà thiếu giá này."
+      "noTarget": "Nhập giá mục tiêu cho nhà máy. Yêu cầu không bao giờ được gửi mà thiếu giá này.",
+      "asked": "đã hỏi {price}, {date}"
     }
   }
 }

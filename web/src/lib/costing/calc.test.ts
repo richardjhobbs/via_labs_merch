@@ -159,3 +159,12 @@ test('the target to the factory is the build-up read backwards', () => {
   assert.equal(buyTarget(lines, r, { price: 8 }), 5.22);
   assert.equal(buyTarget([line({ group: 'freight', amount: 9 })], r, { price: 8 }), null);
 });
+
+test('a quote is read against the target we gave that factory', () => {
+  const r = rules({ fx: { CNY: 0.14 } });
+  const q = (o: object) => ({ id: 'a', party: 'A', version: 1, currency: 'USD', price: 5.6, quantity: null, moq: null, lead_time: null, valid_until: null, lines: [], ...o });
+  const { cols, flags } = review(null, [q({ asked: 5.2, asked_currency: 'USD' }), q({ id: 'b', party: 'B', price: 35, currency: 'CNY', asked: 5, asked_currency: 'USD' }), q({ id: 'c', party: 'C' })], r, 'USD');
+  assert.deepEqual(flags.filter((f) => f.kind === 'aboveAsked' || f.kind === 'metAsked'), [{ kind: 'aboveAsked', party: 'A', diff: 0.4 }, { kind: 'metAsked', party: 'B', diff: 0.1 }]);
+  assert.equal(cols[0].asked_ours, 5.2);
+  assert.equal(cols[2].asked_ours, null);
+});

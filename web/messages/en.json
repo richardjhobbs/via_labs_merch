@@ -2935,7 +2935,10 @@
       "ifBuy": "Our price if we buy at this, at {m}% margin",
       "ifBuyTarget": "Our margin at the target if we buy at this",
       "obs": "What stands out",
-      "obsNote": "Comparisons of the figures on this page, worked out in code. None of it is an estimate."
+      "obsNote": "Comparisons of the figures on this page, worked out in code. None of it is an estimate.",
+      "asked": "We asked for",
+      "overAsked": "{diff} over",
+      "metAsked": "met"
     },
     "flag": {
       "none": "Nothing stands out.",
@@ -2948,7 +2951,9 @@
       "groupLow": "{party}: {group} is {diff} ({pct}%) below ours.",
       "lowest": "{party} is the lowest quote at {price}.",
       "oursAboveTarget": "Our price at our margin is {diff} above the customer's target. At the target our margin is {margin}%.",
-      "oursWithinTarget": "Our price at our margin is {diff} within the customer's target. At the target our margin is {margin}%."
+      "oursWithinTarget": "Our price at our margin is {diff} within the customer's target. At the target our margin is {margin}%.",
+      "aboveAsked": "{party} quoted {diff} above the target we gave them.",
+      "metAsked": "{party} met the target we gave them ({diff} under)."
     },
     "fq": {
       "title": "Factory quotes",
@@ -3016,7 +3021,8 @@
       "noPack": "No confirmed tech pack on this style, so the request goes without one.",
       "go": "Draft the request",
       "noTo": "Tick at least one factory.",
-      "noTarget": "Enter the target price to the factory. A request never goes without one."
+      "noTarget": "Enter the target price to the factory. A request never goes without one.",
+      "asked": "asked {price}, {date}"
     }
   }
 }

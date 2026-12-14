@@ -10,7 +10,7 @@ import { getStyle } from '@/lib/styles';
 import { styleRecords, costingVersions, techPackVersions } from '@/lib/records';
 import { buildUp, type Line } from '@/lib/costing/calc';
 import { COMPARE_ROWS, buyTarget, review, suggestions, type Flag } from '@/lib/costing/quote';
-import { COSTING_ROLES, RULES_ROLES, allSheets, loadRules, quoteCols, quoteLines, quoteTotals, sheetLines } from '@/lib/costing/load';
+import { COSTING_ROLES, RULES_ROLES, allSheets, askedTargets, loadRules, quoteCols, quoteLines, quoteTotals, sheetLines } from '@/lib/costing/load';
 import { SubmitButton } from '@/components/submit-button';
 import { addFactoryQuote, approveQuote, draftQuote, draftRfq, prepareQuote, setAsideSheet } from '../../quote-actions';
 
@@ -26,7 +26,7 @@ export default async function CostingReview({ params, searchParams }: { params: 
   const back = <Link href={`${base}/costing`} className="btn sm">← {t('review.back')}</Link>;
   if (!COSTING_ROLES.includes(membership.role)) return <div className="max-w-5xl">{back}<h1 className="mt-2">{t('review.title')}</h1><div className="notice mt-3">{t('noAccess')}</div></div>;
   const canEdit = membership.id !== 'admin', canApprove = canEdit && RULES_ROLES.includes(membership.role);
-  const [sheets, R, records, partiesQ] = await Promise.all([allSheets(sb, tenant.id, id), loadRules(sb, tenant.id, s.customer?.id), styleRecords(sb, tenant.id, id),
+  const [sheets, R, records, askedBy, partiesQ] = await Promise.all([allSheets(sb, tenant.id, id), loadRules(sb, tenant.id, s.customer?.id), styleRecords(sb, tenant.id, id), askedTargets(sb, tenant.id, id),
     sb.from('parties').select('id, name, kind').eq('tenant_id', tenant.id).is('archived_at', null).order('name')]);
   const internal = sheets.filter((x) => x.kind === 'internal');
   const basis = internal.find((x) => x.status === 'confirmed' || x.status === 'approved') || null;
@@ -36,7 +36,7 @@ export default async function CostingReview({ params, searchParams }: { params: 
   const rules = shown?.rules || R.rules, cur = shown?.currency || s.currency;
   const qty = shown?.quantity ?? null, target = s.target_price != null && s.currency === cur ? s.target_price : null;
   const ours = shown ? buildUp(lines, rules, { qty }) : null;
-  const cols0 = quoteCols(sheets, qLines);
+  const cols0 = quoteCols(sheets, qLines).map((c) => { const a = c.party_id ? askedBy.get(c.party_id) : null; return a ? { ...c, asked: a.target, asked_currency: a.currency } : c; });
   const { cols, flags } = review(ours, cols0, rules, cur, { qty, target, today: new Date().toLocaleDateString('en-CA', { timeZone: tenant.tz }) });
   const sugg = suggestions(basis ? ours : null, lines, rules, cols, { qty, target });
   const files = costingVersions(records).filter((r) => r.parsed && !fq.some((x) => x.record_id === r.id));
@@ -55,13 +55,14 @@ export default async function CostingReview({ params, searchParams }: { params: 
       case 'noRate': return t('flag.noRate', { party: f.party, cur: f.cur });
       case 'expired': return t('flag.expired', { party: f.party, date: f.date });
       case 'moq': return t('flag.moq', { party: f.party, moq: f.moq.toLocaleString('en-GB'), qty: f.qty.toLocaleString('en-GB') });
+      case 'aboveAsked': case 'metAsked': return t(`flag.${f.kind}`, { party: f.party, diff: money(f.diff) });
       case 'aboveTarget': case 'withinTarget': return t(`flag.${f.kind}`, { party: f.party, diff: money(f.diff) });
       case 'groupHigh': case 'groupLow': return t(`flag.${f.kind}`, { party: f.party, group: rowName(f.group), diff: money(f.diff), pct: fmt(f.pct, 0) });
       case 'lowest': return t('flag.lowest', { party: f.party, price: money(f.price) });
       default: return t(`flag.${f.kind}`, { diff: money(f.diff), margin: fmt(f.margin, 1) });
     }
   };
-  const tone = (f: Flag) => (['expired', 'moq', 'aboveTarget', 'groupHigh', 'oursAboveTarget', 'noRate'].includes(f.kind) ? 'var(--crit)' : ['withinTarget', 'groupLow', 'oursWithinTarget', 'lowest'].includes(f.kind) ? 'var(--ok)' : undefined);
+  const tone = (f: Flag) => (['expired', 'moq', 'aboveTarget', 'aboveAsked', 'groupHigh', 'oursAboveTarget', 'noRate'].includes(f.kind) ? 'var(--crit)' : ['withinTarget', 'metAsked', 'groupLow', 'oursWithinTarget', 'lowest'].includes(f.kind) ? 'var(--ok)' : undefined);
   const first = sugg[0]?.price ?? null;
   const hidden = <><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={id} /></>;
 
@@ -89,6 +90,8 @@ export default async function CostingReview({ params, searchParams }: { params: 
             <tr key={k} style={k === 'price' ? { fontWeight: 600 } : undefined}><td className="muted">{rowName(k)}</td><td className="text-right">{fmt(mine)}</td>
               {cols.map((c) => { const r = c.rows?.find((x) => x.key === k); return <td key={c.id} className="text-right" style={{ whiteSpace: 'nowrap' }}>{fmt(r?.theirs)}
                 {r?.diff != null && Math.abs(r.diff) > 0.005 && <span style={{ marginLeft: 6, color: r.diff > 0 ? 'var(--crit)' : 'var(--ok)', fontWeight: 400 }}>{r.diff > 0 ? '+' : ''}{fmt(r.diff)}{r.diff_pct != null ? ` (${r.diff_pct > 0 ? '+' : ''}${fmt(r.diff_pct, 0)}%)` : ''}</span>}</td>; })}</tr>); })}
+          {cols.some((c) => c.asked != null) && <tr><td className="muted">{t('review.asked')}</td><td></td>{cols.map((c) => { const d = c.asked_ours != null && c.price_ours != null ? c.price_ours - c.asked_ours : null; return <td key={c.id} className="text-right" style={{ whiteSpace: 'nowrap' }}>{c.asked == null ? '—' : c.asked_ours != null ? fmt(c.asked_ours) : `${c.asked_currency} ${fmt(c.asked)}`}
+            {d != null && <span style={{ marginLeft: 6, color: d > 0.004 ? 'var(--crit)' : 'var(--ok)' }}>{d > 0.004 ? t('review.overAsked', { diff: fmt(d) }) : t('review.metAsked')}</span>}</td>; })}</tr>}
           {target != null && <tr><td className="muted">{t('review.target')}</td><td className="text-right">{fmt(target)}</td>{cols.map((c) => <td key={c.id} className="text-right">{fmt(target)}</td>)}</tr>}
           <tr><td className="muted">{t('f.quantity')}</td><td className="text-right">{qty != null ? qty.toLocaleString('en-GB') : '—'}</td>{cols.map((c) => <td key={c.id} className="text-right">{c.quantity != null ? c.quantity.toLocaleString('en-GB') : '—'}</td>)}</tr>
           <tr><td className="muted">{t('review.moq')}</td><td></td>{cols.map((c) => <td key={c.id} className="text-right">{c.moq || '—'}</td>)}</tr>
@@ -128,7 +131,7 @@ export default async function CostingReview({ params, searchParams }: { params: 
           {canEdit && factories.length > 0 && <form action={draftRfq} className="grid gap-2 mt-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
             {hidden}
             <div style={{ gridColumn: '1 / -1' }}><div className="muted">{t('rfq.to')}</div>
-              <div className="flex gap-3 flex-wrap mt-1">{factories.map((p) => <label key={p.id} className="flex items-center gap-2"><input type="checkbox" name="to" value={p.id} />{p.name}{fq.some((x) => x.party_id === p.id) ? <span className="pill ok">{t('rfq.quoted')}</span> : null}</label>)}</div></div>
+              <div className="flex gap-3 flex-wrap mt-1">{factories.map((p) => <label key={p.id} className="flex items-center gap-2"><input type="checkbox" name="to" value={p.id} />{p.name}{askedBy.get(p.id) ? <span className="pill">{t('rfq.asked', { price: `${askedBy.get(p.id)!.currency} ${fmt(askedBy.get(p.id)!.target)}`, date: date(askedBy.get(p.id)!.created_at) })}</span> : null}{fq.some((x) => x.party_id === p.id) ? <span className="pill ok">{t('rfq.quoted')}</span> : null}</label>)}</div></div>
             <label className="f" style={{ gridColumn: '1 / -1' }}><span>{t('rfq.target', { cur })}</span><input className="input sm" name="target" inputMode="decimal" required defaultValue={asked != null ? String(asked) : ''} style={{ maxWidth: 200 }} /><span className="muted" style={{ fontWeight: 400 }}>{asked != null ? t('rfq.targetHint') : t('rfq.targetEmpty')}</span></label>
             <label className="f"><span>{t('f.quantity')}</span><input className="input sm" name="quantity" inputMode="numeric" defaultValue={qty != null ? String(qty) : ''} /></label>
             <label className="f"><span>{t('f.incoterm')}</span><input className="input sm" name="incoterm" maxLength={12} defaultValue={shown?.incoterm || ''} /></label>

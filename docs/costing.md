@@ -38,7 +38,7 @@ A factory costs materials from the BOM and CM from minutes: SAM x minute cost / 
 or buying office enters the factory's garment price as one line (group `garment`) and adds its own freight,
 testing, overhead, commission and margin. The same sheet and the same sums serve both.
 
-## Data (migrations 0051, 0052)
+## Data (migrations 0051, 0052, 0053)
 
 - `merch.cost_rules`: the company's starting figures (minute cost, efficiency, wastage, overhead, finance,
   commission, margin, export allowance, volume breaks, exchange rates). One row for the company; a row with
@@ -77,9 +77,10 @@ B. Compare and quote. BUILT (migration 0052, `lib/costing/quote.ts`, `lib/quote-
    ticked. It ALWAYS states our target price to the factory (founder, 14 Dec 2026): the action refuses a request
    without one. That figure is the buy price we want, defaulted by `buyTarget()` (the build-up read backwards
    from the customer's target or our own price, less the lines we pay ourselves) and editable; it is never the
-   customer's target, our cost or our margin. Not built in B: the previous version as its own column, a quote PDF
-   in the customer's language (it is English), and keeping the target we asked for beside the quotes that come
-   back.
+   customer's target, our cost or our margin. The target given to each factory is kept in `merch.cost_requests` (migration 0053, one row
+   per factory per request, read by the same three roles, written by the server) and the review sets it beside
+   that factory's quote ("We asked for", with the difference, and a line under "What stands out"). Not built in
+   B: the previous version as its own column and a quote PDF in the customer's language (it is English).
 
 C. Libraries and learning. A company materials library with price history, fed by confirmed quotes and material
    prices. A brand library at customer scope, linkable to the company one. CM learned from confirmed quotes per

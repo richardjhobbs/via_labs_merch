@@ -2935,7 +2935,10 @@
       "ifBuy": "Unser Preis bei Einkauf zu diesem Preis, mit {m}% Marge",
       "ifBuyTarget": "Unsere Marge beim Zielpreis bei Einkauf zu diesem Preis",
       "obs": "Was auffällt",
-      "obsNote": "Vergleiche der Zahlen auf dieser Seite, im Code berechnet. Nichts davon ist eine Schätzung."
+      "obsNote": "Vergleiche der Zahlen auf dieser Seite, im Code berechnet. Nichts davon ist eine Schätzung.",
+      "asked": "Unser Zielpreis an sie",
+      "overAsked": "{diff} darüber",
+      "metAsked": "erreicht"
     },
     "flag": {
       "none": "Nichts fällt auf.",
@@ -2948,7 +2951,9 @@
       "groupLow": "{party}: {group} liegt {diff} ({pct}%) unter unserem Wert.",
       "lowest": "{party} ist mit {price} das niedrigste Angebot.",
       "oursAboveTarget": "Unser Preis mit unserer Marge liegt {diff} über dem Zielpreis des Kunden. Beim Zielpreis beträgt unsere Marge {margin}%.",
-      "oursWithinTarget": "Unser Preis mit unserer Marge liegt {diff} unter dem Zielpreis des Kunden. Beim Zielpreis beträgt unsere Marge {margin}%."
+      "oursWithinTarget": "Unser Preis mit unserer Marge liegt {diff} unter dem Zielpreis des Kunden. Beim Zielpreis beträgt unsere Marge {margin}%.",
+      "aboveAsked": "{party} hat {diff} über dem Zielpreis angeboten, den wir genannt haben.",
+      "metAsked": "{party} hat den genannten Zielpreis erreicht ({diff} darunter)."
     },
     "fq": {
       "title": "Fabrikangebote",
@@ -3016,7 +3021,8 @@
       "noPack": "Dieser Style hat kein bestätigtes Tech Pack, die Anfrage geht daher ohne.",
       "go": "Anfrage entwerfen",
       "noTo": "Wählen Sie mindestens eine Fabrik.",
-      "noTarget": "Geben Sie den Zielpreis für die Fabrik ein. Eine Anfrage geht nie ohne ihn hinaus."
+      "noTarget": "Geben Sie den Zielpreis für die Fabrik ein. Eine Anfrage geht nie ohne ihn hinaus.",
+      "asked": "angefragt {price}, {date}"
     }
   }
 }

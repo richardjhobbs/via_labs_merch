@@ -59,6 +59,15 @@ const ttext = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : nu
 export function quoteCols(sheets: SheetRow[], lines: Map<string, { group: string; amount: number | null }[]>) {
   const seen = new Set<string>();
   return sheets.filter((s) => s.kind === 'factory_quote' && s.status !== 'superseded' && s.status !== 'draft').filter((s) => { const k = s.party_id || s.id; if (seen.has(k)) return false; seen.add(k); return true; })
-    .map((s) => ({ id: s.id, party: s.party?.name || ttext(s.totals?.supplier) || '?', version: s.version, currency: s.currency, price: tnum(s.totals?.price), quantity: s.quantity, moq: ttext(s.totals?.moq), lead_time: ttext(s.totals?.lead_time), valid_until: ttext(s.totals?.valid_until), lines: lines.get(s.id) || [], record_id: s.record_id }));
+    .map((s) => ({ id: s.id, party: s.party?.name || ttext(s.totals?.supplier) || '?', version: s.version, currency: s.currency, price: tnum(s.totals?.price), quantity: s.quantity, moq: ttext(s.totals?.moq), lead_time: ttext(s.totals?.lead_time), valid_until: ttext(s.totals?.valid_until), lines: lines.get(s.id) || [], record_id: s.record_id, party_id: s.party_id, asked: null as number | null, asked_currency: null as string | null }));
 }
 export const quoteTotals = (s: SheetRow) => ({ price: tnum(s.totals?.price), cost: tnum(s.totals?.cost), margin_pct: tnum(s.totals?.margin_pct), valid_until: ttext(s.totals?.valid_until), lead_time: ttext(s.totals?.lead_time), payment: ttext(s.totals?.payment) });
+
+/** The target we gave each factory when we last asked it to quote, by party (newest request wins). */
+export type Asked = { party_id: string; target: number; currency: string; created_at: string; reply_by: string | null };
+export async function askedTargets(sb: Client, tenantId: string, styleId: string): Promise<Map<string, Asked>> {
+  const { data } = await sb.from('cost_requests').select('party_id, target, currency, created_at, reply_by').eq('tenant_id', tenantId).eq('style_id', styleId).not('party_id', 'is', null).order('created_at', { ascending: false });
+  const out = new Map<string, Asked>();
+  for (const r of (data || []) as Asked[]) if (!out.has(r.party_id)) out.set(r.party_id, { ...r, target: Number(r.target) });
+  return out;
+}

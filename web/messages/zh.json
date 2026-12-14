@@ -2935,7 +2935,10 @@
       "ifBuy": "若按此价采购，加 {m}% 利润后的我方价格",
       "ifBuyTarget": "若按此价采购，按目标价计算的我方利润率",
       "obs": "值得注意之处",
-      "obsNote": "对本页数字的比较，由代码计算，均非估算。"
+      "obsNote": "对本页数字的比较，由代码计算，均非估算。",
+      "asked": "我方给出的目标价",
+      "overAsked": "高出 {diff}",
+      "metAsked": "已达到"
     },
     "flag": {
       "none": "没有值得注意之处。",
@@ -2948,7 +2951,9 @@
       "groupLow": "{party}：{group} 比我方低 {diff}（{pct}%）。",
       "lowest": "{party} 是最低报价，为 {price}。",
       "oursAboveTarget": "按我方利润率计算的价格比客户目标价高 {diff}。按目标价计算，我方利润率为 {margin}%。",
-      "oursWithinTarget": "按我方利润率计算的价格比客户目标价低 {diff}。按目标价计算，我方利润率为 {margin}%。"
+      "oursWithinTarget": "按我方利润率计算的价格比客户目标价低 {diff}。按目标价计算，我方利润率为 {margin}%。",
+      "aboveAsked": "{party} 的报价比我方给出的目标价高 {diff}。",
+      "metAsked": "{party} 达到了我方给出的目标价（低 {diff}）。"
     },
     "fq": {
       "title": "工厂报价",
@@ -3016,7 +3021,8 @@
       "noPack": "此款式没有已确认的技术包，因此询价不附技术包。",
       "go": "起草询价",
       "noTo": "请至少勾选一家工厂。",
-      "noTarget": "请输入给工厂的目标价。询价绝不会不带目标价发出。"
+      "noTarget": "请输入给工厂的目标价。询价绝不会不带目标价发出。",
+      "asked": "已询价 {price}，{date}"
     }
   }
 }

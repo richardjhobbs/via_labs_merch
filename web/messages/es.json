@@ -2935,7 +2935,10 @@
       "ifBuy": "Nuestro precio si compramos a este precio, con {m}% de margen",
       "ifBuyTarget": "Nuestro margen al precio objetivo si compramos a este precio",
       "obs": "Lo que destaca",
-      "obsNote": "Comparaciones de las cifras de esta página, calculadas en código. Nada de esto es una estimación."
+      "obsNote": "Comparaciones de las cifras de esta página, calculadas en código. Nada de esto es una estimación.",
+      "asked": "Les pedimos",
+      "overAsked": "{diff} por encima",
+      "metAsked": "cumplido"
     },
     "flag": {
       "none": "Nada destaca.",
@@ -2948,7 +2951,9 @@
       "groupLow": "{party}: {group} está {diff} ({pct}%) por debajo del nuestro.",
       "lowest": "{party} es la cotización más baja, a {price}.",
       "oursAboveTarget": "Nuestro precio con nuestro margen está {diff} por encima del precio objetivo del cliente. Al precio objetivo nuestro margen es {margin}%.",
-      "oursWithinTarget": "Nuestro precio con nuestro margen está {diff} por debajo del precio objetivo del cliente. Al precio objetivo nuestro margen es {margin}%."
+      "oursWithinTarget": "Nuestro precio con nuestro margen está {diff} por debajo del precio objetivo del cliente. Al precio objetivo nuestro margen es {margin}%.",
+      "aboveAsked": "{party} cotizó {diff} por encima del precio objetivo que le dimos.",
+      "metAsked": "{party} cumplió el precio objetivo que le dimos ({diff} por debajo)."
     },
     "fq": {
       "title": "Cotizaciones de fábricas",
@@ -3016,7 +3021,8 @@
       "noPack": "Este estilo no tiene ficha técnica confirmada, así que la solicitud sale sin ella.",
       "go": "Redactar la solicitud",
       "noTo": "Marque al menos una fábrica.",
-      "noTarget": "Introduzca el precio objetivo para la fábrica. Una solicitud nunca sale sin él."
+      "noTarget": "Introduzca el precio objetivo para la fábrica. Una solicitud nunca sale sin él.",
+      "asked": "pedido {price}, {date}"
     }
   }
 }

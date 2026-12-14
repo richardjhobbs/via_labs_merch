@@ -15,10 +15,11 @@ export function fromCosting(c: CostingIn) {
   return { lines, totals, currency: /^[A-Za-z]{3}$/.test(c.currency || '') ? c.currency!.toUpperCase() : null, incoterm: c.incoterm ? c.incoterm.slice(0, 12) : null, quantity: c.quantity && c.quantity > 0 ? Math.round(c.quantity) : null };
 }
 
-export type QuoteCol = { id: string; party: string; version: number; currency: string; price: number | null; quantity: number | null; moq: string | null; lead_time: string | null; valid_until: string | null; lines: { group: string; amount: number | null }[] };
+export type QuoteCol = { id: string; party: string; version: number; currency: string; price: number | null; quantity: number | null; moq: string | null; lead_time: string | null; valid_until: string | null; lines: { group: string; amount: number | null }[]; asked?: number | null; asked_currency?: string | null };
 export type ReviewCol = QuoteCol & {
   rows: CompareRow[] | null;        // null: no exchange rate for the quote's currency
   price_ours: number | null;        // the quote's price in our currency
+  asked_ours: number | null;        // the target we gave this factory, in our currency
   buy: { price: number | null; margin_at_target: number | null } | null; // if we buy the garment at this price and add our provisions
 };
 export type Flag =
@@ -26,6 +27,7 @@ export type Flag =
   | { kind: 'expired'; party: string; date: string }
   | { kind: 'moq'; party: string; moq: number; qty: number }
   | { kind: 'aboveTarget' | 'withinTarget'; party: string; diff: number }
+  | { kind: 'aboveAsked' | 'metAsked'; party: string; diff: number }
   | { kind: 'groupHigh' | 'groupLow'; party: string; group: CompareRow['key']; diff: number; pct: number }
   | { kind: 'lowest'; party: string; price: number }
   | { kind: 'oursAboveTarget' | 'oursWithinTarget'; diff: number; margin: number };
@@ -42,11 +44,15 @@ export function review(ours: BuildUp | null, quotes: QuoteCol[], rules: Rules, c
   }
   const cols = quotes.map((q): ReviewCol => {
     const rows = compare(ours || empty, { currency: q.currency, price: q.price, lines: q.lines }, rules, currency);
-    if (!rows) { flags.push({ kind: 'noRate', party: q.party, cur: q.currency }); return { ...q, rows: null, price_ours: null, buy: null }; }
+    if (!rows) { flags.push({ kind: 'noRate', party: q.party, cur: q.currency }); return { ...q, rows: null, price_ours: null, asked_ours: null, buy: null }; }
     const price = rows.find((r) => r.key === 'price')?.theirs ?? null;
     if (q.valid_until && q.valid_until < today) flags.push({ kind: 'expired', party: q.party, date: q.valid_until });
     const moq = parseQty((q.moq || '').replace(/[,\s](?=\d{3}\b)/g, '')).consumption;
     if (moq && opts.qty && moq > opts.qty) flags.push({ kind: 'moq', party: q.party, moq, qty: opts.qty });
+    // what we asked this factory for, in our currency (the same rate table as the quote)
+    const ac = (q.asked_currency || currency).toUpperCase(), rate = ac === currency.toUpperCase() ? 1 : rules.fx[ac] ?? null;
+    const asked = q.asked != null && rate != null ? r2(q.asked * rate) : null;
+    if (price != null && asked != null) flags.push({ kind: price > asked + 0.004 ? 'aboveAsked' : 'metAsked', party: q.party, diff: r2(Math.abs(price - asked)) });
     if (price != null && target != null) flags.push({ kind: price > target ? 'aboveTarget' : 'withinTarget', party: q.party, diff: r2(Math.abs(price - target)) });
     if (ours) for (const r of rows) if (r.key !== 'price' && r.key !== 'profit' && r.diff != null && r.diff_pct != null && Math.abs(r.diff_pct) >= HIGH && Math.abs(r.diff) >= 0.01) flags.push({ kind: r.diff > 0 ? 'groupHigh' : 'groupLow', party: q.party, group: r.key, diff: Math.abs(r.diff), pct: Math.abs(r.diff_pct) });
     let buy: ReviewCol['buy'] = null;
@@ -55,7 +61,7 @@ export function review(ours: BuildUp | null, quotes: QuoteCol[], rules: Rules, c
       const b = buildUp(bought, rules, { qty: opts.qty });
       buy = { price: b.price, margin_at_target: target != null ? buildUp(bought, rules, { qty: opts.qty, price: target }).at?.margin_pct ?? null : null };
     }
-    return { ...q, rows, price_ours: price, buy };
+    return { ...q, rows, price_ours: price, asked_ours: asked, buy };
   });
   const priced = cols.filter((c) => c.price_ours != null).sort((a, b) => a.price_ours! - b.price_ours!);
   if (priced.length > 1) flags.push({ kind: 'lowest', party: priced[0].party, price: priced[0].price_ours! });

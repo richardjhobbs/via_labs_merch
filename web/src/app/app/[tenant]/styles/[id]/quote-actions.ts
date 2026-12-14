@@ -243,6 +243,9 @@ export async function draftRfq(form: FormData) {
       const { error: fe } = await admin.from('draft_attachments').insert({ tenant_id: T, draft_id: dr.id, record_id: file.id, storage_path: null, mime: null, filename: file.filename, bytes: file.bytes });
       if (fe) { await admin.from('drafts').delete().eq('id', dr.id); return back({ error: fe.message }); }
     }
+    // what we asked this factory for, kept so the review can set it beside the quote that comes back
+    const { error: re } = await admin.from('cost_requests').insert({ tenant_id: T, style_id: styleId, party_id: party.id, draft_id: dr.id, target, currency: cur, incoterm, quantity, delivery, reply_by: replyBy, created_by: me.user.id, created_by_name: who(me) });
+    if (re) console.error('[rfq] target not kept', re.message);
     await sb.rpc('ledger_append', { p_tenant: T, p_channel: 'Console', p_actor: who(me), p_actor_user: me.user.id, p_counterparty: party.name, p_stream: STREAM, p_order: null, p_what: `Draft Q-${dr.seq}: request for a quote with our target price${file && fits ? ' and the tech pack' : ''}`, p_gate: `L${g.level}${g.locked != null ? ' · capped' : ''}`, p_gated: true, p_ref: { draft_id: dr.id, files: file && fits ? [file.filename] : [] }, p_track: 'development', p_style: styleId });
     first = first ?? dr.seq;
   }
