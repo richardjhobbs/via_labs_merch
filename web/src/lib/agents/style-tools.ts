@@ -13,6 +13,9 @@ import { isoOf } from '@/lib/core/path';
 import { actorOf, channelOf, gateTagOf } from './tools';
 import { partyByRef, type AgentCtx } from './tools';
 import { customerRules } from './learning';
+import { buildUp } from '@/lib/costing/calc';
+import { review } from '@/lib/costing/quote';
+import { COSTING_ROLES, allSheets, quoteCols, quoteLines, quoteTotals, sheetLines } from '@/lib/costing/load';
 
 const brief = (s: Awaited<ReturnType<typeof listStyles>>[number]) => ({ id: s.id, code: s.code, name: s.name, season: s.season, category: s.category, status: s.status, customer: s.customer?.name, target_price: s.target_price, currency: s.currency, target_delivery: s.target_delivery, plm_ref: s.plm_ref, updated_at: s.updated_at });
 
@@ -150,5 +153,35 @@ export function styleTools(ctx: AgentCtx, wrap: <I, O>(name: string, fn: (i: I) 
     }),
   });
 
-  return [search_styles, get_style, get_style_file, diff_tech_pack, get_samples, record_sample_event, get_materials, get_schedule];
+  // Costing (docs/costing.md): read only, chat only, and only for the three roles that may read a sheet. The agent
+  // never approves a sheet, sets a price or promises one, and nothing here may be repeated to a customer or supplier.
+  const get_costing = betaZodTool({
+    name: 'get_costing',
+    description: 'Development track: the company\'s own costing of a style for the person you are talking to: the build-up (cost per group, total cost, price at the company margin), each factory quote beside it with what stands out, and the quote to the customer with its status (waiting for approval, approved). CONFIDENTIAL to the company: never put our cost, our margin, a factory\'s name or a factory\'s price in a draft to a customer, and never one factory\'s price in a draft to another. You cannot change, confirm or approve a sheet, or set or promise a price: those are a person\'s steps on the style\'s Costing page, and approval is an owner\'s or manager\'s.',
+    inputSchema: z.object({ style: z.string() }),
+    run: wrap('get_costing', async ({ style }) => {
+      if (ctx.trigger !== 'chat' || !ctx.userId || !COSTING_ROLES.includes(ctx.role || '')) return { error: 'The costing is open only to owners, managers and merchandisers, in the workspace.' };
+      const st = await resolve(style);
+      if (!st) return { error: `No style matching "${style}"` };
+      const sheets = await allSheets(sb, T, st.id);
+      const internal = sheets.filter((x) => x.kind === 'internal');
+      const ours = internal.find((x) => x.status === 'confirmed' || x.status === 'approved') || internal[0] || null;
+      if (!ours && !sheets.length) return { style: st.code, costing: null, note: 'No costing yet. A person starts it on the style page, Open costing.' };
+      const fq = sheets.filter((x) => x.kind === 'factory_quote' && x.status === 'confirmed');
+      const [lines, ql] = await Promise.all([ours ? sheetLines(sb, T, ours.id) : Promise.resolve([]), quoteLines(sb, T, fq.map((x) => x.id))]);
+      const cur = ours?.currency || st.currency, target = st.target_price != null && st.currency === cur ? st.target_price : null;
+      const b = ours ? buildUp(lines, ours.rules, { qty: ours.quantity }) : null;
+      const r = ours ? review(b, quoteCols(sheets, ql), ours.rules, cur, { qty: ours.quantity, target }) : null;
+      const cq = sheets.find((x) => x.kind === 'customer_quote' && (x.status === 'confirmed' || x.status === 'approved'));
+      return {
+        style: st.code, currency: cur, target_price: target, confidential: 'For the person in this chat only. Never to a customer or supplier.',
+        ours: ours && b ? { version: ours.version, status: ours.status, quantity: ours.quantity, incoterm: ours.incoterm, cost_by_group: b.groups, direct_cost: b.direct, total_cost: b.cost, price_at_company_margin: b.price, company_margin_pct: ours.rules.margin_pct, lines_without_a_price: b.unpriced } : null,
+        factory_quotes: (r?.cols || []).map((c) => ({ factory: c.party, version: c.version, currency: c.currency, price: c.price, price_in_our_currency: c.price_ours, moq: c.moq, lead_time: c.lead_time, valid_until: c.valid_until, against_ours: c.rows?.filter((x) => x.theirs != null).map((x) => ({ group: x.key, ours: x.ours, theirs: x.theirs, diff: x.diff })) })),
+        observations: r?.flags || [],
+        quote_to_customer: cq ? { version: cq.version, status: cq.status === 'approved' ? 'approved' : 'waiting for an owner or manager to approve', ...quoteTotals(cq), incoterm: cq.incoterm, quantity: cq.quantity, approved_by: cq.approved_by_name } : null,
+      };
+    }),
+  });
+
+  return [search_styles, get_style, get_style_file, diff_tech_pack, get_samples, record_sample_event, get_materials, get_schedule, ...(ctx.trigger === 'chat' && ctx.userId && COSTING_ROLES.includes(ctx.role || '') ? [get_costing] : [])];
 }

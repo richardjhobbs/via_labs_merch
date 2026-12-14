@@ -38,7 +38,7 @@ A factory costs materials from the BOM and CM from minutes: SAM x minute cost / 
 or buying office enters the factory's garment price as one line (group `garment`) and adds its own freight,
 testing, overhead, commission and margin. The same sheet and the same sums serve both.
 
-## Data (migration 0051)
+## Data (migrations 0051, 0052)
 
 - `merch.cost_rules`: the company's starting figures (minute cost, efficiency, wastage, overhead, finance,
   commission, margin, export allowance, volume breaks, exchange rates). One row for the company; a row with
@@ -49,20 +49,30 @@ testing, overhead, commission and margin. The same sheet and the same sums serve
 - `merch.cost_lines`: the lines of a sheet, per piece, with where each came from (`bom`, `rule`, `quote`,
   `library`, `manual`).
 - Triggers `cost_sheet_guard` and `cost_line_guard` fix a sheet and its lines once it is no longer a draft and
-  keep approval to owners and managers.
+  keep approval to owners and managers. A deleted party unlinks its sheets (`party_id` to null is the one change a
+  fixed sheet allows); `cost_sheets.party_id` is in `REFS` in `lib/party-lifecycle.ts`.
 
 ## Stages
 
 A. Internal costing. BUILT. `/app/[tenant]/styles/[id]/costing`: start from the style's materials, edit the lines,
    see the build-up, the price at the company's margin, the margin at the target price, the sheet at each volume
-   break, and the factory's newest confirmed costing file beside ours by group. Save, confirm, new version.
+   break. Save, confirm, new version.
    `/app/[tenant]/styles/costing-rules` for the company's figures.
 
-B. Compare and quote. A confirmed factory costing file becomes a `factory_quote` sheet. One wide compare page:
-   internal, each factory, previous version and target side by side, differences marked, margin and volume
-   scenarios, the agent's reading of where a quote is high and why. An owner or manager approves, then one gated
-   draft on "Costing and quotes" goes to the customer with a PDF and JSON (`via.merch.quote`). RFQ to factories
-   from the pack page.
+B. Compare and quote. BUILT (migration 0052, `lib/costing/quote.ts`, `lib/quote-pdf.ts`, `quoteJson` in
+   `lib/exchange-json.ts`, `styles/[id]/quote-actions.ts`, `styles/[id]/costing/review`). A person sets a factory's
+   confirmed costing file beside ours as a `factory_quote` sheet for a named supplier (a newer one from the same
+   factory replaces the earlier). The review page shows ours and every factory side by side in our currency, the
+   difference per group, MOQ, lead time, validity, our price and margin if we buy at each quote, and "What stands
+   out": comparisons worked out in code (`review()`), never a model's opinion. "Prices to consider" (`suggestions()`)
+   are the build-up read at our margin, at the target and on the lowest quote. A person prepares the quote to the
+   customer from our confirmed costing (`customer_quote`, status confirmed), an owner or manager approves it (the
+   database refuses anyone else), and only an approved quote can be drafted: ONE gated draft on "Costing and
+   quotes" to the style's customer with the quote as a PDF and, when ticked, JSON (`via.merch.quote`). The message,
+   PDF and JSON carry the price and terms only: no cost, margin or factory name. The agent reads the costing for
+   owners, managers and merchandisers in chat (`get_costing`, read only, not on MCP or inbound) and has no tool
+   that changes, approves or sends one. Not built in B: an RFQ to factories from the pack page, the previous
+   version as its own column, and a quote PDF in the customer's language (it is English).
 
 C. Libraries and learning. A company materials library with price history, fed by confirmed quotes and material
    prices. A brand library at customer scope, linkable to the company one. CM learned from confirmed quotes per

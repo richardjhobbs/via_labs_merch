@@ -12,8 +12,10 @@ export type SheetRow = {
   status: 'draft' | 'confirmed' | 'approved' | 'superseded'; currency: string; incoterm: string | null; quantity: number | null; sam: number | null;
   rules: Rules; totals: Record<string, unknown> | null; source: string; note: string | null;
   created_by_name: string | null; confirmed_at: string | null; confirmed_by_name: string | null; created_at: string;
+  party_id: string | null; record_id: string | null; basis_sheet_id: string | null; approved_at: string | null; approved_by_name: string | null;
+  party: { id: string; name: string } | null;
 };
-const SHEET = 'id, style_id, kind, version, label, status, currency, incoterm, quantity, sam, rules, totals, source, note, created_by_name, confirmed_at, confirmed_by_name, created_at';
+const SHEET = 'id, style_id, kind, version, label, status, currency, incoterm, quantity, sam, rules, totals, source, note, created_by_name, confirmed_at, confirmed_by_name, created_at, party_id, record_id, basis_sheet_id, approved_at, approved_by_name, party:parties!cost_sheets_party_id_fkey(id, name)';
 
 /** The company's rules, with the customer's own on top where that customer has a row. */
 export async function loadRules(sb: Client, tenantId: string, customerId?: string | null): Promise<{ rules: Rules; set: boolean; updated_at: string | null; updated_by_name: string | null }> {
@@ -35,3 +37,28 @@ export async function sheetLines(sb: Client, tenantId: string, sheetId: string):
 }
 
 export const lineRow = (tenantId: string, sheetId: string, l: Line, pos: number) => ({ tenant_id: tenantId, sheet_id: sheetId, pos, grp: l.group, item: l.item.slice(0, 200), consumption: l.consumption, unit: l.unit, wastage_pct: l.wastage_pct, unit_price: l.unit_price, amount: l.amount, source: l.source, material_id: l.material_id || null, note: l.note ? l.note.slice(0, 300) : null });
+
+/** Every sheet on a style, newest version first within its kind. */
+export async function allSheets(sb: Client, tenantId: string, styleId: string): Promise<SheetRow[]> {
+  const { data } = await sb.from('cost_sheets').select(SHEET).eq('tenant_id', tenantId).eq('style_id', styleId).order('version', { ascending: false });
+  return ((data || []) as unknown as SheetRow[]).map((s) => ({ ...s, rules: cleanRules(s.rules) }));
+}
+
+/** The lines of factory quote sheets as written (their own groups, overhead and profit included), by sheet. */
+export async function quoteLines(sb: Client, tenantId: string, sheetIds: string[]): Promise<Map<string, { group: string; amount: number | null }[]>> {
+  const out = new Map<string, { group: string; amount: number | null }[]>();
+  if (!sheetIds.length) return out;
+  const { data } = await sb.from('cost_lines').select('sheet_id, grp, amount').eq('tenant_id', tenantId).in('sheet_id', sheetIds).order('pos');
+  for (const l of data || []) out.set(l.sheet_id, [...(out.get(l.sheet_id) || []), { group: l.grp, amount: l.amount }]);
+  return out;
+}
+
+const tnum = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const ttext = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
+/** The newest live quote of each factory as a column for the review. */
+export function quoteCols(sheets: SheetRow[], lines: Map<string, { group: string; amount: number | null }[]>) {
+  const seen = new Set<string>();
+  return sheets.filter((s) => s.kind === 'factory_quote' && s.status !== 'superseded' && s.status !== 'draft').filter((s) => { const k = s.party_id || s.id; if (seen.has(k)) return false; seen.add(k); return true; })
+    .map((s) => ({ id: s.id, party: s.party?.name || ttext(s.totals?.supplier) || '?', version: s.version, currency: s.currency, price: tnum(s.totals?.price), quantity: s.quantity, moq: ttext(s.totals?.moq), lead_time: ttext(s.totals?.lead_time), valid_until: ttext(s.totals?.valid_until), lines: lines.get(s.id) || [], record_id: s.record_id }));
+}
+export const quoteTotals = (s: SheetRow) => ({ price: tnum(s.totals?.price), cost: tnum(s.totals?.cost), margin_pct: tnum(s.totals?.margin_pct), valid_until: ttext(s.totals?.valid_until), lead_time: ttext(s.totals?.lead_time), payment: ttext(s.totals?.payment) });

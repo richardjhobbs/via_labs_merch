@@ -1,14 +1,13 @@
 // The company's own costing of a style (docs/costing.md): the lines, the build-up to a price at the company's
-// margin, the margin at the customer's target, the same sheet at each volume break, and the factory's confirmed
-// quote beside it. Owners, managers and merchandisers only. Every figure is lib/costing/calc.ts.
+// margin, the margin at the customer's target, the same sheet at each volume break. The factories' quotes and
+// the quote to the customer are on costing/review. Owners, managers and merchandisers only. Every figure is lib/costing/calc.ts.
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant } from '@/lib/tenant';
 import { supabaseServer } from '@/lib/supabase/server';
 import { getStyle } from '@/lib/styles';
-import { styleRecords, costingVersions } from '@/lib/records';
-import { GROUPS, buildUp, compare, lineAmount, scenarios, type Line } from '@/lib/costing/calc';
+import { GROUPS, buildUp, lineAmount, scenarios, type Line } from '@/lib/costing/calc';
 import { COSTING_ROLES, RULES_ROLES, listSheets, loadRules, sheetLines } from '@/lib/costing/load';
 import { SubmitButton } from '@/components/submit-button';
 import { saveCosting, startCosting } from '../costing-actions';
@@ -26,15 +25,13 @@ export default async function CostingPage({ params, searchParams }: { params: Pr
   const back = <Link href={base} className="btn sm">← {s.code}{s.name ? ` ${s.name}` : ''}</Link>;
   if (!COSTING_ROLES.includes(membership.role)) return <div className="max-w-5xl">{back}<h1 className="mt-2">{t('title')}</h1><div className="notice mt-3">{t('noAccess')}</div></div>;
   const canEdit = membership.id !== 'admin';
-  const [sheets, R, records] = await Promise.all([listSheets(sb, tenant.id, id), loadRules(sb, tenant.id, s.customer?.id), styleRecords(sb, tenant.id, id)]);
+  const [sheets, R] = await Promise.all([listSheets(sb, tenant.id, id), loadRules(sb, tenant.id, s.customer?.id)]);
   const sheet = sheets.find((x) => String(x.version) === q.v) || sheets.find((x) => x.status === 'draft') || sheets[0] || null;
   const lines: Line[] = sheet ? await sheetLines(sb, tenant.id, sheet.id) : [];
-  const quote = costingVersions(records)[0] || null;
   const cur = sheet?.currency || s.currency, draft = sheet?.status === 'draft' && canEdit;
   const b = sheet ? buildUp(lines, sheet.rules, { qty: sheet.quantity }) : null;
   const target = s.target_price != null && sheet ? buildUp(lines, sheet.rules, { qty: sheet.quantity, price: s.target_price }).at : null;
   const vols = sheet ? scenarios(lines, sheet.rules, { qty: sheet.quantity, price: s.target_price }) : [];
-  const rows = sheet && b && quote?.parsed ? compare(b, { currency: quote.parsed.currency, price: quote.parsed.price, lines: quote.parsed.lines }, sheet.rules, cur) : null;
   const rulesLink = RULES_ROLES.includes(membership.role) ? <Link className="btn sm" href={`/app/${slug}/styles/costing-rules`}>{t('rules.link')}</Link> : null;
   const money = (v: number | null | undefined) => (v == null ? '—' : `${cur} ${fmt(v)}`);
   const pill = sheet ? (sheet.status === 'draft' ? 'warn' : sheet.status === 'superseded' ? '' : 'ok') : '';
@@ -47,7 +44,7 @@ export default async function CostingPage({ params, searchParams }: { params: Pr
       {back}
       <div className="flex items-baseline gap-3 mt-2 flex-wrap"><h1>{t('title')}</h1>
         {sheet && <span className={`pill ${pill}`}>v{sheet.version} · {t(`status.${sheet.status}`)}</span>}
-        <span className="ml-auto flex gap-2 flex-wrap">{rulesLink}</span></div>
+        <span className="ml-auto flex gap-2 flex-wrap"><Link className="btn sm" href={`${base}/costing/review`}>{t('review.link')}</Link>{rulesLink}</span></div>
       <p className="muted small mt-1" style={{ maxWidth: '80ch' }}>{t('intro')}</p>
       {q.saved && <div className="notice ok mt-3">{t('saved')}</div>}
       {q.confirmed && <div className="notice ok mt-3">{t('confirmedNote')}</div>}
@@ -144,15 +141,11 @@ export default async function CostingPage({ params, searchParams }: { params: Pr
             </tbody></table>
           </div>}
 
-          {quote?.parsed && <div className="card small">
-            <div className="flex items-center gap-2 flex-wrap"><h2>{t('cmp.title')}</h2><span className="muted">{[quote.parsed.supplier, `v${quote.version}`].filter(Boolean).join(' · ')}</span><Link className="btn sm ml-auto" href={`${base}/records/${quote.id}`}>{tc('open')}</Link></div>
-            {!rows && <div className="notice warn mt-2">{t('cmp.noRate', { cur: quote.parsed.currency || '' })}</div>}
-            {rows && <table className="t mt-2"><thead><tr><th></th><th className="text-right">{t('cmp.ours')}</th><th className="text-right">{t('cmp.theirs')}</th><th className="text-right">{t('cmp.diff')}</th></tr></thead><tbody>
-              {rows.map((r) => <tr key={r.key} style={r.key === 'price' ? { fontWeight: 600 } : undefined}><td className="muted">{r.key === 'price' ? t('build.price') : r.key === 'overhead' ? t('cmp.overhead') : r.key === 'profit' ? t('cmp.profit') : t(`group.${r.key}`)}</td><td className="text-right">{fmt(r.ours)}</td><td className="text-right">{fmt(r.theirs)}</td>
-                <td className="text-right" style={{ whiteSpace: 'nowrap', color: r.diff != null && r.diff > 0.005 ? 'var(--crit)' : r.diff != null && r.diff < -0.005 ? 'var(--ok)' : undefined }}>{r.diff == null ? '—' : `${r.diff > 0 ? '+' : ''}${fmt(r.diff)}${r.diff_pct != null ? ` (${r.diff_pct > 0 ? '+' : ''}${fmt(r.diff_pct, 0)}%)` : ''}`}</td></tr>)}
-            </tbody></table>}
-            <p className="muted mt-2">{t('cmp.note')}</p>
-          </div>}
+          <div className="card small">
+            <h2>{t('review.title')}</h2>
+            <p className="muted mt-1">{t('review.card')}</p>
+            <div className="mt-3"><Link className="btn primary sm" href={`${base}/costing/review`}>{t('review.link')}</Link></div>
+          </div>
         </div>
       </>}
     </div>

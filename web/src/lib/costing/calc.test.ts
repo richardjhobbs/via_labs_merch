@@ -114,3 +114,38 @@ test('beside a factory quote, group by group, in our currency', () => {
   assert.equal(rows.find((r) => r.key === 'price')!.theirs, 9.5);
   assert.equal(compare(ours, { ...quote, currency: 'CNY' }, rules(), 'USD'), null);
 });
+
+// ---- the review before quoting (quote.ts)
+import { fromCosting, review, suggestions } from './quote';
+
+test('a costing file becomes quote lines and a header, groups we do not know dropped', () => {
+  const q = fromCosting({ supplier: 'F', currency: 'usd', incoterm: 'FOB', quantity: 3000, moq: '1,000 pcs', lead_time: '90 days', valid_until: '2027-01-31', price: 9.5, total_cost: 8.5, margin_pct: null, lines: [{ group: 'fabric', item: 'Jersey', consumption: '1.2 m', unit_price: 3, amount: 3.6, note: null }, { group: 'mystery', item: 'x', consumption: null, unit_price: null, amount: 1, note: null }] });
+  assert.equal(q.currency, 'USD');
+  assert.equal(q.lines.length, 1);
+  assert.equal(q.lines[0].consumption, 1.2);
+  assert.equal(q.totals.price, 9.5);
+});
+
+test('the review flags what stands out, from figures on the page only', () => {
+  const lines = [line({ amount: 4 }), line({ group: 'labour', amount: 2 })];
+  const r = rules({ overhead_pct: 10, margin_pct: 20, fx: { CNY: 0.14 } });
+  const ours = buildUp(lines, r);
+  const col = (o: object) => ({ id: 'a', party: 'A', version: 1, currency: 'USD', price: 9.5, quantity: 3000, moq: '5,000 pcs', lead_time: null, valid_until: '2026-01-01', lines: [{ group: 'fabric', amount: 4.6 }, { group: 'labour', amount: 2 }], ...o });
+  const { cols, flags } = review(ours, [col({}), col({ id: 'b', party: 'B', price: 60, currency: 'CNY', moq: null, valid_until: null, lines: [] }), col({ id: 'c', party: 'C', currency: 'EUR' })], r, 'USD', { qty: 3000, target: 9, today: '2026-12-14' });
+  const kinds = flags.map((f) => `${f.kind}:${'party' in f ? f.party : ''}`);
+  assert.ok(kinds.includes('expired:A'));
+  assert.ok(kinds.includes('moq:A'));
+  assert.ok(kinds.includes('aboveTarget:A'));
+  assert.ok(kinds.includes('groupHigh:A'));
+  assert.ok(kinds.includes('withinTarget:B'));
+  assert.ok(kinds.includes('noRate:C'));
+  assert.ok(kinds.includes('lowest:B'));
+  assert.equal(cols[1].price_ours, 8.4);
+  assert.equal(cols[2].rows, null);
+  // buying at 8.4 with 10% overhead and 20% margin: 9.24 / 0.8
+  assert.equal(cols[1].buy?.price, 11.55);
+  const s = suggestions(ours, lines, r, cols, { target: 9 });
+  assert.deepEqual(s.map((x) => x.key), ['ourMargin', 'target', 'buyLowest']);
+  assert.equal(s[0].price, 8.25);
+  assert.equal(s[1].margin_pct, 26.67);
+});
