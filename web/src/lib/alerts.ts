@@ -97,8 +97,20 @@ export async function runAlerts(sb: Client, tenantId: string) {
   const have = new Set((open || []).map((a) => a.key));
   const fresh = want.filter((w) => !have.has(w.key));
   if (fresh.length) {
-    const { data: inserted } = await sb.from('alerts').upsert(fresh.map((w) => ({ ...w, tenant_id: tenantId })), { onConflict: 'tenant_id,key', ignoreDuplicates: true }).select('id, kind, detail, assignee_user_id, due_date, milestone');
+    const { data: inserted } = await sb.from('alerts').upsert(fresh.map((w) => ({ ...w, tenant_id: tenantId })), { onConflict: 'tenant_id,key', ignoreDuplicates: true }).select('id, key, kind, detail, assignee_user_id, due_date, milestone');
     out.raised = inserted?.length || 0;
+    // a key that already exists was resolved earlier (the party wrote, or the old daily key landed on this date):
+    // the same gap is open again, so reopen that row. A person's dismissal stands.
+    const made = new Set((inserted || []).map((r) => r.key as string));
+    const again = fresh.filter((w) => !made.has(w.key));
+    if (again.length) {
+      const { data: back } = await sb.from('alerts').select('id, key').eq('tenant_id', tenantId).eq('status', 'resolved').in('key', again.map((w) => w.key));
+      for (const r of back || []) {
+        const w = again.find((x) => x.key === r.key)!;
+        await sb.from('alerts').update({ status: 'open', resolved_at: null, resolution: null, notified_at: null, escalated_at: null, created_at: new Date().toISOString(), assignee_user_id: w.assignee_user_id, due_date: w.due_date, detail: w.detail }).eq('id', r.id);
+        out.raised++;
+      }
+    }
   }
 
   // 4. email: the person responsible once, then owners and managers after 24 hours
