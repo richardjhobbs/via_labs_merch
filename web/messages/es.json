@@ -303,7 +303,10 @@
         "subject": "lleva este tema",
         "agent": "añadido por el agente"
       }
-    }
+    },
+    "inEnglish": "Mensaje en inglés",
+    "asSent": "Revisar la versión en {language}, tal como se enviará",
+    "editNote": "Este es el texto que se envía. Lo que cambie aquí cambia lo que sale; el inglés de arriba no se actualiza."
   },
   "admin": {
     "title": "Administración VIA",

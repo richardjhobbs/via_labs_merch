@@ -319,7 +319,12 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, st
                 <div className="small muted mt-1" style={{ overflowWrap: 'anywhere' }}><b>{labels.previewTo}</b> {d.party || labels.previewNoParty}{d.to ? ` · ${d.to}` : ''}{d.lang && d.lang !== 'en' ? ` · ${languageName(d.lang, lang)}` : ''}</div>
                 {!!d.cc?.length && <div className="small muted" style={{ overflowWrap: 'anywhere' }}><b>{labels.previewCc}</b> {d.cc.join('; ')}</div>}
                 {!!d.files?.length && <div className="small muted" style={{ overflowWrap: 'anywhere' }}><b>{labels.previewFiles.replace('{n}', String(d.files.length))}</b> {d.files.join(', ')}</div>}
-                {d.body && <pre className="small mt-1 p-2" style={{ whiteSpace: 'pre-wrap', background: 'var(--paper)', borderRadius: 8, fontFamily: 'inherit', maxHeight: '12em', overflow: 'auto' }}>{d.body}</pre>}
+                {d.body && (() => {
+                  // English first (founder, 15 Dec 2026); the text that goes out is one press away
+                  const en = !!(d.body_en && d.lang && d.lang !== 'en');
+                  const pre = (x: string) => <pre className="small mt-1 p-2" style={{ whiteSpace: 'pre-wrap', background: 'var(--paper)', borderRadius: 8, fontFamily: 'inherit', maxHeight: '12em', overflow: 'auto' }}>{x}</pre>;
+                  return <>{pre(en ? d.body_en! : d.body)}{en && <details className="mt-1"><summary className="btn sm" style={{ listStyle: 'none', display: 'inline-flex' }}>{labels.asSent.replace('{language}', languageName(d.lang!, lang))}</summary>{pre(d.body)}</details>}</>;
+                })()}
                 {d.decided ? <div className={`notice mt-2 ${d.decided === 'approved' ? 'ok' : 'crit'}`} style={{ padding: '6px 10px' }}>{d.decided === 'approved' ? labels.approved : labels.rejected}</div> : (
                   <div className="flex gap-2 mt-2 flex-wrap">
                     <button className="btn primary sm" disabled={pending || !!deciding} aria-busy={deciding === `${d.id}:approved`} onClick={() => decide(d.id, 'approved', i)}>{deciding === `${d.id}:approved` && <span className="spinner btn-spin" role="status" aria-label={labels.working} />}{labels.approve}</button>

@@ -1,7 +1,8 @@
 // Approval queue: drafts the agents prepared, waiting for a person.
 import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { languageName } from '@/lib/countries';
 import { requireTenant, scopeOf } from '@/lib/tenant';
 import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { teamMail } from '@/lib/cc-suggest';
@@ -14,7 +15,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
   const { tenant: slug } = await params; const q = await searchParams;
   const { tenant, membership, user } = await requireTenant(slug);
   const scope = scopeOf(membership);
-  const t = await getTranslations('queue');
+  const [t, locale] = await Promise.all([getTranslations('queue'), getLocale()]);
   const sb = await supabaseServer();
   const since = new Date(new Date().setHours(0, 0, 0, 0)).toISOString();
   const { tracks } = await trackFor(sb, slug, tenant.id, membership);
@@ -110,9 +111,18 @@ export default async function Queue({ params, searchParams }: { params: Promise<
               {src && <details className="small mt-2"><summary className="muted" style={{ cursor: 'pointer' }}>{t('source')} {src.sender_name || src.from_addr}</summary><blockquote className="mt-1 pl-3" style={{ borderLeft: '2px solid var(--line)', whiteSpace: 'pre-wrap', color: 'var(--fg2)' }}>{src.text_en || src.text}</blockquote>{src.thread_id && <Link className="btn sm" href={`/app/${slug}/threads/${src.thread_id}`}>{t('openThread')}</Link>}</details>}
               <form action={approveDraft} className="mt-3 grid gap-2">
                 <input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={d.id} />
-                <label className="small muted">{t('body')}{d.lang && d.lang !== 'en' ? ` (${d.lang})` : ''}</label>
-                <textarea name="body" defaultValue={d.body} rows={Math.min(12, Math.max(4, d.body.split('\n').length + 1))} className="input mono" style={{ fontSize: 13 }} />
-                {d.body_en && d.lang !== 'en' && <details className="small"><summary className="muted" style={{ cursor: 'pointer' }}>{t('bodyEn')}</summary><pre className="mt-1 p-2" style={{ whiteSpace: 'pre-wrap', background: 'var(--paper)', borderRadius: 8, fontFamily: 'inherit' }}>{d.body_en}</pre></details>}
+                {(() => {
+                  // English first (founder, 15 Dec 2026): a message in another language is read in English, and the
+                  // text that goes out is one press away, where it is checked and edited
+                  const box = <textarea name="body" defaultValue={d.body} rows={Math.min(12, Math.max(4, d.body.split('\n').length + 1))} className="input mono" style={{ fontSize: 13 }} />;
+                  if (!(d.lang && d.lang !== 'en' && d.body_en)) return <><label className="small muted">{t('body')}{d.lang && d.lang !== 'en' ? ` (${languageName(d.lang, locale)})` : ''}</label>{box}</>;
+                  return <>
+                    <label className="small muted">{t('inEnglish')}</label>
+                    <pre className="p-3" style={{ whiteSpace: 'pre-wrap', background: 'var(--paper)', borderRadius: 8, fontFamily: 'inherit', fontSize: 13.5, margin: 0 }}>{d.body_en}</pre>
+                    <details className="small"><summary className="btn sm" style={{ listStyle: 'none', display: 'inline-flex' }}>{t('asSent', { language: languageName(d.lang, locale) })}</summary>
+                      <div className="grid gap-1 mt-2"><span className="muted">{t('editNote')}</span>{box}</div></details>
+                  </>;
+                })()}
                 <div className="flex gap-2 flex-wrap items-center">
                   <SubmitButton className="btn primary sm" name="intent" value="approve">{t('approve')}</SubmitButton>
                   <SubmitButton className="btn sm" formAction={rejectDraft}>{t('reject')}</SubmitButton>

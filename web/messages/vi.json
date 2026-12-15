@@ -303,7 +303,10 @@
         "subject": "phụ trách chủ đề này",
         "agent": "agent đã thêm"
       }
-    }
+    },
+    "inEnglish": "Tin nhắn bằng tiếng Anh",
+    "asSent": "Xem bản {language}, đúng như sẽ được gửi",
+    "editNote": "Đây là nội dung sẽ được gửi. Sửa ở đây sẽ thay đổi nội dung gửi đi; bản tiếng Anh ở trên không được cập nhật."
   },
   "admin": {
     "title": "Quản trị VIA",
