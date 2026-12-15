@@ -10,10 +10,13 @@ import { getStyle } from '@/lib/styles';
 import { styleRecords, costingVersions, techPackVersions } from '@/lib/records';
 import { buildUp, type Line } from '@/lib/costing/calc';
 import { COMPARE_ROWS, buyTarget, review, suggestions, type Flag } from '@/lib/costing/quote';
-import { COSTING_ROLES, RULES_ROLES, allSheets, askedTargets, loadRules, quoteCols, quoteLines, quoteTotals, sheetLines } from '@/lib/costing/load';
+import { COSTING_ROLES, RULES_ROLES, allSheets, askedTargets, counterBasis, loadRules, quoteCols, quoteLines, quoteTotals, sheetLines } from '@/lib/costing/load';
+import { counterPoints, figure, relevant, standing } from '@/lib/costing/market';
+import { latestCounters, marketSeries } from '@/lib/costing/market-db';
+import { listMaterials } from '@/lib/samples';
 import { listCm } from '@/lib/costing/library-db';
 import { SubmitButton } from '@/components/submit-button';
-import { addFactoryQuote, approveQuote, draftQuote, draftRfq, prepareQuote, setAsideSheet } from '../../quote-actions';
+import { addFactoryQuote, approveQuote, draftCounter, draftQuote, draftRfq, prepareQuote, setAsideSheet } from '../../quote-actions';
 
 const fmt = (v: number | null | undefined, d = 2) => (v == null ? '—' : v.toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d >= 2 ? 4 : d }));
 
@@ -27,8 +30,8 @@ export default async function CostingReview({ params, searchParams }: { params: 
   const back = <Link href={`${base}/costing`} className="btn sm">← {t('review.back')}</Link>;
   if (!COSTING_ROLES.includes(membership.role)) return <div className="max-w-5xl">{back}<h1 className="mt-2">{t('review.title')}</h1><div className="notice mt-3">{t('noAccess')}</div></div>;
   const canEdit = membership.id !== 'admin', canApprove = canEdit && RULES_ROLES.includes(membership.role);
-  const [sheets, R, records, askedBy, cms, partiesQ] = await Promise.all([allSheets(sb, tenant.id, id), loadRules(sb, tenant.id, s.customer?.id), styleRecords(sb, tenant.id, id), askedTargets(sb, tenant.id, id), s.category ? listCm(sb, tenant.id, { category: s.category, status: ['accepted'] }) : Promise.resolve([]),
-    sb.from('parties').select('id, name, kind').eq('tenant_id', tenant.id).is('archived_at', null).order('name')]);
+  const [sheets, R, records, askedBy, cms, market, counters, mats, partiesQ] = await Promise.all([allSheets(sb, tenant.id, id), loadRules(sb, tenant.id, s.customer?.id), styleRecords(sb, tenant.id, id), askedTargets(sb, tenant.id, id), s.category ? listCm(sb, tenant.id, { category: s.category, status: ['accepted'] }) : Promise.resolve([]), marketSeries(), latestCounters(sb, tenant.id, id), listMaterials(tenant.id, id, sb),
+    sb.from('parties').select('id, name, kind, country').eq('tenant_id', tenant.id).is('archived_at', null).order('name')]);
   const internal = sheets.filter((x) => x.kind === 'internal');
   const basis = internal.find((x) => x.status === 'confirmed' || x.status === 'approved') || null;
   const shown = basis || internal[0] || null;
@@ -41,7 +44,7 @@ export default async function CostingReview({ params, searchParams }: { params: 
   const { cols, flags } = review(ours, cols0, rules, cur, { qty, target, today: new Date().toLocaleDateString('en-CA', { timeZone: tenant.tz }) });
   const sugg = suggestions(basis ? ours : null, lines, rules, cols, { qty, target });
   const files = costingVersions(records).filter((r) => r.parsed && !fq.some((x) => x.record_id === r.id));
-  const parties = ((partiesQ.data || []) as { id: string; name: string; kind: string }[]).filter((p) => p.id !== s.customer?.id);
+  const parties = ((partiesQ.data || []) as { id: string; name: string; kind: string; country: string | null }[]).filter((p) => p.id !== s.customer?.id);
   const guess = (name: string | null | undefined) => { const n = (name || '').trim().toLowerCase(); return n ? parties.find((p) => p.name.toLowerCase() === n || p.name.toLowerCase().includes(n) || n.includes(p.name.toLowerCase()))?.id || '' : ''; };
   const factories = parties.filter((p) => p.kind === 'factory' || p.kind === 'trading');
   const asked = shown ? buyTarget(lines, rules, { qty, price: target }) : null;
@@ -65,6 +68,15 @@ export default async function CostingReview({ params, searchParams }: { params: 
   };
   const tone = (f: Flag) => (['expired', 'moq', 'aboveTarget', 'aboveAsked', 'groupHigh', 'oursAboveTarget', 'noRate'].includes(f.kind) ? 'var(--crit)' : ['withinTarget', 'metAsked', 'groupLow', 'oursWithinTarget', 'lowest'].includes(f.kind) ? 'var(--ok)' : undefined);
   const first = sugg[0]?.price ?? null;
+  // Stage D: the published references that bear on this style, and what a counter to each factory can rest on
+  const countryOf = (pid: string | null) => parties.find((p) => p.id === pid)?.country || '';
+  const matWords = [...mats.filter((m) => !['rejected', 'not_needed'].includes(m.status)).map((m) => `${m.item} ${m.composition || ''}`), ...lines.filter((l) => l.group === 'fabric' || l.group === 'trim').map((l) => l.item)];
+  const rel = (pids: (string | null)[], curs: string[]) => relevant(market, { countries: pids.map(countryOf), currencies: [cur, ...curs], materials: matWords });
+  const refs = rel(fq.map((x) => x.party_id), fq.map((x) => x.currency));
+  const live = fq.filter((x) => x.party_id && cols.some((c) => c.id === x.id));
+  const nego = live.map((x) => { const b = counterBasis(x, sheets, qLines, askedBy.get(x.party_id!), cms.find((m) => m.party_id === x.party_id)); const c = counters.get(x.party_id!) || null;
+    return { sheet: x, basis: b, last: c, state: standing(c && c.currency === x.currency ? b.price : null, c), points: counterPoints(b, rel([x.party_id], [x.currency])), start: c && c.currency === x.currency ? c.counter : b.asked != null && (b.asked_currency || x.currency) === x.currency ? b.asked : x.currency === cur ? asked : null }; });
+  const kindName = (k: string) => t(`mkt.kind.${k}`);
   const hidden = <><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={id} /></>;
 
   return (
@@ -143,6 +155,39 @@ export default async function CostingReview({ params, searchParams }: { params: 
             <div style={{ gridColumn: '1 / -1' }}>{tp ? <label className="flex items-center gap-2"><input type="checkbox" name="pack" value="1" defaultChecked />{t('rfq.pack', { v: tp.version })}</label> : <span className="muted">{t('rfq.noPack')}</span>}</div>
             <div style={{ gridColumn: '1 / -1' }}><SubmitButton className="btn primary sm">{t('rfq.go')}</SubmitButton></div>
           </form>}
+        </div>
+
+        <div className="card small">
+          <h2>{t('mkt.title')}</h2>
+          <p className="muted mt-1">{t('mkt.note')}</p>
+          {!refs.length ? <p className="muted mt-3">{t('mkt.none')}</p> : <div className="tw mt-2"><table className="t"><thead><tr><th>{t('mkt.colRef')}</th><th className="text-right">{t('mkt.colValue')}</th><th>{t('mkt.colMove')}</th><th>{t('mkt.colSource')}</th></tr></thead><tbody>
+            {refs.map((r) => <tr key={r.series}><td>{r.name}<div className="muted">{kindName(r.kind)} · {r.region || t('mkt.world')}</div>{r.latest.note && <div className="muted">{r.latest.note}</div>}</td>
+              <td className="text-right" style={{ whiteSpace: 'nowrap' }}>{figure(r.latest) || '—'}<div className="muted">{r.latest.as_of}</div></td>
+              <td>{r.change_pct != null && r.prev ? <span style={{ color: r.change_pct > 0.9 ? 'var(--crit)' : r.change_pct < -0.9 ? 'var(--ok)' : undefined }}>{t('mkt.since', { pct: `${r.change_pct > 0 ? '+' : ''}${r.change_pct}`, date: r.prev.as_of })}</span> : '—'}</td>
+              <td className="muted">{r.latest.source_url ? <a href={r.latest.source_url} target="_blank" rel="noreferrer">{r.latest.source}</a> : r.latest.source}</td></tr>)}
+          </tbody></table></div>}
+        </div>
+
+        <div className="card small">
+          <h2>{t('counter.title')}</h2>
+          <p className="muted mt-1">{t('counter.note')}</p>
+          {!nego.length && <p className="muted mt-3">{t('counter.none')}</p>}
+          {nego.map((n) => <div key={n.sheet.id} className="mt-3" style={{ borderTop: '1px solid var(--card-line)', paddingTop: 10 }}>
+            <div className="flex items-center gap-2 flex-wrap"><b>{n.sheet.party?.name || '?'}</b><span className="muted">{t('counter.their', { price: n.basis.price != null ? `${n.sheet.currency} ${fmt(n.basis.price)}` : '—' })}</span>
+              {n.state !== 'none' && <span className={`pill ${n.state === 'over' ? 'crit' : 'ok'}`}>{t(`counter.state.${n.state}`)}</span>}</div>
+            {n.last && <div className="muted mt-1">{t('counter.last', { price: `${n.last.currency} ${fmt(n.last.counter)}`, limit: `${n.last.currency} ${fmt(n.last.walk_away)}`, date: date(n.last.created_at), who: n.last.created_by_name || '' })}</div>}
+            {canEdit && <details className="mt-2"><summary className="btn sm" style={{ display: 'inline-block', cursor: 'pointer' }}>{t('counter.open', { name: n.sheet.party?.name || '' })}</summary>
+              <form action={draftCounter} className="grid gap-2 mt-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+                {hidden}<input type="hidden" name="sheet" value={n.sheet.id} />
+                <label className="f"><span>{t('counter.price', { cur: n.sheet.currency })}</span><input className="input sm" name="counter" inputMode="decimal" required defaultValue={n.start != null ? String(n.start) : ''} /></label>
+                <label className="f"><span>{t('counter.walk', { cur: n.sheet.currency })}</span><input className="input sm" name="walk_away" inputMode="decimal" required defaultValue={n.last && n.last.currency === n.sheet.currency ? String(n.last.walk_away) : ''} /><span className="muted" style={{ fontWeight: 400 }}>{t('counter.walkHint')}</span></label>
+                <label className="f"><span>{t('rfq.replyBy')}</span><input className="input sm" type="date" name="reply_by" /></label>
+                <div style={{ gridColumn: '1 / -1' }}><div className="muted">{t('counter.points')}</div>
+                  {!n.points.length ? <p className="muted mt-1">{t('counter.noPoints')}</p> : n.points.map((p) => <label key={p.key} className="flex items-start gap-2 mt-1"><input type="checkbox" name="point" value={p.key} defaultChecked={!p.key.startsWith('market:')} style={{ marginTop: 3 }} /><span>{p.text}</span></label>)}</div>
+                <label className="f" style={{ gridColumn: '1 / -1' }}><span>{t('rfq.noteField')}</span><input className="input sm" name="note" maxLength={1000} /></label>
+                <div style={{ gridColumn: '1 / -1' }}><SubmitButton className="btn primary sm">{t('counter.go')}</SubmitButton></div>
+              </form></details>}
+          </div>)}
         </div>
 
         <div className="card small">

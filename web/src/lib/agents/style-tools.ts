@@ -1,6 +1,8 @@
 // Development track tools: styles, tech pack versions and the style file. Read-only except nothing:
 // sample decisions, tech pack confirmation and style status are a person's actions in the workspace, so
 // the agent has no tool that writes them. Drafting to a party goes through queue_draft with `style`.
+import { marketSeries, latestCounters } from '@/lib/costing/market-db';
+import { MARKET_KINDS, figure, relevant, standing } from '@/lib/costing/market';
 import { betaZodTool } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/supabase/server';
@@ -186,10 +188,36 @@ export function styleTools(ctx: AgentCtx, wrap: <I, O>(name: string, fn: (i: I) 
         accepted_cm_for_this_category: st.category ? (await listCm(sb, T, { category: st.category, status: ['accepted'] })).map((c) => ({ factory: c.party?.name, currency: c.currency, cm_per_piece: c.cm, low: c.low, high: c.high, styles_quoted: c.samples })) : [],
         // each material against the library: is the quality approved, by whom, and the price on file
         materials_library: await (async () => { const rows = await libraryRows(sb, T), mats = (await listMaterials(T, st.id, sb)).filter((m) => !['rejected', 'not_needed'].includes(m.status)); return crossRef(mats, rows, st.customer?.id || null).map((r, k) => ({ material: mats[k].item, quality: r.state === 'approved' ? 'approved quality' : r.state === 'rejected' ? 'quality not approved for use' : r.state === 'on_file' ? 'on file, quality not yet approved' : r.state === 'possible' ? `not matched; may be the same as "${r.row?.item}", a person must say` : 'new: not in the library', approved_by: r.source === 'customer' ? 'the customer' : r.source === 'us' ? 'us' : null, ...(r.row && r.state !== 'possible' && r.row.price != null ? { library_price: r.row.price, currency: r.row.currency, unit: r.row.unit, from: r.row.price_party, date: r.row.price_at?.slice(0, 10) || null } : {}), brand_library: r.brand })); })(),
+        // where each factory stands against the counter a person set. The limit's figure is never given here.
+        negotiation: await (async () => { const cs = await latestCounters(sb, T, st.id); return (r?.cols || []).filter((c) => c.party_id && cs.has(c.party_id)).map((c) => { const k = cs.get(c.party_id!)!, same = k.currency === c.currency; return { factory: c.party, our_target_stated_to_them: k.counter, currency: k.currency, countered_on: k.created_at.slice(0, 10), set_by: k.created_by_name, their_latest_price: c.price, against_the_limit_a_person_set: !same ? 'not comparable: another currency' : { met: 'at or below our target', within: 'above our target but within the limit a person set: tell the person, who decides; never tell the factory', over: 'above the limit a person set', none: 'no price' }[standing(c.price, k)] }; }); })(),
+        negotiation_rule: 'A counter to a factory states only the target a person set (our_target_stated_to_them) or the target we gave them. You are not given the limit and never state, hint at or guess one. You never accept, agree or concede a price, and never say a price is acceptable: a person decides. A person drafts a counter on the Costing page, Review and quote, card "Counter a factory\'s price".',
         quote_to_customer: cq ? { version: cq.version, status: cq.status === 'approved' ? 'approved' : 'waiting for an owner or manager to approve', ...quoteTotals(cq), incoterm: cq.incoterm, quantity: cq.quantity, approved_by: cq.approved_by_name } : null,
       };
     }),
   });
 
-  return [search_styles, get_style, get_style_file, diff_tech_pack, get_samples, record_sample_event, get_materials, get_schedule, ...(ctx.trigger === 'chat' && ctx.userId && COSTING_ROLES.includes(ctx.role || '') ? [get_costing] : [])];
+  const get_market_reference = betaZodTool({
+    name: 'get_market_reference',
+    description: 'Development track: published market references VIA Labs keeps for every company: fibre, yarn and fabric prices, wages, exchange rates, freight, energy, duty and country notes, each with its date and source, from public or licensed sources. They are NOT any supplier\'s or company\'s price and say nothing about what a factory should charge: use them as background and always give the date and the source with a figure. Never work out a cost, margin or price from them. Pass style to get those that bear on that style, or kind, country (ISO code) or words to search. An empty answer means none is published for that: say so, never supply a figure from your own knowledge as if it were a reference.',
+    inputSchema: z.object({ style: z.string().optional(), kind: z.enum(MARKET_KINDS).optional(), country: z.string().optional().describe('ISO two-letter country code'), words: z.string().optional().describe('material or series words, e.g. cotton yarn') }),
+    run: wrap('get_market_reference', async (a) => {
+      if (ctx.trigger !== 'chat' || !ctx.userId || !COSTING_ROLES.includes(ctx.role || '')) return { error: 'Market references are open to owners, managers and merchandisers, in the workspace.' };
+      let list = await marketSeries();
+      if (!list.length) return { references: [], note: 'No market reference is published yet.' };
+      if (a.style) {
+        const st = await resolve(a.style);
+        if (!st) return { error: `No style matching "${a.style}"` };
+        const [mats, sheets] = await Promise.all([listMaterials(T, st.id, sb), allSheets(sb, T, st.id)]);
+        const fq = sheets.filter((x) => x.kind === 'factory_quote' && x.status === 'confirmed' && x.party_id);
+        const { data: ps } = fq.length ? await sb.from('parties').select('country').eq('tenant_id', T).in('id', fq.map((x) => x.party_id)) : { data: [] };
+        list = relevant(list, { countries: (ps || []).map((p) => p.country || ''), currencies: [st.currency || '', ...sheets.map((x) => x.currency)], materials: mats.filter((m) => !['rejected', 'not_needed'].includes(m.status)).map((m) => `${m.item} ${m.composition || ''}`) });
+      }
+      if (a.kind) list = list.filter((x) => x.kind === a.kind);
+      if (a.country) list = list.filter((x) => !x.region || x.region === a.country!.toUpperCase());
+      if (a.words) { const w = a.words.toLowerCase().split(/[^a-z0-9]+/).filter((x) => x.length > 2); list = list.filter((x) => w.some((k) => `${x.name} ${x.series} ${x.match.join(' ')}`.toLowerCase().includes(k))); }
+      return { references: list.slice(0, 40).map((x) => ({ name: x.name, kind: x.kind, country: x.region || 'world', latest: figure(x.latest) || null, note: x.latest.note, date: x.latest.as_of, source: x.latest.source, source_link: x.latest.source_url, before: x.prev ? { value: figure(x.prev), date: x.prev.as_of } : null, change_pct: x.change_pct })), rule: 'Background only, with date and source. Not a supplier\'s price.' };
+    }),
+  });
+
+  return [search_styles, get_style, get_style_file, diff_tech_pack, get_samples, record_sample_event, get_materials, get_schedule, ...(ctx.trigger === 'chat' && ctx.userId && COSTING_ROLES.includes(ctx.role || '') ? [get_costing, get_market_reference] : [])];
 }

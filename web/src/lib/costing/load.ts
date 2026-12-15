@@ -77,3 +77,11 @@ export async function customerRules(sb: Client, tenantId: string, customerId: st
   const { data } = await sb.from('cost_rules').select('rules, updated_at, updated_by_name').eq('tenant_id', tenantId).eq('customer_id', customerId).maybeSingle();
   return { own: (data?.rules as Record<string, unknown>) || {}, updated_at: (data?.updated_at as string) || null, updated_by_name: (data?.updated_by_name as string) || null };
 }
+
+/** What a counter to one factory rests on (Stage D): its price, its own labour line, the target we gave it, its own
+ *  earlier price for the style and the CM accepted from its quotes. Nothing of ours and nothing of another factory. */
+export function counterBasis(s: SheetRow, sheets: SheetRow[], lines: Map<string, { group: string; amount: number | null }[]>, asked: Asked | null | undefined, cm: { cm: number; currency: string; samples: number } | null | undefined) {
+  const lab = (lines.get(s.id) || []).filter((l) => l.group === 'labour' && l.amount != null);
+  const earlier = sheets.filter((x) => x.kind === 'factory_quote' && x.party_id && x.party_id === s.party_id && x.status !== 'draft' && x.version < s.version && x.currency === s.currency).map((x) => tnum(x.totals?.price)).find((p) => p != null) ?? null;
+  return { currency: s.currency, price: tnum(s.totals?.price), labour: lab.length ? Math.round(lab.reduce((a, l) => a + (l.amount || 0), 0) * 10000) / 10000 : null, asked: asked?.target ?? null, asked_currency: asked?.currency ?? null, earlier, cm: cm || null };
+}

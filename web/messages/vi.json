@@ -274,7 +274,8 @@
     "fixerResult": "Mở kết quả",
     "fixerGone": "kết quả đã hết hạn",
     "fixerConsent": "muốn xem demo",
-    "trust": "Bảo mật"
+    "trust": "Bảo mật",
+    "market": "Tham chiếu thị trường"
   },
   "roles": {
     "owner": "Chủ sở hữu",
@@ -1247,7 +1248,8 @@
         "scope": "Nó không bao giờ cho một người thấy thông tin về một khách hàng mà người đó không được phép xem."
       },
       "controlTitle": "Ai nắm quyền kiểm soát",
-      "control": "Chỉ chủ sở hữu đặt cách agent làm việc. VIA Labs chỉ có thể làm vậy khi công ty của bạn đã cấp cho chúng tôi quyền hỗ trợ. Mọi thay đổi đều được ghi vào một hồ sơ không thể chỉnh sửa, để bạn luôn có thể thấy ai đã thay đổi điều gì, và khi nào."
+      "control": "Chỉ chủ sở hữu đặt cách agent làm việc. VIA Labs chỉ có thể làm vậy khi công ty của bạn đã cấp cho chúng tôi quyền hỗ trợ. Mọi thay đổi đều được ghi vào một hồ sơ không thể chỉnh sửa, để bạn luôn có thể thấy ai đã thay đổi điều gì, và khi nào.",
+      "market": "Còn một nguồn nữa giống nhau cho mọi công ty: tham chiếu thị trường của VIA. Đó là các số liệu công khai như giá xơ, lương và tỷ giá, mỗi số liệu có ngày và nguồn. Chúng không bao giờ chứa bất cứ điều gì từ báo giá, bảng tính giá thành hay thư viện nguyên phụ liệu của công ty nào."
     }
   },
   "switchboard": {
@@ -3149,6 +3151,51 @@
       "handover": "{n} nguyên phụ liệu của mã hàng này chưa phải chất lượng đã duyệt trong thư viện. Hãy kiểm tra trước khi có PO.",
       "check": "Kiểm tra nguyên phụ liệu",
       "openEntry": "Mở trong thư viện"
+    },
+    "mkt": {
+      "title": "Tham chiếu thị trường",
+      "note": "Số liệu đã công bố do VIA Labs duy trì cho mọi công ty, mỗi số liệu có ngày và nguồn. Chúng lấy từ nguồn công khai hoặc có giấy phép, không bao giờ từ báo giá của công ty nào. Hiển thị ở đây: những số liệu liên quan đến nguyên phụ liệu của mã hàng này, quốc gia của các nhà máy báo giá và các loại tiền trên trang này.",
+      "none": "Chưa có tham chiếu thị trường nào liên quan đến mã hàng này.",
+      "colRef": "Tham chiếu",
+      "colValue": "Mới nhất",
+      "colMove": "So với số liệu trước",
+      "colSource": "Nguồn",
+      "since": "{pct}% từ {date}",
+      "world": "Thế giới",
+      "kind": {
+        "fibre": "Xơ",
+        "yarn": "Sợi",
+        "fabric": "Vải",
+        "wage": "Lương",
+        "fx": "Tỷ giá",
+        "freight": "Cước vận chuyển",
+        "energy": "Năng lượng",
+        "duty": "Thuế nhập khẩu",
+        "note": "Ghi chú quốc gia"
+      }
+    },
+    "counter": {
+      "title": "Trả giá với nhà máy",
+      "note": "Đặt mức giá bạn trả lại và giới hạn bạn sẽ không vượt quá. Tin nhắn nêu giá mục tiêu của bạn cho nhà máy. Giới hạn nằm lại ở đây: không bao giờ được gửi đi và trợ lý không bao giờ được biết con số. Đánh dấu những gì tin nhắn được nói: chỉ có số liệu của chính nhà máy và tham chiếu thị trường đã công bố. Ở đây không chấp nhận giá nào: giá sửa đổi sẽ quay lại như một báo giá mới.",
+      "none": "Chưa có báo giá nhà máy nào để trả giá.",
+      "their": "Giá của họ: {price}",
+      "last": "Đã trả giá {price} ngày {date} bởi {who}. Giới hạn của bạn: {limit}.",
+      "state": {
+        "met": "Bằng hoặc dưới giá mục tiêu",
+        "within": "Trong giới hạn của bạn",
+        "over": "Vượt giới hạn của bạn"
+      },
+      "open": "Trả giá với {name}",
+      "price": "Mức giá chúng ta trả lại ({cur})",
+      "walk": "Giới hạn của bạn: mức cao nhất bạn sẽ trả ({cur})",
+      "walkHint": "Không bao giờ gửi cho ai.",
+      "points": "Những gì tin nhắn được nói",
+      "noPoints": "Chưa có dữ liệu nào để lập luận. Tin nhắn sẽ nêu giá mục tiêu và đề nghị giá sửa đổi.",
+      "go": "Soạn tin trả giá",
+      "noQuote": "Hãy chọn một báo giá nhà máy để trả giá.",
+      "noCounter": "Hãy nhập mức giá bạn trả lại.",
+      "noWalk": "Hãy nhập giới hạn của bạn. Nó không bao giờ được gửi đi.",
+      "walkBelow": "Giới hạn không thể thấp hơn mức giá bạn trả lại."
     }
   },
   "documents": {

@@ -13,7 +13,7 @@ const REFS: [string, string, string][] = [
   ['orders', 'customer_id', 'orders'], ['orders', 'factory_id', 'orders'], ['orders', 'mill_id', 'orders'], ['orders', 'fibre_id', 'orders'],
   ['messages', 'party_id', 'messages'], ['threads', 'party_id', 'messages'], ['drafts', 'party_id', 'drafts'],
   ['esg_tasks', 'party_id', 'compliance'], ['esg_requirements', 'supplier_party_id', 'compliance'], ['esg_programmes', 'issuer_party_id', 'compliance'],
-  ['party_bank_accounts', 'party_id', 'bank'], ['milestones', 'owner_party_id', 'orders'], ['agent_requests', 'party_id', 'messages'], ['parties', 'through_party_id', 'supply'], ['cost_sheets', 'party_id', 'costing'], ['cost_requests', 'party_id', 'costing'], ['cost_library_prices', 'party_id', 'costing'], ['cost_library', 'customer_id', 'costing'], ['cost_cm', 'party_id', 'costing'],
+  ['party_bank_accounts', 'party_id', 'bank'], ['milestones', 'owner_party_id', 'orders'], ['agent_requests', 'party_id', 'messages'], ['parties', 'through_party_id', 'supply'], ['cost_sheets', 'party_id', 'costing'], ['cost_requests', 'party_id', 'costing'], ['cost_counters', 'party_id', 'costing'], ['cost_library_prices', 'party_id', 'costing'], ['cost_library', 'customer_id', 'costing'], ['cost_cm', 'party_id', 'costing'],
   // export documents addressed to the party keep their printed name; the link goes (an approved one may lose only this)
   ['trade_docs', 'party_id', 'orders'],
 ];

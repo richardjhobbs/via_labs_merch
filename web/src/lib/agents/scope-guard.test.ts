@@ -9,11 +9,14 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const ROOT = join(__dirname, '..', '..');
-const TABLES = ['agent_lessons', 'knowledge_docs', 'agent_memory', 'agent_messages'];
+const TABLES = ['agent_lessons', 'knowledge_docs', 'agent_memory', 'agent_messages', 'market_refs'];
 const KEYED = /tenant_id|\.eq\('(agent_id|order_id|id|to_agent_id|from_agent_id|draft_id)'|\.in\('(id|agent_id)'/;
 // file: the reason it may read across companies
 const CROSS: Record<string, string> = {
   'lib/agents/manager.ts#deliverBriefs': 'the minute job emails each person their own brief; rows are matched back to the person by tenant_id and agent before anything is sent',
+  'lib/costing/market-db.ts#marketSeries': 'market_refs has no company on purpose (founder, 14 Dec 2026): public or licensed figures VIA Labs enters by hand, dated and sourced, the same for every company; published rows only',
+  'lib/costing/market-db.ts#marketAll': 'market_refs has no company on purpose (founder, 14 Dec 2026): public or licensed figures VIA Labs enters by hand, dated and sourced, the same for every company; the console list',
+  'app/admin/market/actions.ts#addRef': 'market_refs has no company on purpose (founder, 14 Dec 2026): public or licensed figures VIA Labs enters by hand, dated and sourced, the same for every company; written only by a platform admin in the console',
 };
 
 function files(dir: string): string[] {
@@ -69,4 +72,17 @@ test('the company prompt holds company lessons only, and a proposal can only com
   assert.match(tools, /ctx\.trigger === 'chat' && ctx\.userId && ctx\.role && !\['viewer', 'partner'\]\.includes\(ctx\.role\) \? \[propose_lesson\]/);
   const mcp = readFileSync(join(ROOT, 'lib/mcp/core.ts'), 'utf8');
   assert.doesNotMatch(mcp, /propose_lesson|search_knowledge/, 'neither is offered to an outside agent');
+});
+
+test('market references are read in one file, written only by the console, and fed by no company table', () => {
+  const where: string[] = [];
+  for (const f of files(ROOT)) if (readFileSync(f, 'utf8').includes("from('market_refs')")) where.push(relative(ROOT, f));
+  assert.deepEqual(where.sort(), ['app/admin/market/actions.ts', 'lib/costing/market-db.ts']);
+  const db = readFileSync(join(ROOT, 'lib/costing/market-db.ts'), 'utf8'), admin = readFileSync(join(ROOT, 'app/admin/market/actions.ts'), 'utf8');
+  // the reader writes nothing to it, and the only other table it touches is the company's own counters
+  assert.doesNotMatch(db, /from\('market_refs'\)\.(insert|update|upsert|delete)/);
+  assert.deepEqual([...new Set([...db.matchAll(/\.from\('(\w+)'\)/g)].map((m) => m[1]))].sort(), ['cost_counters', 'market_refs']);
+  // the console writes from the typed form only: it reads no workspace table at all
+  assert.deepEqual([...new Set([...admin.matchAll(/\.from\('(\w+)'\)/g)].map((m) => m[1]))], ['market_refs']);
+  assert.match(admin, /requireAdmin\(\)/);
 });

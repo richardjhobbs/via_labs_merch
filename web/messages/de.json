@@ -274,7 +274,8 @@
     "fixerResult": "Ergebnis öffnen",
     "fixerGone": "Ergebnis abgelaufen",
     "fixerConsent": "möchte eine Demo",
-    "trust": "Vertraulichkeit"
+    "trust": "Vertraulichkeit",
+    "market": "Marktreferenzen"
   },
   "roles": {
     "owner": "Inhaber",
@@ -1247,7 +1248,8 @@
         "scope": "Er zeigt einer Person nie Informationen über einen Kunden, die sie nicht sehen darf."
       },
       "controlTitle": "Wer die Kontrolle hat",
-      "control": "Nur der Inhaber legt fest, wie der Agent arbeitet. VIA Labs kann das nur, solange Ihr Unternehmen uns Supportzugriff gewährt hat. Jede Änderung wird in einem nicht bearbeitbaren Protokoll festgehalten, sodass Sie immer sehen können, wer was geändert hat und wann."
+      "control": "Nur der Inhaber legt fest, wie der Agent arbeitet. VIA Labs kann das nur, solange Ihr Unternehmen uns Supportzugriff gewährt hat. Jede Änderung wird in einem nicht bearbeitbaren Protokoll festgehalten, sodass Sie immer sehen können, wer was geändert hat und wann.",
+      "market": "Eine weitere Quelle ist für alle Unternehmen gleich: die Marktreferenzen von VIA. Das sind öffentliche Werte wie Faserpreise, Löhne und Wechselkurse, jeweils mit Datum und Quelle. Sie enthalten nie etwas aus den Angeboten, Kalkulationen oder der Materialbibliothek eines Unternehmens."
     }
   },
   "switchboard": {
@@ -3149,6 +3151,51 @@
       "handover": "{n} Materialien dieses Styles sind in Ihrer Bibliothek keine freigegebene Qualität. Prüfen Sie sie vor der PO.",
       "check": "Materialien prüfen",
       "openEntry": "In der Bibliothek öffnen"
+    },
+    "mkt": {
+      "title": "Marktreferenzen",
+      "note": "Veröffentlichte Werte, die VIA Labs für alle Unternehmen pflegt, jeweils mit Datum und Quelle. Sie stammen aus öffentlichen oder lizenzierten Quellen, nie aus den Angeboten eines Unternehmens. Hier gezeigt: was die Materialien dieses Styles, die Länder der anbietenden Fabriken und die Währungen auf dieser Seite betrifft.",
+      "none": "Noch keine Marktreferenz betrifft diesen Style.",
+      "colRef": "Referenz",
+      "colValue": "Aktuell",
+      "colMove": "Seit dem Wert davor",
+      "colSource": "Quelle",
+      "since": "{pct}% seit {date}",
+      "world": "Welt",
+      "kind": {
+        "fibre": "Faser",
+        "yarn": "Garn",
+        "fabric": "Stoff",
+        "wage": "Löhne",
+        "fx": "Wechselkurs",
+        "freight": "Fracht",
+        "energy": "Energie",
+        "duty": "Zoll",
+        "note": "Länderhinweis"
+      }
+    },
+    "counter": {
+      "title": "Dem Preis einer Fabrik ein Gegenangebot machen",
+      "note": "Legen Sie den Preis Ihres Gegenangebots und die Grenze fest, über die Sie nicht gehen. Die Nachricht nennt der Fabrik Ihren Zielpreis. Die Grenze bleibt hier: Sie wird nie gesendet, und der Agent erhält die Zahl nie. Kreuzen Sie an, was die Nachricht sagen darf: angeboten werden nur die eigenen Zahlen der Fabrik und veröffentlichte Marktreferenzen. Von hier aus wird nichts angenommen: Ein neuer Preis kommt als neues Angebot zurück.",
+      "none": "Noch kein Fabrikangebot für ein Gegenangebot.",
+      "their": "Deren Preis: {price}",
+      "last": "Gegenangebot {price} am {date} von {who}. Ihre Grenze: {limit}.",
+      "state": {
+        "met": "Auf oder unter Ihrem Zielpreis",
+        "within": "Innerhalb Ihrer Grenze",
+        "over": "Über Ihrer Grenze"
+      },
+      "open": "Gegenangebot an {name}",
+      "price": "Preis unseres Gegenangebots ({cur})",
+      "walk": "Ihre Grenze: das Höchste, was Sie zahlen ({cur})",
+      "walkHint": "Wird an niemanden gesendet.",
+      "points": "Was die Nachricht sagen darf",
+      "noPoints": "Nichts hinterlegt, worauf sich ein Argument stützen ließe. Die Nachricht nennt Ihren Zielpreis und bittet um einen neuen Preis.",
+      "go": "Gegenangebot entwerfen",
+      "noQuote": "Wählen Sie ein Fabrikangebot für das Gegenangebot.",
+      "noCounter": "Geben Sie den Preis Ihres Gegenangebots ein.",
+      "noWalk": "Geben Sie Ihre Grenze ein. Sie wird nie gesendet.",
+      "walkBelow": "Ihre Grenze darf nicht unter dem Preis Ihres Gegenangebots liegen."
     }
   },
   "documents": {
