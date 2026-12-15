@@ -1,6 +1,7 @@
 // Inbound pipeline: a message from any channel becomes a record, is linked to a party and
 // an order, classified into a stream, and handed to the agent, which captures any reported
 // date and queues a reply at the stream's gate level.
+import { agentActor } from '@/lib/agents/naming';
 import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { extract, recordUsage, LANG_NAMES } from '@/lib/llm';
@@ -151,7 +152,7 @@ export async function processInbound(messageId: string) {
     const { data: ns } = await sb.from('styles').insert({ tenant_id: T, code, status: 'brief', currency: (tn as { currency?: string } | null)?.currency || 'USD', customer_id: partyId, meta: { provisional: true, file_on_match: true, from_file: a.filename, from_message: messageId } }).select('id').single();
     if (!ns) continue;
     styleOfAtt.set(a.id as string, ns.id as string);
-    await sb.rpc('ledger_append', { p_tenant: T, p_channel: (m.raw as { channel?: string })?.channel || 'Inbound', p_actor: 'VIA', p_actor_user: null, p_counterparty: party?.name || null, p_stream: 'Design briefs', p_order: null, p_what: `Style opened from ${a.filename}, sent by ${party?.name}; code, name and season follow from the reading`, p_gate: 'AUTO · capture', p_gated: false, p_ref: { style_id: ns.id, message_id: messageId }, p_track: 'development', p_style: ns.id });
+    await sb.rpc('ledger_append', { p_tenant: T, p_channel: (m.raw as { channel?: string })?.channel || 'Inbound', p_actor: await agentActor(sb, T), p_actor_user: null, p_counterparty: party?.name || null, p_stream: 'Design briefs', p_order: null, p_what: `Style opened from ${a.filename}, sent by ${party?.name}; code, name and season follow from the reading`, p_gate: 'AUTO · capture', p_gated: false, p_ref: { style_id: ns.id, message_id: messageId }, p_track: 'development', p_style: ns.id });
     if (!opened) {
       opened = styleId = ns.id as string;
       await sb.from('messages').update({ style_id: styleId }).eq('id', messageId);

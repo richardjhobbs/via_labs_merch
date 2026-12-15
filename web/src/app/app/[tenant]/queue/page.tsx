@@ -17,13 +17,15 @@ export default async function Queue({ params, searchParams }: { params: Promise<
   const { tracks } = await trackFor(sb, slug, tenant.id, membership);
   const { view, shown: onTracks } = inboxView(q.view, tracks), both = tracks.length > 1;
   const tl = await getTranslations('nav.track');
-  const [{ data: draftsAll }, { data: decided }, { data: people }, { data: recent }] = await Promise.all([
+  const [{ data: draftsAll }, { data: decided }, { data: people }, { data: recent }, { data: docRows }] = await Promise.all([
     sb.from('drafts').select('id, seq, track, priority, stream, title, impact, body, body_en, lang, gate_level, status, created_at, written_at, order_id, style_id, party_id, assignee_user_id, waiting_layer, to_addr, out:channels!drafts_channel_id_fkey(kind, account, status), files:draft_attachments(id, filename, bytes), orders(po, customer_id), styles(id, code, customer_id), parties(name, short, channel_pref), source:messages!drafts_source_message_id_fkey(sender_name, from_addr, text_en, text, thread_id, raw, channel:channels(kind, account, status))').eq('tenant_id', tenant.id).in('track', onTracks).in('status', ['queued', 'escalated']).order('created_at', { ascending: false }),
     sb.from('drafts').select('id, seq, title, status, decided_at, decision_note, orders(po), styles(code)').eq('tenant_id', tenant.id).in('track', onTracks).in('status', ['approved', 'sent', 'rejected']).gte('decided_at', since).order('decided_at', { ascending: false }).limit(20),
     sb.from('memberships').select('user_id, display_name').eq('tenant_id', tenant.id),
     // messages that arrived after a draft was written, on the same style or PO: the draft may be overtaken
     sb.from('messages').select('order_id, style_id, created_at, sender_name, parties(name)').eq('tenant_id', tenant.id).eq('direction', 'in').gte('created_at', new Date(Date.now() - 14 * 864e5).toISOString()).order('created_at', { ascending: false }).limit(400),
+    sb.from('trade_docs').select('draft_id').eq('tenant_id', tenant.id).eq('status', 'submitted').not('draft_id', 'is', null),
   ]);
+  const docDrafts = new Set((docRows || []).map((r) => r.draft_id as string));
   const newer = (d: { order_id: string | null; style_id: string | null; written_at: string; party_id: string | null }) => (recent || []).find((m) => m.created_at > d.written_at && ((d.order_id && m.order_id === d.order_id) || (!d.order_id && d.style_id && m.style_id === d.style_id)));
   const drafts = (draftsAll || []).filter((d) => !scope || (d.parties && scope.includes(d.party_id as string)) || scope.includes((d.orders as unknown as { customer_id: string } | null)?.customer_id || '') || scope.includes((d.styles as unknown as { customer_id: string } | null)?.customer_id || ''));
   // decisions routed to a person by the layers: theirs first, and a filter for just mine
@@ -36,7 +38,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
       <h1>{t('title')}</h1>
       <p className="muted mt-1" style={{ maxWidth: '70ch' }}>{t('sub')}</p>
       {q.error && <div className="notice crit mt-4">{q.error}</div>}
-      {q.saved && <div className="notice ok mt-4">{t('approvedNote')}</div>}
+      {q.saved && <div className="notice ok mt-4">{t(q.saved === 'rejected' ? 'rejectedNote' : 'approvedNote')}</div>}
       {q.drafted && <div className="notice ok mt-4"><b>{t('draftedTitle', { ref: `Q-${q.drafted}` })}</b> {t('draftedNote')}</div>}
       {both && <div className="flex gap-2 mt-4 flex-wrap">{(['all', 'development', 'production'] as const).map((v) => <Link key={v} className={`btn sm ${view === v ? 'primary' : ''}`} href={`/app/${slug}/queue${v === 'all' ? '' : `?view=${v}`}`}>{v === 'all' ? t('viewAll') : tl(v)}</Link>)}</div>}
       {(mineCount > 0 || q.mine) && <div className="flex gap-2 mt-4 flex-wrap"><Link className={`btn sm ${q.mine ? '' : 'primary'}`} href={`/app/${slug}/queue`}>{t('all', { n: drafts.length })}</Link><Link className={`btn sm ${q.mine ? 'primary' : ''}`} href={`/app/${slug}/queue?mine=1`}>{t('mine', { n: mineCount })}</Link></div>}
@@ -53,19 +55,19 @@ export default async function Queue({ params, searchParams }: { params: Promise<
             <div key={d.id} id={`q-${d.seq}`} className="card" style={{ ...(String(d.seq) === q.drafted ? { outline: '2px solid var(--accent)', outlineOffset: 2 } : {}), borderLeft: `3px solid ${d.priority === 1 ? 'var(--crit)' : d.priority === 2 ? '#c9a24a' : 'var(--line)'}` }}>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="mono small muted">Q-{d.seq}</span>
-                <span className={`pill ${P[d.priority] || ''}`}>P{d.priority}</span>
+                <span className={`pill ${P[d.priority] || ''}`}>{t(`prio.${d.priority === 1 ? 1 : d.priority === 2 ? 2 : 3}`)}</span>
                 {both && <span className={`pill ${d.track === 'development' ? 'agent' : ''}`}>{tl(d.track as 'development' | 'production')}</span>}
                 <span className="pill">{d.stream}</span>
-                <span className="pill agent">L{d.gate_level}</span>
+                <span className="pill agent" title={t('gateHelp')}>{d.gate_level >= 2 ? t('gate2') : t('gate1')}</span>{docDrafts.has(d.id) && <span className="pill warn">{t('docPill')}</span>}
                 {d.assignee_user_id === user.id ? <span className="pill warn">{t('forYou')}</span> : d.assignee_user_id ? <span className="pill">{t('forName', { name: nameOf.get(d.assignee_user_id) || '?' })}</span> : d.waiting_layer === 'manager' ? <span className="pill">{t('forManagers')}</span> : null}
                 {po && <Link className="pill" href={`/app/${slug}/orders/${encodeURIComponent(po)}`}>PO {po}</Link>}
                 {st && <Link className="pill" href={`/app/${slug}/styles/${st.id}`}>{st.code}</Link>}
-                <span className="ml-auto small muted">{new Date(d.created_at).toLocaleString('en-GB', { timeZone: tenant.tz })}</span>
+                <span className="ml-auto small muted">{new Date(d.created_at).toLocaleString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
               </div>
               <h2 className="mt-2" style={{ fontSize: 16 }}>{d.title}</h2>
               {(() => { const n = newer(d as unknown as { order_id: string | null; style_id: string | null; written_at: string; party_id: string | null }); return n ? <div className="notice warn small mt-2">{t('overtaken', { who: (n.parties as unknown as { name: string } | null)?.name || n.sender_name || '?', when: new Date(n.created_at).toLocaleString('en-GB', { timeZone: tenant.tz, hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }) })}</div> : null; })()}
               {d.impact && <div className="small mt-1" style={{ color: 'var(--fg2)' }}><span className="muted">{t('impact')}:</span> {d.impact}</div>}
-              <div className="small mt-1"><span className="muted">{t('to')}:</span> {party?.name || '—'} · {fresh ? t('viaNew', { to: d.to_addr || '', from: fresh.account || '' }) : box ? t('viaEmail', { to: replyTo, from: box.account || '' }) : chat ? t('viaChat', { app: chat.kind === 'zalo' ? 'Zalo OA' : 'WhatsApp Business', to: src?.sender_name || src?.from_addr || '' }) : t('manual', { channel: party?.channel_pref || '—' })}</div>
+              <div className="small mt-1"><span className="muted">{t('to')}:</span> {party?.name || '—'} · {fresh ? t('viaNew', { to: d.to_addr || '', from: fresh.account || '' }) : box ? t('viaEmail', { to: replyTo, from: box.account || '' }) : chat ? t('viaChat', { app: chat.kind === 'zalo' ? 'Zalo OA' : 'WhatsApp Business', to: src?.sender_name || src?.from_addr || '' }) : t('manual', { channel: party?.name || '—' })}</div>
               {!!files.length && <div className="small mt-1"><span className="muted">{t('files', { n: files.length })}:</span> {files.map((f, i) => <span key={f.id}>{i ? ', ' : ''}<a style={{ textDecoration: "underline" }} href={`/api/drafts/file?id=${f.id}`} target="_blank" rel="noreferrer">{f.filename}</a></span>)}</div>}
               {src && <details className="small mt-2"><summary className="muted" style={{ cursor: 'pointer' }}>{t('source')} {src.sender_name || src.from_addr}</summary><blockquote className="mt-1 pl-3" style={{ borderLeft: '2px solid var(--line)', whiteSpace: 'pre-wrap', color: 'var(--fg2)' }}>{src.text_en || src.text}</blockquote>{src.thread_id && <Link className="btn sm" href={`/app/${slug}/threads/${src.thread_id}`}>{t('openThread')}</Link>}</details>}
               <form action={approveDraft} className="mt-3 grid gap-2">
@@ -87,7 +89,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
         <div className="mt-8">
           <h2 style={{ fontSize: 15 }}>{t('decided')}</h2>
           <div className="card tw mt-2" style={{ padding: 0 }}><table className="t stack"><tbody>
-            {decided.map((d) => <tr key={d.id}><td className="mono small muted">Q-{d.seq}</td><td>{d.title}</td><td className="small muted">{(d.orders as unknown as { po: string } | null)?.po || (d.styles as unknown as { code: string } | null)?.code}</td><td><span className={`pill ${d.status === 'rejected' ? 'crit' : 'ok'}`}>{d.status}</span></td><td className="small muted">{d.decision_note}</td><td className="small muted">{d.decided_at ? new Date(d.decided_at).toLocaleTimeString('en-GB', { timeZone: tenant.tz, hour: '2-digit', minute: '2-digit' }) : ''}</td></tr>)}
+            {decided.map((d) => <tr key={d.id}><td className="mono small muted">Q-{d.seq}</td><td>{d.title}</td><td className="small muted">{(d.orders as unknown as { po: string } | null)?.po || (d.styles as unknown as { code: string } | null)?.code}</td><td><span className={`pill ${d.status === 'rejected' ? 'crit' : 'ok'}`}>{t(`st.${d.status}`)}</span></td><td className="small muted">{d.decision_note}</td><td className="small muted">{d.decided_at ? new Date(d.decided_at).toLocaleTimeString('en-GB', { timeZone: tenant.tz, hour: '2-digit', minute: '2-digit' }) : ''}</td></tr>)}
           </tbody></table></div>
         </div>
       )}

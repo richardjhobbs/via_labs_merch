@@ -37,7 +37,7 @@ export const GUIDE: GuideSection[] = [
     what: 'Who can sign in, what they may do, and which customers and tracks they work on. Sign-in is by invitation only.',
     who: 'Owners and managers. A manager cannot make or change an owner, nobody changes their own role, and the last owner stays.',
     steps: [
-      'Open Settings, Team. Enter the person\'s email, name, role and job title and send the invitation.',
+      'Open Settings, Team, and press Invite a person. Enter the person\'s email, name, role and job title and send the invitation.',
       'Choose the role: owner or manager for people who run the account; merchandiser, QC, compliance or logistics for people who do the work and approve drafts; viewer for people who only read.',
       'To limit a person to certain customers, tick those customers. Nothing ticked means all customers.',
       'If your company runs the development track, tick Develop, Produce or both for each person.',
@@ -101,7 +101,7 @@ export const GUIDE: GuideSection[] = [
     what: 'How the agent learns your ways of working. A lesson is a short standing instruction. The library holds your playbooks, customer manuals and standards. The spending limit caps what the agents may cost in a day.',
     who: 'Owners and managers confirm or retire lessons, add library documents and set the limit.',
     steps: [
-      'Open Agents and go to Learning. Proposed lessons are listed first: they come from a draft someone edited or rejected, or from someone telling the agent in chat how things should be done.',
+      'Open Agents and scroll to Lessons. Proposed lessons are listed first: they come from a draft someone edited or rejected, or from someone telling the agent in chat how things should be done.',
       'Confirm a lesson to make it a rule, or retire it. Mark a lesson for one customer when it applies to that customer only.',
       'Add documents to the library, for the whole company or for one customer.',
       'Set the daily spending limit in the same section.',
@@ -151,11 +151,11 @@ export const GUIDE: GuideSection[] = [
     what: 'A member can let an agent they run themselves work in the workspace as them, through a personal token.',
     who: 'Any member issues their own token. Owners and managers can see and revoke every token in the company.',
     steps: [
-      'Open Settings and find Your agents. Name the token, choose its tracks and whether it may queue drafts, and create it.',
+      'Open Settings and find Your own AI tools (MCP tokens). Name the token, choose its tracks and whether it may queue drafts, and create it.',
       'Copy the token straight away, since it is shown once, and paste it with the address shown into your agent\'s settings.',
       'Revoke a token there whenever it is no longer needed.',
     ],
-    outcome: 'That agent reads what the person can read and, if allowed, queues drafts and reported dates for approval. It never sends, approves or decides. A token lasts 90 days and every call is logged.',
+    outcome: 'That agent reads what the person can read and, if allowed, queues drafts for approval and records the dates and compliance values it reports. It never sends, approves or decides. A token lasts 90 days and every call is logged.',
   },
   {
     id: 'via-access', path: '/settings',

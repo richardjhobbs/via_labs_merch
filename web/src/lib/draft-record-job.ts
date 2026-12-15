@@ -4,6 +4,7 @@
 // or a short acknowledgement when nothing is open, and the answer to whatever the message itself asked. The same
 // text the assistant drafts when a person hands it the file. Nothing is sent: the draft waits in the approval
 // queue, the reading still needs a person's confirmation, and no decision is taken.
+import { agentActor } from '@/lib/agents/naming';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { hasLlm, LANG_NAMES } from '@/lib/llm';
 import { runAgent } from '@/lib/agents/run';
@@ -99,7 +100,7 @@ ${String(m.text || '').slice(0, 4000)}
 ---
 English rendering: ${String(m.text_en || m.text || '').slice(0, 4000)}`;
     const r = await runAgent({ tenantId: T, trigger: 'inbound', track: 'development', sourceMessageId: mid, customerId: (home.customer_id as string | null) || null, messages: [{ role: 'user', content: supplierBrief }] });
-    await admin.rpc('ledger_append', { p_tenant: T, p_channel: (m.raw as { channel?: string } | null)?.channel || 'Inbound', p_actor: 'VIA', p_actor_user: null, p_counterparty: sender, p_stream: 'Sample comments and approvals', p_order: null, p_what: r.drafts.length ? `Read ${recs.map((x) => x.filename).join(', ')} from ${sender} and queued ${r.drafts.map((d) => `Q-${d.seq}`).join(', ')} for approval` : `Read ${recs.map((x) => x.filename).join(', ')} from ${sender}; no draft was queued${r.error ? ' (the agent run failed)' : ''}`, p_gate: 'AUTO · review', p_gated: false, p_ref: { message_id: mid }, p_track: 'development', p_style: home.id });
+    await admin.rpc('ledger_append', { p_tenant: T, p_channel: (m.raw as { channel?: string } | null)?.channel || 'Inbound', p_actor: await agentActor(admin, T), p_actor_user: null, p_counterparty: sender, p_stream: 'Sample comments and approvals', p_order: null, p_what: r.drafts.length ? `Read ${recs.map((x) => x.filename).join(', ')} from ${sender} and queued ${r.drafts.map((d) => `Q-${d.seq}`).join(', ')} for approval` : `Read ${recs.map((x) => x.filename).join(', ')} from ${sender}; no draft was queued${r.error ? ' (the agent run failed)' : ''}`, p_gate: 'AUTO · review', p_gated: false, p_ref: { message_id: mid }, p_track: 'development', p_style: home.id });
     if (r.error && !r.drafts.length) await admin.from('messages').update({ auto_draft_at: null }).eq('id', mid);
     return;
   }
@@ -119,7 +120,7 @@ ${String(m.text || '').slice(0, 4000)}
 English rendering: ${String(m.text_en || m.text || '').slice(0, 4000)}
 Asks: ${JSON.stringify(asks)}.`;
   const r = await runAgent({ tenantId: T, trigger: 'inbound', track: 'development', sourceMessageId: mid, customerId: (home.customer_id as string | null) || null, messages: [{ role: 'user', content: brief }] });
-  await admin.rpc('ledger_append', { p_tenant: T, p_channel: (m.raw as { channel?: string } | null)?.channel || 'Inbound', p_actor: 'VIA', p_actor_user: null, p_counterparty: customer, p_stream: 'Tech packs and specs', p_order: null, p_what: r.drafts.length ? `Reviewed ${recs.map((x) => x.filename).join(', ')} from the message and queued ${r.drafts.map((d) => `Q-${d.seq}`).join(', ')} for approval` : `Reviewed ${recs.map((x) => x.filename).join(', ')} from the message; no draft was queued${r.error ? ' (the agent run failed)' : ''}`, p_gate: 'AUTO · review', p_gated: false, p_ref: { message_id: mid, records: recs.map((x) => x.id), drafts: r.drafts.map((d) => d.id) }, p_track: 'development', p_style: home.id });
+  await admin.rpc('ledger_append', { p_tenant: T, p_channel: (m.raw as { channel?: string } | null)?.channel || 'Inbound', p_actor: await agentActor(admin, T), p_actor_user: null, p_counterparty: customer, p_stream: 'Tech packs and specs', p_order: null, p_what: r.drafts.length ? `Reviewed ${recs.map((x) => x.filename).join(', ')} from the message and queued ${r.drafts.map((d) => `Q-${d.seq}`).join(', ')} for approval` : `Reviewed ${recs.map((x) => x.filename).join(', ')} from the message; no draft was queued${r.error ? ' (the agent run failed)' : ''}`, p_gate: 'AUTO · review', p_gated: false, p_ref: { message_id: mid, records: recs.map((x) => x.id), drafts: r.drafts.map((d) => d.id) }, p_track: 'development', p_style: home.id });
   // a failed run frees the message so the next change to one of its records tries again
   if (r.error && !r.drafts.length) await admin.from('messages').update({ auto_draft_at: null }).eq('id', mid);
 }

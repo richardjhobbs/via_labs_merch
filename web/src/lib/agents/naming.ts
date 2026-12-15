@@ -26,3 +26,9 @@ export async function deskOfPerson(sb: Client, tenantId: string, userId: string 
   const { data: d } = await sb.from('agents').select('id, name').eq('tenant_id', tenantId).eq('layer', 'desk').eq('status', 'active').eq('person_id', m.id).order('created_at').limit(1).maybeSingle();
   return (d as { id: string; name: string } | null) || null;
 }
+
+// The company's own agent as a ledger actor: its name, never "VIA", which a person reads as VIA Labs staff.
+export async function agentActor(sb: Client, tenantId: string): Promise<string> {
+  const { data } = await sb.from('agents').select('name').eq('tenant_id', tenantId).eq('scope_kind', 'tenant').order('track', { ascending: true }).limit(1).maybeSingle();
+  return (data?.name as string | undefined) || 'Agent';
+}

@@ -62,8 +62,17 @@ export async function FindingsCard({ findings, slug, styleId, recordId, canEdit,
         </div>
         {canEdit && <div className="mt-3 flex items-center gap-2 flex-wrap"><SubmitButton className="btn primary" form={formId} disabled={!hasCustomer}>{t('ask')}</SubmitButton><span className="muted small">{hasCustomer ? t('askNote') : t('noCustomer')}</span></div>}
       </>}
-      {!!done.length && <div className="mt-4"><b className="small">{t('handled')}</b>
-        {done.map((f) => <div key={f.id} className="small mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}>
+      {!!done.filter((f) => f.status === 'asked').length && <div className="mt-4"><b className="small">{t('askedHead')}</b>
+        {done.filter((f) => f.status === 'asked').map((f) => <div key={f.id} className="small mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}>
+          <span className={f.status === 'answered' ? 'pill ok' : 'pill'}>{t(`status.${f.status}`)}</span> <span className="muted">{t(`area.${f.area}`)}{f.decided_by_name ? ` · ${f.decided_by_name}` : ''}{f.decided_at ? ` · ${new Date(f.decided_at).toLocaleDateString('en-GB', { timeZone: tz, day: '2-digit', month: 'short' })}` : ''}</span>
+          <div className="mt-1">{f.status === 'asked' ? f.question : f.detail}</div>
+          {f.answer && <div className="mt-1" style={{ color: 'var(--accent)' }}>{f.answer}{f.answer_message_id && <span className="muted"> · {t('reply.source')}{threadOf[f.answer_message_id] && <> <Link href={`/app/${slug}/threads/${threadOf[f.answer_message_id]}`}>{t('reply.open')}</Link></>}</span>}</div>}
+          {f.status === 'asked' && canEdit && <form action={decideFinding} className="flex gap-2 flex-wrap mt-1">{hidden}<input type="hidden" name="finding" value={f.id} />
+            <input className="input" name="answer" maxLength={2000} placeholder={t('answerHint')} style={{ flex: 1, minWidth: 180 }} /><SubmitButton className="btn sm" name="do" value="answer">{t('saveAnswer')}</SubmitButton></form>}
+        </div>)}
+      </div>}
+      {!!done.filter((f) => f.status !== 'asked').length && <div className="mt-4"><b className="small">{t('handled')}</b>
+        {done.filter((f) => f.status !== 'asked').map((f) => <div key={f.id} className="small mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}>
           <span className={f.status === 'answered' ? 'pill ok' : 'pill'}>{t(`status.${f.status}`)}</span> <span className="muted">{t(`area.${f.area}`)}{f.decided_by_name ? ` · ${f.decided_by_name}` : ''}{f.decided_at ? ` · ${new Date(f.decided_at).toLocaleDateString('en-GB', { timeZone: tz, day: '2-digit', month: 'short' })}` : ''}</span>
           <div className="mt-1">{f.status === 'asked' ? f.question : f.detail}</div>
           {f.answer && <div className="mt-1" style={{ color: 'var(--accent)' }}>{f.answer}{f.answer_message_id && <span className="muted"> · {t('reply.source')}{threadOf[f.answer_message_id] && <> <Link href={`/app/${slug}/threads/${threadOf[f.answer_message_id]}`}>{t('reply.open')}</Link></>}</span>}</div>}

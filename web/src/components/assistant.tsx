@@ -311,10 +311,9 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, st
           <div key={i} style={{ display: 'grid', gap: 6 }}>
             <div className={`msg ${m.role === 'user' ? 'me' : 'ai'}`} style={m.error ? { color: 'var(--crit)' } : m.queued ? { opacity: 0.6 } : undefined}>{m.text}{m.href && <> <a className="btn sm" href={m.href} onClick={(e) => { e.preventDefault(); router.push(m.href!); }} style={{ textDecoration: 'underline' }}>{labels.attachOpen}</a></>}</div>
             {m.queued && !m.hold && <div className="small muted" style={{ justifySelf: 'end', fontSize: 11 }}>{labels.queued.replace('{name}', agentName)}</div>}
-            {m.role === 'assistant' && !!m.calls?.length && <div className="small muted mono" style={{ fontSize: 11 }}>{labels.used}: {m.calls.map((c) => `${c.name}${c.ok ? '' : ' ✗'}`).join(', ')}</div>}
             {m.drafts?.map((d) => (
               <div key={d.id} className="card">
-                <div className="flex items-center gap-2 flex-wrap"><span className="mono small muted">Q-{d.seq}</span><span className="pill">{d.stream}</span><span className="pill agent">L{d.gate_level}</span>{d.po && <span className="pill">PO {d.po}</span>}</div>
+                <div className="flex items-center gap-2 flex-wrap"><span className="mono small muted">Q-{d.seq}</span><span className="pill">{d.stream}</span><span className="pill agent">{d.gate_level >= 2 ? labels.gate2 : labels.gate1}</span>{d.po && <span className="pill">PO {d.po}</span>}</div>
                 <div className="mt-1 font-medium">{d.title}</div>
                 {d.party && <div className="small muted">→ {d.party}</div>}
                 {d.decided ? <div className={`notice mt-2 ${d.decided === 'approved' ? 'ok' : 'crit'}`} style={{ padding: '6px 10px' }}>{d.decided === 'approved' ? labels.approved : labels.rejected}</div> : (

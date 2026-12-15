@@ -12,7 +12,7 @@ import { addSample, importMaterials, updateMaterial, buildSchedule, setDevMilest
 type Party = { id: string; name: string; kind: string };
 const MAKERS = ['factory', 'sample_room', 'mill', 'trim_supplier', 'other'];
 
-export async function SamplesCard({ slug, styleId, samples, parties, canEdit, tz, techPackVersion }: { slug: string; styleId: string; samples: SampleRow[]; parties: Party[]; canEdit: boolean; tz: string; techPackVersion: number | null }) {
+export async function SamplesCard({ slug, styleId, samples, parties, canEdit, tz, techPackVersion, openAdd = false }: { slug: string; styleId: string; samples: SampleRow[]; parties: Party[]; canEdit: boolean; tz: string; techPackVersion: number | null; openAdd?: boolean }) {
   const t = await getTranslations('samples');
   const base = `/app/${slug}/styles/${styleId}`;
   const d = (x: string | null) => (x ? new Date(x + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: tz, day: '2-digit', month: 'short' }) : '—');
@@ -26,9 +26,9 @@ export async function SamplesCard({ slug, styleId, samples, parties, canEdit, tz
             <td data-l={t('colMaker')}>{s.maker?.short || s.maker?.name || '—'}</td><td data-l={t('colDue')} className="small">{d(s.due_at)}</td><td data-l={t('colSent')} className="small">{d(s.sent_at)}{s.awb && <div className="muted">{s.courier} {s.awb}</div>}</td><td data-l={t('colReceived')} className="small">{d(s.received_at)}</td>
             <td data-l={t('colState')}><span className={`pill ${STATE_PILL[st]}`}>{t(`state.${st}`)}</span></td></tr>); })}
       </tbody></table></div>}
-      {canEdit && <details className="mt-3"><summary className="small font-medium" style={{ cursor: 'pointer' }}>{t('add')}</summary>
+      {canEdit && <details className="mt-3" open={openAdd || !samples.length}><summary className="small font-medium" style={{ cursor: 'pointer' }}>{t('add')}</summary>
         <form action={addSample} className="grid gap-3 mt-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))' }}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={styleId} />
-          <label className="f"><span>{t('fType')}</span><select className="input" name="type" defaultValue="fit">{SAMPLE_TYPES.map((x) => <option key={x} value={x}>{t(`type.${x}`)}</option>)}</select></label>
+          <label className="f"><span>{t('fType')}</span><select className="input" name="type" defaultValue={samples.length ? 'fit' : 'proto'}>{SAMPLE_TYPES.map((x) => <option key={x} value={x}>{t(`type.${x}`)}</option>)}</select></label>
           <label className="f"><span>{t('fMaker')}</span><select className="input" name="maker_party_id" defaultValue=""><option value="">—</option>{parties.filter((p) => MAKERS.includes(p.kind)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
           <label className="f"><span>{t('fSize')}</span><input className="input" name="size" maxLength={20} placeholder="M" /></label>
           <label className="f"><span>{t('fColourway')}</span><input className="input" name="colourway" maxLength={80} /></label>

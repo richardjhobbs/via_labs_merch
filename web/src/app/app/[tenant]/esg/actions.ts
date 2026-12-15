@@ -265,7 +265,7 @@ export async function prepareReport(form: FormData) {
   const issuer = (p.parties as unknown as { name: string } | null)?.name || p.issuer_name;
   const summary = await draftSummary(c.tenant.id, { name: p.name, issuer, framework: p.framework, purpose: p.purpose }, label, rows);
   const { data: agent } = await c.sb.from('agents').select('name').eq('tenant_id', c.tenant.id).eq('scope_kind', 'tenant').limit(1).maybeSingle();
-  const preparedBy = hasLlm() ? `${agent?.name || 'Mira'} (for ${c.actor})` : c.actor;
+  const preparedBy = hasLlm() ? `${agent?.name || 'Agent'} (for ${c.actor})` : c.actor;
   const { data: rep, error } = await c.sb.from('esg_reports').insert({ tenant_id: c.tenant.id, programme_id: pid, period_label: label, period_from: from, period_to: to, summary, rows, prepared_by_name: preparedBy }).select('id').single();
   if (error || !rep) back(path, { error: error?.message || 'failed' });
   await c.log(`Prepared report ${label} for ${p.name}: ${rows.length} items, ${rows.filter((r) => r.status === 'accepted').length} checked`, { esg_report: rep!.id }, 'Logged', issuer);

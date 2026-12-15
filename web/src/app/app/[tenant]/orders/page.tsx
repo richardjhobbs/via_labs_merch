@@ -17,7 +17,8 @@ export default async function Orders({ params, searchParams }: { params: Promise
   if (f.factory) all = all.filter((o) => o.factory?.id === f.factory);
   if (f.off) all = all.filter((o) => o.health.state !== 'green');
   const open = all.filter((o) => o.status === 'open');
-  const units = open.reduce((a, o) => a + (o.qty || 0), 0), fob = open.reduce((a, o) => a + (o.qty || 0) * (o.fob || 0), 0);
+  const units = open.reduce((a, o) => a + (o.qty || 0), 0), fobBy = open.reduce((m, o) => { const c = (o as { currency?: string | null }).currency || 'USD'; m.set(c, (m.get(c) || 0) + (o.qty || 0) * (o.fob || 0)); return m; }, new Map<string, number>());
+  const fob = [...fobBy].sort((a, b) => b[1] - a[1]).map(([c, v]) => `${c} ${Math.round(v).toLocaleString('en-GB')}`).join(' · ') || 'USD 0';
   const base = `/app/${slug}/orders`;
   const qs = (patch: Record<string, string | undefined>) => { const p = new URLSearchParams(); for (const [k, v] of Object.entries({ ...f, ...patch })) if (v) p.set(k, v); const s = p.toString(); return base + (s ? '?' + s : ''); };
   return (
@@ -29,7 +30,7 @@ export default async function Orders({ params, searchParams }: { params: Promise
       <div className="grid gap-3 mt-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
         <div className="kpi"><div className="n">{open.length}</div><div className="l">{t('live')}</div></div>
         <div className="kpi"><div className="n">{units.toLocaleString('en-GB')}</div><div className="l">{t('units')}</div></div>
-        <div className="kpi"><div className="n">USD {Math.round(fob).toLocaleString('en-GB')}</div><div className="l">{t('fobValue')}</div></div>
+        <div className="kpi"><div className="n" style={fobBy.size > 1 ? { fontSize: 18 } : undefined}>{fob}</div><div className="l">{t('fobValue')}</div></div>
         <div className={`kpi ${open.some((o) => o.health.late) ? 'crit' : 'ok'}`}><div className="n">{open.filter((o) => o.health.late).length}</div><div className="l">{t('lateMilestone')}</div></div>
         <div className={`kpi ${open.some((o) => o.health.etdSlip > 0) ? 'warn' : 'ok'}`}><div className="n">{open.filter((o) => o.health.etdSlip > 0).length}</div><div className="l">{t('etdRisk')}</div></div>
       </div>

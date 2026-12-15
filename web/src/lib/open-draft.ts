@@ -1,6 +1,7 @@
 // One open reply per conversation (founder, 10 Dec 2026): until a reply of the agent's to a party about one style
 // or PO is sent, every new development updates that same draft. A draft a person started (a pack, a sample
 // review, questions sent from the record page) carries no agent and is never rewritten.
+import { agentActor } from '@/lib/agents/naming';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 type Client = SupabaseClient<any, 'merch', any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -19,5 +20,5 @@ export async function keepOneOpen(sb: Client, tenantId: string, partyId: string,
   if (open.length < 2) return;
   const [keep, ...rest] = open;
   await sb.from('drafts').delete().eq('tenant_id', tenantId).in('id', rest.map((d) => d.id));
-  await sb.rpc('ledger_append', { p_tenant: tenantId, p_channel: 'Draft', p_actor: 'VIA', p_actor_user: null, p_counterparty: null, p_stream: null, p_order: orderId, p_what: `${rest.map((d) => `Q-${d.seq}`).join(', ')} withdrawn: replaced by Q-${keep.seq}, one open reply per conversation`, p_gate: 'AUTO', p_gated: false, p_ref: { draft_id: keep.id, withdrawn: rest.map((d) => d.id) }, p_track: orderId ? 'production' : styleId ? 'development' : 'production', p_style: styleId });
+  await sb.rpc('ledger_append', { p_tenant: tenantId, p_channel: 'Draft', p_actor: await agentActor(sb, tenantId), p_actor_user: null, p_counterparty: null, p_stream: null, p_order: orderId, p_what: `${rest.map((d) => `Q-${d.seq}`).join(', ')} withdrawn: replaced by Q-${keep.seq}, one open reply per conversation`, p_gate: 'AUTO', p_gated: false, p_ref: { draft_id: keep.id, withdrawn: rest.map((d) => d.id) }, p_track: orderId ? 'production' : styleId ? 'development' : 'production', p_style: styleId });
 }

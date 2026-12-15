@@ -87,7 +87,7 @@ export default async function SamplePage({ params, searchParams }: { params: Pro
             </form>
           </div>
           {canSend && <div className="card" id="send">
-            <h2>{t('sendTitle')}</h2>
+            <h2>{t('sendTitle', { customer: s.customer?.name || t('theCustomer') })}</h2>
             <p className="muted small mt-1">{s.customer ? t('sendNote', { customer: s.customer.name }) : t('sendNoCustomer')}</p>
             {s.customer && <form action={draftSampleReview} className="mt-3 grid gap-3"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={id} /><input type="hidden" name="id" value={sid} />
               <div className="small"><div className="font-medium">{t('sendFiles')}</div>
@@ -111,7 +111,7 @@ export default async function SamplePage({ params, searchParams }: { params: Pro
             <h3>{t('events')}</h3>
             <label className="f"><span>{t('fMaker')}</span><select className="input sm" name="maker_party_id" defaultValue={smp.maker_party_id || ''} disabled={!canEdit}><option value="">—</option>{(parties || []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
             <div className="grid gap-2" style={{ gridTemplateColumns: '1fr 1fr' }}>
-              <label className="f"><span>{t('requested')}</span><input className="input sm" value={smp.requested_at || ''} readOnly /></label>
+              <label className="f"><span>{t('requested')}</span><input className="input sm" value={smp.requested_at ? new Date(smp.requested_at.length === 10 ? `${smp.requested_at}T12:00:00Z` : smp.requested_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : ''} readOnly /></label>
               <label className="f"><span>{t('fDue')}</span><input className="input sm" type="date" name="due_at" defaultValue={smp.due_at || ''} readOnly={!canEdit} /></label>
               <label className="f"><span>{t('sent')}</span><input className="input sm" type="date" name="sent_at" defaultValue={smp.sent_at || ''} readOnly={!canEdit} /></label>
               <label className="f"><span>{t('received')}</span><input className="input sm" type="date" name="received_at" defaultValue={smp.received_at || ''} readOnly={!canEdit} /></label>

@@ -15,7 +15,7 @@
     "what": "Quién puede iniciar sesión, qué puede hacer y en qué clientes y líneas trabaja. El acceso es solo por invitación.",
     "who": "Propietarios y responsables. Un responsable no puede crear ni cambiar a un propietario, nadie cambia su propio rol y el último propietario se queda.",
     "steps": [
-      "Abre Configuración, Equipo. Escribe el correo, el nombre, el rol y el puesto de la persona y envía la invitación.",
+      "Abre Configuración, Equipo, y pulsa Invitar a una persona. Escribe el correo, el nombre, el rol y el puesto de la persona y envía la invitación.",
       "Elige el rol: propietario o responsable para quienes dirigen la cuenta; merchandiser, QC, cumplimiento o logística para quienes hacen el trabajo y aprueban borradores; lector para quienes solo leen.",
       "Para limitar a una persona a ciertos clientes, marca esos clientes. Si no marcas ninguno, ve todos los clientes.",
       "Si tu empresa usa la línea de desarrollo, marca Desarrollar, Producir o ambas para cada persona."
@@ -74,7 +74,7 @@
     "what": "Cómo aprende el agente tus formas de trabajar. Una lección es una instrucción permanente breve. La biblioteca guarda tus manuales, los manuales de clientes y los estándares. El límite de gasto limita lo que pueden costar los agentes en un día.",
     "who": "Los propietarios y responsables confirman o retiran lecciones, añaden documentos a la biblioteca y fijan el límite.",
     "steps": [
-      "Abre Agentes y ve a Aprendizaje. Primero aparecen las lecciones propuestas: vienen de un borrador que alguien editó o rechazó, o de alguien que le dijo al agente en el chat cómo deben hacerse las cosas.",
+      "Abre Agentes y baja hasta Lecciones. Primero aparecen las lecciones propuestas: vienen de un borrador que alguien editó o rechazó, o de alguien que le dijo al agente en el chat cómo deben hacerse las cosas.",
       "Confirma una lección para convertirla en regla, o retírala. Marca una lección para un solo cliente cuando solo se aplique a ese cliente.",
       "Añade documentos a la biblioteca, para toda la empresa o para un solo cliente.",
       "Fija el límite diario de gasto en la misma sección."
@@ -120,11 +120,11 @@
     "what": "Un miembro puede dejar que un agente que él mismo gestiona trabaje en el espacio como él, mediante un token personal.",
     "who": "Cualquier miembro emite su propio token. Los propietarios y responsables pueden ver y revocar todos los tokens de la empresa.",
     "steps": [
-      "Abre Configuración y busca Tus agentes. Pon nombre al token, elige sus líneas y si puede poner borradores en cola, y créalo.",
+      "Abre Configuración y busca Tus propias herramientas de IA (tokens MCP). Pon nombre al token, elige sus líneas y si puede poner borradores en cola, y créalo.",
       "Copia el token enseguida, ya que solo se muestra una vez, y pégalo con la dirección indicada en la configuración de tu agente.",
       "Revoca un token allí cuando ya no lo necesites."
     ],
-    "outcome": "Ese agente lee lo que puede leer la persona y, si se permite, pone en cola borradores y fechas informadas para aprobación. Nunca envía, aprueba ni decide. Un token dura 90 días y cada llamada queda registrada."
+    "outcome": "Ese agente lee lo que puede leer la persona y, si se permite, pone en cola borradores para aprobación y registra las fechas y valores de cumplimiento que informa. Nunca envía, aprueba ni decide. Un token dura 90 días y cada llamada queda registrada."
   },
   "via-access": {
     "title": "Acceso de VIA Labs, complementos y ayuda",

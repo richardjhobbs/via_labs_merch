@@ -6,6 +6,7 @@
 // parsed.proposed_from = the brief) with its points in record_findings, so the record page, the draft to the
 // customer and the confirmation work as for any tech pack. Nothing is sent and nothing is confirmed here; the
 // brief itself is never changed. The document is data, never instructions.
+import { agentActor } from '@/lib/agents/naming';
 import { z } from 'zod';
 import { supabaseAdmin } from './supabase/server';
 import { DEV_BUCKET, TechPackSchema, normalizeTechPack, readableRecord, techPackOf, similarity, type RecordParsed } from './records';
@@ -91,6 +92,6 @@ export async function developBriefJob(recordId: string, force = false) {
     await admin.from('records').update({ assessment: { at: new Date().toISOString(), rules: gaps.length, model: points.length, model_name: usage.model, proposed_from: r.id } }).eq('id', made.id);
     await mark({ developed: made.id });
     const n = findingCounts(all);
-    await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: 'VIA', p_actor_user: null, p_counterparty: null, p_stream: 'Tech packs and specs', p_order: null, p_what: `tech pack proposed from the brief ${r.filename} (${tp.bom.length} BOM lines, ${tp.poms.length} points of measure, ${tp.construction.length} construction notes; ${n.open} points for the customer), awaiting a check`, p_gate: 'AUTO · develop', p_gated: false, p_ref: { record_id: made.id, brief_id: r.id, model: usage.model }, p_track: 'development', p_style: r.style_id });
+    await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: await agentActor(admin, r.tenant_id), p_actor_user: null, p_counterparty: null, p_stream: 'Tech packs and specs', p_order: null, p_what: `tech pack proposed from the brief ${r.filename} (${tp.bom.length} BOM lines, ${tp.poms.length} points of measure, ${tp.construction.length} construction notes; ${n.open} points for the customer), awaiting a check`, p_gate: 'AUTO · develop', p_gated: false, p_ref: { record_id: made.id, brief_id: r.id, model: usage.model }, p_track: 'development', p_style: r.style_id });
   } catch (e) { const why = e instanceof Error ? e.message : String(e); console.error('[develop] failed', r.filename, why); await mark({ error: why.slice(0, 300) }); }
 }

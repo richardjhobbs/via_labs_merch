@@ -15,6 +15,6 @@ async function decide(form: FormData, status: 'approved' | 'rejected') {
   const r = await decideDraft(me, id, status, { body, note });
   revalidatePath(`/app/${slug}/queue`); revalidatePath(`/app/${slug}`);
   const dest = back.startsWith(`/app/${slug}`) ? back : `/app/${slug}/queue`;
-  redirect(dest + (dest.includes('?') ? '&' : '?') + (r.ok ? 'saved=1' : 'error=' + encodeURIComponent(r.error || 'failed')));
+  redirect(dest + (dest.includes('?') ? '&' : '?') + (r.ok ? 'saved=' + status : 'error=' + encodeURIComponent(r.error || 'failed')));
 }
 

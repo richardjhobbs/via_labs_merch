@@ -15,7 +15,7 @@
     "what": "Ai được đăng nhập, được làm gì, và làm việc với khách hàng cùng tuyến nào. Chỉ đăng nhập bằng lời mời.",
     "who": "Chủ sở hữu và quản lý. Quản lý không thể tạo hay thay đổi chủ sở hữu, không ai tự đổi vai trò của mình, và chủ sở hữu cuối cùng luôn được giữ lại.",
     "steps": [
-      "Mở Cài đặt, mục Đội ngũ. Nhập email, tên, vai trò và chức danh của người đó rồi gửi lời mời.",
+      "Mở Cài đặt, mục Đội ngũ, rồi bấm Mời một người. Nhập email, tên, vai trò và chức danh của người đó rồi gửi lời mời.",
       "Chọn vai trò: chủ sở hữu hoặc quản lý cho người điều hành tài khoản; merchandiser, QC, tuân thủ hoặc logistics cho người làm việc và duyệt bản nháp; người xem cho người chỉ đọc.",
       "Để giới hạn một người vào một số khách hàng, tích chọn các khách hàng đó. Không tích gì nghĩa là tất cả khách hàng.",
       "Nếu công ty bạn chạy tuyến phát triển, tích Phát triển, Sản xuất hoặc cả hai cho từng người."
@@ -74,7 +74,7 @@
     "what": "Cách agent học cách làm việc của bạn. Bài học là một chỉ dẫn thường trực ngắn. Thư viện chứa playbook, sổ tay khách hàng và tiêu chuẩn của bạn. Giới hạn chi tiêu chặn chi phí của các agent trong một ngày.",
     "who": "Chủ sở hữu và quản lý xác nhận hoặc gỡ bài học, thêm tài liệu thư viện và đặt giới hạn.",
     "steps": [
-      "Mở Agent và vào mục Học hỏi. Các bài học đề xuất được liệt kê trước: chúng đến từ bản nháp bị ai đó sửa hoặc từ chối, hoặc từ việc ai đó nói với agent trong trò chuyện cách làm đúng.",
+      "Mở Agent và cuộn xuống mục Bài học. Các bài học đề xuất được liệt kê trước: chúng đến từ bản nháp bị ai đó sửa hoặc từ chối, hoặc từ việc ai đó nói với agent trong trò chuyện cách làm đúng.",
       "Xác nhận một bài học để biến nó thành quy tắc, hoặc gỡ nó. Đánh dấu bài học cho một khách hàng khi nó chỉ áp dụng cho khách hàng đó.",
       "Thêm tài liệu vào thư viện, cho toàn công ty hoặc cho một khách hàng.",
       "Đặt giới hạn chi tiêu hằng ngày trong cùng mục đó."
@@ -120,11 +120,11 @@
     "what": "Một thành viên có thể cho agent do mình tự chạy làm việc trong không gian làm việc với tư cách của họ, qua một token cá nhân.",
     "who": "Mọi thành viên tự phát hành token của mình. Chủ sở hữu và quản lý xem và thu hồi được mọi token trong công ty.",
     "steps": [
-      "Mở Cài đặt và tìm Agent của bạn. Đặt tên token, chọn các tuyến và có được xếp bản nháp hay không, rồi tạo.",
+      "Mở Cài đặt và tìm Công cụ AI của riêng bạn (token MCP). Đặt tên token, chọn các tuyến và có được xếp bản nháp hay không, rồi tạo.",
       "Sao chép token ngay, vì nó chỉ hiện một lần, rồi dán cùng địa chỉ hiển thị vào phần cài đặt của agent bạn.",
       "Thu hồi token ở đó bất cứ khi nào không cần nữa."
     ],
-    "outcome": "Agent đó đọc được những gì người đó đọc được và, nếu được phép, xếp bản nháp và ngày báo cáo vào hàng chờ duyệt. Nó không bao giờ gửi, duyệt hay quyết định. Token có hiệu lực 90 ngày và mọi lần gọi đều được ghi lại."
+    "outcome": "Agent đó đọc được những gì người đó đọc được và, nếu được phép, xếp bản nháp vào hàng chờ duyệt và ghi lại các ngày cùng giá trị tuân thủ mà nó báo. Nó không bao giờ gửi, duyệt hay quyết định. Token có hiệu lực 90 ngày và mọi lần gọi đều được ghi lại."
   },
   "via-access": {
     "title": "Quyền truy cập của VIA Labs, tiện ích bổ sung và cách nhận trợ giúp",
