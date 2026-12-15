@@ -273,7 +273,8 @@
     "fixerResult": "Abrir resultado",
     "fixerGone": "resultado caducado",
     "fixerConsent": "pidió una demo",
-    "trust": "Confianza"
+    "trust": "Confianza",
+    "market": "Referencias de mercado"
   },
   "roles": {
     "owner": "Propietario",
@@ -1246,7 +1247,8 @@
         "scope": "Nunca muestra a una persona información sobre un cliente que no tiene permitido ver."
       },
       "controlTitle": "Quién tiene el control",
-      "control": "Solo el Propietario define cómo trabaja el agente. VIA Labs puede hacerlo solo mientras tu empresa nos haya dado acceso de soporte. Cada cambio se escribe en un registro que no se puede editar, así que siempre puedes ver quién cambió qué y cuándo."
+      "control": "Solo el Propietario define cómo trabaja el agente. VIA Labs puede hacerlo solo mientras tu empresa nos haya dado acceso de soporte. Cada cambio se escribe en un registro que no se puede editar, así que siempre puedes ver quién cambió qué y cuándo.",
+      "market": "Hay una fuente más, igual para todas las empresas: las referencias de mercado de VIA. Son cifras públicas como precios de fibra, salarios y tipos de cambio, cada una con su fecha y su fuente. Nunca incluyen nada de las cotizaciones, los costes o la biblioteca de materiales de una empresa."
     }
   },
   "switchboard": {
@@ -3148,6 +3150,51 @@
       "handover": "{n} materiales de este estilo no son una calidad aprobada en su biblioteca. Revíselos antes de la PO.",
       "check": "Revisar materiales",
       "openEntry": "Abrir en la biblioteca"
+    },
+    "mkt": {
+      "title": "Referencias de mercado",
+      "note": "Cifras publicadas que VIA Labs mantiene para todas las empresas, cada una con su fecha y su fuente. Proceden de fuentes públicas o con licencia, nunca de las cotizaciones de una empresa. Aquí se muestran las que afectan a los materiales de este estilo, a los países de las fábricas que cotizan y a las monedas de esta página.",
+      "none": "Ninguna referencia de mercado afecta todavía a este estilo.",
+      "colRef": "Referencia",
+      "colValue": "Última",
+      "colMove": "Desde la cifra anterior",
+      "colSource": "Fuente",
+      "since": "{pct}% desde {date}",
+      "world": "Mundo",
+      "kind": {
+        "fibre": "Fibra",
+        "yarn": "Hilo",
+        "fabric": "Tejido",
+        "wage": "Salarios",
+        "fx": "Tipo de cambio",
+        "freight": "Flete",
+        "energy": "Energía",
+        "duty": "Arancel",
+        "note": "Nota del país"
+      }
+    },
+    "counter": {
+      "title": "Contraofertar el precio de una fábrica",
+      "note": "Fije el precio de su contraoferta y el límite que no superará. El mensaje indica a la fábrica su precio objetivo. El límite se queda aquí: nunca se envía y el agente nunca recibe la cifra. Marque lo que el mensaje puede decir: solo se ofrecen las cifras de la propia fábrica y referencias de mercado publicadas. Desde aquí no se acepta nada: un precio revisado vuelve como una nueva cotización.",
+      "none": "Todavía no hay cotización de fábrica que contraofertar.",
+      "their": "Su precio: {price}",
+      "last": "Contraoferta de {price} el {date} por {who}. Su límite: {limit}.",
+      "state": {
+        "met": "En su objetivo o por debajo",
+        "within": "Dentro de su límite",
+        "over": "Por encima de su límite"
+      },
+      "open": "Contraofertar a {name}",
+      "price": "Precio de nuestra contraoferta ({cur})",
+      "walk": "Su límite: lo máximo que pagará ({cur})",
+      "walkHint": "Nunca se envía a nadie.",
+      "points": "Lo que el mensaje puede decir",
+      "noPoints": "No hay nada registrado en que apoyarse. El mensaje indicará su objetivo y pedirá un precio revisado.",
+      "go": "Redactar la contraoferta",
+      "noQuote": "Elija una cotización de fábrica para contraofertar.",
+      "noCounter": "Introduzca el precio de su contraoferta.",
+      "noWalk": "Introduzca su límite. Nunca se envía.",
+      "walkBelow": "Su límite no puede ser inferior al precio de su contraoferta."
     }
   }
 }

@@ -22,6 +22,7 @@ export default async function Trust() {
             <p>{t('private.intro')}</p>
             <p><strong>{t('private.knowsTitle')}.</strong> {t('private.knowsIntro')}</p>
             <ul>{(['platform', 'company', 'customer', 'desk'] as const).map((k) => <li key={k}>{t(`private.knows.${k}`)}</li>)}</ul>
+            <p>{t('private.market')}</p>
             <p><strong>{t('private.neverTitle')}.</strong></p>
             <ul>{(['share', 'learn', 'send', 'bank', 'scope'] as const).map((k) => <li key={k}>{t(`private.never.${k}`)}</li>)}</ul>
             <p><strong>{t('private.controlTitle')}.</strong> {t('private.control')}</p>

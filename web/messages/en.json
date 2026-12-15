@@ -273,7 +273,8 @@
     "fixerResult": "Open result",
     "fixerGone": "result expired",
     "fixerConsent": "asked for a demo",
-    "trust": "Trust"
+    "trust": "Trust",
+    "market": "Market references"
   },
   "roles": {
     "owner": "Owner",
@@ -1246,7 +1247,8 @@
         "scope": "It never shows a person information about a customer they are not allowed to see."
       },
       "controlTitle": "Who is in control",
-      "control": "Only the owner sets how the agent works. VIA Labs can do so only while your company has granted us support access. Every change is written to a record that cannot be edited, so you can always see who changed what, and when."
+      "control": "Only the owner sets how the agent works. VIA Labs can do so only while your company has granted us support access. Every change is written to a record that cannot be edited, so you can always see who changed what, and when.",
+      "market": "One more source is the same for every company: VIA's market references. These are public figures such as fibre prices, wages and exchange rates, each with its date and source. They never include anything from a company's quotes, costings or materials library."
     }
   },
   "switchboard": {
@@ -3148,6 +3150,51 @@
       "handover": "{n} materials on this style are not an approved quality in your library. Check them before the PO.",
       "check": "Check materials",
       "openEntry": "Open in the library"
+    },
+    "mkt": {
+      "title": "Market references",
+      "note": "Published figures VIA Labs keeps for every company, each with its date and source. They come from public or licensed sources, never from any company's quotes. Shown here: those that bear on this style's materials, the countries of the factories quoting and the currencies on this page.",
+      "none": "No market reference bears on this style yet.",
+      "colRef": "Reference",
+      "colValue": "Latest",
+      "colMove": "Since the figure before",
+      "colSource": "Source",
+      "since": "{pct}% since {date}",
+      "world": "World",
+      "kind": {
+        "fibre": "Fibre",
+        "yarn": "Yarn",
+        "fabric": "Fabric",
+        "wage": "Wages",
+        "fx": "Exchange rate",
+        "freight": "Freight",
+        "energy": "Energy",
+        "duty": "Duty",
+        "note": "Country note"
+      }
+    },
+    "counter": {
+      "title": "Counter a factory's price",
+      "note": "Set the price you counter at and the limit you will not go above. The message states your target to the factory. The limit stays here: it is never sent, and the agent is never given the figure. Tick what the message may say: only the factory's own figures and published market references are offered. Nothing is accepted from here: a revised price comes back as a new quote.",
+      "none": "No factory quote to counter yet.",
+      "their": "Their price: {price}",
+      "last": "Countered at {price} on {date} by {who}. Your limit: {limit}.",
+      "state": {
+        "met": "At or below your target",
+        "within": "Within your limit",
+        "over": "Above your limit"
+      },
+      "open": "Counter {name}",
+      "price": "Price we counter at ({cur})",
+      "walk": "Your limit: the most you will pay ({cur})",
+      "walkHint": "Never sent to anyone.",
+      "points": "What the message may say",
+      "noPoints": "Nothing on file to argue from. The message will state your target and ask for a revised price.",
+      "go": "Draft the counter",
+      "noQuote": "Choose a factory quote to counter.",
+      "noCounter": "Enter the price you counter at.",
+      "noWalk": "Enter your limit. It is never sent.",
+      "walkBelow": "Your limit cannot be below the price you counter at."
     }
   }
 }

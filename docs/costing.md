@@ -38,7 +38,7 @@ A factory costs materials from the BOM and CM from minutes: SAM x minute cost / 
 or buying office enters the factory's garment price as one line (group `garment`) and adds its own freight,
 testing, overhead, commission and margin. The same sheet and the same sums serve both.
 
-## Data (migrations 0051 to 0055)
+## Data (migrations 0051 to 0056)
 
 - `merch.cost_rules`: the company's starting figures (minute cost, efficiency, wastage, overhead, finance,
   commission, margin, export allowance, volume breaks, exchange rates). One row for the company; a row with
@@ -118,11 +118,34 @@ C. Libraries and learning. BUILT (migration 0054, `lib/costing/library.ts`, `lib
      approves one.
    Not built in C: a library fed from a PLM, and price alerts when a material moves.
 
-D. Market knowledge and negotiation. A VIA-curated reference set (fibre and yarn prices, wages, FX, freight,
-   country notes), every row dated and sourced. This is the one table without `tenant_id` an agent run may read:
-   public or licensed sources only, read through a single tool, never fed by any company's quotes, sheets or
-   library. The agent drafts counters to factories inside a target and a walk-away a person sets, each one
-   approved by a person. Sources and licences are not chosen yet.
+D. Market knowledge and negotiation. Built (migration 0056, `lib/costing/market.ts`, `lib/costing/market-db.ts`,
+`app/admin/market`, `draftCounter` in `quote-actions.ts`).
+
+- `merch.market_refs` is the one table without `tenant_id` an agent run may read: fibre, yarn and fabric prices,
+  wages, FX, freight, energy, duty and country notes. Public or licensed sources only. VIA Labs enters each row by
+  hand in the console (Market references) with its date, source and licence; a row is a draft until published, a
+  published row is fixed (trigger `market_ref_guard`) and a correction is a new row, so a series keeps its
+  history. It is never fed by any company's quotes, sheets or library: no workspace code writes to it, and the
+  scope guard test fails the build if any file but `market-db.ts` and the console action touches it. No member
+  policy: it is read under the service role after a role check. It starts empty; no figure is seeded.
+- The review page shows the published series that bear on the style (`relevant`: a material series by the words
+  of the style's materials, a country series by the countries of the factories quoting, an exchange rate by the
+  currencies on the page) with the move since the figure before and the source.
+- Counter a factory's price: per factory quote a person sets the price we counter at, stated to the factory as our
+  target, and a walk-away, kept in `merch.cost_counters` and sent to nobody. The arguments are worked out in code
+  (`counterPoints`) and ticked by the person: the price against the target we gave that factory, against the
+  factory's own earlier price for the style, its CM against the CM accepted from its own quotes, and published
+  cost references that fell (date and source in the line). Never our cost, our margin, the customer's target or
+  another factory's price. `draftCounter` recomputes the points on the server and queues ONE gated draft on
+  "Costing and quotes", bilingual like every supplier message, with a ledger row that carries no figure. It
+  accepts nothing: a revised price comes back as a new factory quote. The review shows where each factory's
+  latest price stands (at target, within the limit, above it).
+- The agent reads references through `get_market_reference` (chat, owners, managers and merchandisers; never MCP
+  or inbound) and must give the date and source with a figure and never supply one from its own knowledge.
+  `get_costing` gives it the target stated to each factory and whether the latest price is within the limit, never
+  the limit's figure. It never accepts, agrees or calls a price acceptable, and has no tool that writes a counter.
+- Not built in D: a feed that updates references automatically, and counters started by the agent from inbound
+  mail (a person starts a counter on the review page, or asks the agent in chat to draft one through `queue_draft`).
 
 E. Handover and production. `carryOver()` snapshots the approved sheet onto the PO (`cost_sheets.order_id`). The
    order page tracks costed against PO price, amendments, claims and freight through to shipment.
@@ -132,6 +155,6 @@ F. Sync. Costings read from a PLM or ERP as sheets with `source` `plm`, read onl
 
 ## Open
 
-- Sources and licences for market data (before D).
+- Which sources and licences the market references use. The table is built and empty; VIA Labs enters rows once that is settled.
 - Whether QC, compliance, logistics and viewers should ever see cost without margin. Today they see neither.
 - A sheet is in the style's currency. Exchange rates are entered by a person; there is no rate feed.

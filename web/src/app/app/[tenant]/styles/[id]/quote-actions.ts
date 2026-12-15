@@ -20,8 +20,11 @@ import { quoteJson, jsonBytes } from '@/lib/exchange-json';
 import { quotePdf, priceText } from '@/lib/quote-pdf';
 import { buildUp } from '@/lib/costing/calc';
 import { fromCosting } from '@/lib/costing/quote';
-import { COSTING_ROLES, RULES_ROLES, allSheets, quoteTotals, sheetLines } from '@/lib/costing/load';
-import { feedLibrary, proposeCm } from '@/lib/costing/library-db';
+import { COSTING_ROLES, RULES_ROLES, allSheets, askedTargets, counterBasis, quoteLines, quoteTotals, sheetLines } from '@/lib/costing/load';
+import { counterPoints, counterText, relevant } from '@/lib/costing/market';
+import { marketSeries } from '@/lib/costing/market-db';
+import { listMaterials } from '@/lib/samples';
+import { feedLibrary, listCm, proposeCm } from '@/lib/costing/library-db';
 
 const STREAM = 'Costing and quotes';
 type Me = Awaited<ReturnType<typeof requireTenant>>;
@@ -257,4 +260,48 @@ export async function draftRfq(form: FormData) {
     first = first ?? dr.seq;
   }
   redirect(`/app/${slug}/queue?drafted=${first}#q-${first}`);
+}
+
+/** Costing Stage D: counter one factory's quote. A person sets the price we counter at (stated to the factory as our
+ *  target) and the walk-away (kept here, sent to nobody), ticks the arguments, and ONE gated draft is queued to that
+ *  factory. The arguments are worked out again here from the page's own figures: the form only says which to use.
+ *  Nothing is sent, accepted or agreed from here; the ledger row carries no figure. */
+export async function draftCounter(form: FormData) {
+  const { slug, me, t, sb, s, styleId, back, T } = await guard(form);
+  const admin = supabaseAdmin();
+  const sheetId = uuid(form.get('sheet'));
+  const sheets = await allSheets(sb, T, styleId);
+  const sheet = sheets.find((x) => x.id === sheetId && x.kind === 'factory_quote' && x.status !== 'draft' && x.status !== 'superseded');
+  if (!sheet?.party_id) return back({ error: t('counter.noQuote') });
+  const counter = num(String(form.get('counter') ?? '')), walk = num(String(form.get('walk_away') ?? ''));
+  if (counter == null || counter <= 0) return back({ error: t('counter.noCounter') });
+  if (walk == null || walk <= 0) return back({ error: t('counter.noWalk') });
+  if (walk < counter) return back({ error: t('counter.walkBelow') });
+  const { data: party } = await sb.from('parties').select('id, name, kind, lang, country').eq('tenant_id', T).eq('id', sheet.party_id).is('archived_at', null).maybeSingle();
+  if (!party || party.id === s.customer?.id) return back({ error: t('counter.noQuote') });
+  const ours = sheets.find((x) => x.kind === 'internal');
+  const [ql, askedBy, cms, market, mats, ourLines] = await Promise.all([quoteLines(sb, T, [sheet.id]), askedTargets(sb, T, styleId), s.category ? listCm(sb, T, { category: s.category, status: ['accepted'] }) : Promise.resolve([]), marketSeries(), listMaterials(T, styleId, sb), ours ? sheetLines(sb, T, ours.id) : Promise.resolve([])]);
+  const basis = counterBasis(sheet, sheets, ql, askedBy.get(party.id), cms.find((c) => c.party_id === party.id));
+  const rel = relevant(market, { countries: [party.country || ''], currencies: [sheet.currency, ours?.currency || s.currency || ''], materials: [...mats.filter((m) => !['rejected', 'not_needed'].includes(m.status)).map((m) => `${m.item} ${m.composition || ''}`), ...ourLines.filter((l) => l.group === 'fabric' || l.group === 'trim').map((l) => l.item)] });
+  const ticked = new Set(form.getAll('point').map(String));
+  const points = counterPoints(basis, rel).filter((p) => ticked.has(p.key));
+  const replyBy = day(form.get('reply_by')), note = clean(form.get('note'), 1000);
+  const english = counterText({ code: s.code, name: s.name, currency: sheet.currency, quoted: basis.price, counter: counter!, incoterm: sheet.incoterm, points: points.map((p) => p.text), replyBy, note });
+  const sig = { agent: '', signer: me.membership.display_name || null, company: me.tenant.name };
+  const g = await gateOf(T, 'development', STREAM);
+  const route = await packRoute(admin, T, me.user.id, party.id);
+  const lang = (party.lang || 'en').slice(0, 5);
+  let text = english;
+  if (lang !== 'en' && (hasLlm() || process.env.DEEPSEEK_API_KEY)) {
+    try { const r = await translate(english, lang, 'en'); await recordUsage(T, { tokensIn: r.usage.tokensIn, tokensOut: r.usage.tokensOut, cost: r.usage.cost }, 'pack'); text = r.text; }
+    catch (e) { console.error('[counter] translation failed', e instanceof Error ? e.message : e); }
+  }
+  const { data: contact } = route.contactId ? await admin.from('contacts').select('name').eq('id', route.contactId).maybeSingle() : { data: null };
+  const impact = `A counter to ${party.name} on its price for this style. It states our target to the factory and ${points.length} point${points.length === 1 ? '' : 's'} a person ticked: its own figures and published market references only. Check the figures before approving: an edit to the message changes what the factory sees. It does not state the limit set for this negotiation, the customer's target, our cost, our margin or another factory's price. Approving it accepts nothing: a revised price comes back as a new quote.`;
+  const { data: dr, error } = await admin.from('drafts').insert({ tenant_id: T, role: 'merchandiser', priority: 2, stream: STREAM, track: 'development', style_id: styleId, party_id: party.id, contact_id: route.contactId || null, title: `${s.code}: counter to the quoted price`, impact, body: greet(signOff(text, sig), contact?.name || null), body_en: greet(signOff(english, sig), contact?.name || null), lang: text === english ? 'en' : lang, gate_level: g.level, channel_id: route.box && route.to ? route.box.id : null, to_addr: route.box && route.to ? route.to : null }).select('id, seq').single();
+  if (error || !dr) return back({ error: error?.message || 'draft failed' });
+  const { error: ce } = await admin.from('cost_counters').insert({ tenant_id: T, style_id: styleId, party_id: party.id, sheet_id: sheet.id, draft_id: dr.id, currency: sheet.currency, quoted: basis.price, counter, walk_away: walk, points: points.map((p) => ({ key: p.key, text: p.text })), reply_by: replyBy, created_by: me.user.id, created_by_name: who(me) });
+  if (ce) { await admin.from('drafts').delete().eq('id', dr.id); return back({ error: ce.message }); }
+  await sb.rpc('ledger_append', { p_tenant: T, p_channel: 'Console', p_actor: who(me), p_actor_user: me.user.id, p_counterparty: party.name, p_stream: STREAM, p_order: null, p_what: `Draft Q-${dr.seq}: counter to the quoted price, with our target and ${points.length} point${points.length === 1 ? '' : 's'}`, p_gate: `L${g.level}${g.locked != null ? ' · capped' : ''}`, p_gated: true, p_ref: { draft_id: dr.id, sheet_id: sheet.id, points: points.map((p) => p.key) }, p_track: 'development', p_style: styleId });
+  redirect(`/app/${slug}/queue?drafted=${dr.seq}#q-${dr.seq}`);
 }
