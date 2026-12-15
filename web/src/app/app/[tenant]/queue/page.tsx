@@ -3,7 +3,8 @@ import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { languageName } from '@/lib/countries';
-import { requireTenant, scopeOf } from '@/lib/tenant';
+import { requireTenant, viewerOf } from '@/lib/tenant';
+import { seesDraft } from '@/lib/draft-scope';
 import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { teamMail } from '@/lib/cc-suggest';
 import { seesTeam, tenantSettings } from '@/lib/private-members';
@@ -13,8 +14,8 @@ import { trackFor, inboxView } from '@/lib/tracks';
 
 export default async function Queue({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ saved?: string; error?: string; mine?: string; drafted?: string; view?: string }> }) {
   const { tenant: slug } = await params; const q = await searchParams;
-  const { tenant, membership, user } = await requireTenant(slug);
-  const scope = scopeOf(membership);
+  const ctx = await requireTenant(slug), { tenant, membership } = ctx;
+  const me = viewerOf(ctx), user = { id: me.userId }; // the person whose view this is (View as included)
   const [t, locale] = await Promise.all([getTranslations('queue'), getLocale()]);
   const sb = await supabaseServer();
   const since = new Date(new Date().setHours(0, 0, 0, 0)).toISOString();
@@ -39,7 +40,8 @@ export default async function Queue({ params, searchParams }: { params: Promise<
   const peopleOf = (pid: string | null) => ((contactRows || []) as (RouteContact & { party_id: string; role: string | null })[]).filter((c) => c.party_id === pid && validEmail(c.email));
   const docDrafts = new Set((docRows || []).map((r) => r.draft_id as string));
   const newer = (d: { order_id: string | null; style_id: string | null; written_at: string; party_id: string | null }) => (recent || []).find((m) => m.created_at > d.written_at && ((d.order_id && m.order_id === d.order_id) || (!d.order_id && d.style_id && m.style_id === d.style_id)));
-  const drafts = (draftsAll || []).filter((d) => !scope || (d.parties && scope.includes(d.party_id as string)) || scope.includes((d.orders as unknown as { customer_id: string } | null)?.customer_id || '') || scope.includes((d.styles as unknown as { customer_id: string } | null)?.customer_id || ''));
+  // a merchandiser, QC, compliance or logistics person sees only their own drafts (lib/draft-scope.ts)
+  const drafts = (draftsAll || []).filter((d) => seesDraft(d, me));
   // decisions routed to a person by the layers: theirs first, and a filter for just mine
   const nameOf = new Map((people || []).map((p) => [p.user_id as string, (p.display_name as string) || '?']));
   const mineCount = drafts.filter((d) => d.assignee_user_id === user.id).length;

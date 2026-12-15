@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { seesTeam, tenantSettings } from '@/lib/private-members';
 import { chaseAlert, dismissAlert } from './alert-actions';
 import { getTranslations } from 'next-intl/server';
-import { requireTenant, scopeOf } from '@/lib/tenant';
+import { requireTenant, scopeOf, viewerOf } from '@/lib/tenant';
+import { seesDraft } from '@/lib/draft-scope';
 import { Team } from './team';
 import { approveDraft, rejectDraft } from './queue/actions';
 import { lastPass } from '@/lib/agents/proactive';
@@ -20,14 +21,15 @@ import { ManagerWaiting } from '@/components/manager-waiting';
 
 export default async function MyDay({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
   const { tenant: slug } = await params; const q = await searchParams;
-  const { tenant, membership, user } = await requireTenant(slug);
+  const ctx = await requireTenant(slug), { tenant, membership } = ctx;
+  const viewer = viewerOf(ctx), user = { id: viewer.userId }; // the person whose view this is (View as included)
   const [t, te] = await Promise.all([getTranslations('day'), getTranslations('esg')]);
   const sb = await supabaseServer();
   const scope = scopeOf(membership), manager = ['owner', 'manager'].includes(membership.role);
   const { track } = await trackFor(sb, slug, tenant.id, membership);
   if (track === 'development') return <DevelopmentDay slug={slug} tenant={tenant} userId={user.id} membership={membership} scope={scope} saved={q.saved} error={q.error} />;
   const [{ data: queuedRows }, { count: approvedToday }, orders, { data: scopeNames }, { data: tnRow }, esgAll, { data: alertRows }, lp, { data: agent }] = await Promise.all([
-    sb.from('drafts').select('id, seq, priority, stream, title, impact, body, body_en, lang, gate_level, created_at, party_id, to_addr, cc_addrs, orders(po, customer_id), parties(name), contacts(name), files:draft_attachments(filename), source:messages!drafts_source_message_id_fkey(thread_id, from_addr, sender_name)').eq('tenant_id', tenant.id).eq('track', 'production').in('status', ['queued', 'escalated']).order('priority').order('seq'),
+    sb.from('drafts').select('id, seq, priority, stream, title, impact, body, body_en, lang, gate_level, created_at, party_id, assignee_user_id, to_addr, cc_addrs, orders(po, customer_id), parties(name), contacts(name), files:draft_attachments(filename), source:messages!drafts_source_message_id_fkey(thread_id, from_addr, sender_name)').eq('tenant_id', tenant.id).eq('track', 'production').in('status', ['queued', 'escalated']).order('priority').order('seq'),
     sb.from('drafts').select('id', { count: 'exact', head: true }).eq('tenant_id', tenant.id).eq('track', 'production').eq('status', 'sent').gte('decided_at', new Date(new Date().setHours(0, 0, 0, 0)).toISOString()),
     listOrders(tenant.id, { status: 'open', customers: scope }),
     scope ? sb.from('parties').select('name').in('id', scope) : Promise.resolve({ data: null }),
@@ -42,7 +44,7 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
   const alerts = (alertRows || []).filter((a) => (manager || a.assignee_user_id === user.id || !a.assignee_user_id) && (!a.order_id || orderIds.has(a.order_id))).sort((x, y) => Number(y.assignee_user_id === user.id) - Number(x.assignee_user_id === user.id));
   const esgOn = esgEnabled(tnRow?.settings);
   const esgDue = esgOn ? esgAll.filter((x) => ['overdue', 'due', 'returned'].includes(x.state) && (manager || isMine(x, user.id, membership.role))) : [];
-  const prepared = (queuedRows || []).filter((d) => !scope || (d.party_id && scope.includes(d.party_id)) || scope.includes((d.orders as unknown as { customer_id: string } | null)?.customer_id || ''));
+  const prepared = (queuedRows || []).filter((d) => seesDraft(d, viewer));
   const queued = prepared.length;
   const agentName = agent?.name || t('agentOf', { company: tenant.name });
   const ex = exceptionsOf(orders), off = orders.filter((o) => o.health.state !== 'green');

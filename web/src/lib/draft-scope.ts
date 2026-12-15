@@ -1,0 +1,25 @@
+// Who sees a draft waiting for approval (founder, 15 Dec 2026: a merchandiser sees only what is theirs).
+// Owners and managers see every draft. Everyone else sees a draft routed to them, and a draft routed to nobody
+// that is about one of their customers (their customer scope, none set = all) on a subject their role works on.
+// A draft routed to someone else (another merchandiser's desk, or escalated to a manager) is not theirs.
+// The same rule counts the Approval queue tab in SQL: merch.sees_draft (migration 0063); keep the two in step.
+import type { Role } from '@/lib/tenant';
+
+// The subjects a role works on; a role not listed works on every subject.
+export const ROLE_STREAMS: Partial<Record<Role, readonly string[]>> = {
+  compliance: ['Compliance and CSR', 'Testing'],
+  qc: ['QC', 'Approvals', 'Sample comments and approvals', 'Lab dips and strike-offs', 'Testing'],
+  logistics: ['Logistics', 'Invoices and shipping documents'],
+};
+
+export type DraftScopeRow = { assignee_user_id?: string | null; stream?: string | null; party_id?: string | null; orders?: unknown; styles?: unknown };
+export type Viewer = { role: Role; userId: string; scope: string[] | null };
+
+export function seesDraft(d: DraftScopeRow, v: Viewer): boolean {
+  if (v.role === 'owner' || v.role === 'manager') return true;
+  if (d.assignee_user_id) return d.assignee_user_id === v.userId;
+  const cust = (x: unknown) => (x as { customer_id?: string | null } | null)?.customer_id || '';
+  if (v.scope && !((d.party_id && v.scope.includes(d.party_id)) || v.scope.includes(cust(d.orders)) || v.scope.includes(cust(d.styles)))) return false;
+  const rs = ROLE_STREAMS[v.role];
+  return !rs || rs.includes(d.stream || '');
+}

@@ -1,5 +1,6 @@
 // My day on the development track: drafts waiting on the development streams, records awaiting a check,
 // styles with nothing confirmed yet, and the styles that moved most recently.
+import { seesDraft } from '@/lib/draft-scope';
 import { DraftPreview } from '@/components/draft-preview';
 import { ManagerWaiting } from '@/components/manager-waiting';
 import { SubmitButton } from '@/components/submit-button';
@@ -16,7 +17,7 @@ export async function DevelopmentDay({ slug, tenant, userId, membership, scope, 
   const [t, ts] = await Promise.all([getTranslations('day'), getTranslations('styles')]);
   const sb = await supabaseServer();
   const [{ data: queuedRows }, { count: approvedToday }, styles, { data: agent }, lp, { data: alertRows }] = await Promise.all([
-    sb.from('drafts').select('id, seq, priority, stream, title, impact, body, body_en, lang, gate_level, created_at, party_id, to_addr, cc_addrs, styles(id, code, customer_id), parties(name), contacts(name), files:draft_attachments(filename), source:messages!drafts_source_message_id_fkey(thread_id, from_addr, sender_name)').eq('tenant_id', tenant.id).eq('track', 'development').in('status', ['queued', 'escalated']).order('priority').order('seq'),
+    sb.from('drafts').select('id, seq, priority, stream, title, impact, body, body_en, lang, gate_level, created_at, party_id, assignee_user_id, to_addr, cc_addrs, styles(id, code, customer_id), parties(name), contacts(name), files:draft_attachments(filename), source:messages!drafts_source_message_id_fkey(thread_id, from_addr, sender_name)').eq('tenant_id', tenant.id).eq('track', 'development').in('status', ['queued', 'escalated']).order('priority').order('seq'),
     sb.from('drafts').select('id', { count: 'exact', head: true }).eq('tenant_id', tenant.id).eq('track', 'development').eq('status', 'sent').gte('decided_at', new Date(new Date().setHours(0, 0, 0, 0)).toISOString()),
     listStyles(tenant.id, { customers: scope }, sb),
     sb.from('agents').select('name').eq('tenant_id', tenant.id).eq('scope_kind', 'tenant').order('track', { ascending: true }).limit(1).maybeSingle(),
@@ -26,7 +27,7 @@ export async function DevelopmentDay({ slug, tenant, userId, membership, scope, 
   const manager = ['owner', 'manager'].includes(membership.role);
   const alerts = (alertRows || []).filter((a) => manager || a.assignee_user_id === userId || !a.assignee_user_id);
   const sig = await styleSignals(tenant.id, styles.map((s) => s.id), sb);
-  const prepared = (queuedRows || []).filter((d) => !scope || (d.party_id && scope.includes(d.party_id)) || scope.includes((d.styles as unknown as { customer_id: string } | null)?.customer_id || ''));
+  const prepared = (queuedRows || []).filter((d) => seesDraft(d, { role: membership.role, userId, scope }));
   const live = styles.filter((s) => !['handed_over', 'dropped'].includes(s.status));
   const pending = live.filter((s) => (sig.get(s.id)?.pending || 0) > 0);
   const noTp = live.filter((s) => !sig.get(s.id)?.techPack && !(sig.get(s.id)?.pending));
