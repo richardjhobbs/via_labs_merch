@@ -4,7 +4,7 @@ import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { requireTenant } from '@/lib/tenant';
+import { requireTenant, viewerOf } from '@/lib/tenant';
 import { getOrder, exceptionsOf, ordersByPo } from '@/lib/orders';
 import { supabaseServer } from '@/lib/supabase/server';
 import { MILESTONES, isoOf } from '@/lib/core/path';
@@ -24,7 +24,7 @@ import { OrderSamples } from '@/components/order-samples';
 
 export default async function OrderDetail({ params, searchParams }: { params: Promise<{ tenant: string; po: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
   const { tenant: slug, po } = await params; const { saved, error } = await searchParams;
-  const { tenant, membership } = await requireTenant(slug);
+  const ctx = await requireTenant(slug), { tenant, membership } = ctx, viewer = viewerOf(ctx);
   const t = await getTranslations('orders');
   const dm = (iso: string) => new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const own = (k: string) => (['mill', 'customer', 'factory', 'qc', 'forwarder'].includes(k) ? t(`msOwner.${k}`) : k);
@@ -99,7 +99,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
           <ComplianceCard slug={slug} tenantId={tenant.id} orderId={o.id} />
         </div>
       </div>
-      <OrderFile slug={slug} tenantId={tenant.id} orderId={o.id} po={o.po} tz={tenant.tz} />
+      <OrderFile slug={slug} viewer={viewer} tenantId={tenant.id} orderId={o.id} po={o.po} tz={tenant.tz} />
     </div>
   );
 }

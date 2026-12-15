@@ -4,7 +4,8 @@ import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { queueBrief } from '@/lib/agents/order-agent';
 import { recordDecision } from '@/lib/agents/desks';
 import { queueLesson } from '@/lib/agents/learning';
-import type { requireTenant } from '@/lib/tenant';
+import { viewerOf, type requireTenant } from '@/lib/tenant';
+import { seesDraft } from '@/lib/draft-scope';
 import { recordOutbound } from '@/lib/threads';
 import { docOfDraft, docDecided } from '@/lib/tradedocs/decide';
 import { mayApprove } from '@/lib/tradedocs/load';
@@ -15,13 +16,16 @@ export async function decideDraft(me: Me, id: string, status: 'approved' | 'reje
   const { tenant, membership, user } = me;
   const te = await getTranslations('queue.err');
   const sb = await supabaseServer();
-  const { data: d } = await sb.from('drafts').select('id, seq, title, body, body_en, lang, stream, status, order_id, party_id, source_message_id, track, style_id, parties(name)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle();
+  const { data: d } = await sb.from('drafts').select('id, seq, title, body, body_en, lang, stream, status, order_id, party_id, source_message_id, track, style_id, assignee_user_id, parties(name), orders(customer_id), styles(customer_id)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle();
   if (!d) return { ok: false, error: te('notFound') };
   if (d.status !== 'queued' && d.status !== 'escalated') return { ok: false, error: te('already'), seq: d.seq };
   // a message that carries an invoice or packing list is decided by an owner, a manager or a named approver only
   const doc = await docOfDraft(sb, tenant.id, id);
   // a viewer decides nothing, except a document they are named to approve (the accountant may hold a viewer's login)
   if (membership.role === 'viewer' && !doc) return { ok: false, error: te('viewer') };
+  // anyone else decides only a draft that is theirs to see (routed to them, or unrouted about their customers on
+  // their subjects): a direct link to someone else's draft decides nothing
+  if (!doc && !seesDraft(d, viewerOf(me))) return { ok: false, error: te('notYours'), seq: d.seq };
   if (doc && !(await mayApprove(sb, membership))) return { ok: false, error: te('docApprover'), seq: d.seq };
   if (doc && doc.status !== 'submitted') return { ok: false, error: te('docNotWaiting'), seq: d.seq };
   const body = (opts.body || '').trim(), note = (opts.note || '').trim();

@@ -266,7 +266,8 @@
       "already": "Alguien ya ha decidido este borrador.",
       "docApprover": "Este borrador lleva una factura o una lista de empaque. Solo un propietario, un responsable o la persona designada para aprobar documentos puede decidirlo.",
       "docNotWaiting": "El documento de este borrador ya no espera aprobación. Ábrelo en Facturas y listas de empaque.",
-      "failed": "No se pudo guardar la decisión. Inténtalo de nuevo."
+      "failed": "No se pudo guardar la decisión. Inténtalo de nuevo.",
+      "notYours": "Este borrador no está asignado a usted, así que no puede decidirlo ni cambiar sus destinatarios."
     },
     "docPill": "Factura o lista de empaque: decide quien aprueba documentos",
     "prio": {
@@ -306,7 +307,10 @@
     },
     "inEnglish": "Mensaje en inglés",
     "asSent": "Revisar la versión en {language}, tal como se enviará",
-    "editNote": "Este es el texto que se envía. Lo que cambie aquí cambia lo que sale; el inglés de arriba no se actualiza."
+    "editNote": "Este es el texto que se envía. Lo que cambie aquí cambia lo que sale; el inglés de arriba no se actualiza.",
+    "waitingFor": "Esperando a {name}",
+    "waitingManagers": "Esperando a propietarios y gerentes",
+    "aColleague": "un colega"
   },
   "admin": {
     "title": "Administración VIA",

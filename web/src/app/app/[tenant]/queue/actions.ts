@@ -1,7 +1,8 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { requireTenant } from '@/lib/tenant';
+import { requireTenant, viewerOf } from '@/lib/tenant';
+import { seesDraft } from '@/lib/draft-scope';
 import { decideDraft } from '@/lib/drafts';
 import { getTranslations } from 'next-intl/server';
 import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
@@ -33,9 +34,10 @@ export async function setRecipients(form: FormData) {
   const back = (q: string) => redirect(`/app/${slug}/queue?${q}#q-${String(form.get('seq') || '')}`);
   if (['viewer', 'partner'].includes(me.membership.role)) back('error=' + encodeURIComponent((await getTranslations('queue.recipients'))('errRole')));
   const sb = await supabaseServer();
-  const { data: d } = await sb.from('drafts').select('id, seq, party_id, order_id, style_id, stream, track, source_message_id, to_addr, contact_id, body, body_en, status, cc_why').eq('tenant_id', me.tenant.id).eq('id', id).maybeSingle();
+  const { data: d } = await sb.from('drafts').select('id, seq, party_id, order_id, style_id, stream, track, source_message_id, to_addr, contact_id, body, body_en, status, cc_why, assignee_user_id, orders(customer_id), styles(customer_id)').eq('tenant_id', me.tenant.id).eq('id', id).maybeSingle();
   const t = await getTranslations('queue.recipients');
   if (!d || !['queued', 'escalated'].includes(d.status as string) || !d.party_id) back('error=' + encodeURIComponent(t('errGone')));
+  if (!seesDraft(d!, viewerOf(me))) back('error=' + encodeURIComponent((await getTranslations('queue.err'))('notYours')));
   const { data: cs } = await sb.from('contacts').select('id, name, email').eq('tenant_id', me.tenant.id).eq('party_id', d!.party_id as string);
   const byMail = new Map((cs || []).filter((c) => validEmail(c.email)).map((c) => [String(c.email).trim().toLowerCase(), c]));
   const toIn = String(form.get('to') || '').trim().toLowerCase();

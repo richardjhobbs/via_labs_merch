@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { languageName } from '@/lib/countries';
 import { requireTenant, viewerOf } from '@/lib/tenant';
-import { seesDraft } from '@/lib/draft-scope';
+import { seesDraft, type Member } from '@/lib/draft-scope';
+import { WaitingPill } from '@/components/waiting-for';
 import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { teamMail } from '@/lib/cc-suggest';
 import { seesTeam, tenantSettings } from '@/lib/private-members';
@@ -25,7 +26,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
   const [{ data: draftsAll }, { data: decided }, { data: people }, { data: recent }, { data: docRows }, { data: contactRows }] = await Promise.all([
     sb.from('drafts').select('id, seq, track, priority, stream, title, impact, body, body_en, lang, gate_level, status, created_at, written_at, order_id, style_id, party_id, assignee_user_id, waiting_layer, to_addr, cc_addrs, cc_why, contact_id, source_message_id, out:channels!drafts_channel_id_fkey(kind, account, status), files:draft_attachments(id, filename, bytes), orders(po, customer_id), styles(id, code, customer_id), parties(name, short, channel_pref), source:messages!drafts_source_message_id_fkey(sender_name, from_addr, text_en, text, thread_id, raw, channel:channels(kind, account, status))').eq('tenant_id', tenant.id).in('track', onTracks).in('status', ['queued', 'escalated']).order('created_at', { ascending: false }),
     sb.from('drafts').select('id, seq, title, status, decided_at, decision_note, orders(po), styles(code)').eq('tenant_id', tenant.id).in('track', onTracks).in('status', ['approved', 'sent', 'rejected']).gte('decided_at', since).order('decided_at', { ascending: false }).limit(20),
-    sb.from('memberships').select('user_id, display_name').eq('tenant_id', tenant.id),
+    sb.from('memberships').select('user_id, display_name, role, scopes').eq('tenant_id', tenant.id),
     // messages that arrived after a draft was written, on the same style or PO: the draft may be overtaken
     sb.from('messages').select('order_id, style_id, created_at, sender_name, parties(name)').eq('tenant_id', tenant.id).eq('direction', 'in').gte('created_at', new Date(Date.now() - 14 * 864e5).toISOString()).order('created_at', { ascending: false }).limit(400),
     sb.from('trade_docs').select('draft_id').eq('tenant_id', tenant.id).eq('status', 'submitted').not('draft_id', 'is', null),
@@ -43,7 +44,8 @@ export default async function Queue({ params, searchParams }: { params: Promise<
   // a merchandiser, QC, compliance or logistics person sees only their own drafts (lib/draft-scope.ts)
   const drafts = (draftsAll || []).filter((d) => seesDraft(d, me));
   // decisions routed to a person by the layers: theirs first, and a filter for just mine
-  const nameOf = new Map((people || []).map((p) => [p.user_id as string, (p.display_name as string) || '?']));
+  const members = (people || []) as Member[];
+  const wl = { forYou: t('forYou'), waitingFor: t.raw('waitingFor') as string, managers: t('waitingManagers'), colleague: t('aColleague') };
   const mineCount = drafts.filter((d) => d.assignee_user_id === user.id).length;
   const shown = (q.mine ? drafts.filter((d) => d.assignee_user_id === user.id) : drafts).sort((a, b) => Number(String(b.seq) === q.drafted) - Number(String(a.seq) === q.drafted) || Number(b.assignee_user_id === user.id) - Number(a.assignee_user_id === user.id));
   const P = ['', 'crit', 'warn', ''];
@@ -73,7 +75,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
                 {both && <span className={`pill ${d.track === 'development' ? 'agent' : ''}`}>{tl(d.track as 'development' | 'production')}</span>}
                 <span className="pill">{d.stream}</span>
                 <span className="pill agent" title={t('gateHelp')}>{d.gate_level >= 2 ? t('gate2') : t('gate1')}</span>{docDrafts.has(d.id) && <span className="pill warn">{t('docPill')}</span>}
-                {d.assignee_user_id === user.id ? <span className="pill warn">{t('forYou')}</span> : d.assignee_user_id ? <span className="pill">{t('forName', { name: nameOf.get(d.assignee_user_id) || '?' })}</span> : d.waiting_layer === 'manager' ? <span className="pill">{t('forManagers')}</span> : null}
+                <WaitingPill d={d} members={members} me={user.id} labels={wl} />
                 {po && <Link className="pill" href={`/app/${slug}/orders/${encodeURIComponent(po)}`}>PO {po}</Link>}
                 {st && <Link className="pill" href={`/app/${slug}/styles/${st.id}`}>{st.code}</Link>}
                 <span className="ml-auto small muted">{new Date(d.created_at).toLocaleString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>

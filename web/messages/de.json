@@ -266,7 +266,8 @@
       "already": "Über diesen Entwurf wurde bereits entschieden.",
       "docApprover": "Dieser Entwurf enthält eine Rechnung oder Packliste. Nur Inhaber, Leitung oder die als Dokumentenfreigabe benannte Person entscheidet darüber.",
       "docNotWaiting": "Das Dokument in diesem Entwurf wartet nicht mehr auf Freigabe. Öffnen Sie es unter Rechnungen & Packlisten.",
-      "failed": "Die Entscheidung konnte nicht gespeichert werden. Versuchen Sie es erneut."
+      "failed": "Die Entscheidung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+      "notYours": "Dieser Entwurf ist nicht an Sie weitergeleitet. Sie können ihn daher weder entscheiden noch seine Empfänger ändern."
     },
     "docPill": "Rechnung oder Packliste: die Dokumentenfreigabe entscheidet",
     "prio": {
@@ -306,7 +307,10 @@
     },
     "inEnglish": "Nachricht auf Englisch",
     "asSent": "Die Fassung auf {language} prüfen, so wie sie gesendet wird",
-    "editNote": "Dieser Text wird gesendet. Änderungen hier ändern, was hinausgeht; das Englische oben wird nicht angepasst."
+    "editNote": "Dieser Text wird gesendet. Änderungen hier ändern, was hinausgeht; das Englische oben wird nicht angepasst.",
+    "waitingFor": "Wartet auf {name}",
+    "waitingManagers": "Wartet auf Inhaber und Manager",
+    "aColleague": "eine Kollegin oder einen Kollegen"
   },
   "admin": {
     "title": "VIA-Verwaltung",

@@ -25,3 +25,16 @@ test('compliance sees only its own subjects', () => {
   assert.equal(seesDraft({ stream: 'Compliance and CSR', party_id: 'factory' }, farida), true);
   assert.equal(seesDraft({ stream: 'Production status', orders: { customer_id: NL } }, farida), false);
 });
+
+test('waitingFor names the assignee, the managers, or the people whose view it sits in', async () => {
+  const { waitingFor } = await import('./draft-scope');
+  const ms = [
+    { user_id: 'p', display_name: 'Priya', role: 'merchandiser' as const, scopes: { parties: ['c1'] } },
+    { user_id: 't', display_name: 'Tom', role: 'merchandiser' as const, scopes: { parties: ['c2'] } },
+    { user_id: 'b', display_name: 'Bernd', role: 'manager' as const },
+  ];
+  assert.deepEqual(waitingFor({ assignee_user_id: 't', stream: 'Production status' }, ms), { kind: 'person', ids: ['t'] });
+  assert.deepEqual(waitingFor({ status: 'escalated', stream: 'Production status', party_id: 'c1' }, ms), { kind: 'managers' });
+  assert.deepEqual(waitingFor({ status: 'queued', stream: 'Production status', party_id: 'c1' }, ms), { kind: 'person', ids: ['p'] });
+  assert.deepEqual(waitingFor({ status: 'queued', stream: 'Production status', party_id: 'x' }, ms), { kind: 'managers' });
+});

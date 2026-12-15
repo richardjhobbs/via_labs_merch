@@ -4,7 +4,8 @@ import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
-import { requireTenant } from '@/lib/tenant';
+import { requireTenant, viewerOf } from '@/lib/tenant';
+import { seesDraft } from '@/lib/draft-scope';
 import { supabaseServer } from '@/lib/supabase/server';
 import { hasLlm, LANG_NAMES } from '@/lib/llm';
 import { getStyle, STYLE_STATUSES, STATUS_PILL } from '@/lib/styles';
@@ -27,7 +28,7 @@ const CUSTOMER = ['brand', 'retailer', 'store', 'buying_office', 'trading'];
 
 export default async function StylePage({ params, searchParams }: { params: Promise<{ tenant: string; id: string }>; searchParams: Promise<{ saved?: string; error?: string; edit?: string; request?: string }> }) {
   const { tenant: slug, id } = await params; const q = await searchParams;
-  const { tenant, membership } = await requireTenant(slug);
+  const ctx = await requireTenant(slug), { tenant, membership } = ctx, viewer = viewerOf(ctx);
   const [t, tt, tsm, tco] = await Promise.all([getTranslations('styles'), getTranslations('threads'), getTranslations('samples'), getTranslations('costing')]);
   const sb = await supabaseServer();
   const s = await getStyle(tenant.id, id, sb);
@@ -35,7 +36,7 @@ export default async function StylePage({ params, searchParams }: { params: Prom
   const [records, { data: threads }, { data: drafts }, { data: ledger }, { data: parties }, samples, materials, milestones, { data: allParties }, { data: freeOrders }, { data: linkedOrders }, { data: replied }, libRows] = await Promise.all([
     styleRecords(sb, tenant.id, id),
     sb.from('threads').select('id, subject, kind, last_message_at, summary, party_id, parties(name, kind)').eq('tenant_id', tenant.id).eq('style_id', id).order('last_message_at', { ascending: false }),
-    sb.from('drafts').select('id, seq, title, body, body_en, lang, stream, gate_level, impact, priority, source_message_id, party_id').eq('tenant_id', tenant.id).eq('style_id', id).in('status', ['queued', 'escalated']).order('seq'),
+    sb.from('drafts').select('id, seq, title, body, body_en, lang, stream, gate_level, impact, priority, source_message_id, party_id, status, waiting_layer, assignee_user_id, orders(customer_id), styles(customer_id)').eq('tenant_id', tenant.id).eq('style_id', id).in('status', ['queued', 'escalated']).order('seq'),
     sb.from('ledger').select('id, at, actor, counterparty, stream, what, gate, gated').eq('tenant_id', tenant.id).eq('style_id', id).order('id', { ascending: false }).limit(30),
     sb.from('parties').select('id, name').eq('tenant_id', tenant.id).is('archived_at', null).in('kind', CUSTOMER).order('name'),
     listSamples(tenant.id, { styleId: id }, sb),
@@ -147,7 +148,7 @@ export default async function StylePage({ params, searchParams }: { params: Prom
           <div className="card"><div className="flex items-center gap-2"><h2>{t('styleFile')}</h2><span className="muted small">{t('fileCount', { n: threads?.length || 0 })}</span></div>
             {!threads?.length && <p className="muted small mt-2">{t('noConversations')}</p>}
             {(threads || []).map((th) => { const p = th.parties as unknown as { name: string; kind: string } | null; return <div key={th.id} className="small mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}><div className="flex items-center gap-2 flex-wrap"><span className={`pill ${CUSTOMER.includes(p?.kind || '') ? 'agent' : ''}`}>{p?.name || '—'}</span><Link href={`/app/${slug}/threads/${th.id}`}>{th.subject || tt('conversation')}</Link><span className="muted ml-auto">{th.last_message_at ? when(th.last_message_at) : ''}</span></div>{th.summary && <div className="muted mt-1">{th.summary.slice(0, 200)}</div>}</div>; })}
-            {(drafts || []).map((d) => <div key={d.id} className="grid mt-3"><PendingDraftCard slug={slug} back={base} d={d} labels={labels} /></div>)}
+            {(drafts || []).filter((d) => seesDraft(d, viewer)).map((d) => <div key={d.id} className="grid mt-3"><PendingDraftCard slug={slug} back={base} d={d} labels={labels} tenantId={tenant.id} me={viewer.userId} /></div>)}
           </div>
         </FoldGroup>
         <FoldGroup id="style-side" initial="details" className="grid gap-3" >

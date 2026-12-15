@@ -266,7 +266,8 @@
       "already": "Đã có người quyết định bản nháp này.",
       "docApprover": "Bản nháp này kèm hóa đơn hoặc phiếu đóng gói. Chỉ chủ sở hữu, quản lý hoặc người được chỉ định duyệt chứng từ mới quyết định được.",
       "docNotWaiting": "Chứng từ trong bản nháp này không còn chờ duyệt. Mở nó trong mục Hóa đơn & packing list.",
-      "failed": "Không lưu được quyết định. Hãy thử lại."
+      "failed": "Không lưu được quyết định. Hãy thử lại.",
+      "notYours": "Bản nháp này không được chuyển cho bạn, nên bạn không thể quyết định hay đổi người nhận."
     },
     "docPill": "Hóa đơn hoặc phiếu đóng gói: người duyệt chứng từ quyết định",
     "prio": {
@@ -306,7 +307,10 @@
     },
     "inEnglish": "Tin nhắn bằng tiếng Anh",
     "asSent": "Xem bản {language}, đúng như sẽ được gửi",
-    "editNote": "Đây là nội dung sẽ được gửi. Sửa ở đây sẽ thay đổi nội dung gửi đi; bản tiếng Anh ở trên không được cập nhật."
+    "editNote": "Đây là nội dung sẽ được gửi. Sửa ở đây sẽ thay đổi nội dung gửi đi; bản tiếng Anh ở trên không được cập nhật.",
+    "waitingFor": "Đang chờ {name}",
+    "waitingManagers": "Đang chờ chủ sở hữu và quản lý",
+    "aColleague": "một đồng nghiệp"
   },
   "admin": {
     "title": "Quản trị VIA",

@@ -266,7 +266,8 @@
       "already": "Someone has already decided this draft.",
       "docApprover": "This draft carries an invoice or packing list. Only an owner, a manager or the person named as document approver can decide it.",
       "docNotWaiting": "The document on this draft is no longer waiting for approval. Open it under Invoices & packing lists.",
-      "failed": "The decision could not be saved. Try again."
+      "failed": "The decision could not be saved. Try again.",
+      "notYours": "This draft is not routed to you, so you cannot decide it or change its recipients."
     },
     "docPill": "Invoice or packing list: the document approver decides",
     "prio": {
@@ -306,7 +307,10 @@
     },
     "inEnglish": "Message in English",
     "asSent": "Review the {language} version, as it will be sent",
-    "editNote": "This is the text that is sent. Edits here change what goes out; the English above is not updated."
+    "editNote": "This is the text that is sent. Edits here change what goes out; the English above is not updated.",
+    "waitingFor": "Waiting for {name}",
+    "waitingManagers": "Waiting for owners and managers",
+    "aColleague": "a colleague"
   },
   "admin": {
     "title": "VIA admin",

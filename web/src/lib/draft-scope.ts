@@ -23,3 +23,17 @@ export function seesDraft(d: DraftScopeRow, v: Viewer): boolean {
   const rs = ROLE_STREAMS[v.role];
   return !rs || rs.includes(d.stream || '');
 }
+
+// Who a waiting draft is waiting for, as owners and managers see it (founder, 15 Dec 2026: "made quite clear which
+// merchandiser that draft is waiting for"): the person it is routed to, else owners and managers when it was sent up,
+// else the members whose view it sits in. Names come from the member rows the reader may see.
+export type Member = { user_id: string; display_name: string | null; role: Role; scopes?: { parties?: string[] } | null };
+export type WaitingFor = { kind: 'person'; ids: string[] } | { kind: 'managers' };
+export function waitingFor(d: DraftScopeRow & { status?: string | null; waiting_layer?: string | null }, members: Member[]): WaitingFor {
+  if (d.assignee_user_id) return { kind: 'person', ids: [d.assignee_user_id] };
+  if (d.status === 'escalated' || d.waiting_layer === 'manager') return { kind: 'managers' };
+  const ids = members.filter((m) => !['owner', 'manager', 'viewer', 'partner'].includes(m.role))
+    .filter((m) => seesDraft(d, { role: m.role, userId: m.user_id, scope: m.scopes?.parties?.length ? m.scopes.parties : null }))
+    .map((m) => m.user_id);
+  return ids.length ? { kind: 'person', ids } : { kind: 'managers' };
+}
