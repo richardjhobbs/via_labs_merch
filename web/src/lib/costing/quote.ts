@@ -15,7 +15,7 @@ export function fromCosting(c: CostingIn) {
   return { lines, totals, currency: /^[A-Za-z]{3}$/.test(c.currency || '') ? c.currency!.toUpperCase() : null, incoterm: c.incoterm ? c.incoterm.slice(0, 12) : null, quantity: c.quantity && c.quantity > 0 ? Math.round(c.quantity) : null };
 }
 
-export type QuoteCol = { id: string; party: string; version: number; currency: string; price: number | null; quantity: number | null; moq: string | null; lead_time: string | null; valid_until: string | null; lines: { group: string; amount: number | null }[]; asked?: number | null; asked_currency?: string | null };
+export type QuoteCol = { id: string; party: string; version: number; currency: string; price: number | null; quantity: number | null; moq: string | null; lead_time: string | null; valid_until: string | null; lines: { group: string; amount: number | null }[]; asked?: number | null; asked_currency?: string | null; party_id?: string | null };
 export type ReviewCol = QuoteCol & {
   rows: CompareRow[] | null;        // null: no exchange rate for the quote's currency
   price_ours: number | null;        // the quote's price in our currency

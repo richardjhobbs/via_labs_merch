@@ -9,6 +9,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { getStyle } from '@/lib/styles';
 import { GROUPS, buildUp, lineAmount, scenarios, type Line } from '@/lib/costing/calc';
 import { COSTING_ROLES, RULES_ROLES, listSheets, loadRules, sheetLines } from '@/lib/costing/load';
+import { listCm } from '@/lib/costing/library-db';
 import { SubmitButton } from '@/components/submit-button';
 import { saveCosting, startCosting } from '../costing-actions';
 
@@ -25,7 +26,7 @@ export default async function CostingPage({ params, searchParams }: { params: Pr
   const back = <Link href={base} className="btn sm">← {s.code}{s.name ? ` ${s.name}` : ''}</Link>;
   if (!COSTING_ROLES.includes(membership.role)) return <div className="max-w-5xl">{back}<h1 className="mt-2">{t('title')}</h1><div className="notice mt-3">{t('noAccess')}</div></div>;
   const canEdit = membership.id !== 'admin';
-  const [sheets, R] = await Promise.all([listSheets(sb, tenant.id, id), loadRules(sb, tenant.id, s.customer?.id)]);
+  const [sheets, R, cms] = await Promise.all([listSheets(sb, tenant.id, id), loadRules(sb, tenant.id, s.customer?.id), s.category ? listCm(sb, tenant.id, { category: s.category, status: ['accepted'] }) : Promise.resolve([])]);
   const sheet = sheets.find((x) => String(x.version) === q.v) || sheets.find((x) => x.status === 'draft') || sheets[0] || null;
   const lines: Line[] = sheet ? await sheetLines(sb, tenant.id, sheet.id) : [];
   const cur = sheet?.currency || s.currency, draft = sheet?.status === 'draft' && canEdit;
@@ -44,7 +45,7 @@ export default async function CostingPage({ params, searchParams }: { params: Pr
       {back}
       <div className="flex items-baseline gap-3 mt-2 flex-wrap"><h1>{t('title')}</h1>
         {sheet && <span className={`pill ${pill}`}>v{sheet.version} · {t(`status.${sheet.status}`)}</span>}
-        <span className="ml-auto flex gap-2 flex-wrap"><Link className="btn sm" href={`${base}/costing/review`}>{t('review.link')}</Link>{rulesLink}</span></div>
+        <span className="ml-auto flex gap-2 flex-wrap"><Link className="btn sm" href={`${base}/costing/review`}>{t('review.link')}</Link><Link className="btn sm" href={`/app/${slug}/styles/library`}>{t('lib.link')}</Link>{rulesLink}</span></div>
       <p className="muted small mt-1" style={{ maxWidth: '80ch' }}>{t('intro')}</p>
       {q.saved && <div className="notice ok mt-3">{t('saved')}</div>}
       {q.confirmed && <div className="notice ok mt-3">{t('confirmedNote')}</div>}
@@ -141,6 +142,11 @@ export default async function CostingPage({ params, searchParams }: { params: Pr
             </tbody></table>
           </div>}
 
+          {cms.length > 0 && <div className="card small">
+            <h2>{t('cm.onFile', { category: s.category || '' })}</h2>
+            <p className="muted mt-1">{t('cm.onFileNote')}</p>
+            <table className="t mt-2"><tbody>{cms.map((c) => <tr key={c.id}><td>{c.party?.name || ''}</td><td className="text-right" style={{ whiteSpace: 'nowrap' }}><b>{c.currency} {fmt(c.cm)}</b></td><td className="text-right muted">{t('cm.quotesN', { n: c.samples })}</td></tr>)}</tbody></table>
+          </div>}
           <div className="card small">
             <h2>{t('review.title')}</h2>
             <p className="muted mt-1">{t('review.card')}</p>

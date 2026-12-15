@@ -168,3 +168,40 @@ test('a quote is read against the target we gave that factory', () => {
   assert.equal(cols[0].asked_ours, 5.2);
   assert.equal(cols[2].asked_ours, null);
 });
+
+test('the library recognises a material again and reads the brand row first', async () => {
+  const { libKey, libraryPrices, learnCm, trend } = await import('./library');
+  assert.equal(libKey('  100% Cotton  Piqué, 220gsm '), libKey('100% cotton piqué 220GSM'));
+  const row = (o: object) => ({ id: 'c', customer_id: null, linked_id: null, grp: 'fabric', key: 'pique', item: 'Pique', unit: 'm', currency: 'USD', price: 3.2, price_at: null, price_party: 'Mill A', ...o });
+  const rows = [row({}), row({ id: 'b', customer_id: 'X', price: 3.5 }), row({ id: 'l', customer_id: 'Y', price: null, linked_id: 'c' }), row({ id: 't', key: 'zip', grp: 'trim', price: null })];
+  assert.equal(libraryPrices(rows, null).get('fabric:pique')?.price, 3.2);
+  assert.equal(libraryPrices(rows, 'X').get('fabric:pique')?.price, 3.5);
+  assert.equal(libraryPrices(rows, 'Y').get('fabric:pique')?.price, 3.2);
+  assert.equal(libraryPrices(rows, 'X').has('trim:zip'), false);
+  assert.equal(learnCm([1.9]), null);
+  assert.deepEqual(learnCm([2.1, 1.7, 1.9]), { cm: 1.9, low: 1.7, high: 2.1, samples: 3 });
+  assert.deepEqual(learnCm([2, 1.8]), { cm: 1.9, low: 1.8, high: 2, samples: 2 });
+  assert.deepEqual(trend([{ price: 3.3, currency: 'USD' }, { price: 3, currency: 'USD' }, { price: 20, currency: 'CNY' }]), { last: 3.3, prev: 3, change_pct: 10, low: 3, high: 3.3 });
+});
+
+test('a tech pack material is set against the library: approved, on file, possible, new', async () => {
+  const { crossRef, libKey, libraryPrices } = await import('./library');
+  const row = (o: Record<string, unknown>) => ({ id: '', customer_id: null, linked_id: null, grp: 'fabric', key: '', aliases: [], item: '', unit: 'm', currency: 'USD', price: null, price_at: null, price_party: null, quality: 'unapproved', quality_source: null, quality_by_name: null, quality_at: null, ...o }) as Parameters<typeof crossRef>[1][number];
+  const rows = [
+    row({ id: 'a', key: libKey('Cotton twill 240gsm'), item: 'Cotton twill 240gsm', quality: 'approved', quality_source: 'us', price: 3.1, aliases: [libKey('Shell fabric A')] }),
+    row({ id: 'b', key: libKey('Poly lining 60gsm'), item: 'Poly lining 60gsm' }),
+    row({ id: 'c', customer_id: 'cust', linked_id: 'a', key: libKey('Cotton twill 240gsm'), item: 'Cotton twill 240gsm' }),
+    row({ id: 'd', customer_id: 'other', key: libKey('Secret jersey'), item: 'Secret jersey', quality: 'approved' }),
+    row({ id: 'e', grp: 'trim', key: libKey('Metal zipper 5'), item: 'Metal zipper 5', quality: 'rejected', quality_source: 'customer' }),
+  ];
+  const lines = [{ kind: 'fabric', item: 'cotton twill, 240GSM' }, { kind: 'fabric', item: 'Poly lining 60gsm' }, { kind: 'fabric', item: 'Cotton twill 260gsm' }, { kind: 'fabric', item: 'Secret jersey' }, { kind: 'trim', item: 'Metal zipper 5' }, { kind: 'fabric', item: 'Shell fabric A' }];
+  const r = crossRef(lines, rows, 'cust');
+  assert.deepEqual(r.map((x) => x.state), ['approved', 'on_file', 'possible', 'new', 'rejected', 'approved']);
+  assert.equal(r[0].row?.id, 'c'); assert.equal(r[0].via_company, true); assert.equal(r[0].source, 'us'); // the brand row takes its linked company decision
+  assert.equal(r[2].row?.id, 'a');                                  // a near name is offered, never taken
+  assert.equal(r[3].row, null);                                     // another customer's quality is never matched
+  assert.equal(r[4].source, 'customer');
+  assert.equal(r[5].row?.id, 'a');                                  // a recorded other name is recognised
+  assert.equal(crossRef(lines, rows, null)[0].row?.id, 'a');
+  assert.equal(libraryPrices(rows, null).get(`fabric:${libKey('Shell fabric A')}`)?.price, 3.1);
+});

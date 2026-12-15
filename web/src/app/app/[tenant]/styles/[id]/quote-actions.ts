@@ -21,6 +21,7 @@ import { quotePdf, priceText } from '@/lib/quote-pdf';
 import { buildUp } from '@/lib/costing/calc';
 import { fromCosting } from '@/lib/costing/quote';
 import { COSTING_ROLES, RULES_ROLES, allSheets, quoteTotals, sheetLines } from '@/lib/costing/load';
+import { feedLibrary, proposeCm } from '@/lib/costing/library-db';
 
 const STREAM = 'Costing and quotes';
 type Me = Awaited<ReturnType<typeof requireTenant>>;
@@ -47,7 +48,7 @@ async function ledger(me: Me, sb: Awaited<ReturnType<typeof supabaseServer>>, st
 
 /** A factory's confirmed costing file, set beside ours as that factory's quote. */
 export async function addFactoryQuote(form: FormData) {
-  const { me, t, sb, styleId, path, back, T } = await guard(form);
+  const { me, t, sb, s, styleId, path, back, T } = await guard(form);
   const recordId = uuid(form.get('record')), partyId = uuid(form.get('party'));
   const rec = costingVersions(await styleRecords(sb, T, styleId)).find((r) => r.id === recordId);
   if (!rec?.parsed) back({ error: t('fq.noFile') });
@@ -65,6 +66,12 @@ export async function addFactoryQuote(form: FormData) {
   if (e3) back({ error: e3.message });
   const old = (prior || []).filter((p) => p.status === 'confirmed').map((p) => p.id);
   if (old.length) await sb.from('cost_sheets').update({ status: 'superseded' }).in('id', old);
+  // the material prices the factory stated go on the library, and its CM for this category is worked out again
+  try {
+    const admin = supabaseAdmin();
+    await feedLibrary(admin, T, s.customer?.id || null, q.lines.filter((l) => l.unit_price != null && l.unit_price > 0).map((l) => ({ group: l.grp, item: l.item, price: l.unit_price!, currency: q.currency || 'USD', unit: l.unit, party_id: party!.id, party_name: party!.name, source: 'factory_quote' as const, style_id: styleId, sheet_id: sheet.id })), who(me));
+    await proposeCm(admin, T, party!.id);
+  } catch (e) { console.error('[library] quote feed failed', e instanceof Error ? e.message : e); }
   await ledger(me, sb, styleId, `quote from ${party!.name} set beside our costing (costing file v${rec!.version}, ${q.lines.length} lines)`, { cost_sheet_id: sheet.id, record_id: rec!.id }, party!.name);
   revalidatePath(path);
   back({ added: '1' });
