@@ -4,7 +4,9 @@
 // theirs. Paid add-ons (settings.addons) and tracks (settings.tracks) keep their own switches.
 export type Feature = { key: string; name: string; description: string };
 
-export const FEATURES: Feature[] = [];
+export const FEATURES: Feature[] = [
+  { key: 'export_docs', name: 'Export documents', description: 'Invoice and packing list at the end of production, charged samples and other invoices: prepared by a merchandiser, cross-checked against the PO, approved by an owner, a manager or a named approver, in each customer\'s format (PDF, Excel, JSON) with an import file for Xero, Zoho Books or QuickBooks.' },
+];
 
 export type TenantSettings = { addons?: Record<string, boolean>; tracks?: Record<string, boolean>; features?: Record<string, boolean> };
 export const hasFeature = (settings: TenantSettings | null | undefined, key: string) => !!settings?.features?.[key];

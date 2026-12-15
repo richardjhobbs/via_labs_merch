@@ -38,7 +38,7 @@ A factory costs materials from the BOM and CM from minutes: SAM x minute cost / 
 or buying office enters the factory's garment price as one line (group `garment`) and adds its own freight,
 testing, overhead, commission and margin. The same sheet and the same sums serve both.
 
-## Data (migrations 0051 to 0056)
+## Data (migrations 0051 to 0055 and 0058)
 
 - `merch.cost_rules`: the company's starting figures (minute cost, efficiency, wastage, overhead, finance,
   commission, margin, export allowance, volume breaks, exchange rates). One row for the company; a row with
@@ -118,7 +118,7 @@ C. Libraries and learning. BUILT (migration 0054, `lib/costing/library.ts`, `lib
      approves one.
    Not built in C: a library fed from a PLM, and price alerts when a material moves.
 
-D. Market knowledge and negotiation. Built (migration 0056, `lib/costing/market.ts`, `lib/costing/market-db.ts`,
+D. Market knowledge and negotiation. Built (migration 0058, `lib/costing/market.ts`, `lib/costing/market-db.ts`,
 `app/admin/market`, `draftCounter` in `quote-actions.ts`).
 
 - `merch.market_refs` is the one table without `tenant_id` an agent run may read: fibre, yarn and fabric prices,

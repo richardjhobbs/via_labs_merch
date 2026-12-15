@@ -1,5 +1,5 @@
 'use server';
-// VIA Labs console: the market references (docs/costing.md, Stage D; migration 0056). Only a platform admin writes
+// VIA Labs console: the market references (docs/costing.md, Stage D; migration 0058). Only a platform admin writes
 // merch.market_refs, by hand, from a public or licensed source named on the row. Nothing from any company's
 // workspace is ever copied in. A row is a draft until published; a published row is fixed and can only be withdrawn.
 import { redirect } from 'next/navigation';

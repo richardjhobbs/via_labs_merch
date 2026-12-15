@@ -1,4 +1,4 @@
--- 0056 Costing Stage D (docs/costing.md): market references and negotiation.
+-- 0058 Costing Stage D (docs/costing.md): market references and negotiation.
 --
 -- merch.market_refs is the ONE table without tenant_id that an agent run may read (founder, 14 Dec 2026). It holds
 -- public or licensed market figures only (fibre, yarn and fabric prices, wages, FX, freight, energy, duty, country

@@ -1,4 +1,4 @@
-// Reads of merch.market_refs and merch.cost_counters (migration 0056). market_refs is the one table without a
+// Reads of merch.market_refs and merch.cost_counters (migration 0058). market_refs is the one table without a
 // company that an agent run may read: public or licensed figures VIA Labs entered, each dated and sourced. It has
 // no member policy, so it is read here under the service role, and callers check the person's role first. This
 // file reads no company table for it and nothing here writes to it: only the console does (app/admin/market).
