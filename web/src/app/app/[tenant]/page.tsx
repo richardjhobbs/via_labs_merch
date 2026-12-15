@@ -6,7 +6,9 @@ import { seesTeam, tenantSettings } from '@/lib/private-members';
 import { chaseAlert, dismissAlert } from './alert-actions';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant, scopeOf, viewerOf } from '@/lib/tenant';
-import { seesDraft } from '@/lib/draft-scope';
+import { seesDraft, type Member } from '@/lib/draft-scope';
+import { WaitingPill, BehalfNote } from '@/components/waiting-for';
+import { DecidedForYou } from '@/components/decided-for-you';
 import { Team } from './team';
 import { approveDraft, rejectDraft } from './queue/actions';
 import { lastPass } from '@/lib/agents/proactive';
@@ -23,13 +25,13 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
   const { tenant: slug } = await params; const q = await searchParams;
   const ctx = await requireTenant(slug), { tenant, membership } = ctx;
   const viewer = viewerOf(ctx), user = { id: viewer.userId }; // the person whose view this is (View as included)
-  const [t, te] = await Promise.all([getTranslations('day'), getTranslations('esg')]);
+  const [t, te, tq] = await Promise.all([getTranslations('day'), getTranslations('esg'), getTranslations('queue')]);
   const sb = await supabaseServer();
   const scope = scopeOf(membership), manager = ['owner', 'manager'].includes(membership.role);
   const { track } = await trackFor(sb, slug, tenant.id, membership);
   if (track === 'development') return <DevelopmentDay slug={slug} tenant={tenant} userId={user.id} membership={membership} scope={scope} saved={q.saved} error={q.error} />;
-  const [{ data: queuedRows }, { count: approvedToday }, orders, { data: scopeNames }, { data: tnRow }, esgAll, { data: alertRows }, lp, { data: agent }] = await Promise.all([
-    sb.from('drafts').select('id, seq, priority, stream, title, impact, body, body_en, lang, gate_level, created_at, party_id, assignee_user_id, to_addr, cc_addrs, orders(po, customer_id), parties(name), contacts(name), files:draft_attachments(filename), source:messages!drafts_source_message_id_fkey(thread_id, from_addr, sender_name)').eq('tenant_id', tenant.id).eq('track', 'production').in('status', ['queued', 'escalated']).order('priority').order('seq'),
+  const [{ data: queuedRows }, { count: approvedToday }, orders, { data: scopeNames }, { data: tnRow }, esgAll, { data: alertRows }, lp, { data: agent }, { data: memberRows }] = await Promise.all([
+    sb.from('drafts').select('id, seq, priority, stream, title, impact, body, body_en, lang, gate_level, created_at, party_id, assignee_user_id, status, waiting_layer, to_addr, cc_addrs, orders(po, customer_id), parties(name), contacts(name), files:draft_attachments(filename), source:messages!drafts_source_message_id_fkey(thread_id, from_addr, sender_name)').eq('tenant_id', tenant.id).eq('track', 'production').in('status', ['queued', 'escalated']).order('priority').order('seq'),
     sb.from('drafts').select('id', { count: 'exact', head: true }).eq('tenant_id', tenant.id).eq('track', 'production').eq('status', 'sent').gte('decided_at', new Date(new Date().setHours(0, 0, 0, 0)).toISOString()),
     listOrders(tenant.id, { status: 'open', customers: scope }),
     scope ? sb.from('parties').select('name').in('id', scope) : Promise.resolve({ data: null }),
@@ -38,6 +40,7 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
     sb.from('alerts').select('id, kind, order_id, party_id, milestone, due_date, detail, assignee_user_id, created_at, escalated_at').eq('tenant_id', tenant.id).eq('track', 'production').eq('status', 'open').order('created_at', { ascending: false }).limit(50),
     lastPass(tenant.id),
     sb.from('agents').select('name').eq('tenant_id', tenant.id).eq('scope_kind', 'tenant').limit(1).maybeSingle(),
+    sb.from('memberships').select('user_id, display_name, role, scopes').eq('tenant_id', tenant.id),
   ]);
   // the safety net: mine first; managers see everyone's; scoped people see their customers' orders
   const orderIds = new Set(orders.map((o) => o.id));
@@ -45,6 +48,7 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
   const esgOn = esgEnabled(tnRow?.settings);
   const esgDue = esgOn ? esgAll.filter((x) => ['overdue', 'due', 'returned'].includes(x.state) && (manager || isMine(x, user.id, membership.role))) : [];
   const prepared = (queuedRows || []).filter((d) => seesDraft(d, viewer));
+  const members = (memberRows || []) as Member[], wl = { forYou: tq('forYou'), forYouAnd: tq.raw('forYouAnd') as string, waitingFor: tq.raw('waitingFor') as string, managers: tq('waitingManagers'), colleague: tq('aColleague') };
   const queued = prepared.length;
   const agentName = agent?.name || t('agentOf', { company: tenant.name });
   const ex = exceptionsOf(orders), off = orders.filter((o) => o.health.state !== 'green');
@@ -89,6 +93,7 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
           </div>); })}
         {alerts.length > 8 && <div className="muted small mt-2">{t('more', { n: alerts.length - 8 })}</div>}
       </div>}
+      <DecidedForYou slug={slug} tenantId={tenant.id} me={viewer.userId} track="production" tz={tenant.tz} />
       <div className="grid gap-4 mt-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="card">
           <div className="flex items-center gap-2 flex-wrap"><span className="pill agent">{agentName.slice(0, 1)}</span><h2>{t('prepared', { name: agentName, n: queued })}</h2><span className="muted small ml-auto">{lp ? t('preparedAt', { time: new Date(lp).toLocaleTimeString('en-GB', { timeZone: tenant.tz, hour: '2-digit', minute: '2-digit' }) }) : ''}</span></div>
@@ -96,12 +101,12 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
           <div className="grid gap-3 mt-3">
             {prepared.slice(0, 6).map((d) => { const po = (d.orders as unknown as { po: string } | null)?.po, party = (d.parties as unknown as { name: string } | null)?.name; return (
               <div key={d.id} className="small" style={{ borderTop: '1px solid var(--line2)', paddingTop: 10 }}>
-                <div className="flex items-center gap-2 flex-wrap"><span className="mono muted">Q-{d.seq}</span><span className={`pill ${d.priority === 1 ? 'crit' : ''}`}>{d.stream}</span><span className="pill agent" title={t('gateHelp')}>{d.gate_level >= 2 ? t('gate2') : t('gate1')}</span>{po && <Link className="pill" href={`/app/${slug}/orders/${encodeURIComponent(po)}`}>PO {po}</Link>}</div>
+                <div className="flex items-center gap-2 flex-wrap"><span className="mono muted">Q-{d.seq}</span><span className={`pill ${d.priority === 1 ? 'crit' : ''}`}>{d.stream}</span><span className="pill agent" title={t('gateHelp')}>{d.gate_level >= 2 ? t('gate2') : t('gate1')}</span><WaitingPill d={d} members={members} me={viewer.userId} labels={wl} />{po && <Link className="pill" href={`/app/${slug}/orders/${encodeURIComponent(po)}`}>PO {po}</Link>}</div>
                 <div className="mt-1 font-medium">{d.title}</div>
                 {d.impact && <div className="muted mt-1">{d.impact}</div>}
                 <DraftPreview d={{ body: d.body, body_en: d.body_en, lang: d.lang, to_addr: d.to_addr, cc: d.cc_addrs as string[] | null, party, contact: (d.contacts as unknown as { name: string } | null)?.name, replyTo: (d.source as unknown as { from_addr: string | null } | null)?.from_addr, files: d.files as unknown as { filename: string }[] }} />
                 <form action={approveDraft} className="flex gap-2 mt-2 flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={d.id} /><input type="hidden" name="back" value={`/app/${slug}`} />
-                  <SubmitButton className="btn primary sm">{t('approve')}</SubmitButton><Link className="btn sm" href={`/app/${slug}/queue#q-${d.seq}`}>{t('hold')}</Link><SubmitButton className="btn sm" formAction={rejectDraft}>{t('reject')}</SubmitButton>{(d.source as unknown as { thread_id: string | null } | null)?.thread_id && <Link className="btn sm" href={`/app/${slug}/threads/${(d.source as unknown as { thread_id: string }).thread_id}`}>{t('conversation')}</Link>}</form>
+                  <BehalfNote d={d} members={members} me={user.id} label={tq.raw('reasonFor') as string} /><SubmitButton className="btn primary sm">{t('approve')}</SubmitButton><Link className="btn sm" href={`/app/${slug}/queue#q-${d.seq}`}>{t('hold')}</Link><SubmitButton className="btn sm" formAction={rejectDraft}>{t('reject')}</SubmitButton>{(d.source as unknown as { thread_id: string | null } | null)?.thread_id && <Link className="btn sm" href={`/app/${slug}/threads/${(d.source as unknown as { thread_id: string }).thread_id}`}>{t('conversation')}</Link>}</form>
               </div>); })}
             {queued > 6 && <Link className="btn sm" href={`/app/${slug}/queue`}>{t('more', { n: queued - 6 })}</Link>}
           </div>
