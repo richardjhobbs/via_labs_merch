@@ -16,12 +16,12 @@ import { packRoute } from '@/lib/pack-load';
 import { capFor, mb, MAX_FILES } from '@/lib/connectors/mime';
 import { signOff, greet } from '@/lib/agents/signoff';
 import { decideDraft } from '@/lib/drafts';
-import { cleanDoc, totalsOf, money, DOC_STREAM } from '@/lib/tradedocs/types';
+import { cleanDoc, totalsOf, cash, dpOf, oneUnit, DOC_STREAM, type DocData } from '@/lib/tradedocs/types';
 import { blocked, checkText } from '@/lib/tradedocs/check';
 import { blank, fromOrder, fromSample } from '@/lib/tradedocs/build';
 import { FactorySchema, READ_FACTORY_SYSTEM, normalizeFactory } from '@/lib/tradedocs/read';
 import { DOC_WRITERS, checksFor, docInScope, docsOn, getDoc, listFormats, mayApprove, orderFor, partyFacts, pickFormat, sellerOf } from '@/lib/tradedocs/load';
-import { docDecided, docName } from '@/lib/tradedocs/decide';
+import { docDecided, docName, stopUnsent } from '@/lib/tradedocs/decide';
 import { sendFiles } from '@/lib/tradedocs/files';
 import { PAPER_BYTES, PAPER_MAX, guessPaper, listPapers, paperFixed, paperKey, paperKind, paperMime, type Paper } from '@/lib/tradedocs/papers';
 
@@ -36,6 +36,8 @@ async function ctx(slug: string) {
   const who = me.membership.display_name || me.user.email || 'member';
   return { me, sb, admin: supabaseAdmin(), t, base, who, T: me.tenant.id, writer: DOC_WRITERS.includes(me.membership.role) && me.membership.id !== 'admin' };
 }
+// "1,200 pieces", "1 piece", "350 M"; nothing when the lines are in different units or there are only charges
+const howMany = (d: DocData, qty: number) => { const u = oneUnit(d), n = qty.toLocaleString('en-US', { maximumFractionDigits: 3 }); return !qty || !u ? '' : u === 'PCS' ? `${n} ${qty === 1 ? 'piece' : 'pieces'}` : `${n} ${u}`; };
 const fail = (path: string, error: string): never => redirect(`${path}${path.includes('?') ? '&' : '?'}error=${encodeURIComponent(error)}`);
 
 export async function createDoc(form: FormData) {
@@ -69,7 +71,7 @@ export async function createDoc(form: FormData) {
     label = to!.name;
   }
   const data = cleanDoc(row!.data);
-  const { data: made, error } = await c.admin.from('trade_docs').insert({ ...row, tenant_id: c.T, data, totals: totalsOf(data), issue_date: new Date().toLocaleDateString('en-CA', { timeZone: c.me.tenant.tz }), created_by: c.me.user.id }).select('id, seq').single();
+  const { data: made, error } = await c.admin.from('trade_docs').insert({ ...row, tenant_id: c.T, data, totals: totalsOf(data, dpOf(String(row!.currency))), issue_date: new Date().toLocaleDateString('en-CA', { timeZone: c.me.tenant.tz }), created_by: c.me.user.id }).select('id, seq').single();
   if (error || !made) fail(back, error?.message || 'failed');
   await c.admin.rpc('ledger_append', { p_tenant: c.T, p_channel: 'Console', p_actor: c.who, p_actor_user: c.me.user.id, p_counterparty: (row!.data as { buyer: { name: string } }).buyer.name || null, p_stream: DOC_STREAM, p_order: row!.order_id || null, p_what: `Document D-${made!.seq} started for ${label}`, p_gate: 'PERSON', p_gated: false, p_ref: { trade_doc: made!.id }, p_track: 'production', p_style: row!.style_id || null });
   redirect(`${c.base}/${made!.id}`);
@@ -79,7 +81,7 @@ export async function createDoc(form: FormData) {
 async function editable(slug: string, id: string) {
   const c = await ctx(slug), path = `${c.base}/${id}`;
   const d = await getDoc(c.sb, c.T, id);
-  if (!d || !(await docInScope(c.sb, c.me.membership, d))) redirect(c.base);
+  if (!d || !(await docInScope(c.sb, c.me.membership, d, c.me.user.id))) redirect(c.base);
   return { ...c, d: d!, path };
 }
 
@@ -94,11 +96,11 @@ export async function saveDoc(form: FormData) {
   const number = String(form.get('number') || '').trim().slice(0, 40) || null, currency = (String(form.get('currency') || c.d.currency).trim().toUpperCase().slice(0, 3)) || 'USD';
   const fid = String(form.get('format') || '');
   const next = { ...c.d, data, number, issue_date: day('issue_date'), due_date: day('due_date'), currency };
-  const checks = await checksFor(c.sb, next);
-  const { error } = await c.admin.from('trade_docs').update({ data, totals: totalsOf(data), checks, number, issue_date: next.issue_date, due_date: next.due_date, currency, format_id: UUID.test(fid) ? fid : null }).eq('tenant_id', c.T).eq('id', id).eq('status', 'draft');
+  const checks = await checksFor(c.sb, next, c.admin);
+  const { error } = await c.admin.from('trade_docs').update({ data, totals: totalsOf(data, dpOf(currency)), checks, number, issue_date: next.issue_date, due_date: next.due_date, currency, format_id: UUID.test(fid) ? fid : null }).eq('tenant_id', c.T).eq('id', id).eq('status', 'draft');
   if (error) fail(c.path, /trade_docs_number/.test(error.message) ? c.t('err.numberTaken', { number: number || '' }) : error.message);
   revalidatePath(c.path);
-  redirect(`${c.path}?saved=1`);
+  redirect(`${c.path}?saved=${Date.now().toString(36)}`);
 }
 
 // The factory's own packing list or invoice, read into figures the person can copy in. The file is not stored.
@@ -137,7 +139,7 @@ export async function submitDoc(form: FormData) {
   const c = await editable(slug, id);
   if (!c.writer) fail(c.path, c.t('err.role'));
   if (c.d.status !== 'draft') fail(c.path, c.t('err.locked'));
-  const checks = await checksFor(c.sb, c.d);
+  const checks = await checksFor(c.sb, c.d, c.admin);
   if (blocked(checks)) { await c.admin.from('trade_docs').update({ checks }).eq('id', id).eq('status', 'draft'); fail(c.path, c.t('err.blocked')); }
   const d = { ...c.d, checks, status: 'submitted' as const }, tot = d.totals;
   const [formats, party] = await Promise.all([listFormats(c.sb, c.T), partyFacts(c.sb, c.T, d.party_id)]);
@@ -161,7 +163,7 @@ export async function submitDoc(form: FormData) {
     const what = d.data.cartons.length ? `${d.data.title.toLowerCase()} ${d.number} and the packing list` : `${d.data.title.toLowerCase()} ${d.number}`;
     const lines = [
       `Please find attached the ${what}${d.data.po ? ` for PO ${d.data.po}` : ''}.`,
-      [`${tot.qty.toLocaleString('en-US')} pieces`, tot.cartons ? `${tot.cartons.toLocaleString('en-US')} cartons` : '', `${d.currency} ${money(tot.total)}${d.data.incoterm ? ` ${d.data.incoterm}` : ''}`].filter(Boolean).join(', ') + '.',
+      [howMany(d.data, tot.qty), tot.cartons ? `${tot.cartons.toLocaleString('en-US')} ${tot.cartons === 1 ? 'carton' : 'cartons'}` : '', `${d.currency} ${cash(tot.total, d.currency)}${d.data.incoterm ? ` ${d.data.incoterm}` : ''}`].filter(Boolean).join(', ') + '.',
       [d.data.vessel && `Vessel or flight: ${d.data.vessel}`, d.data.etd && `ETD ${d.data.etd}`, d.data.bl_no && `B/L or AWB ${d.data.bl_no}`].filter(Boolean).join('. '),
       `Attached:\n${[...files!.map((f) => f.filename), ...papers.map((x) => x.filename)].map((n) => `- ${n}`).join('\n')}`,
       'Please confirm you have received these and tell us if anything needs correcting.',
@@ -180,7 +182,7 @@ export async function submitDoc(form: FormData) {
     const out = text;
     const g = await gateOf(c.T, 'production', DOC_STREAM);
     const title = `${d.data.title} ${d.number}${d.data.po ? ` for PO ${d.data.po}` : ''}`;
-    const impact = `${party!.name} is ${d.direction === 'customer' ? 'invoiced' : 'charged'} ${d.currency} ${money(tot.total)} for ${tot.qty.toLocaleString('en-US')} pieces. Approving this approves the document and it is then fixed. ${open.length ? `${open.length} point${open.length === 1 ? '' : 's'} to look at: ${open.slice(0, 6).map(checkText).join(' ')} ` : 'The cross-check found no difference from the PO. '}${files!.length + papers.length} file${files!.length + papers.length === 1 ? '' : 's'} attached (${mb(size)})${papers.length ? `, ${papers.length} of them uploaded papers that were not checked by the cross-check` : ''}. ${!route.box ? 'No mailbox is connected for the person who prepared it, so it will wait after approval. ' : !route.to ? 'The recipient has no email address on file, so it will wait after approval. ' : ''}Only an owner, a manager or a named approver can decide it.`;
+    const impact = `${party!.name} is ${d.direction === 'customer' ? 'invoiced' : 'charged'} ${d.currency} ${cash(tot.total, d.currency)}${howMany(d.data, tot.qty) ? ` for ${howMany(d.data, tot.qty)}` : ''}. Approving this approves the document and it is then fixed. ${open.length ? `${open.length} point${open.length === 1 ? '' : 's'} to look at: ${open.slice(0, 6).map(checkText).join(' ')} ` : (d.order_id ? 'The cross-check found no difference from the PO. ' : 'The cross-check found nothing to look at. ')}${files!.length + papers.length} file${files!.length + papers.length === 1 ? '' : 's'} attached (${mb(size)})${papers.length ? `, ${papers.length} of them uploaded papers that were not checked by the cross-check` : ''}. ${!route.box ? 'No mailbox is connected for the person who prepared it, so it will wait after approval. ' : !route.to ? 'The recipient has no email address on file, so it will wait after approval. ' : ''}Only an owner, a manager or a named approver can decide it.`;
     const { data: dr, error } = await c.admin.from('drafts').insert({ tenant_id: c.T, role: 'manager', priority: 1, stream: DOC_STREAM, track: 'production', order_id: d.order_id, style_id: d.style_id, party_id: party!.id, contact_id: contact?.id || null, title, impact, body: out, body_en: english, lang: translated ? lang : 'en', gate_level: g.level, channel_id: route.box && route.to ? route.box.id : null, to_addr: route.box && route.to ? route.to : null }).select('id, seq').single();
     if (error || !dr) { await c.admin.storage.from('merch-development').remove(stored); fail(c.path, error?.message || 'draft failed'); }
     const { error: fe } = await c.admin.from('draft_attachments').insert([...files!.map((f, i) => ({ tenant_id: c.T, draft_id: dr!.id, record_id: null, storage_path: stored[i], mime: f.mime, filename: f.filename, bytes: f.data.length })), ...papers.map(attRow(c.T, dr!.id))]);
@@ -193,7 +195,7 @@ export async function submitDoc(form: FormData) {
   // the number series moves on when the document took the next number
   const s = await sellerOf(c.admin, c.me.tenant), m = d.number && d.number.startsWith(s.prefix) ? d.number.slice(s.prefix.length).match(/^(\d+)$/) : null;
   if (m && Number(m[1]) >= s.next) await c.admin.from('trade_settings').upsert({ tenant_id: c.T, next_number: Number(m[1]) + 1 });
-  await c.admin.rpc('ledger_append', { p_tenant: c.T, p_channel: 'Console', p_actor: c.who, p_actor_user: c.me.user.id, p_counterparty: party?.name || null, p_stream: DOC_STREAM, p_order: d.order_id, p_what: `Document ${docName(d)} sent for approval: ${d.currency} ${money(tot.total)}, ${tot.qty} pieces${open.length ? `, ${open.length} point${open.length === 1 ? '' : 's'} to look at` : ''}${seq ? `, message Q-${seq} queued` : ''}`, p_gate: 'L1 · capped', p_gated: true, p_ref: { trade_doc: id, draft_id: draftId, checks: open.map((x) => x.code) }, p_track: 'production', p_style: d.style_id });
+  await c.admin.rpc('ledger_append', { p_tenant: c.T, p_channel: 'Console', p_actor: c.who, p_actor_user: c.me.user.id, p_counterparty: party?.name || null, p_stream: DOC_STREAM, p_order: d.order_id, p_what: `Document ${docName(d)} sent for approval: ${d.currency} ${cash(tot.total, d.currency)}${howMany(d.data, tot.qty) ? `, ${howMany(d.data, tot.qty)}` : ''}${open.length ? `, ${open.length} point${open.length === 1 ? '' : 's'} to look at` : ''}${seq ? `, message Q-${seq} queued` : ''}`, p_gate: 'L1 · capped', p_gated: true, p_ref: { trade_doc: id, draft_id: draftId, checks: open.map((x) => x.code) }, p_track: 'production', p_style: d.style_id });
   revalidatePath(c.base);
   redirect(`${c.path}?submitted=1`);
 }
@@ -221,8 +223,9 @@ export async function voidDoc(form: FormData) {
   if (!note) fail(c.path, c.t('err.noteNeeded'));
   const { error } = await c.admin.from('trade_docs').update({ status: 'void', decision_note: note }).eq('tenant_id', c.T).eq('id', id).eq('status', 'approved');
   if (error) fail(c.path, error.message);
-  await c.admin.rpc('ledger_append', { p_tenant: c.T, p_channel: 'Console', p_actor: c.who, p_actor_user: c.me.user.id, p_counterparty: c.d.data.buyer.name || null, p_stream: DOC_STREAM, p_order: c.d.order_id, p_what: `Voided document ${docName(c.d)} (${note})`, p_gate: `VOID · ${c.who}`, p_gated: true, p_ref: { trade_doc: id }, p_track: 'production', p_style: c.d.style_id });
-  revalidatePath(c.base);
+  const stopped = await stopUnsent(c.T, id, c.d.draft_id, note);
+  await c.admin.rpc('ledger_append', { p_tenant: c.T, p_channel: 'Console', p_actor: c.who, p_actor_user: c.me.user.id, p_counterparty: c.d.data.buyer.name || null, p_stream: DOC_STREAM, p_order: c.d.order_id, p_what: `Voided document ${docName(c.d)} (${note})${stopped.length ? `; stopped ${stopped.map((n) => `Q-${n}`).join(', ')} before it was approved` : ''}`, p_gate: `VOID · ${c.who}`, p_gated: true, p_ref: { trade_doc: id }, p_track: 'production', p_style: c.d.style_id });
+  revalidatePath(c.base); revalidatePath(`/app/${slug}/queue`);
   redirect(`${c.path}?decided=void`);
 }
 
@@ -233,7 +236,11 @@ export async function deleteDoc(form: FormData) {
   if (c.d.status !== 'draft') fail(c.path, c.t('err.locked'));
   const gone = (await listPapers(c.sb, c.T, id)).map((x) => x.storage_path);
   const { error } = await c.admin.from('trade_docs').delete().eq('tenant_id', c.T).eq('id', id).eq('status', 'draft');
-  if (!error && gone.length) await c.admin.storage.from('merch-development').remove(gone);
+  if (error) fail(c.path, c.t('err.locked'));
+  // its papers and any files made for a message that was sent back
+  const { data: made } = await c.admin.storage.from('merch-development').list(`${c.T}/docs/${id}`, { limit: 200 });
+  const all = [...gone, ...(made || []).filter((f) => f.id).map((f) => `${c.T}/docs/${id}/${f.name}`)];
+  if (all.length) await c.admin.storage.from('merch-development').remove(all);
   await c.admin.rpc('ledger_append', { p_tenant: c.T, p_channel: 'Console', p_actor: c.who, p_actor_user: c.me.user.id, p_counterparty: null, p_stream: DOC_STREAM, p_order: c.d.order_id, p_what: `Deleted the unsent draft document D-${c.d.seq}`, p_gate: 'PERSON', p_gated: false, p_ref: {}, p_track: 'production', p_style: c.d.style_id });
   revalidatePath(c.base);
   redirect(c.base);

@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
   const membership = row && m.memberships.find((x) => x.tenant_id === row.tenant_id);
   if (!row || (!membership && !m.isAdmin) || membership?.role === 'partner') return NextResponse.json({ error: 'not found' }, { status: 404 });
   const d = await getDoc(sb, row.tenant_id, id);
-  if (!d || !(await docsOn(sb, d.tenant_id)) || (membership && !(await docInScope(sb, membership, d)))) return NextResponse.json({ error: 'not found' }, { status: 404 });
+  if (!d || !(await docsOn(sb, d.tenant_id)) || (membership && !(await docInScope(sb, membership, d, m.user.id)))) return NextResponse.json({ error: 'not found' }, { status: 404 });
   const [formats, { data: tenant }] = await Promise.all([listFormats(sb, d.tenant_id), sb.from('tenants').select('name').eq('id', d.tenant_id).single()]);
   const f = pickFormat(formats, d.format_id, d.party_id).spec;
   try {

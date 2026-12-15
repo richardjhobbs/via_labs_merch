@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import PDFDocument from 'pdfkit';
 import '../pdf-std-font';
-import { fontFor, pdfReady } from '../pack-pdf';
+import { fontFor, pdfReady, runs } from '../pack-pdf';
 import type { DocView } from './format';
 
 const INK = '#1a1a1a', SOFT = '#666666', LINE = '#bbbbbb', FILL = '#f1f1ee';
@@ -18,7 +18,14 @@ export async function docPdf(v: DocView, o: { draft: boolean; company: string; v
   // a script with no font here is set in the Latin face rather than failing the document
   const font = (text: string, bold = false) => { const f = fontFor(pdfReady(text) ? text : '', bold); if (!loaded.has(f.key)) { doc.registerFont(f.key, fs.readFileSync(f.file)); loaded.add(f.key); } doc.font(f.key); };
   const L = doc.page.margins.left, W = doc.page.width - L - doc.page.margins.right, bottom = () => doc.page.height - doc.page.margins.bottom;
-  const put = (text: string, x: number, y: number, width: number, s: { size?: number; bold?: boolean; color?: string; align?: 'left' | 'right' | 'center' } = {}) => { font(text, s.bold); doc.fontSize(s.size ?? 8.5).fillColor(s.color ?? INK).text(text, x, y, { width, align: s.align ?? 'left', lineGap: 1.5 }); };
+  // Text in one script is set in one piece. Left-aligned text that mixes scripts (a Bengali or Chinese name with
+  // Latin figures and punctuation) is set run by run, each in a font that holds it, so no sign is left as a box.
+  const put = (text: string, x: number, y: number, width: number, s: { size?: number; bold?: boolean; color?: string; align?: 'left' | 'right' | 'center' } = {}) => {
+    const rs = pdfReady(text) && (s.align ?? 'left') === 'left' ? runs(text) : [];
+    doc.fontSize(s.size ?? 8.5).fillColor(s.color ?? INK);
+    if (rs.length < 2) { font(text, s.bold); doc.text(text, x, y, { width, align: s.align ?? 'left', lineGap: 1.5 }); return; }
+    rs.forEach((r, i) => { font(r.text, s.bold); const o = { width, continued: i < rs.length - 1, lineGap: 1.5 }; if (i === 0) doc.text(r.text, x, y, o); else doc.text(r.text, o); });
+  };
   const high = (text: string, width: number, size = 8.5, bold = false) => { font(text, bold); return doc.fontSize(size).heightOfString(text || ' ', { width, lineGap: 1.5 }); };
 
   // ---- head: title, number and date, then the parties side by side
@@ -68,13 +75,14 @@ export async function docPdf(v: DocView, o: { draft: boolean; company: string; v
   }
   doc.y += 8;
   const room = (h: number) => { if (doc.y + h > bottom()) doc.addPage(); };
-  // ---- sums on the right, then the amount in words
-  for (const [k, val] of v.sums) { room(14); const y = doc.y, last = k === v.sums[v.sums.length - 1][0] && !!v.words; put(k, L + W * 0.45, y, W * 0.33, { align: 'right', bold: last, size: last ? 9.5 : 8.5 }); put(val, L + W * 0.78, y, W * 0.22, { align: 'right', bold: last, size: last ? 9.5 : 8.5 }); doc.y = Math.max(doc.y, y + 12); }
-  if (v.words) { room(16); doc.y += 4; put(v.words, L, doc.y, W, { bold: true }); }
+  // ---- sums on the right, then the amount in words: kept on one page, so a total is never parted from its charges
+  room(v.sums.length * 13 + (v.words ? high(v.words, W, 8.5, true) + 10 : 0));
+  for (const [k, val] of v.sums) { const y = doc.y, last = k === v.sums[v.sums.length - 1][0] && !!v.words; put(k, L + W * 0.45, y, W * 0.33, { align: 'right', bold: last, size: last ? 9.5 : 8.5 }); put(val, L + W * 0.78, y, W * 0.22, { align: 'right', bold: last, size: last ? 9.5 : 8.5 }); doc.y = Math.max(doc.y, y + 12); }
+  if (v.words) { doc.y += 4; put(v.words, L, doc.y, W, { bold: true }); }
   doc.y += 8;
-  for (const nt of v.notes) { room(34); put(nt.label.toUpperCase(), L, doc.y, W, { size: 7, color: SOFT }); put(nt.text, L, doc.y + 1, W); doc.y += 6; }
+  for (const nt of v.notes) { room(Math.min(120, high(nt.text, W) + 14)); put(nt.label.toUpperCase(), L, doc.y, W, { size: 7, color: SOFT }); put(nt.text, L, doc.y + 1, W); doc.y += 6; }
   // ---- signature
-  room(64); doc.y += 18;
+  room(54); doc.y += 12;
   const sy = doc.y;
   doc.moveTo(L + W * 0.6, sy + 28).lineTo(L + W, sy + 28).lineWidth(0.5).strokeColor(INK).stroke();
   put(`For and on behalf of ${v.seller}`, L + W * 0.6, sy, W * 0.4, { size: 8 });

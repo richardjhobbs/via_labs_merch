@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
   const membership = p && m.memberships.find((x) => x.tenant_id === p.tenant_id);
   if (!p || (!membership && !m.isAdmin) || membership?.role === 'partner' || !String(p.storage_path).startsWith(`${p.tenant_id}/docs/${p.doc_id}/papers/`)) return NextResponse.json({ error: 'not found' }, { status: 404 });
   const d = await getDoc(sb, p.tenant_id, p.doc_id);
-  if (!d || !(await docsOn(sb, d.tenant_id)) || (membership && !(await docInScope(sb, membership, d)))) return NextResponse.json({ error: 'not found' }, { status: 404 });
+  if (!d || !(await docsOn(sb, d.tenant_id)) || (membership && !(await docInScope(sb, membership, d, m.user.id)))) return NextResponse.json({ error: 'not found' }, { status: 404 });
   const { data, error } = await supabaseAdmin().storage.from(DEV_BUCKET).createSignedUrl(p.storage_path, 60, signedOpts(p.filename));
   if (error || !data) return NextResponse.json({ error: error?.message || 'unavailable' }, { status: 404 });
   return NextResponse.redirect(data.signedUrl);

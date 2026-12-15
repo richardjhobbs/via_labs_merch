@@ -3,15 +3,16 @@
 // the invoice through the accounting system's API is the next stage and needs VIA Labs to register an app with
 // each vendor. The column names follow each vendor's import sheet as known on 14 Dec 2026 and are NOT yet
 // proven against a live account: all three let the person match columns at import. Pure.
-import { lineAmount, type DocData } from './types';
+import { dpOf, lineAmount, rd, type DocData } from './types';
 import type { Accounting, Format } from './format';
 
 export type AccDoc = { number: string; issue_date: string; due_date: string | null; currency: string; buyer: string; data: DocData };
-const cell = (v: string | number | null | undefined) => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+// text that a spreadsheet would run as a formula is made plain text, and line breaks become spaces
+const cell = (v: string | number | null | undefined) => { let s = v == null ? '' : String(v); if (typeof v === 'string') { s = s.replace(/\s*[\r\n]+\s*/g, ' '); if (/^[=+\-@\t]/.test(s)) s = `'${s}`; } return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const csv = (rows: (string | number | null)[][]) => rows.map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
 const describe = (l: DocData['lines'][number]) => [l.style, l.description, l.colour, l.po && `PO ${l.po}`].filter(Boolean).join(' · ');
 // every line of the invoice, then each charge (freight, a discount) as its own line of one unit
-const rowsOf = (d: AccDoc) => [...d.data.lines.filter((l) => l.qty).map((l) => ({ code: l.style, text: describe(l), qty: l.qty, price: l.price, amount: lineAmount(l) })), ...d.data.charges.map((c) => ({ code: '', text: c.label, qty: 1, price: c.amount, amount: c.amount }))];
+const rowsOf = (d: AccDoc) => { const dp = dpOf(d.currency); return [...d.data.lines.filter((l) => l.qty).map((l) => ({ code: l.style, text: describe(l), qty: l.qty, price: l.price, amount: lineAmount(l, dp) })), ...d.data.charges.map((c) => ({ code: c.label, text: c.label, qty: 1, price: rd(c.amount, dp), amount: rd(c.amount, dp) }))]; };
 
 export function accountingCsv(system: Exclude<Accounting, 'none'>, d: AccDoc, f: Pick<Format, 'account_code' | 'tax_code'>): string {
   const due = d.due_date || d.issue_date, ref = d.data.po || d.data.ref, rows = rowsOf(d);

@@ -5,7 +5,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { hasFeature, type TenantSettings } from '../features';
 import { scopeOf, type Membership } from '../tenant';
 import { splitOf } from '../split';
-import { cleanDoc, totalsOf, DOC_FEATURE, type DocData, type DocKind, type DocStatus, type Totals } from './types';
+import { cleanDoc, dpOf, totalsOf, DOC_FEATURE, type DocData, type DocKind, type DocStatus, type Totals } from './types';
 import { cleanFormat, defaultFormat, type Format } from './format';
 import { runChecks, type Check, type OrderFacts, type QuoteFacts } from './check';
 import type { OrderSeed, PartyFacts, Seller } from './build';
@@ -37,14 +37,16 @@ export async function getDoc(sb: Client, tenantId: string, id: string): Promise<
   const { data } = await sb.from('trade_docs').select(DOC_COLS).eq('tenant_id', tenantId).eq('id', id).maybeSingle();
   if (!data) return null;
   const d = data as unknown as DocRow;
-  return { ...d, data: cleanDoc(d.data), totals: totalsOf(cleanDoc(d.data)), checks: Array.isArray(d.checks) ? d.checks : [], source: d.source || {} };
+  return { ...d, data: cleanDoc(d.data), totals: totalsOf(cleanDoc(d.data), dpOf(d.currency)), checks: Array.isArray(d.checks) ? d.checks : [], source: d.source || {} };
 }
 
 // A person who handles some customers only sees the documents of those customers (by the addressee, the PO's
 // customer or the style's customer).
-export async function docInScope(sb: Client, m: Pick<Membership, 'role' | 'scopes'>, d: Pick<DocRow, 'tenant_id' | 'party_id' | 'order_id' | 'style_id'>) {
+export async function docInScope(sb: Client, m: Pick<Membership, 'role' | 'scopes'>, d: Pick<DocRow, 'tenant_id' | 'party_id' | 'order_id' | 'style_id'> & { created_by?: string | null }, uid?: string | null) {
   const scope = scopeOf(m);
   if (!scope) return true;
+  // a charge to a supplier with no PO or style belongs to nobody's customer: the person who raised it keeps it
+  if (!d.order_id && !d.style_id && d.created_by && uid && d.created_by === uid) return true;
   if (d.party_id && scope.includes(d.party_id)) return true;
   const [{ data: o }, { data: s }] = await Promise.all([
     d.order_id ? sb.from('orders').select('customer_id').eq('tenant_id', d.tenant_id).eq('id', d.order_id).maybeSingle() : Promise.resolve({ data: null }),
@@ -108,12 +110,17 @@ export async function quoteFor(sb: Client, tenantId: string, styleId: string | n
 }
 
 // The cross-check of a document as it stands, against what is on file now.
-export async function checksFor(sb: Client, d: Pick<DocRow, 'tenant_id' | 'kind' | 'direction' | 'number' | 'issue_date' | 'due_date' | 'currency' | 'data' | 'order_id' | 'style_id'>): Promise<Check[]> {
+export async function checksFor(sb: Client, d: Pick<DocRow, 'tenant_id' | 'kind' | 'direction' | 'number' | 'issue_date' | 'due_date' | 'currency' | 'data' | 'order_id' | 'style_id'> & { id?: string }, admin?: Client): Promise<Check[]> {
   const o = await orderFor(sb, d.tenant_id, d.order_id);
   const styleId = d.style_id || o?.style_id || null;
-  const [quote, style] = await Promise.all([
+  const [quote, style, own, others] = await Promise.all([
     d.direction === 'customer' ? quoteFor(sb, d.tenant_id, styleId) : Promise.resolve(null),
     styleId ? sb.from('styles').select('code').eq('tenant_id', d.tenant_id).eq('id', styleId).maybeSingle().then((r) => r.data) : Promise.resolve(null),
+    // the company's own saved payment text, read by its owners and managers only: the service role compares, nobody is shown it
+    admin ? admin.from('trade_settings').select('bank').eq('tenant_id', d.tenant_id).maybeSingle().then((r) => r.data) : Promise.resolve(undefined),
+    // pieces on the other invoices of this PO that are not void, so part shipments are added up
+    d.order_id && d.direction === 'customer' && d.kind === 'export' ? (admin || sb).from('trade_docs').select('id, totals').eq('tenant_id', d.tenant_id).eq('order_id', d.order_id).eq('kind', 'export').eq('direction', 'customer').neq('status', 'void').then((r) => r.data) : Promise.resolve(null),
   ]);
-  return runChecks({ kind: d.kind, direction: d.direction, number: d.number, issue_date: d.issue_date, due_date: d.due_date, currency: d.currency, data: d.data, totals: totalsOf(d.data), order: d.direction === 'customer' ? o?.facts || null : null, quote, styleCode: (style as { code?: string } | null)?.code || null });
+  const before = ((others || []) as { id: string; totals: { qty?: number } | null }[]).filter((x) => x.id !== d.id).reduce((a, x) => a + (Number(x.totals?.qty) || 0), 0);
+  return runChecks({ kind: d.kind, direction: d.direction, number: d.number, issue_date: d.issue_date, due_date: d.due_date, currency: d.currency, data: d.data, totals: totalsOf(d.data, dpOf(d.currency)), sellerBank: own === undefined ? null : ((own as { bank?: string } | null)?.bank || ''), shippedBefore: before, order: d.direction === 'customer' && d.kind === 'export' ? o?.facts || null : null, quote, styleCode: (style as { code?: string } | null)?.code || null });
 }

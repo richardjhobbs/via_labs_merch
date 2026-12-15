@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { amountWords, cleanDoc, emptyDoc, totalsOf, type DocData } from './types';
+import { amountWords, cleanDoc, emptyDoc, emptyLine, lineAmount, totalsOf, type DocData } from './types';
 import { blocked, runChecks, checkText, CHECK_CODES, type CheckInput } from './check';
 import { fromOrder, fillFromFactory, type OrderSeed } from './build';
 import { cleanFormat, defaultFormat, invoiceView, packingView } from './format';
@@ -13,7 +13,7 @@ const seller = { name: 'Meridian Sourcing Ltd', address: '1 Harbour Road\nHong K
 const order: OrderSeed = { po: '48812', style: 'NF-204', description: 'Mens jersey tee', composition: '100% cotton', qty: 600, sizes: { S: 100, M: 200, L: 200, XL: 100 }, colours: ['Navy', 'White'], fob: 4.25, incoterm: 'FOB', pol: 'Chittagong', pod: 'Hamburg', destination: 'Germany', grid: { Navy: { S: 50, M: 100, L: 100, XL: 50 }, White: { S: 50, M: 100, L: 100, XL: 50 } }, gridSizes: ['S', 'M', 'L', 'XL'], origin: 'Bangladesh', etd: '2026-12-20', eta: null };
 const facts = { po: '48812', style: 'NF-204', qty: 600, fob: 4.25, currency: 'USD', incoterm: 'FOB', pol: 'Chittagong', pod: 'Hamburg', sizes: ['S', 'M', 'L', 'XL'], grid: order.grid, colours: order.colours };
 const built = () => fromOrder(order, seller, { name: 'Northfold Supply Co.', address: '5 Elbe Strasse', city: 'Hamburg', country: 'Germany' }, defaultFormat());
-const packed = (d: DocData): DocData => ({ ...d, cartons: [{ from: 1, to: 5, colour: 'Navy', sizes: { S: 10, M: 20, L: 20, XL: 10 }, pcs: 60, nw: 9.5, gw: 10.8, l: 60, w: 40, h: 30 }, { from: 6, to: 10, colour: 'White', sizes: { S: 10, M: 20, L: 20, XL: 10 }, pcs: 60, nw: 9.5, gw: 10.8, l: 60, w: 40, h: 30 }] });
+const packed = (d: DocData): DocData => ({ ...d, cartons: [{ from: 1, to: 5, style: '', colour: 'Navy', sizes: { S: 10, M: 20, L: 20, XL: 10 }, pcs: 60, nw: 9.5, gw: 10.8, l: 60, w: 40, h: 30 }, { from: 6, to: 10, style: '', colour: 'White', sizes: { S: 10, M: 20, L: 20, XL: 10 }, pcs: 60, nw: 9.5, gw: 10.8, l: 60, w: 40, h: 30 }] });
 const input = (d: DocData, over: Partial<CheckInput> = {}): CheckInput => ({ kind: 'export', direction: 'customer', number: 'INV-0001', issue_date: '2026-12-14', due_date: null, currency: 'USD', data: d, totals: totalsOf(d), order: facts, quote: null, styleCode: 'NF-204', ...over });
 const codes = (d: DocData, over: Partial<CheckInput> = {}) => runChecks(input(d, over)).map((c) => c.code);
 
@@ -57,7 +57,7 @@ test('every check has its sentence in the message file', () => {
 test('the form is cleaned: only named sizes, whole pieces, sizes win over a typed quantity', () => {
   const d = cleanDoc({ sizes: ['S', 'M'], lines: [{ description: 'Tee', sizes: { S: '10', M: 5.4, XXL: 9 }, qty: 99, price: '4.123456' }], cartons: [{ from: 3, to: 1, pcs: 12 }], charges: [{ label: 'Freight', amount: '120.456' }, { label: '', amount: 5 }], etd: 'tomorrow' });
   assert.deepEqual(d.lines[0].sizes, { S: 10, M: 5 }); assert.equal(d.lines[0].qty, 15); assert.equal(d.lines[0].price, 4.1235);
-  assert.equal(d.cartons[0].to, 3); assert.equal(d.charges.length, 1); assert.equal(d.charges[0].amount, 120.46); assert.equal(d.etd, '');
+  assert.equal(d.cartons[0].to, 3); assert.equal(d.charges.length, 2); assert.equal(d.charges[0].amount, 120.456); assert.equal(totalsOf(d).charges, 125.46); assert.equal(d.etd, '');
   assert.equal(cleanDoc(null).title, 'COMMERCIAL INVOICE');
 });
 
@@ -82,7 +82,7 @@ test('a format sets the titles, the columns and their headings; sizes spread acr
 
 test('amounts in words', () => {
   assert.equal(amountWords(12450.5, 'usd'), 'SAY USD TWELVE THOUSAND FOUR HUNDRED AND FIFTY AND CENTS FIFTY ONLY');
-  assert.equal(amountWords(1000001, 'EUR'), 'SAY EUR ONE MILLION ONE ONLY'); assert.equal(amountWords(0, 'USD'), 'SAY USD ZERO ONLY');
+  assert.equal(amountWords(1000001, 'EUR'), 'SAY EUR ONE MILLION AND ONE ONLY'); assert.equal(amountWords(1234500, 'JPY'), 'SAY JPY ONE MILLION TWO HUNDRED AND THIRTY-FOUR THOUSAND FIVE HUNDRED ONLY'); assert.equal(amountWords(3.704, 'KWD'), 'SAY KWD THREE AND 704/1000 ONLY'); assert.equal(amountWords(0, 'USD'), 'SAY USD ZERO ONLY');
 });
 
 test('the accounting file has one row per line and each charge, in the system\'s columns', () => {
@@ -97,7 +97,7 @@ test('the accounting file has one row per line and each charge, in the system\'s
 test('the JSON holds the figures of the invoice and the packing list', () => {
   const d = packed(built());
   const j = tradeDocJson({ kind: 'export', number: 'INV-0001', issue_date: '2026-12-14', due_date: null, currency: 'USD', approved: true, data: d }, { from: 'Meridian Sourcing Ltd', to: 'Northfold Supply Co.', generated_at: '2026-12-14T00:00:00Z' });
-  assert.equal(j.format, 'via.merch.commercial_invoice'); assert.equal(j.format_version, 1); assert.equal(j.totals.total, 2550); assert.equal(j.packing_list?.totals.cartons, 10); assert.equal(j.lines[0].quantity_by_size.M, 100);
+  assert.equal(j.format, 'via.merch.commercial_invoice'); assert.equal(j.format_version, 2); assert.equal(j.totals.total, 2550); assert.equal(j.packing_list?.totals.cartons, 10); assert.equal(j.lines[0].quantity_by_size.M, 100);
   assert.equal(tradeDocJson({ kind: 'other', number: null, issue_date: null, due_date: null, currency: 'USD', approved: false, data: emptyDoc() }, { from: 'a', to: 'b', generated_at: 'x' }).packing_list, null);
 });
 
@@ -108,4 +108,55 @@ test('a paper is recognised from its file name, typed by its extension, and stor
   assert.equal(paperKey('t1', 'd1', '../../提单 copy.pdf', 'x'), 't1/docs/d1/papers/x-copy.pdf');
   const p = { id: '1', kind: 'bl' as const, filename: 'a.pdf', storage_path: '', mime: '', bytes: 1, draft_id: 'q', created_at: '' };
   assert.equal(paperFixed({ ...p, draft: { seq: 1, status: 'sent' } }), true); assert.equal(paperFixed({ ...p, draft: { seq: 1, status: 'rejected' } }), false); assert.equal(paperFixed({ ...p, draft: null }), false);
+});
+
+test('a line amount is the printed quantity times the printed price, rounded half up', () => {
+  assert.equal(lineAmount({ qty: 1, price: 2.135 }), 2.14); assert.equal(lineAmount({ qty: 15, price: 0.285 }), 4.28); assert.equal(lineAmount({ qty: 299982, price: 0.0075 }), 2249.87);
+  assert.equal(lineAmount({ qty: 294, price: 4.1235 }), 1212.31); assert.equal(lineAmount({ qty: 12.5, price: 3.2 }), 40); assert.equal(lineAmount({ qty: 3, price: 1.2345 }, 3), 3.704); assert.equal(lineAmount({ qty: 3, price: 150.4 }, 0), 451);
+  const d = { ...emptyDoc(), sizes: [], lines: [{ ...emptyLine(), description: 'Tee', qty: 294, price: 4.1235 }] };
+  const v = invoiceView({ number: 'I-1', issue_date: '2026-12-15', due_date: null, currency: 'USD', data: d }, defaultFormat());
+  const at = (h: string) => v.table.rows[0][v.table.head.indexOf(h)];
+  assert.equal(at('Unit price'), '4.1235'); assert.equal(at('Amount'), '1,212.31');
+  const y = invoiceView({ number: 'I-1', issue_date: null, due_date: null, currency: 'JPY', data: { ...d, lines: [{ ...d.lines[0], price: 4200 }] } }, defaultFormat());
+  assert.equal(y.sums[y.sums.length - 1][1], '1,234,800'); assert.equal(y.table.rows[0][y.table.head.indexOf('Unit price')], '4,200');
+});
+
+test('the total row adds one unit only, and shows no nought under an empty size', () => {
+  const d = { ...emptyDoc(), sizes: ['S', 'M'], lines: [{ ...emptyLine(), description: 'Lot', qty: 1, unit: 'LOT', price: 10 }, { ...emptyLine(), description: 'Days', qty: 2, unit: 'DAY', price: 5 }] };
+  const v = invoiceView({ number: 'I-1', issue_date: null, due_date: null, currency: 'USD', data: d }, defaultFormat());
+  assert.equal(v.table.foot?.[v.table.head.indexOf('Quantity')], ''); assert.equal(v.table.foot?.[v.table.head.indexOf('S')], '');
+});
+
+test('payment text that is not the company\'s own, a total below zero and part shipments are flagged', () => {
+  const d = { ...packed(built()), payment_terms: 'T/T', lines: packed(built()).lines.map((l) => ({ ...l, hs: '6109.10' })) };
+  assert.deepEqual(codes(d, { sellerBank: seller.bank }), []); assert.deepEqual(codes(d, { sellerBank: 'Bank: Another Bank\nAccount: 999' }), ['bank_differs']); assert.deepEqual(codes(d, { sellerBank: 'Bank: Example Bank  Account: 000-000' }), []);
+  const neg = { ...d, charges: [{ label: 'Credit', amount: -9000 }] };
+  assert.ok(codes(neg, { totals: totalsOf(neg) }).includes('negative_total'));
+  assert.deepEqual(codes(d, { shippedBefore: 200 }), ['po_total_over']);
+  const half = { ...d, cartons: d.cartons.slice(0, 1), lines: d.lines.slice(0, 1) };
+  assert.ok(!codes(half, { totals: totalsOf(half), shippedBefore: 300 }).includes('qty_short'));
+});
+
+test('a charge alone can be a debit note, and a sample is not held against the PO by the caller', () => {
+  const d = { ...emptyDoc(), buyer: { name: 'Mill', address: '', tax_id: '' }, seller: { name: 'Us', address: '', tax_id: '' }, payment_terms: 'x', charges: [{ label: 'Late delivery', amount: 500 }] };
+  assert.ok(!codes(d, { kind: 'other', direction: 'supplier', order: null, totals: totalsOf(d) }).includes('no_lines'));
+  assert.ok(codes(d, { kind: 'export', order: null, totals: totalsOf(d) }).includes('no_lines'));
+  assert.equal(cleanDoc({ charges: [{ label: '', amount: 12 }] }).charges[0].label, 'Other charge');
+});
+
+test('cartons that name their style are checked style by style and print their own style', () => {
+  const base = { ...emptyDoc(), sizes: ['M'], lines: [{ ...emptyLine(), style: 'A1', colour: 'Navy', sizes: { M: 10 }, qty: 10, price: 1 }, { ...emptyLine(), style: 'B2', colour: 'Navy', sizes: { M: 20 }, qty: 20, price: 1 }] };
+  const k = (style: string, from: number, pcs: number) => ({ from, to: from, style, colour: 'Navy', sizes: { M: pcs }, pcs, nw: 1, gw: 2, l: 1, w: 1, h: 1 });
+  const wrong = { ...base, cartons: [k('A1', 1, 20), k('B2', 2, 10)] }, right = { ...base, cartons: [k('A1', 1, 10), k('B2', 2, 20)] };
+  assert.ok(codes(wrong, { order: null, totals: totalsOf(wrong) }).includes('packed_split')); assert.ok(!codes(right, { order: null, totals: totalsOf(right) }).includes('packed_split'));
+  const v = packingView({ number: 'I', issue_date: null, due_date: null, currency: 'USD', data: right }, defaultFormat());
+  assert.equal(v.table.rows[1][v.table.head.indexOf('Style No.')], 'B2');
+});
+
+test('the accounting file cannot carry a formula, and the JSON keeps extra lines apart from its own references', () => {
+  const d = { ...emptyDoc(), notes: 'one\ntwo', extra: [{ label: 'po', value: 'OVERRIDE' }], po: '48812', lines: [{ ...emptyLine(), style: '=HYPERLINK("http://x","y")', description: '+Tee', qty: 2, price: 3 }] };
+  const csv = accountingCsv('zoho', { number: 'I-1', issue_date: '2026-12-15', due_date: null, currency: 'USD', buyer: '@Buyer', data: d }, { account_code: '', tax_code: '' });
+  assert.ok(csv.includes(`"'=HYPERLINK(""http://x"",""y"")"`)); assert.ok(csv.includes("'@Buyer")); assert.ok(csv.includes('one two')); assert.ok(!/[^,"']=HYPERLINK/.test(csv.split('\r\n')[1].slice(0, 1)));
+  const j = tradeDocJson({ kind: 'other', number: 'I-1', issue_date: null, due_date: null, currency: 'USD', approved: true, data: d }, { from: 'a', to: 'b', generated_at: 'x' });
+  assert.equal(j.references.po, '48812'); assert.deepEqual(j.references.other, [{ label: 'po', value: 'OVERRIDE' }]);
 });

@@ -4,6 +4,7 @@
 import ExcelJS from 'exceljs';
 import type { DocView } from './format';
 
+const places = (s: string) => { const i = s.indexOf('.'); return i < 0 ? '#,##0' : `#,##0.${'0'.repeat(s.length - i - 1)}`; };
 const asNumber = (s: string) => { const n = Number(s.replace(/,/g, '')); return s !== '' && /^-?[\d,]+(\.\d+)?$/.test(s) && Number.isFinite(n) ? n : null; };
 
 function sheet(wb: ExcelJS.Workbook, name: string, v: DocView, mark: string | null) {
@@ -27,12 +28,12 @@ function sheet(wb: ExcelJS.Workbook, name: string, v: DocView, mark: string | nu
   head.eachCell((c) => { c.border = { top: { style: 'thin' }, bottom: { style: 'thin' } }; });
   const body = (cells: string[], bold = false) => {
     const r = line(cells.map((c, i) => (t.right[i] ? asNumber(c) ?? c : c)), { bold });
-    r.eachCell((c, i) => { if (t.right[i - 1]) c.alignment = { horizontal: 'right', vertical: 'top' }; c.border = { bottom: { style: 'hair' } }; });
+    r.eachCell((c, i) => { if (t.right[i - 1]) { c.alignment = { horizontal: 'right', vertical: 'top' }; if (typeof c.value === 'number') c.numFmt = places(cells[i - 1]); } c.border = { bottom: { style: 'hair' } }; });
   };
   for (const r of t.rows) body(r);
   if (t.foot) body(t.foot, true);
   ws.addRow([]);
-  for (const [k, val] of v.sums) { const r = ws.addRow([]); r.getCell(Math.max(1, cols - 1)).value = k; r.getCell(cols).value = asNumber(val) ?? val; r.getCell(Math.max(1, cols - 1)).font = { bold: true }; r.getCell(Math.max(1, cols - 1)).alignment = { horizontal: 'right' }; r.getCell(cols).alignment = { horizontal: 'right' }; r.getCell(cols).font = { bold: true }; }
+  for (const [k, val] of v.sums) { const r = ws.addRow([]); r.getCell(Math.max(1, cols - 1)).value = k; r.getCell(cols).value = asNumber(val) ?? val; if (asNumber(val) != null) r.getCell(cols).numFmt = places(val); r.getCell(Math.max(1, cols - 1)).font = { bold: true }; r.getCell(Math.max(1, cols - 1)).alignment = { horizontal: 'right' }; r.getCell(cols).alignment = { horizontal: 'right' }; r.getCell(cols).font = { bold: true }; }
   if (v.words) { const r = line([v.words], { bold: true }); ws.mergeCells(r.number, 1, r.number, cols); }
   for (const nt of v.notes) { ws.addRow([]); line([nt.label], { bold: true }); const r = line([nt.text]); ws.mergeCells(r.number, 1, r.number, cols); r.height = Math.max(15, 13 * nt.text.split('\n').length); }
   ws.addRow([]); ws.addRow([]);
