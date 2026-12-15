@@ -203,9 +203,9 @@
     "agentOf": "Agente de {company}",
     "sevCrit": "Crítico",
     "sevWarn": "Aviso",
-    "gate1": "Necesita una persona",
+    "gate1": "Requiere aprobación para enviar",
     "gate2": "El agente puede enviar",
-    "gateHelp": "Necesita una persona: no sale nada hasta que alguien lo apruebe. El agente puede enviar: el agente o un equipo puede aprobar por sí mismo los mensajes rutinarios de este flujo.",
+    "gateHelp": "Requiere aprobación para enviar: no sale nada hasta que alguien lo apruebe. El agente puede enviar: el agente o un equipo puede aprobar por sí mismo los mensajes rutinarios de este flujo.",
     "preview": {
       "to": "Para",
       "noParty": "Sin destinatario",
@@ -285,9 +285,9 @@
       "2": "Normal",
       "3": "Baja"
     },
-    "gate1": "Necesita una persona",
+    "gate1": "Requiere aprobación para enviar",
     "gate2": "El agente puede enviar",
-    "gateHelp": "Necesita una persona: no sale nada hasta que alguien lo apruebe. El agente puede enviar: el agente o un equipo puede aprobar por sí mismo los mensajes rutinarios de este flujo.",
+    "gateHelp": "Requiere aprobación para enviar: no sale nada hasta que alguien lo apruebe. El agente puede enviar: el agente o un equipo puede aprobar por sí mismo los mensajes rutinarios de este flujo.",
     "st": {
       "approved": "Aprobado",
       "sent": "Enviado",

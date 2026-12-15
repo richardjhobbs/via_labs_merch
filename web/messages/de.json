@@ -203,9 +203,9 @@
     "agentOf": "Agent von {company}",
     "sevCrit": "Kritisch",
     "sevWarn": "Warnung",
-    "gate1": "Braucht eine Person",
+    "gate1": "Freigabe zum Senden nötig",
     "gate2": "Agent darf senden",
-    "gateHelp": "Braucht eine Person: Nichts geht raus, bevor jemand freigibt. Agent darf senden: Der Agent oder ein Desk darf Routinenachrichten in diesem Stream selbst freigeben.",
+    "gateHelp": "Freigabe zum Senden nötig: Nichts geht raus, bevor jemand freigibt. Agent darf senden: Der Agent oder ein Desk darf Routinenachrichten in diesem Stream selbst freigeben.",
     "preview": {
       "to": "An",
       "noParty": "Kein Empfänger festgelegt",
@@ -285,9 +285,9 @@
       "2": "Normal",
       "3": "Niedrig"
     },
-    "gate1": "Braucht eine Person",
+    "gate1": "Freigabe zum Senden nötig",
     "gate2": "Agent darf senden",
-    "gateHelp": "Braucht eine Person: Nichts geht raus, bevor jemand freigibt. Agent darf senden: Der Agent oder ein Desk darf Routinenachrichten in diesem Stream selbst freigeben.",
+    "gateHelp": "Freigabe zum Senden nötig: Nichts geht raus, bevor jemand freigibt. Agent darf senden: Der Agent oder ein Desk darf Routinenachrichten in diesem Stream selbst freigeben.",
     "st": {
       "approved": "Freigegeben",
       "sent": "Gesendet",

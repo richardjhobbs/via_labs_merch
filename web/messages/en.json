@@ -203,9 +203,9 @@
     "agentOf": "{company}'s agent",
     "sevCrit": "Critical",
     "sevWarn": "Warning",
-    "gate1": "Needs a person",
+    "gate1": "Approval needed to send",
     "gate2": "Agent may send",
-    "gateHelp": "Needs a person: nothing goes out until someone approves it. Agent may send: the agent or a desk may approve routine messages on this stream itself.",
+    "gateHelp": "Approval needed to send: nothing goes out until someone approves it. Agent may send: the agent or a desk may approve routine messages on this stream itself.",
     "preview": {
       "to": "To",
       "noParty": "No recipient set",
@@ -285,9 +285,9 @@
       "2": "Normal",
       "3": "Low"
     },
-    "gate1": "Needs a person",
+    "gate1": "Approval needed to send",
     "gate2": "Agent may send",
-    "gateHelp": "Needs a person: nothing goes out until someone approves it. Agent may send: the agent or a desk may approve routine messages on this stream itself.",
+    "gateHelp": "Approval needed to send: nothing goes out until someone approves it. Agent may send: the agent or a desk may approve routine messages on this stream itself.",
     "st": {
       "approved": "Approved",
       "sent": "Sent",

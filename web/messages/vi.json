@@ -203,9 +203,9 @@
     "agentOf": "Agent của {company}",
     "sevCrit": "Nghiêm trọng",
     "sevWarn": "Cảnh báo",
-    "gate1": "Cần người duyệt",
+    "gate1": "Cần duyệt để gửi",
     "gate2": "Agent được gửi",
-    "gateHelp": "Cần người duyệt: không gì được gửi đi cho đến khi có người duyệt. Agent được gửi: agent hoặc bộ phận có thể tự duyệt tin nhắn thường lệ trên luồng này.",
+    "gateHelp": "Cần duyệt để gửi: không gì được gửi đi cho đến khi có người duyệt. Agent được gửi: agent hoặc bộ phận có thể tự duyệt tin nhắn thường lệ trên luồng này.",
     "preview": {
       "to": "Gửi",
       "noParty": "Chưa có người nhận",
@@ -285,9 +285,9 @@
       "2": "Bình thường",
       "3": "Thấp"
     },
-    "gate1": "Cần người duyệt",
+    "gate1": "Cần duyệt để gửi",
     "gate2": "Agent được gửi",
-    "gateHelp": "Cần người duyệt: không gì được gửi đi cho đến khi có người duyệt. Agent được gửi: agent hoặc bộ phận có thể tự duyệt tin nhắn thường lệ trên luồng này.",
+    "gateHelp": "Cần duyệt để gửi: không gì được gửi đi cho đến khi có người duyệt. Agent được gửi: agent hoặc bộ phận có thể tự duyệt tin nhắn thường lệ trên luồng này.",
     "st": {
       "approved": "Đã duyệt",
       "sent": "Đã gửi",
