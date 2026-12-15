@@ -233,7 +233,8 @@
       "someone": "một quản lý",
       "reason": "Lý do",
       "ledger": "Mở sổ cái"
-    }
+    },
+    "urgent": "Khẩn"
   },
   "queue": {
     "title": "Hàng chờ duyệt",
@@ -1293,7 +1294,7 @@
     "draftsHere": "Bản nháp đang chờ trong hội thoại này",
     "openQueue": "Mở hàng chờ",
     "original": "Bản gốc",
-    "awaitingChannel": "đã duyệt, sẽ gửi khi kênh được kết nối",
+    "awaitingChannel": "Đã duyệt, chưa gửi: chưa kết nối hộp thư",
     "us": "Bên mình",
     "orderFile": "Hồ sơ đơn hàng",
     "fileCount": "{threads} hội thoại · {messages} tin nhắn · {parties} đối tác",

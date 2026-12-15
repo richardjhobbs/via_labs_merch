@@ -1,5 +1,4 @@
 // My day: the approval queue and the numbers that matter for this person.
-import { DraftPreview } from '@/components/draft-preview';
 import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { seesTeam, tenantSettings } from '@/lib/private-members';
@@ -7,10 +6,9 @@ import { chaseAlert, dismissAlert } from './alert-actions';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant, scopeOf, viewerOf } from '@/lib/tenant';
 import { seesDraft, type Member } from '@/lib/draft-scope';
-import { WaitingPill, BehalfNote } from '@/components/waiting-for';
+import { WaitingPill } from '@/components/waiting-for';
 import { DecidedForYou } from '@/components/decided-for-you';
 import { Team } from './team';
-import { approveDraft, rejectDraft } from './queue/actions';
 import { lastPass } from '@/lib/agents/proactive';
 import { supabaseServer } from '@/lib/supabase/server';
 import { listOrders, exceptionsOf } from '@/lib/orders';
@@ -100,13 +98,9 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
           {!queued && <p className="muted mt-2 small">{t('empty')}</p>}
           <div className="grid gap-3 mt-3">
             {prepared.slice(0, 6).map((d) => { const po = (d.orders as unknown as { po: string } | null)?.po, party = (d.parties as unknown as { name: string } | null)?.name; return (
-              <div key={d.id} className="small" style={{ borderTop: '1px solid var(--line2)', paddingTop: 10 }}>
-                <div className="flex items-center gap-2 flex-wrap"><span className="mono muted">Q-{d.seq}</span><span className={`pill ${d.priority === 1 ? 'crit' : ''}`}>{d.stream}</span><span className="pill agent" title={t('gateHelp')}>{d.gate_level >= 2 ? t('gate2') : t('gate1')}</span><WaitingPill d={d} members={members} me={viewer.userId} labels={wl} />{po && <Link className="pill" href={`/app/${slug}/orders/${encodeURIComponent(po)}`}>PO {po}</Link>}</div>
-                <div className="mt-1 font-medium">{d.title}</div>
-                {d.impact && <div className="muted mt-1">{d.impact}</div>}
-                <DraftPreview d={{ body: d.body, body_en: d.body_en, lang: d.lang, to_addr: d.to_addr, cc: d.cc_addrs as string[] | null, party, contact: (d.contacts as unknown as { name: string } | null)?.name, replyTo: (d.source as unknown as { from_addr: string | null } | null)?.from_addr, files: d.files as unknown as { filename: string }[] }} />
-                <form action={approveDraft} className="flex gap-2 mt-2 flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={d.id} /><input type="hidden" name="back" value={`/app/${slug}`} />
-                  <BehalfNote d={d} members={members} me={user.id} label={tq.raw('reasonFor') as string} /><SubmitButton className="btn primary sm">{t('approve')}</SubmitButton><Link className="btn sm" href={`/app/${slug}/queue#q-${d.seq}`}>{t('hold')}</Link><SubmitButton className="btn sm" formAction={rejectDraft}>{t('reject')}</SubmitButton>{(d.source as unknown as { thread_id: string | null } | null)?.thread_id && <Link className="btn sm" href={`/app/${slug}/threads/${(d.source as unknown as { thread_id: string }).thread_id}`}>{t('conversation')}</Link>}</form>
+              // a summary only (founder, 15 Dec 2026): the message itself is read and decided in the queue
+              <div key={d.id} className="small flex items-center gap-2 flex-wrap" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}>
+                <span className="mono muted">Q-{d.seq}</span>{d.priority === 1 && <span className="pill crit">{t('urgent')}</span>}<span className="font-medium" style={{ flex: '1 1 220px', minWidth: 0 }}>{d.title}</span><span className="muted">{party} {po ? `· PO ${po}` : ''}</span><WaitingPill d={d} members={members} me={viewer.userId} labels={wl} /><Link className="btn sm" href={`/app/${slug}/queue#q-${d.seq}`}>{t('hold')}</Link>
               </div>); })}
             {queued > 6 && <Link className="btn sm" href={`/app/${slug}/queue`}>{t('more', { n: queued - 6 })}</Link>}
           </div>

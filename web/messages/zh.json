@@ -233,7 +233,8 @@
       "someone": "一位经理",
       "reason": "原因",
       "ledger": "打开台账"
-    }
+    },
+    "urgent": "紧急"
   },
   "queue": {
     "title": "审批队列",
@@ -1293,7 +1294,7 @@
     "draftsHere": "此会话中待审批的草稿",
     "openQueue": "打开队列",
     "original": "原文",
-    "awaitingChannel": "已批准，渠道连接后发出",
+    "awaitingChannel": "已批准，未发送：未连接邮箱",
     "us": "我方",
     "orderFile": "订单档案",
     "fileCount": "{threads} 个会话 · {messages} 条消息 · {parties} 个往来方",
