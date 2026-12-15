@@ -16,6 +16,9 @@ import { StyleFields } from '../style-fields';
 import { updateStyle, translateRecord } from '../actions';
 import { listSamples, listMaterials, listDevMilestones, sampleName } from '@/lib/samples';
 import { SamplesCard, MaterialsCard, ScheduleCard } from '@/components/dev-cards';
+import { crossRef } from '@/lib/costing/library';
+import { libraryRows } from '@/lib/costing/library-db';
+import { COSTING_ROLES } from '@/lib/costing/load';
 import { HandoverCard } from '@/components/handover-card';
 
 export const maxDuration = 60;
@@ -24,11 +27,11 @@ const CUSTOMER = ['brand', 'retailer', 'store', 'buying_office', 'trading'];
 export default async function StylePage({ params, searchParams }: { params: Promise<{ tenant: string; id: string }>; searchParams: Promise<{ saved?: string; error?: string; edit?: string }> }) {
   const { tenant: slug, id } = await params; const q = await searchParams;
   const { tenant, membership } = await requireTenant(slug);
-  const [t, tt, tsm] = await Promise.all([getTranslations('styles'), getTranslations('threads'), getTranslations('samples')]);
+  const [t, tt, tsm, tco] = await Promise.all([getTranslations('styles'), getTranslations('threads'), getTranslations('samples'), getTranslations('costing')]);
   const sb = await supabaseServer();
   const s = await getStyle(tenant.id, id, sb);
   if (!s) notFound();
-  const [records, { data: threads }, { data: drafts }, { data: ledger }, { data: parties }, samples, materials, milestones, { data: allParties }, { data: freeOrders }, { data: linkedOrders }, { data: replied }] = await Promise.all([
+  const [records, { data: threads }, { data: drafts }, { data: ledger }, { data: parties }, samples, materials, milestones, { data: allParties }, { data: freeOrders }, { data: linkedOrders }, { data: replied }, libRows] = await Promise.all([
     styleRecords(sb, tenant.id, id),
     sb.from('threads').select('id, subject, kind, last_message_at, summary, party_id, parties(name, kind)').eq('tenant_id', tenant.id).eq('style_id', id).order('last_message_at', { ascending: false }),
     sb.from('drafts').select('id, seq, title, body, body_en, lang, stream, gate_level, impact, priority, source_message_id, party_id').eq('tenant_id', tenant.id).eq('style_id', id).in('status', ['queued', 'escalated']).order('seq'),
@@ -42,7 +45,12 @@ export default async function StylePage({ params, searchParams }: { params: Prom
     sb.from('orders').select('id, po, status').eq('tenant_id', tenant.id).eq('style_id', id).order('po'),
     // points the customer's reply was matched to and nobody has checked yet (lib/answers-job.ts)
     sb.from('record_findings').select('record_id').eq('tenant_id', tenant.id).eq('style_id', id).in('status', ['open', 'asked']).not('proposed_answer', 'is', null),
+    COSTING_ROLES.includes(membership.role) ? libraryRows(sb, tenant.id) : Promise.resolve(null),
   ]);
+  // each material against the library (owners, managers and merchandisers): approved quality, on file, or new
+  const live = materials.filter((m) => !['rejected', 'not_needed'].includes(m.status));
+  const quality = libRows ? Object.fromEntries(crossRef(live, libRows, s.customer?.id || null).map((r, k) => [live[k].id, r])) : undefined;
+  const qualityOpen = quality ? Object.values(quality).filter((r) => r.state !== 'approved').length : 0;
   const tps = techPackVersions(records), latest = tps[0] || null, prev = tps[1] || null;
   const costs = costingVersions(records), cost = costs[0] || null;
   const changes = diffTechPack(prev?.parsed || null, latest?.parsed || null);
@@ -110,6 +118,7 @@ export default async function StylePage({ params, searchParams }: { params: Prom
               {!!Object.keys(latest.parsed.translations || {}).length && <span className="muted">{t('translated', { langs: Object.keys(latest.parsed.translations!).map((l) => LANG_NAMES[l] || l).join(', ') })}</span>}</form>}
             {tps.length > 1 && <div className="mt-3 small"><span className="muted">{t('versions')}:</span> {tps.map((r) => <Link key={r.id} className="pill mr-1" href={`${base}/records/${r.id}`}>v{r.version}{r.parsed?.version_label ? ` ${r.parsed.version_label}` : ''} · {new Date(r.confirmed_at!).toLocaleDateString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short' })}</Link>)}</div>}
           </div>
+          {['owner', 'manager', 'merchandiser'].includes(membership.role) && <div className="card"><div className="flex items-center gap-2 flex-wrap"><h2>{tco('ours')}</h2><Link className="btn sm ml-auto" href={`${base}/costing`}>{tco('openOurs')}</Link></div><p className="muted small mt-1">{tco('oursNote')}</p></div>}
           {cost && <div className="card"><div className="flex items-center gap-2 flex-wrap"><h2>{t('costing.title')}</h2><span className="pill ok">v{cost.version}{cost.parsed?.version_label ? ` · ${cost.parsed.version_label}` : ''}</span>{cost.parsed?.supplier && <span className="muted small">{cost.parsed.supplier}</span>}<Link className="btn sm ml-auto" href={`${base}/records/${cost.id}`}>{t('costing.open')}</Link></div>
             {cost.parsed && <div className="mt-3 flex gap-4 flex-wrap small">
               <div><div className="muted">{t('costing.price')}{cost.parsed.incoterm ? ` ${cost.parsed.incoterm}` : ''}</div><b style={{ fontSize: 18 }}>{cost.parsed.price != null ? `${cost.parsed.currency || ''} ${cost.parsed.price}` : '—'}</b></div>
@@ -123,8 +132,8 @@ export default async function StylePage({ params, searchParams }: { params: Prom
           {!!others.length && <div className="card"><h2>{t('otherRecords')}</h2>{others.map((r) => <div key={r.id} className="small flex items-center gap-2 flex-wrap mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}><span className="pill">{t(`kinds.${r.kind}`)}</span><Link href={`${base}/records/${r.id}`}>{r.title || r.filename}</Link><span className="muted">v{r.version} · {r.created_by_name} · {when(r.created_at)}</span>{r.storage_path && <a className="btn sm ml-auto" href={`/api/records/file?id=${r.id}`} target="_blank" rel="noopener">{t('openFile')}</a>}</div>)}</div>}
           <ScheduleCard slug={slug} styleId={id} rows={milestones} targetDelivery={s.target_delivery} canEdit={canEdit} tz={tenant.tz} />
           <SamplesCard slug={slug} styleId={id} samples={samples} parties={allParties || []} canEdit={canEdit} tz={tenant.tz} techPackVersion={latest?.version ?? null} />
-          <MaterialsCard slug={slug} styleId={id} materials={materials} parties={allParties || []} canEdit={canEdit} hasBom={!!latest?.parsed?.bom.length} currency={s.currency} />
-          <HandoverCard slug={slug} s={s} parties={allParties || []} orders={freeOrders || []} linked={linkedOrders || []} canEdit={canEdit && ['owner', 'manager', 'merchandiser'].includes(membership.role)} techPackVersion={latest?.version ?? null} colours={(latest?.parsed?.colourways || []).map((c) => c.name)} sizes={latest?.parsed?.sizes ?? null} />
+          <MaterialsCard slug={slug} styleId={id} materials={materials} parties={allParties || []} canEdit={canEdit} hasBom={!!latest?.parsed?.bom.length} currency={s.currency} quality={quality} />
+          <HandoverCard slug={slug} s={s} parties={allParties || []} orders={freeOrders || []} linked={linkedOrders || []} canEdit={canEdit && ['owner', 'manager', 'merchandiser'].includes(membership.role)} techPackVersion={latest?.version ?? null} colours={(latest?.parsed?.colourways || []).map((c) => c.name)} sizes={latest?.parsed?.sizes ?? null} qualityOpen={qualityOpen} />
           {canEdit && <UploadForm tenant={slug} styleId={id} live={hasLlm()} />}
           <div className="card"><div className="flex items-center gap-2"><h2>{t('styleFile')}</h2><span className="muted small">{t('fileCount', { n: threads?.length || 0 })}</span></div>
             {!threads?.length && <p className="muted small mt-2">{t('noConversations')}</p>}

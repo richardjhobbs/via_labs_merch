@@ -1,4 +1,4 @@
-// Export documents (founder, 14 Dec 2026; migration 0051): the invoice and packing list a merchandiser prepares
+// Export documents (founder, 14 Dec 2026; migration 0056): the invoice and packing list a merchandiser prepares
 // at the end of production, and any other invoice they raise (a charged sample, a charge to a supplier). This
 // file is the document itself: its shape, what the server accepts from the form, and the totals. Pure, so the
 // editor in the browser, the server and the tests work out the same figures.

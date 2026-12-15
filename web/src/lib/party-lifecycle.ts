@@ -13,7 +13,7 @@ const REFS: [string, string, string][] = [
   ['orders', 'customer_id', 'orders'], ['orders', 'factory_id', 'orders'], ['orders', 'mill_id', 'orders'], ['orders', 'fibre_id', 'orders'],
   ['messages', 'party_id', 'messages'], ['threads', 'party_id', 'messages'], ['drafts', 'party_id', 'drafts'],
   ['esg_tasks', 'party_id', 'compliance'], ['esg_requirements', 'supplier_party_id', 'compliance'], ['esg_programmes', 'issuer_party_id', 'compliance'],
-  ['party_bank_accounts', 'party_id', 'bank'], ['milestones', 'owner_party_id', 'orders'], ['agent_requests', 'party_id', 'messages'], ['parties', 'through_party_id', 'supply'],
+  ['party_bank_accounts', 'party_id', 'bank'], ['milestones', 'owner_party_id', 'orders'], ['agent_requests', 'party_id', 'messages'], ['parties', 'through_party_id', 'supply'], ['cost_sheets', 'party_id', 'costing'], ['cost_requests', 'party_id', 'costing'], ['cost_library_prices', 'party_id', 'costing'], ['cost_library', 'customer_id', 'costing'], ['cost_cm', 'party_id', 'costing'],
   // export documents addressed to the party keep their printed name; the link goes (an approved one may lose only this)
   ['trade_docs', 'party_id', 'orders'],
 ];
@@ -30,7 +30,8 @@ export async function activityOf(sb: Client, tenantId: string, partyId: string) 
 export async function deleteParty(sb: Client, tenantId: string, partyId: string) {
   // milestone owner, messages, threads, drafts and the rest lose the link; orders keep their history
   for (const [t, c] of REFS) {
-    if (t === 'party_bank_accounts' || t === 'esg_tasks') continue;
+    // these go with the party (ON DELETE CASCADE): a brand's library row must never become a company row
+    if (t === 'party_bank_accounts' || t === 'esg_tasks' || t === 'cost_cm' || (t === 'cost_library' && c === 'customer_id')) continue;
     // a requirement the supplier had to provide is switched off: unlinking would hand it to the company
     const patch = t === 'esg_requirements' ? { [c]: null, active: false } : { [c]: null };
     const { error } = await sb.from(t).update(patch).eq('tenant_id', tenantId).eq(c, partyId);

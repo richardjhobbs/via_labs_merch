@@ -17,6 +17,10 @@ import { recordFindings } from '@/lib/assess-job';
 import { assessable, findingCounts } from '@/lib/assess';
 import { ConfirmForm } from './confirm-form';
 import { developBrief } from '../../assess-actions';
+import { LibraryCheck } from '@/components/library-check';
+import { COSTING_ROLES } from '@/lib/costing/load';
+import { crossRef } from '@/lib/costing/library';
+import { libraryRows } from '@/lib/costing/library-db';
 import { PrintButton } from '@/app/app/[tenant]/esg/report/[id]/print-button';
 
 export const maxDuration = 60;
@@ -26,7 +30,9 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const { tenant, membership } = await requireTenant(slug);
   const t = await getTranslations('styles');
   const sb = await supabaseServer();
-  const [s, records, findings, { data: meta }, { data: tn }] = await Promise.all([getStyle(tenant.id, id, sb), styleRecords(sb, tenant.id, id), recordFindings(sb, tenant.id, rid), sb.from('records').select('assessment').eq('tenant_id', tenant.id).eq('id', rid).maybeSingle(), sb.from('tenants').select('settings').eq('id', tenant.id).maybeSingle()]);
+  // the materials library is read by owners, managers and merchandisers only
+  const seesLibrary = COSTING_ROLES.includes(membership.role);
+  const [s, records, findings, { data: meta }, { data: tn }, libRows] = await Promise.all([getStyle(tenant.id, id, sb), styleRecords(sb, tenant.id, id), recordFindings(sb, tenant.id, rid), sb.from('records').select('assessment').eq('tenant_id', tenant.id).eq('id', rid).maybeSingle(), sb.from('tenants').select('settings').eq('id', tenant.id).maybeSingle(), seesLibrary ? libraryRows(sb, tenant.id) : Promise.resolve([])]);
   if (!s) notFound();
   const r = records.find((x) => x.id === rid) as RecordRow | undefined;
   if (!r) notFound();
@@ -54,6 +60,9 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const developing = r.kind === 'brief' && briefAddon && !proposal && !dev.error && r.read_status === 'done' && (!!q.developing || (!!dev.developing && Date.now() - new Date(dev.developing).getTime() < 5 * 60 * 1000) || (!dev.developing && Date.now() - new Date(r.created_at).getTime() < 2 * 60 * 1000));
   const fromBrief = tp?.proposed_from ? records.find((x) => x.id === tp.proposed_from) || null : null;
   const base = `/app/${slug}/styles/${id}`;
+  // the reading's materials against the library: live, so it is there as soon as the tech pack has been read
+  const bom = seesLibrary && r.read_status === 'done' ? tp?.bom || [] : [];
+  const refs = bom.length ? crossRef(bom, libRows, s.customer?.id || null) : [];
   return (
     <div className="max-w-5xl">
       <Link href={base} className="btn sm">← {s.code}{s.name ? ` ${s.name}` : ''}</Link>
@@ -95,6 +104,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
           {r.confirmed_at && <div className="card small"><h3>{t('details')}</h3><dl className="mt-2 grid gap-1" style={{ gridTemplateColumns: 'auto 1fr', columnGap: 12 }}><dt className="muted">{t('recordKind')}</dt><dd>{t(`kinds.${r.kind}`)}</dd><dt className="muted">{t('fTitle')}</dt><dd>{r.title}</dd><dt className="muted">{t('fLang')}</dt><dd>{r.lang ? LANG_NAMES[r.lang] || r.lang : '—'}</dd>{against && <><dt className="muted">{t('supersedes')}</dt><dd><Link href={`${base}/records/${against.id}`}>v{against.version}</Link></dd></>}</dl></div>}
         </div>
       </div>
+      {bom.length > 0 && <div className="mt-4"><LibraryCheck slug={slug} styleId={id} recordId={r.id} lines={bom} refs={refs} customer={s.customer?.name || null} canEdit={canEdit} back={`${base}/records/${r.id}#library`} /></div>}
       {tp && <div className="card mt-4"><TechPackView tp={tp} lang={Object.keys(tp.translations || {})[0]} /></div>}
       {cost && <div className="card mt-4"><CostingView c={cost} target={{ price: s.target_price, currency: s.currency }} /></div>}
     </div>

@@ -5,6 +5,8 @@ import { getTranslations } from 'next-intl/server';
 import { sampleState, STATE_PILL, MATERIAL_PILL, SAMPLE_TYPES, MATERIAL_STATUSES, type SampleRow, type MaterialRow, type DevMilestoneRow, sampleName } from '@/lib/samples';
 import { computeDevPath, devHealth } from '@/lib/dev-path';
 import { isoOf } from '@/lib/core/path';
+import { REF_PILL } from '@/components/library-check';
+import type { Ref } from '@/lib/costing/library';
 import { addSample, importMaterials, updateMaterial, buildSchedule, setDevMilestone } from '@/app/app/[tenant]/styles/[id]/sample-actions';
 
 type Party = { id: string; name: string; kind: string };
@@ -38,8 +40,8 @@ export async function SamplesCard({ slug, styleId, samples, parties, canEdit, tz
   );
 }
 
-export async function MaterialsCard({ slug, styleId, materials, parties, canEdit, hasBom, currency }: { slug: string; styleId: string; materials: MaterialRow[]; parties: Party[]; canEdit: boolean; hasBom: boolean; currency: string }) {
-  const t = await getTranslations('materials');
+export async function MaterialsCard({ slug, styleId, materials, parties, canEdit, hasBom, currency, quality }: { slug: string; styleId: string; materials: MaterialRow[]; parties: Party[]; canEdit: boolean; hasBom: boolean; currency: string; quality?: Record<string, Ref> }) {
+  const t = await getTranslations('materials'), tq = quality ? await getTranslations('costing') : null;
   const suppliers = parties.filter((p) => ['mill', 'fibre', 'trim_supplier', 'factory', 'other'].includes(p.kind));
   const open = materials.filter((m) => !['approved', 'not_needed'].includes(m.status)).length;
   return (
@@ -49,7 +51,8 @@ export async function MaterialsCard({ slug, styleId, materials, parties, canEdit
       {!materials.length && <p className="muted small mt-2">{hasBom ? t('noneBom') : t('none')}</p>}
       {materials.map((m) => (
         <details key={m.id} className="small mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}>
-          <summary className="flex items-center gap-2 flex-wrap" style={{ cursor: 'pointer', listStyle: 'none' }}><span className="pill">{t(`kind.${m.kind}`)}</span><b>{m.item}</b>{m.placement && <span className="muted">{m.placement}</span>}<span className="muted" style={{ flexBasis: '100%' }}>{[m.description, m.composition, m.weight, m.colour].filter(Boolean).join(' · ')}</span><span className={`pill ${MATERIAL_PILL[m.status]}`}>{t(`status.${m.status}`)}</span><span className="muted">{m.supplier?.name || m.supplier_name || ''}</span></summary>
+          <summary className="flex items-center gap-2 flex-wrap" style={{ cursor: 'pointer', listStyle: 'none' }}><span className="pill">{t(`kind.${m.kind}`)}</span><b>{m.item}</b>{m.placement && <span className="muted">{m.placement}</span>}<span className="muted" style={{ flexBasis: '100%' }}>{[m.description, m.composition, m.weight, m.colour].filter(Boolean).join(' · ')}</span><span className={`pill ${MATERIAL_PILL[m.status]}`}>{t(`status.${m.status}`)}</span>{tq && quality?.[m.id] ? <span className={`pill ${REF_PILL[quality[m.id].state]}`}>{tq(`q.state.${quality[m.id].state}`)}</span> : null}<span className="muted">{m.supplier?.name || m.supplier_name || ''}</span></summary>
+          {tq && quality?.[m.id]?.row ? <div className="mt-2"><Link className="btn sm" href={`/app/${slug}/styles/library/${quality[m.id].row!.id}`}>{tq('q.openEntry')}</Link></div> : null}
           {canEdit && <form action={updateMaterial} className="grid gap-2 mt-2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))' }}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={styleId} /><input type="hidden" name="id" value={m.id} />
             <label className="f"><span>{t('fStatus')}</span><select className="input sm" name="status" defaultValue={m.status}>{MATERIAL_STATUSES.map((x) => <option key={x} value={x}>{t(`status.${x}`)}</option>)}</select></label>
             <label className="f"><span>{t('fSupplier')}</span><select className="input sm" name="supplier_id" defaultValue={m.supplier_id || ''}><option value="">{m.supplier_name || '—'}</option>{suppliers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>

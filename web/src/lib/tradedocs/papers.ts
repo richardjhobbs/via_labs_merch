@@ -1,4 +1,4 @@
-// Other export papers on a document (migration 0052): files issued by someone else that travel with the invoice
+// Other export papers on a document (migration 0057): files issued by someone else that travel with the invoice
 // and packing list. Stored as uploaded, never read by a model, never changed. Pure helpers plus the list query.
 type Client = { from: (t: string) => any }; // eslint-disable-line @typescript-eslint/no-explicit-any
 
