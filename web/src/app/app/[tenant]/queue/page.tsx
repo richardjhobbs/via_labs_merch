@@ -6,7 +6,7 @@ import { languageName } from '@/lib/countries';
 import { requireTenant, viewerOf } from '@/lib/tenant';
 import { seesDraft, type Member } from '@/lib/draft-scope';
 import { WaitingPill, BehalfNote } from '@/components/waiting-for';
-import { onBehalf } from '@/lib/draft-scope';
+import { onBehalf, waitingFor } from '@/lib/draft-scope';
 import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { teamMail } from '@/lib/cc-suggest';
 import { seesTeam, tenantSettings } from '@/lib/private-members';
@@ -47,8 +47,10 @@ export default async function Queue({ params, searchParams }: { params: Promise<
   // decisions routed to a person by the layers: theirs first, and a filter for just mine
   const members = (people || []) as Member[];
   const wl = { forYou: t('forYou'), forYouAnd: t.raw('forYouAnd') as string, waitingFor: t.raw('waitingFor') as string, managers: t('waitingManagers'), colleague: t('aColleague') };
-  const mineCount = drafts.filter((d) => d.assignee_user_id === user.id).length;
-  const shown = (q.mine ? drafts.filter((d) => d.assignee_user_id === user.id) : drafts).sort((a, b) => Number(String(b.seq) === q.drafted) - Number(String(a.seq) === q.drafted) || Number(b.assignee_user_id === user.id) - Number(a.assignee_user_id === user.id));
+  // Mine counts what the label calls yours: routed to you, in your view unrouted, or sent up to you as owner or manager
+  const isMine = (d: (typeof drafts)[number]) => { const w = waitingFor(d, members); return w.kind === 'person' ? w.ids.includes(user.id) : ['owner', 'manager'].includes(membership.role); };
+  const mineCount = drafts.filter(isMine).length;
+  const shown = (q.mine ? drafts.filter(isMine) : drafts).sort((a, b) => Number(String(b.seq) === q.drafted) - Number(String(a.seq) === q.drafted) || Number(isMine(b)) - Number(isMine(a)));
   const P = ['', 'crit', 'warn', ''];
   return (
     <div className="max-w-5xl">
@@ -58,7 +60,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
       {q.saved && <div className="notice ok mt-4">{q.saved === 'recipients' ? tr('saved') : t(q.saved === 'rejected' ? 'rejectedNote' : 'approvedNote')}</div>}
       {q.drafted && <div className="notice ok mt-4"><b>{t('draftedTitle', { ref: `Q-${q.drafted}` })}</b> {t('draftedNote')}</div>}
       {both && <div className="flex gap-2 mt-4 flex-wrap">{(['all', 'development', 'production'] as const).map((v) => <Link key={v} className={`btn sm ${view === v ? 'primary' : ''}`} href={`/app/${slug}/queue${v === 'all' ? '' : `?view=${v}`}`}>{v === 'all' ? t('viewAll') : tl(v)}</Link>)}</div>}
-      {(mineCount > 0 || q.mine) && <div className="flex gap-2 mt-4 flex-wrap"><Link className={`btn sm ${q.mine ? '' : 'primary'}`} href={`/app/${slug}/queue`}>{t('all', { n: drafts.length })}</Link><Link className={`btn sm ${q.mine ? 'primary' : ''}`} href={`/app/${slug}/queue?mine=1`}>{t('mine', { n: mineCount })}</Link></div>}
+      {((mineCount > 0 && mineCount < drafts.length) || q.mine) && <div className="flex gap-2 mt-4 flex-wrap"><Link className={`btn sm ${q.mine ? '' : 'primary'}`} href={`/app/${slug}/queue`}>{t('all', { n: drafts.length })}</Link><Link className={`btn sm ${q.mine ? 'primary' : ''}`} href={`/app/${slug}/queue?mine=1`}>{t('mine', { n: mineCount })}</Link></div>}
       <div className="grid gap-4 mt-6">
         {!shown.length && <div className="card muted">{t('empty')}</div>}
         {shown.map((d) => {
