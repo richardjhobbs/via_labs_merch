@@ -6,14 +6,14 @@ import { supabaseServer, supabaseAdmin, requestUser } from './supabase/server';
 import { activeSupportGrant } from './support';
 
 export type Role = 'owner' | 'manager' | 'merchandiser' | 'qc' | 'compliance' | 'logistics' | 'viewer' | 'partner';
-export type Membership = { id: string; tenant_id: string; role: Role; display_name: string | null; initials: string | null; title: string | null; locale: string | null; scopes: { parties?: string[] }; phone?: string | null; avatar_path?: string | null; tracks: string[]; tenants: { id: string; slug: string; name: string; kind: string; locale: string; tz: string; currency: string; logo_path?: string | null } };
+export type Membership = { id: string; tenant_id: string; role: Role; display_name: string | null; initials: string | null; title: string | null; locale: string | null; scopes: { parties?: string[] }; user_id?: string; phone?: string | null; avatar_path?: string | null; tracks: string[]; tenants: { id: string; slug: string; name: string; kind: string; locale: string; tz: string; currency: string; logo_path?: string | null } };
 
 // cache(): layout and page both call this; one lookup per request.
 export const me = cache(async function me() {
   const [sb, user] = await Promise.all([supabaseServer(), requestUser()]);
   if (!user) return null;
   const [{ data: memberships }, { data: admin }] = await Promise.all([
-    sb.from('memberships').select('id, tenant_id, role, display_name, initials, title, locale, scopes, phone, avatar_path, tracks, tenants(id, slug, name, kind, locale, tz, currency, logo_path)').eq('user_id', user.id),
+    sb.from('memberships').select('id, tenant_id, user_id, role, display_name, initials, title, locale, scopes, phone, avatar_path, tracks, tenants(id, slug, name, kind, locale, tz, currency, logo_path)').eq('user_id', user.id),
     sb.from('platform_admins').select('user_id').eq('user_id', user.id).maybeSingle(),
   ]);
   return { user, memberships: (memberships || []) as unknown as Membership[], isAdmin: !!admin };
@@ -30,7 +30,7 @@ async function viewedMember(slug: string): Promise<Membership | null> {
   const asId = (await cookies()).get(`merch_viewas_${slug}`)?.value;
   if (!asId) return null;
   const sb = await supabaseServer();
-  const { data: row } = await sb.from('memberships').select('id, tenant_id, role, display_name, initials, title, locale, scopes, phone, avatar_path, tracks, tenants(id, slug, name, kind, locale, tz, currency, logo_path)').eq('id', asId).maybeSingle();
+  const { data: row } = await sb.from('memberships').select('id, tenant_id, user_id, role, display_name, initials, title, locale, scopes, phone, avatar_path, tracks, tenants(id, slug, name, kind, locale, tz, currency, logo_path)').eq('id', asId).maybeSingle();
   const mm = row as unknown as Membership | null;
   return mm && mm.tenants?.slug === slug ? { ...mm, display_name: `${mm.display_name || 'member'} (viewed by VIA Labs)` } : null;
 }
@@ -64,6 +64,11 @@ export async function requireTenant(slug: string, opts: { partner?: boolean } = 
   // a VIA admin who is also a member of this company can view it as another member too (the View as menu)
   if (m.isAdmin) { const as = await viewedMember(slug); if (as?.role === 'partner' && as.id !== membership.id && !opts.partner) redirect(`/app/${slug}/shared`); if (as && as.id !== membership.id) return { ...m, membership: as, tenant: as.tenants, viewingAs: as.id, support: null as Awaited<ReturnType<typeof activeSupportGrant>> }; }
   return { ...m, membership, tenant: membership.tenants, viewingAs: null as string | null, support: null as Awaited<ReturnType<typeof activeSupportGrant>> };
+}
+
+// The person whose view this is: the member a VIA admin is viewing as, else the signed-in person.
+export function viewerOf(ctx: { membership: Membership; user: { id: string }; viewingAs: string | null }) {
+  return { role: ctx.membership.role, userId: (ctx.viewingAs && ctx.membership.user_id) || ctx.user.id, scope: scopeOf(ctx.membership) };
 }
 
 // Which customers a person sees: null means all (owners, managers, unscoped members).
