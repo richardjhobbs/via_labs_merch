@@ -321,7 +321,8 @@
     "waitingFor": "Wartet auf {name}",
     "waitingManagers": "Wartet auf Inhaber und Manager",
     "aColleague": "eine Kollegin oder einen Kollegen",
-    "reasonFor": "Grund für die Entscheidung anstelle von {name} (Pflicht)"
+    "reasonFor": "Grund für die Entscheidung anstelle von {name} (Pflicht)",
+    "forYouAnd": "Für Sie und {name}"
   },
   "admin": {
     "title": "VIA-Verwaltung",

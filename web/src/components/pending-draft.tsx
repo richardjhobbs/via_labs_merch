@@ -17,7 +17,7 @@ export type PendingDraft = { id: string; seq: number; title: string; body: strin
 export async function PendingDraftCard({ slug, back, d, labels, tenantId, me }: { slug: string; back: string; d: PendingDraft; tenantId: string; me: string; labels: { waiting: string; approve: string; hold: string; reject: string; impact: string; english: string } }) {
   const en = d.body_en && d.lang && d.lang !== 'en';
   const [t, locale, tq, members] = await Promise.all([en ? getTranslations('queue') : null, en ? getLocale() : 'en', getTranslations('queue'), membersOf(tenantId)]);
-  const wl = { forYou: tq('forYou'), waitingFor: tq.raw('waitingFor') as string, managers: tq('waitingManagers'), colleague: tq('aColleague') };
+  const wl = { forYou: tq('forYou'), forYouAnd: tq.raw('forYouAnd') as string, waitingFor: tq.raw('waitingFor') as string, managers: tq('waitingManagers'), colleague: tq('aColleague') };
   return (
     <div className="ml-auto" style={{ maxWidth: '88%', borderLeft: '3px solid var(--highlight)', paddingLeft: 10 }}>
       <div className="small muted mb-1" style={{ textAlign: 'right' }}>{labels.waiting} · <span className="mono">Q-{d.seq}</span> · {d.stream} · L{d.gate_level} <WaitingPill d={d} members={members} me={me} labels={wl} /></div>

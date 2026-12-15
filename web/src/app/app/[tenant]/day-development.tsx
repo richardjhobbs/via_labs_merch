@@ -31,7 +31,7 @@ export async function DevelopmentDay({ slug, tenant, userId, membership, scope, 
   const alerts = (alertRows || []).filter((a) => manager || a.assignee_user_id === userId || !a.assignee_user_id);
   const sig = await styleSignals(tenant.id, styles.map((s) => s.id), sb);
   const prepared = (queuedRows || []).filter((d) => seesDraft(d, { role: membership.role, userId, scope }));
-  const members = (memberRows || []) as Member[], wl = { forYou: tq('forYou'), waitingFor: tq.raw('waitingFor') as string, managers: tq('waitingManagers'), colleague: tq('aColleague') };
+  const members = (memberRows || []) as Member[], wl = { forYou: tq('forYou'), forYouAnd: tq.raw('forYouAnd') as string, waitingFor: tq.raw('waitingFor') as string, managers: tq('waitingManagers'), colleague: tq('aColleague') };
   const live = styles.filter((s) => !['handed_over', 'dropped'].includes(s.status));
   const pending = live.filter((s) => (sig.get(s.id)?.pending || 0) > 0);
   const noTp = live.filter((s) => !sig.get(s.id)?.techPack && !(sig.get(s.id)?.pending));

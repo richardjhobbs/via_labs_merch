@@ -321,7 +321,8 @@
     "waitingFor": "等待 {name}",
     "waitingManagers": "等待所有者和经理",
     "aColleague": "一位同事",
-    "reasonFor": "代 {name} 决定的原因（必填）"
+    "reasonFor": "代 {name} 决定的原因（必填）",
+    "forYouAnd": "给您和 {name}"
   },
   "admin": {
     "title": "VIA 管理",

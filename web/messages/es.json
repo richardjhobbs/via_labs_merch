@@ -321,7 +321,8 @@
     "waitingFor": "Esperando a {name}",
     "waitingManagers": "Esperando a propietarios y gerentes",
     "aColleague": "un colega",
-    "reasonFor": "Motivo para decidir por {name} (obligatorio)"
+    "reasonFor": "Motivo para decidir por {name} (obligatorio)",
+    "forYouAnd": "Para usted y {name}"
   },
   "admin": {
     "title": "Administración VIA",

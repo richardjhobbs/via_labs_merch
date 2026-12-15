@@ -321,7 +321,8 @@
     "waitingFor": "Đang chờ {name}",
     "waitingManagers": "Đang chờ chủ sở hữu và quản lý",
     "aColleague": "một đồng nghiệp",
-    "reasonFor": "Lý do quyết định thay {name} (bắt buộc)"
+    "reasonFor": "Lý do quyết định thay {name} (bắt buộc)",
+    "forYouAnd": "Cho bạn và {name}"
   },
   "admin": {
     "title": "Quản trị VIA",

@@ -46,7 +46,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
   const drafts = (draftsAll || []).filter((d) => seesDraft(d, me));
   // decisions routed to a person by the layers: theirs first, and a filter for just mine
   const members = (people || []) as Member[];
-  const wl = { forYou: t('forYou'), waitingFor: t.raw('waitingFor') as string, managers: t('waitingManagers'), colleague: t('aColleague') };
+  const wl = { forYou: t('forYou'), forYouAnd: t.raw('forYouAnd') as string, waitingFor: t.raw('waitingFor') as string, managers: t('waitingManagers'), colleague: t('aColleague') };
   const mineCount = drafts.filter((d) => d.assignee_user_id === user.id).length;
   const shown = (q.mine ? drafts.filter((d) => d.assignee_user_id === user.id) : drafts).sort((a, b) => Number(String(b.seq) === q.drafted) - Number(String(a.seq) === q.drafted) || Number(b.assignee_user_id === user.id) - Number(a.assignee_user_id === user.id));
   const P = ['', 'crit', 'warn', ''];

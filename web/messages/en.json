@@ -321,7 +321,8 @@
     "waitingFor": "Waiting for {name}",
     "waitingManagers": "Waiting for owners and managers",
     "aColleague": "a colleague",
-    "reasonFor": "Reason for deciding for {name} (required)"
+    "reasonFor": "Reason for deciding for {name} (required)",
+    "forYouAnd": "For you and {name}"
   },
   "admin": {
     "title": "VIA admin",

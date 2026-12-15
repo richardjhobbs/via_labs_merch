@@ -321,7 +321,8 @@
     "waitingFor": "{name} の対応待ち",
     "waitingManagers": "オーナーとマネージャーの対応待ち",
     "aColleague": "同僚",
-    "reasonFor": "{name} の代わりに判断する理由（必須）"
+    "reasonFor": "{name} の代わりに判断する理由（必須）",
+    "forYouAnd": "あなたと {name} 宛て"
   },
   "admin": {
     "title": "VIA 管理",

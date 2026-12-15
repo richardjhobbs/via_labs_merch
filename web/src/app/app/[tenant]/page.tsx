@@ -48,7 +48,7 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
   const esgOn = esgEnabled(tnRow?.settings);
   const esgDue = esgOn ? esgAll.filter((x) => ['overdue', 'due', 'returned'].includes(x.state) && (manager || isMine(x, user.id, membership.role))) : [];
   const prepared = (queuedRows || []).filter((d) => seesDraft(d, viewer));
-  const members = (memberRows || []) as Member[], wl = { forYou: tq('forYou'), waitingFor: tq.raw('waitingFor') as string, managers: tq('waitingManagers'), colleague: tq('aColleague') };
+  const members = (memberRows || []) as Member[], wl = { forYou: tq('forYou'), forYouAnd: tq.raw('forYouAnd') as string, waitingFor: tq.raw('waitingFor') as string, managers: tq('waitingManagers'), colleague: tq('aColleague') };
   const queued = prepared.length;
   const agentName = agent?.name || t('agentOf', { company: tenant.name });
   const ex = exceptionsOf(orders), off = orders.filter((o) => o.health.state !== 'green');

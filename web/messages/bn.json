@@ -321,7 +321,8 @@
     "waitingFor": "{name}-এর অপেক্ষায়",
     "waitingManagers": "মালিক ও ম্যানেজারদের অপেক্ষায়",
     "aColleague": "একজন সহকর্মী",
-    "reasonFor": "{name}-এর পক্ষে সিদ্ধান্তের কারণ (আবশ্যক)"
+    "reasonFor": "{name}-এর পক্ষে সিদ্ধান্তের কারণ (আবশ্যক)",
+    "forYouAnd": "আপনার ও {name}-এর জন্য"
   },
   "admin": {
     "title": "VIA অ্যাডমিন",
