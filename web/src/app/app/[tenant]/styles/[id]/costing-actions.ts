@@ -7,10 +7,12 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant } from '@/lib/tenant';
-import { supabaseServer } from '@/lib/supabase/server';
+import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { num } from '@/lib/records';
 import { GROUPS, LINE_SOURCES, buildUp, cleanRules, cmLine, fromMaterials, type Group, type Line, type LineSource } from '@/lib/costing/calc';
 import { COSTING_ROLES, lineRow, loadRules, sheetLines } from '@/lib/costing/load';
+import { libGroup, libKey } from '@/lib/costing/library';
+import { feedLibrary, pricesFor, type Point } from '@/lib/costing/library-db';
 
 type Me = Awaited<ReturnType<typeof requireTenant>>;
 type Sb = Awaited<ReturnType<typeof supabaseServer>>;
@@ -54,6 +56,15 @@ export async function startCosting(form: FormData) {
     ]);
     const currency = (s.currency || me.tenant.currency || 'USD').toUpperCase(), sam = n(form.get('sam'));
     lines = fromMaterials(mats || [], rules, currency);
+    // a material nobody has priced on this style starts from the library: the brand's row first, then the company's
+    const lib = await pricesFor(sb, me.tenant.id, s.customer_id), itemOf = new Map((mats || []).map((m) => [m.id, m.item as string]));
+    lines = lines.map((l) => {
+      const g = libGroup(l.group), p = l.unit_price == null && g && l.material_id ? lib.get(`${g}:${libKey(itemOf.get(l.material_id) || l.item)}`) : null;
+      if (!p) return l;
+      const rate = p.currency === currency ? 1 : rules.fx[p.currency] || null;
+      const from = `library${p.brand ? ' (brand)' : ''}${p.party ? `: ${p.party}` : ''}${p.at ? `, ${p.at.slice(0, 10)}` : ''}`;
+      return rate ? { ...l, unit_price: Math.round(p.price * rate * 10000) / 10000, source: 'library' as const, note: p.currency === currency ? from : `${from}, ${p.currency} ${p.price} at ${rate}` } : { ...l, note: `${from}: ${p.currency} ${p.price}, no rate for ${p.currency}` };
+    });
     const cm = cmLine(sam, rules); if (cm) lines.push(cm);
     const garment = n(form.get('garment'));
     if (garment != null && garment > 0) lines.unshift({ group: 'garment', item: t('garmentLine'), consumption: null, unit: null, wastage_pct: null, unit_price: null, amount: garment, source: 'manual' });
@@ -107,6 +118,16 @@ export async function saveCosting(form: FormData) {
   if (e3) back(path, { ...here, error: e3.message });
   await sb.from('cost_sheets').update({ status: 'superseded' }).eq('tenant_id', me.tenant.id).eq('style_id', styleId).eq('kind', 'internal').eq('status', 'confirmed').neq('id', sheet.id);
   await ledger(me, sb, styleId, `costing v${sheet.version} confirmed (${lines.length} lines)`, { cost_sheet_id: sheet.id });
+  // what was priced here goes on the materials library with where it came from (never a library price fed back)
+  try {
+    const priced = lines.filter((l) => libGroup(l.group) && l.group !== 'other' && l.unit_price != null && l.unit_price > 0 && l.source !== 'library');
+    const ids = priced.map((l) => l.material_id).filter(Boolean) as string[];
+    const { data: mats } = ids.length ? await sb.from('materials').select('id, item, supplier_id, supplier_name').eq('tenant_id', me.tenant.id).in('id', ids) : { data: [] };
+    const sup = [...new Set((mats || []).map((m) => m.supplier_id).filter(Boolean))] as string[];
+    const { data: ps } = sup.length ? await sb.from('parties').select('id, name').eq('tenant_id', me.tenant.id).in('id', sup) : { data: [] };
+    const points: Point[] = priced.map((l) => { const m = (mats || []).find((x) => x.id === l.material_id); return { group: l.group, item: m?.item || l.item, price: l.unit_price!, currency: sheet.currency, unit: l.unit, party_id: m?.supplier_id || null, party_name: (ps || []).find((x) => x.id === m?.supplier_id)?.name || m?.supplier_name || null, source: m ? 'material' : 'manual', style_id: styleId, sheet_id: sheet.id }; });
+    await feedLibrary(supabaseAdmin(), me.tenant.id, s.customer_id, points, who(me));
+  } catch (e) { console.error('[library] feed failed', e instanceof Error ? e.message : e); }
   revalidatePath(path);
   back(path, { ...here, confirmed: '1' });
 }

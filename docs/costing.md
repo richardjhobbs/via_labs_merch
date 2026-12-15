@@ -38,11 +38,11 @@ A factory costs materials from the BOM and CM from minutes: SAM x minute cost / 
 or buying office enters the factory's garment price as one line (group `garment`) and adds its own freight,
 testing, overhead, commission and margin. The same sheet and the same sums serve both.
 
-## Data (migrations 0051, 0052, 0053)
+## Data (migrations 0051 to 0054)
 
 - `merch.cost_rules`: the company's starting figures (minute cost, efficiency, wastage, overhead, finance,
   commission, margin, export allowance, volume breaks, exchange rates). One row for the company; a row with
-  `customer_id` overrides for that customer (table and loader support it, no screen yet). Owners and managers.
+  `customer_id` overrides for that customer and holds only the fields that differ. Owners and managers.
 - `merch.cost_sheets`: one row per version of a sheet on a style. `kind` is `internal` (ours), `factory_quote` or
   `customer_quote`; `status` is draft, confirmed, approved or superseded. A sheet keeps the rules it was opened
   with in `rules`, and the build-up as confirmed in `totals`.
@@ -82,10 +82,28 @@ B. Compare and quote. BUILT (migration 0052, `lib/costing/quote.ts`, `lib/quote-
    that factory's quote ("We asked for", with the difference, and a line under "What stands out"). Not built in
    B: the previous version as its own column and a quote PDF in the customer's language (it is English).
 
-C. Libraries and learning. A company materials library with price history, fed by confirmed quotes and material
-   prices. A brand library at customer scope, linkable to the company one. CM learned from confirmed quotes per
-   factory and category: proposed to an owner or manager like a lesson, never changed silently. Customer rules
-   screen.
+C. Libraries and learning. BUILT (migration 0054, `lib/costing/library.ts`, `lib/costing/library-db.ts`,
+   `styles/library`, `styles/costing-rules`).
+   - Materials library (`merch.cost_library`, `merch.cost_library_prices`): one row per material (group and a key
+     made from the name), each with its price history. A price is added, never changed. It is fed when a person
+     confirms our costing (priced fabric, trim and packing lines, with the material's supplier), when a factory's
+     quote is set beside ours (its priced lines, from that factory), or by hand on `/app/[tenant]/styles/library`.
+     A new costing fills a material that has no price from the library and says so on the line (source `library`);
+     the person can change it.
+   - Brand library: a row with `customer_id` belongs to one customer (nominated materials). It is read only for
+     that customer's styles and only by a person whose customer scope includes it (`merch.sees_customer`). It can
+     be linked to the company row for the same material (`linked_id`): its history then shows the company prices
+     and it falls back to the company price while it has none. Nothing moves up by itself: a customer's price
+     never becomes a company price, and deleting the customer deletes its rows.
+   - Learned CM (`merch.cost_cm`): when a factory has quoted at least two styles in a category, the median of the
+     labour lines of its newest quote per style is PROPOSED (`proposeCm`, plain code). An owner or manager accepts
+     or dismisses it on the Costing rules page; nothing is used before that and a later quote that moves the figure
+     is proposed again. The accepted figure is shown on the costing page and the review as a reference. It never
+     changes a sheet or a rule.
+   - Customer rules: the Costing rules page takes a customer; only the fields that differ are stored.
+   - The agent reads the accepted CM and the library prices for the style's materials through `get_costing`
+     (same roles, chat only). It has no tool that writes either.
+   Not built in C: a library fed from a PLM, and price alerts when a material moves.
 
 D. Market knowledge and negotiation. A VIA-curated reference set (fibre and yarn prices, wages, FX, freight,
    country notes), every row dated and sourced. This is the one table without `tenant_id` an agent run may read:

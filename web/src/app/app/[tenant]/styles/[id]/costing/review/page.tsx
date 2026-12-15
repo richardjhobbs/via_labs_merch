@@ -11,6 +11,7 @@ import { styleRecords, costingVersions, techPackVersions } from '@/lib/records';
 import { buildUp, type Line } from '@/lib/costing/calc';
 import { COMPARE_ROWS, buyTarget, review, suggestions, type Flag } from '@/lib/costing/quote';
 import { COSTING_ROLES, RULES_ROLES, allSheets, askedTargets, loadRules, quoteCols, quoteLines, quoteTotals, sheetLines } from '@/lib/costing/load';
+import { listCm } from '@/lib/costing/library-db';
 import { SubmitButton } from '@/components/submit-button';
 import { addFactoryQuote, approveQuote, draftQuote, draftRfq, prepareQuote, setAsideSheet } from '../../quote-actions';
 
@@ -26,7 +27,7 @@ export default async function CostingReview({ params, searchParams }: { params: 
   const back = <Link href={`${base}/costing`} className="btn sm">← {t('review.back')}</Link>;
   if (!COSTING_ROLES.includes(membership.role)) return <div className="max-w-5xl">{back}<h1 className="mt-2">{t('review.title')}</h1><div className="notice mt-3">{t('noAccess')}</div></div>;
   const canEdit = membership.id !== 'admin', canApprove = canEdit && RULES_ROLES.includes(membership.role);
-  const [sheets, R, records, askedBy, partiesQ] = await Promise.all([allSheets(sb, tenant.id, id), loadRules(sb, tenant.id, s.customer?.id), styleRecords(sb, tenant.id, id), askedTargets(sb, tenant.id, id),
+  const [sheets, R, records, askedBy, cms, partiesQ] = await Promise.all([allSheets(sb, tenant.id, id), loadRules(sb, tenant.id, s.customer?.id), styleRecords(sb, tenant.id, id), askedTargets(sb, tenant.id, id), s.category ? listCm(sb, tenant.id, { category: s.category, status: ['accepted'] }) : Promise.resolve([]),
     sb.from('parties').select('id, name, kind').eq('tenant_id', tenant.id).is('archived_at', null).order('name')]);
   const internal = sheets.filter((x) => x.kind === 'internal');
   const basis = internal.find((x) => x.status === 'confirmed' || x.status === 'approved') || null;
@@ -92,6 +93,7 @@ export default async function CostingReview({ params, searchParams }: { params: 
                 {r?.diff != null && Math.abs(r.diff) > 0.005 && <span style={{ marginLeft: 6, color: r.diff > 0 ? 'var(--crit)' : 'var(--ok)', fontWeight: 400 }}>{r.diff > 0 ? '+' : ''}{fmt(r.diff)}{r.diff_pct != null ? ` (${r.diff_pct > 0 ? '+' : ''}${fmt(r.diff_pct, 0)}%)` : ''}</span>}</td>; })}</tr>); })}
           {cols.some((c) => c.asked != null) && <tr><td className="muted">{t('review.asked')}</td><td></td>{cols.map((c) => { const d = c.asked_ours != null && c.price_ours != null ? c.price_ours - c.asked_ours : null; return <td key={c.id} className="text-right" style={{ whiteSpace: 'nowrap' }}>{c.asked == null ? '—' : c.asked_ours != null ? fmt(c.asked_ours) : `${c.asked_currency} ${fmt(c.asked)}`}
             {d != null && <span style={{ marginLeft: 6, color: d > 0.004 ? 'var(--crit)' : 'var(--ok)' }}>{d > 0.004 ? t('review.overAsked', { diff: fmt(d) }) : t('review.metAsked')}</span>}</td>; })}</tr>}
+          {cols.some((c) => cms.some((m) => m.party_id === c.party_id)) && <tr><td className="muted">{t('cm.row')}</td><td></td>{cols.map((c) => { const m = cms.find((x) => x.party_id === c.party_id); return <td key={c.id} className="text-right" style={{ whiteSpace: 'nowrap' }}>{m ? `${m.currency} ${fmt(m.cm)}` : '—'}</td>; })}</tr>}
           {target != null && <tr><td className="muted">{t('review.target')}</td><td className="text-right">{fmt(target)}</td>{cols.map((c) => <td key={c.id} className="text-right">{fmt(target)}</td>)}</tr>}
           <tr><td className="muted">{t('f.quantity')}</td><td className="text-right">{qty != null ? qty.toLocaleString('en-GB') : '—'}</td>{cols.map((c) => <td key={c.id} className="text-right">{c.quantity != null ? c.quantity.toLocaleString('en-GB') : '—'}</td>)}</tr>
           <tr><td className="muted">{t('review.moq')}</td><td></td>{cols.map((c) => <td key={c.id} className="text-right">{c.moq || '—'}</td>)}</tr>

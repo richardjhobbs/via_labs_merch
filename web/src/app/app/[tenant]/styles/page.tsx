@@ -32,7 +32,7 @@ export default async function Styles({ params, searchParams }: { params: Promise
     <div>
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div><h1>{t('title')}</h1><p className="muted small mt-1" style={{ maxWidth: '70ch' }}>{t('sub')}</p></div>
-        <div className="flex gap-2 items-start flex-wrap"><ImportFromSystem kind="styles" />{['owner', 'manager'].includes(membership.role) && <Link className="btn sm" href={`${base}/costing-rules`}>{tco('rules.link')}</Link>}{canAdd && <Link className="btn primary sm" href={`${base}/new`}>{t('new')}</Link>}</div>
+        <div className="flex gap-2 items-start flex-wrap"><ImportFromSystem kind="styles" />{['owner', 'manager', 'merchandiser'].includes(membership.role) && <Link className="btn sm" href={`${base}/library`}>{tco('lib.link')}</Link>}{['owner', 'manager'].includes(membership.role) && <Link className="btn sm" href={`${base}/costing-rules`}>{tco('rules.link')}</Link>}{canAdd && <Link className="btn primary sm" href={`${base}/new`}>{t('new')}</Link>}</div>
       </div>
       {canAdd && <div className="mt-4"><StartFromTechPack tenant={slug} live={hasLlm()} /></div>}
       <div className="grid gap-3 mt-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>

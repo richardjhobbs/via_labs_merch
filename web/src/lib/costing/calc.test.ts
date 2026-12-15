@@ -168,3 +168,18 @@ test('a quote is read against the target we gave that factory', () => {
   assert.equal(cols[0].asked_ours, 5.2);
   assert.equal(cols[2].asked_ours, null);
 });
+
+test('the library recognises a material again and reads the brand row first', async () => {
+  const { libKey, libraryPrices, learnCm, trend } = await import('./library');
+  assert.equal(libKey('  100% Cotton  Piqué, 220gsm '), libKey('100% cotton piqué 220GSM'));
+  const row = (o: object) => ({ id: 'c', customer_id: null, linked_id: null, grp: 'fabric', key: 'pique', item: 'Pique', unit: 'm', currency: 'USD', price: 3.2, price_at: null, price_party: 'Mill A', ...o });
+  const rows = [row({}), row({ id: 'b', customer_id: 'X', price: 3.5 }), row({ id: 'l', customer_id: 'Y', price: null, linked_id: 'c' }), row({ id: 't', key: 'zip', grp: 'trim', price: null })];
+  assert.equal(libraryPrices(rows, null).get('fabric:pique')?.price, 3.2);
+  assert.equal(libraryPrices(rows, 'X').get('fabric:pique')?.price, 3.5);
+  assert.equal(libraryPrices(rows, 'Y').get('fabric:pique')?.price, 3.2);
+  assert.equal(libraryPrices(rows, 'X').has('trim:zip'), false);
+  assert.equal(learnCm([1.9]), null);
+  assert.deepEqual(learnCm([2.1, 1.7, 1.9]), { cm: 1.9, low: 1.7, high: 2.1, samples: 3 });
+  assert.deepEqual(learnCm([2, 1.8]), { cm: 1.9, low: 1.8, high: 2, samples: 2 });
+  assert.deepEqual(trend([{ price: 3.3, currency: 'USD' }, { price: 3, currency: 'USD' }, { price: 20, currency: 'CNY' }]), { last: 3.3, prev: 3, change_pct: 10, low: 3, high: 3.3 });
+});

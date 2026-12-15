@@ -15,6 +15,8 @@ import { partyByRef, type AgentCtx } from './tools';
 import { customerRules } from './learning';
 import { buildUp } from '@/lib/costing/calc';
 import { review } from '@/lib/costing/quote';
+import { listCm, pricesFor } from '@/lib/costing/library-db';
+import { libGroup, libKey } from '@/lib/costing/library';
 import { COSTING_ROLES, allSheets, askedTargets, quoteCols, quoteLines, quoteTotals, sheetLines } from '@/lib/costing/load';
 
 const brief = (s: Awaited<ReturnType<typeof listStyles>>[number]) => ({ id: s.id, code: s.code, name: s.name, season: s.season, category: s.category, status: s.status, customer: s.customer?.name, target_price: s.target_price, currency: s.currency, target_delivery: s.target_delivery, plm_ref: s.plm_ref, updated_at: s.updated_at });
@@ -157,7 +159,7 @@ export function styleTools(ctx: AgentCtx, wrap: <I, O>(name: string, fn: (i: I) 
   // never approves a sheet, sets a price or promises one, and nothing here may be repeated to a customer or supplier.
   const get_costing = betaZodTool({
     name: 'get_costing',
-    description: 'Development track: the company\'s own costing of a style for the person you are talking to: the build-up (cost per group, total cost, price at the company margin), each factory quote beside it with what stands out, and the quote to the customer with its status (waiting for approval, approved). CONFIDENTIAL to the company: never put our cost, our margin, a factory\'s name or a factory\'s price in a draft to a customer, and never one factory\'s price in a draft to another. You cannot change, confirm or approve a sheet, or set or promise a price: those are a person\'s steps on the style\'s Costing page, and approval is an owner\'s or manager\'s.',
+    description: 'Development track: the company\'s own costing of a style for the person you are talking to: the build-up (cost per group, total cost, price at the company margin), each factory quote beside it with what stands out, the CM accepted from factory quotes for the category, the library price for each material of the style (the brand library of that customer first), and the quote to the customer with its status (waiting for approval, approved). CONFIDENTIAL to the company: never put our cost, our margin, a factory\'s name or a factory\'s price in a draft to a customer, and never one factory\'s price in a draft to another. You cannot change, confirm or approve a sheet, or set or promise a price: those are a person\'s steps on the style\'s Costing page, and approval is an owner\'s or manager\'s.',
     inputSchema: z.object({ style: z.string() }),
     run: wrap('get_costing', async ({ style }) => {
       if (ctx.trigger !== 'chat' || !ctx.userId || !COSTING_ROLES.includes(ctx.role || '')) return { error: 'The costing is open only to owners, managers and merchandisers, in the workspace.' };
@@ -178,6 +180,8 @@ export function styleTools(ctx: AgentCtx, wrap: <I, O>(name: string, fn: (i: I) 
         ours: ours && b ? { version: ours.version, status: ours.status, quantity: ours.quantity, incoterm: ours.incoterm, cost_by_group: b.groups, direct_cost: b.direct, total_cost: b.cost, price_at_company_margin: b.price, company_margin_pct: ours.rules.margin_pct, lines_without_a_price: b.unpriced } : null,
         factory_quotes: (r?.cols || []).map((c) => ({ factory: c.party, version: c.version, currency: c.currency, price: c.price, price_in_our_currency: c.price_ours, target_we_gave_them: c.asked_ours, moq: c.moq, lead_time: c.lead_time, valid_until: c.valid_until, against_ours: c.rows?.filter((x) => x.theirs != null).map((x) => ({ group: x.key, ours: x.ours, theirs: x.theirs, diff: x.diff })) })),
         observations: r?.flags || [],
+        accepted_cm_for_this_category: st.category ? (await listCm(sb, T, { category: st.category, status: ['accepted'] })).map((c) => ({ factory: c.party?.name, currency: c.currency, cm_per_piece: c.cm, low: c.low, high: c.high, styles_quoted: c.samples })) : [],
+        materials_library: await (async () => { const lib = await pricesFor(sb, T, st.customer?.id || null); const mats = await listMaterials(T, st.id, sb); return mats.map((m) => { const g = libGroup(({ fabric: 'fabric', trim: 'trim', label: 'trim', thread: 'trim', packaging: 'packing' } as Record<string, string>)[m.kind] || 'other'); const p = g ? lib.get(`${g}:${libKey(m.item)}`) : null; return p ? { material: m.item, library_price: p.price, currency: p.currency, unit: p.unit, from: p.party, date: p.at?.slice(0, 10) || null, brand_library: p.brand } : null; }).filter(Boolean); })(),
         quote_to_customer: cq ? { version: cq.version, status: cq.status === 'approved' ? 'approved' : 'waiting for an owner or manager to approve', ...quoteTotals(cq), incoterm: cq.incoterm, quantity: cq.quantity, approved_by: cq.approved_by_name } : null,
       };
     }),

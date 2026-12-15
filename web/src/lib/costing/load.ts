@@ -71,3 +71,9 @@ export async function askedTargets(sb: Client, tenantId: string, styleId: string
   for (const r of (data || []) as Asked[]) if (!out.has(r.party_id)) out.set(r.party_id, { ...r, target: Number(r.target) });
   return out;
 }
+
+/** The figures one customer has of its own (only what differs from the company's), and when they were set. */
+export async function customerRules(sb: Client, tenantId: string, customerId: string): Promise<{ own: Record<string, unknown>; updated_at: string | null; updated_by_name: string | null }> {
+  const { data } = await sb.from('cost_rules').select('rules, updated_at, updated_by_name').eq('tenant_id', tenantId).eq('customer_id', customerId).maybeSingle();
+  return { own: (data?.rules as Record<string, unknown>) || {}, updated_at: (data?.updated_at as string) || null, updated_by_name: (data?.updated_by_name as string) || null };
+}
