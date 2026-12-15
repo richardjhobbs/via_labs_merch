@@ -18,6 +18,7 @@ import { memberTracks, currentTrack } from '@/lib/tracks';
 import { deskLink, unseenForPerson } from '@/lib/helpdesk/desk';
 import { updatesFor } from '@/lib/helpdesk/updates';
 import { BuildWatch } from '@/components/build-watch';
+import { hasFeature, type TenantSettings } from '@/lib/features';
 import { UpdatesBell, UpdateNotice, TicketNotice, type BellItem } from '@/components/updates-bell';
 
 export default async function TenantLayout({ children, params }: { children: React.ReactNode; params: Promise<{ tenant: string }> }) {
@@ -84,7 +85,7 @@ export default async function TenantLayout({ children, params }: { children: Rea
     ['', t('nav.day')], ['queue', t('nav.queue')], ['threads', t('nav.threads')], ['styles', t('nav.styles')], ['samples', t('nav.samples')], ['materials', t('nav.materials')], ['parties', t('nav.parties')],
     ['ledger', t('nav.ledger')], ['agents', t('nav.agents')], ['connections', t('nav.connections')], ['settings', t('nav.settings')],
   ] : [
-    ['', t('nav.day')], ['queue', t('nav.queue')], ['threads', t('nav.threads')], ['orders', t('nav.orders')], ['parties', t('nav.parties')],
+    ['', t('nav.day')], ['queue', t('nav.queue')], ['threads', t('nav.threads')], ['orders', t('nav.orders')], ...(hasFeature(tn?.settings as TenantSettings | null, 'export_docs') ? [['documents', t('nav.documents')]] : []), ['parties', t('nav.parties')],
     ['connections', t('nav.connections')], ['esg', t('nav.esg')], ['ledger', t('nav.ledger')], ['agents', t('nav.agents')], ['settings', t('nav.settings')],
   ]) as [string, string][];
   const trackLabels = { development: t('nav.track.development'), production: t('nav.track.production') };
