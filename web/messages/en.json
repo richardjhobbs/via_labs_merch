@@ -303,7 +303,10 @@
         "subject": "handles this subject",
         "agent": "added by the agent"
       }
-    }
+    },
+    "inEnglish": "Message in English",
+    "asSent": "Review the {language} version, as it will be sent",
+    "editNote": "This is the text that is sent. Edits here change what goes out; the English above is not updated."
   },
   "admin": {
     "title": "VIA admin",
