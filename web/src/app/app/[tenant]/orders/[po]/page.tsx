@@ -17,6 +17,7 @@ import { FactoryCard } from '@/components/factory-card';
 import type { FactoryProposal } from '@/lib/path-draft';
 import { SplitTable } from '@/components/split-table';
 import { splitOf } from '@/lib/split';
+import { OrderDocs } from '@/components/order-docs';
 
 export default async function OrderDetail({ params, searchParams }: { params: Promise<{ tenant: string; po: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
   const { tenant: slug, po } = await params; const { saved, error } = await searchParams;
@@ -84,6 +85,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
           <OrderBrief slug={slug} tenantId={tenant.id} orderId={o.id} tz={tenant.tz} />
           <DevHistory slug={slug} tenantId={tenant.id} order={{ id: o.id, po: o.po, style: o.style, style_id: o.style_id, meta: o.meta, dev_style: o.dev_style }} canEdit={canEdit} tz={tenant.tz} />
           <ComplianceCard slug={slug} tenantId={tenant.id} orderId={o.id} />
+          <OrderDocs slug={slug} tenantId={tenant.id} orderId={o.id} canWrite={['owner', 'manager', 'merchandiser', 'logistics'].includes(membership.role) && membership.id !== 'admin'} />
           <div className="card small"><h3>{t('order')}</h3><dl className="mt-2 grid gap-1" style={{ gridTemplateColumns: 'auto 1fr', columnGap: 12 }}>
             <dt className="muted">{t('customer')}</dt><dd>{o.customer?.name}</dd><dt className="muted">{t('factory')}</dt><dd>{o.factory?.name}</dd><dt className="muted">Mill</dt><dd>{o.mill?.name || '–'}</dd><dt className="muted">Fibre</dt><dd>{o.fibre?.name || '–'}</dd>
             <dt className="muted">{t('qty')}</dt><dd>{o.qty?.toLocaleString('en-GB')}</dd><dt className="muted">FOB</dt><dd>{o.currency} {o.fob?.toFixed(2)} · {o.incoterm}</dd><dt className="muted">{t('route')}</dt><dd>{o.pol} → {o.pod}</dd><dt className="muted">{t('destination')}</dt><dd>{canEdit ? <form action={setDestination} className="flex gap-1"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={o.id} /><input type="hidden" name="po" value={o.po} /><input className="input" name="destination" defaultValue={o.destination || ''} maxLength={2} style={{ width: 52, padding: '2px 6px' }} placeholder="DE" /><SubmitButton className="btn sm">{t('save')}</SubmitButton></form> : o.destination}</dd><dt className="muted">{t('instore')}</dt><dd>{o.instore_date}</dd><dt className="muted">{t('composition')}</dt><dd>{o.composition}</dd>

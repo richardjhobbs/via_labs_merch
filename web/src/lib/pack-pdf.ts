@@ -40,6 +40,14 @@ export function runs(text: string): { script: Script; text: string }[] {
   return out;
 }
 
+// One font for a whole piece of text (a table cell): the first script in it that is not Latin, since every Noto
+// family here also holds Latin letters and figures. Used by the export documents (lib/tradedocs/pdf.ts).
+export function fontFor(text: string, bold: boolean, lang = 'en'): { key: string; file: string } {
+  const s = runs(text || '').find((r) => r.script !== 'latin')?.script || 'latin';
+  const key = s === 'cjk' ? (lang.startsWith('ja') ? 'jp' : 'sc') : bold ? `${s}-b` : s;
+  return { key, file: path.join(DIR, FILES[key]) };
+}
+
 export type PdfMeta = { company: string; code: string; version: number | null; lang: string; date: string; extract: boolean };
 
 export async function packPdf(marked: string, meta: PdfMeta): Promise<Buffer> {
