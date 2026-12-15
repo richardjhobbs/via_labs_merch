@@ -32,3 +32,32 @@ export function regreet(body: string, oldName: string | null | undefined, newNam
   lines[i] = lines[i].replace(new RegExp(`(^|[\\s,])${esc}(?=[\\s,，、:]|$)`, 'u'), `$1${n}`);
   return lines.join('\n');
 }
+
+// Every address in a To or Cc header ("Anna <a@x.com>, b@y.com").
+export const addressesIn = (h: string | null | undefined) => [...String(h || '').matchAll(/[^\s<>,;"']+@[^\s<>,;"']+\.[^\s<>,;"']+/g)].map((m) => m[0].toLowerCase());
+
+export type CcWhy = 'thread' | 'before' | 'subject' | 'agent' | 'person';
+export type CcPick = { email: string; name: string | null; why: CcWhy; team: boolean };
+
+// Who to copy, in order of reason: on the message we answer, copied on our last email to them about the same PO or
+// style, handles this subject there. Only contacts of the recipient company and our own colleagues; never the To,
+// never the mailbox it goes out from. Plain code: the agent may override, a person decides before approval.
+export function rankCc(o: {
+  thread: string[]; before: string[]; subject: string[];
+  party: { email: string; name: string | null }[]; team: { email: string; name: string | null }[];
+  to: string | null; from: string | null; max?: number;
+}): CcPick[] {
+  const party = new Map(o.party.map((p) => [p.email.toLowerCase(), p.name]));
+  const team = new Map(o.team.map((p) => [p.email.toLowerCase(), p.name]));
+  const skip = new Set([o.to, o.from].filter(Boolean).map((x) => String(x).toLowerCase()));
+  const out: CcPick[] = [], seen = new Set<string>();
+  const add = (list: string[], why: CcWhy) => {
+    for (const raw of list) {
+      const e = raw.toLowerCase();
+      if (seen.has(e) || skip.has(e) || (!party.has(e) && !team.has(e))) continue;
+      seen.add(e); out.push({ email: e, name: party.get(e) ?? team.get(e) ?? null, why, team: !party.has(e) });
+    }
+  };
+  add(o.thread, 'thread'); add(o.before, 'before'); add(o.subject, 'subject');
+  return out.slice(0, o.max ?? 6);
+}

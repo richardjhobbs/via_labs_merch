@@ -317,6 +317,7 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, st
                 <div className="flex items-center gap-2 flex-wrap"><span className="mono small muted">Q-{d.seq}</span><span className="pill">{d.stream}</span><span className="pill agent">{d.gate_level >= 2 ? labels.gate2 : labels.gate1}</span>{d.po && <span className="pill">PO {d.po}</span>}</div>
                 <div className="mt-1 font-medium">{d.title}</div>
                 <div className="small muted mt-1" style={{ overflowWrap: 'anywhere' }}><b>{labels.previewTo}</b> {d.party || labels.previewNoParty}{d.to ? ` · ${d.to}` : ''}{d.lang && d.lang !== 'en' ? ` · ${languageName(d.lang, lang)}` : ''}</div>
+                {!!d.cc?.length && <div className="small muted" style={{ overflowWrap: 'anywhere' }}><b>{labels.previewCc}</b> {d.cc.join('; ')}</div>}
                 {!!d.files?.length && <div className="small muted" style={{ overflowWrap: 'anywhere' }}><b>{labels.previewFiles.replace('{n}', String(d.files.length))}</b> {d.files.join(', ')}</div>}
                 {d.body && <pre className="small mt-1 p-2" style={{ whiteSpace: 'pre-wrap', background: 'var(--paper)', borderRadius: 8, fontFamily: 'inherit', maxHeight: '12em', overflow: 'auto' }}>{d.body}</pre>}
                 {d.decided ? <div className={`notice mt-2 ${d.decided === 'approved' ? 'ok' : 'crit'}`} style={{ padding: '6px 10px' }}>{d.decided === 'approved' ? labels.approved : labels.rejected}</div> : (

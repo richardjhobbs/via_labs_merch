@@ -27,3 +27,16 @@ test('greeting follows the new recipient', () => {
   assert.equal(regreet('Hi Anna\nText', 'Anna', 'Ben'), 'Hi Ben\nText');
   assert.equal(regreet('Hello,\nAnna said', 'Anna', 'Ben'), 'Hello,\nAnna said');
 });
+
+import { addressesIn, rankCc } from './contact-route';
+test('addresses from a header', () => {
+  assert.deepEqual(addressesIn('Anna Lee <Anna@x.com>, "Ben" <ben@x.com>; tom@us.com'), ['anna@x.com', 'ben@x.com', 'tom@us.com']);
+});
+test('copy list: thread first, then earlier mail, then subject; only known people, never the To or our mailbox', () => {
+  const r = rankCc({
+    thread: ['ben@x.com', 'stranger@z.com', 'me@us.com', 'anna@x.com'], before: ['tom@us.com', 'ben@x.com'], subject: ['cai@x.com'],
+    party: [{ email: 'anna@x.com', name: 'Anna' }, { email: 'ben@x.com', name: 'Ben' }, { email: 'cai@x.com', name: 'Cai' }],
+    team: [{ email: 'tom@us.com', name: 'Tom' }, { email: 'me@us.com', name: 'Me' }], to: 'anna@x.com', from: 'me@us.com',
+  });
+  assert.deepEqual(r.map((x) => [x.email, x.why, x.team]), [['ben@x.com', 'thread', false], ['tom@us.com', 'before', true], ['cai@x.com', 'subject', false]]);
+});

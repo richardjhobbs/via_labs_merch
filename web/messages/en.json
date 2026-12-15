@@ -290,11 +290,19 @@
       "handles": "handles this subject",
       "replyStays": "(a reply goes to the person who wrote)",
       "ccLabel": "Copy to",
-      "note": "Only people on this company's contact list can be chosen. Add someone on the company's page first.",
+      "note": "Copies go only to people on this company's contact list and colleagues in our company. The list comes preloaded from the message we answer, our last email on this PO or style, and who handles the subject; nothing is sent until you approve.",
       "save": "Save recipients",
       "errRole": "Your role cannot change a draft.",
       "errGone": "This draft is no longer waiting for approval.",
-      "errNotContact": "That address is not a contact of this company."
+      "errNotContact": "That address is not a contact of this company.",
+      "colleague": "colleague",
+      "ccTeam": "Copy colleagues in our company",
+      "why": {
+        "thread": "on the message we answer",
+        "before": "copied last time on this",
+        "subject": "handles this subject",
+        "agent": "added by the agent"
+      }
     }
   },
   "admin": {

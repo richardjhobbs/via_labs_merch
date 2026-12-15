@@ -290,11 +290,19 @@
       "handles": "lleva este tema",
       "replyStays": "(una respuesta va a quien escribió)",
       "ccLabel": "Copia a",
-      "note": "Solo se puede elegir a personas de la lista de contactos de esta empresa. Añada primero a la persona en la página de la empresa.",
+      "note": "Las copias solo van a personas de la lista de contactos de esta empresa y a colegas de nuestra empresa. La lista viene rellenada con el mensaje que respondemos, nuestro último correo sobre esta PO o estilo y quien lleva el tema; no se envía nada hasta que usted lo apruebe.",
       "save": "Guardar destinatarios",
       "errRole": "Su rol no puede cambiar un borrador.",
       "errGone": "Este borrador ya no espera aprobación.",
-      "errNotContact": "Esa dirección no es un contacto de esta empresa."
+      "errNotContact": "Esa dirección no es un contacto de esta empresa.",
+      "colleague": "colega",
+      "ccTeam": "Copiar a colegas de nuestra empresa",
+      "why": {
+        "thread": "en el mensaje que respondemos",
+        "before": "en copia la última vez sobre esto",
+        "subject": "lleva este tema",
+        "agent": "añadido por el agente"
+      }
     }
   },
   "admin": {

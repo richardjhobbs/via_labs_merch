@@ -87,13 +87,13 @@ export async function syncOutlook(sb: Client, ch: Channel, deadline: number) {
       const from = addr(m.from);
       const match = cfg.filter === 'label' ? { party_id: known(from).party_id, known: true } : known(from);
       if (m.isDraft || !from || from === (ch.account || '').toLowerCase() || !match.known) { out.skipped++; mark(m); continue; }
-      const full = await graph<GraphMsg>(token, `/messages/${m.id}?$select=uniqueBody,body,toRecipients`);
+      const full = await graph<GraphMsg>(token, `/messages/${m.id}?$select=uniqueBody,body,toRecipients,ccRecipients`);
       const text = newPart(full.uniqueBody?.content?.trim() || full.body?.content || '');
       const attRows = m.hasAttachments ? ((await graph<{ value: { id: string; name: string; contentType: string; size: number; '@odata.type'?: string }[] }>(token, `/messages/${m.id}/attachments?$select=id,name,contentType,size`).catch(() => ({ value: [] }))).value || []) : [];
       const attachments = attRows.map((a) => ({ name: a.name, mime: a.contentType, bytes: a.size }));
       try {
         const messageId = await ingestInbound({ tenantId: ch.tenant_id, channelKind: 'email_m365', channelId: ch.id, from, senderName: m.from?.emailAddress?.name || null, partyId: match.party_id, subject: m.subject || null, text: text || (attachments.length ? `(no text; attachments: ${attachments.map((a) => a.name).join(', ')})` : '(empty message)'), externalId: m.id,
-          raw: { m365: { id: m.id, conversation_id: m.conversationId || null, message_id: m.internetMessageId || null, reply_to: addr(m.replyTo?.[0]) || null, to: (full.toRecipients || []).map(addr).join(', '), date: m.receivedDateTime }, attachments } }, { enqueue: false });
+          raw: { m365: { id: m.id, conversation_id: m.conversationId || null, message_id: m.internetMessageId || null, reply_to: addr(m.replyTo?.[0]) || null, to: (full.toRecipients || []).map(addr).join(', '), cc: ((full as { ccRecipients?: Addr[] }).ccRecipients || []).map(addr).join(', '), date: m.receivedDateTime }, attachments } }, { enqueue: false });
         // readable attachments (tech packs, sheets, photos) are stored against the message before it is processed
         const files: IncomingFile[] = [];
         for (const a of attRows) {

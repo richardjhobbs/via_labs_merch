@@ -4,7 +4,9 @@ import { revalidatePath } from 'next/cache';
 import { requireTenant } from '@/lib/tenant';
 import { decideDraft } from '@/lib/drafts';
 import { getTranslations } from 'next-intl/server';
-import { supabaseServer } from '@/lib/supabase/server';
+import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
+import { ccAllowed, teamMail } from '@/lib/cc-suggest';
+import { seesTeam, tenantSettings } from '@/lib/private-members';
 import { validEmail, regreet } from '@/lib/contact-route';
 
 // A person approves (optionally after editing) or rejects a draft. Both are signed ledger rows.
@@ -31,7 +33,7 @@ export async function setRecipients(form: FormData) {
   const back = (q: string) => redirect(`/app/${slug}/queue?${q}#q-${String(form.get('seq') || '')}`);
   if (['viewer', 'partner'].includes(me.membership.role)) back('error=' + encodeURIComponent((await getTranslations('queue.recipients'))('errRole')));
   const sb = await supabaseServer();
-  const { data: d } = await sb.from('drafts').select('id, seq, party_id, order_id, style_id, stream, track, source_message_id, to_addr, contact_id, body, body_en, status').eq('tenant_id', me.tenant.id).eq('id', id).maybeSingle();
+  const { data: d } = await sb.from('drafts').select('id, seq, party_id, order_id, style_id, stream, track, source_message_id, to_addr, contact_id, body, body_en, status, cc_why').eq('tenant_id', me.tenant.id).eq('id', id).maybeSingle();
   const t = await getTranslations('queue.recipients');
   if (!d || !['queued', 'escalated'].includes(d.status as string) || !d.party_id) back('error=' + encodeURIComponent(t('errGone')));
   const { data: cs } = await sb.from('contacts').select('id, name, email').eq('tenant_id', me.tenant.id).eq('party_id', d!.party_id as string);
@@ -42,11 +44,16 @@ export async function setRecipients(form: FormData) {
   const toC = fresh && toIn ? byMail.get(toIn) : undefined;
   if (fresh && toIn && !toC) back('error=' + encodeURIComponent(t('errNotContact')));
   const to = fresh ? (toC ? toIn : (d!.to_addr as string | null)) : null;
+  // copies: people at that company and colleagues in ours; with a private member list, only yourself among colleagues
   const cc = [...new Set(form.getAll('cc').map((x) => String(x).trim().toLowerCase()).filter(Boolean))];
-  if (cc.some((x) => !byMail.has(x))) back('error=' + encodeURIComponent(t('errNotContact')));
+  const allow = await ccAllowed(supabaseAdmin(), me.tenant.id, d!.party_id as string);
+  const mine = seesTeam(me.membership.role, await tenantSettings(me.tenant.id), me.membership.id) ? null : new Set((await teamMail(supabaseAdmin(), me.tenant.id)).filter((m) => m.userId === me.user.id).map((m) => m.email));
+  const prev = (d!.cc_why || {}) as Record<string, { why: string; name: string | null; team?: boolean }>;
+  if (cc.some((x) => !allow.has(x) || (mine && allow.get(x)!.team && !mine.has(x) && !prev[x]))) back('error=' + encodeURIComponent(t('errNotContact')));
   const ccOk = cc.filter((x) => x !== to);
+  const why = Object.fromEntries(ccOk.map((x) => [x, prev[x] || { why: 'person', name: allow.get(x)!.name, team: allow.get(x)!.team }]));
   const oldName = (cs || []).find((c) => c.id === d!.contact_id)?.name || null;
-  const patch: Record<string, unknown> = { cc_addrs: ccOk };
+  const patch: Record<string, unknown> = { cc_addrs: ccOk, cc_why: why };
   if (toC) {
     patch.to_addr = toIn; patch.contact_id = toC.id;
     patch.body = regreet(d!.body as string, oldName, toC.name);

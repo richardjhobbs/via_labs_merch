@@ -290,11 +290,19 @@
       "handles": "betreut dieses Thema",
       "replyStays": "(eine Antwort geht an die Person, die geschrieben hat)",
       "ccLabel": "Kopie an",
-      "note": "Wählbar sind nur Personen aus der Kontaktliste dieses Unternehmens. Fügen Sie jemanden zuerst auf der Seite des Unternehmens hinzu.",
+      "note": "Kopien gehen nur an Personen aus der Kontaktliste dieses Unternehmens und an Kollegen im eigenen Unternehmen. Die Liste ist vorbelegt aus der beantworteten Nachricht, unserer letzten E-Mail zu dieser PO oder diesem Style und den zuständigen Personen; gesendet wird erst nach Ihrer Freigabe.",
       "save": "Empfänger speichern",
       "errRole": "Ihre Rolle kann keinen Entwurf ändern.",
       "errGone": "Dieser Entwurf wartet nicht mehr auf Freigabe.",
-      "errNotContact": "Diese Adresse ist kein Kontakt dieses Unternehmens."
+      "errNotContact": "Diese Adresse ist kein Kontakt dieses Unternehmens.",
+      "colleague": "Kollege",
+      "ccTeam": "Kollegen im eigenen Unternehmen in Kopie",
+      "why": {
+        "thread": "auf der Nachricht, die wir beantworten",
+        "before": "beim letzten Mal dazu in Kopie",
+        "subject": "betreut dieses Thema",
+        "agent": "vom Agenten hinzugefügt"
+      }
     }
   },
   "admin": {

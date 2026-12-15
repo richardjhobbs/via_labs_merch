@@ -1,5 +1,6 @@
 // Conversations: one thread per party and order. Messages in and out hang off it, and the agent
 // keeps a short "where we are" summary on the thread so nobody has to read the whole chain.
+import { ccAllowed } from './cc-suggest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { anthropic, SMALL_MODEL, costOf, recordUsage, LANG_NAMES } from '@/lib/llm';
@@ -94,15 +95,15 @@ export async function recordOutbound(tenantId: string, draft: { id: string; body
       }
     }
   }
-  // people copied on an email, set by a person before approval: only contacts of the same party, never the To again
+  // people copied on an email, preloaded and changed by a person before approval: never the To again
   if (send && channelId && draft.party_id) {
     const r = (send as { reply?: { to?: string; cc?: string[] } }).reply;
     const { data: dc } = await sb.from('drafts').select('cc_addrs').eq('tenant_id', tenantId).eq('id', draft.id).maybeSingle();
     const want = ((dc?.cc_addrs || []) as string[]).map((x) => x.trim().toLowerCase()).filter(Boolean);
     const { data: ch } = await sb.from('channels').select('kind').eq('id', channelId).maybeSingle();
     if (r && want.length && ch && ['email_gmail', 'email_m365'].includes(ch.kind as string)) {
-      const { data: cs } = await sb.from('contacts').select('email').eq('tenant_id', tenantId).eq('party_id', draft.party_id).not('email', 'is', null);
-      const ok = new Set((cs || []).map((c) => String(c.email).trim().toLowerCase()));
+      // contacts of the same company and colleagues in our own company, nobody else
+      const ok = new Set((await ccAllowed(sb, tenantId, draft.party_id)).keys());
       const to = (r.to || '').trim().toLowerCase();
       r.cc = [...new Set(want)].filter((x) => ok.has(x) && x !== to);
     }

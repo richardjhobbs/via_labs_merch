@@ -3,7 +3,9 @@ import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant, scopeOf } from '@/lib/tenant';
-import { supabaseServer } from '@/lib/supabase/server';
+import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
+import { teamMail } from '@/lib/cc-suggest';
+import { seesTeam, tenantSettings } from '@/lib/private-members';
 import { approveDraft, rejectDraft, setRecipients } from './actions';
 import { ccFor, validEmail, type RouteContact } from '@/lib/contact-route';
 import { trackFor, inboxView } from '@/lib/tracks';
@@ -19,7 +21,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
   const { view, shown: onTracks } = inboxView(q.view, tracks), both = tracks.length > 1;
   const tl = await getTranslations('nav.track');
   const [{ data: draftsAll }, { data: decided }, { data: people }, { data: recent }, { data: docRows }, { data: contactRows }] = await Promise.all([
-    sb.from('drafts').select('id, seq, track, priority, stream, title, impact, body, body_en, lang, gate_level, status, created_at, written_at, order_id, style_id, party_id, assignee_user_id, waiting_layer, to_addr, cc_addrs, contact_id, source_message_id, out:channels!drafts_channel_id_fkey(kind, account, status), files:draft_attachments(id, filename, bytes), orders(po, customer_id), styles(id, code, customer_id), parties(name, short, channel_pref), source:messages!drafts_source_message_id_fkey(sender_name, from_addr, text_en, text, thread_id, raw, channel:channels(kind, account, status))').eq('tenant_id', tenant.id).in('track', onTracks).in('status', ['queued', 'escalated']).order('created_at', { ascending: false }),
+    sb.from('drafts').select('id, seq, track, priority, stream, title, impact, body, body_en, lang, gate_level, status, created_at, written_at, order_id, style_id, party_id, assignee_user_id, waiting_layer, to_addr, cc_addrs, cc_why, contact_id, source_message_id, out:channels!drafts_channel_id_fkey(kind, account, status), files:draft_attachments(id, filename, bytes), orders(po, customer_id), styles(id, code, customer_id), parties(name, short, channel_pref), source:messages!drafts_source_message_id_fkey(sender_name, from_addr, text_en, text, thread_id, raw, channel:channels(kind, account, status))').eq('tenant_id', tenant.id).in('track', onTracks).in('status', ['queued', 'escalated']).order('created_at', { ascending: false }),
     sb.from('drafts').select('id, seq, title, status, decided_at, decision_note, orders(po), styles(code)').eq('tenant_id', tenant.id).in('track', onTracks).in('status', ['approved', 'sent', 'rejected']).gte('decided_at', since).order('decided_at', { ascending: false }).limit(20),
     sb.from('memberships').select('user_id, display_name').eq('tenant_id', tenant.id),
     // messages that arrived after a draft was written, on the same style or PO: the draft may be overtaken
@@ -29,6 +31,10 @@ export default async function Queue({ params, searchParams }: { params: Promise<
     sb.from('contacts').select('id, party_id, name, role, email, is_primary, streams').eq('tenant_id', tenant.id).not('email', 'is', null).limit(3000),
   ]);
   const tr = await getTranslations('queue.recipients');
+  // colleagues who can be copied; with a private member list, only yourself
+  const hasMail = (draftsAll || []).some((d) => d.to_addr || d.source_message_id);
+  const team = hasMail ? await teamMail(supabaseAdmin(), tenant.id) : [];
+  const colleagues = seesTeam(membership.role, await tenantSettings(tenant.id), membership.id) ? team : team.filter((m) => m.userId === user.id);
   const peopleOf = (pid: string | null) => ((contactRows || []) as (RouteContact & { party_id: string; role: string | null })[]).filter((c) => c.party_id === pid && validEmail(c.email));
   const docDrafts = new Set((docRows || []).map((r) => r.draft_id as string));
   const newer = (d: { order_id: string | null; style_id: string | null; written_at: string; party_id: string | null }) => (recent || []).find((m) => m.created_at > d.written_at && ((d.order_id && m.order_id === d.order_id) || (!d.order_id && d.style_id && m.style_id === d.style_id)));
@@ -74,25 +80,30 @@ export default async function Queue({ params, searchParams }: { params: Promise<
               {d.impact && <div className="small mt-1" style={{ color: 'var(--fg2)' }}><span className="muted">{t('impact')}:</span> {d.impact}</div>}
               <div className="small mt-1"><span className="muted">{t('to')}:</span> {party?.name || '—'} · {fresh ? t('viaNew', { to: d.to_addr || '', from: fresh.account || '' }) : box ? t('viaEmail', { to: replyTo, from: box.account || '' }) : chat ? t('viaChat', { app: chat.kind === 'zalo' ? 'Zalo OA' : 'WhatsApp Business', to: src?.sender_name || src?.from_addr || '' }) : t('manual', { channel: party?.name || '—' })}</div>
               {(() => {
-                // one company, several people: new mail goes to the person who handles the subject; anyone there can be copied
-                const ppl = peopleOf(d.party_id as string | null), cc = ((d.cc_addrs as string[] | null) || []);
+                // one company, several people, and colleagues of ours: the copy list comes preloaded with its reasons
+                const ppl = peopleOf(d.party_id as string | null), cc = ((d.cc_addrs as string[] | null) || []), why = (d.cc_why || {}) as Record<string, { why: string; name: string | null; team?: boolean }>;
                 const isMail = !!fresh || !!box;
-                if (!isMail || !ppl.length) return null;
+                if (!isMail) return null;
                 const toNow = (fresh ? d.to_addr : replyTo || '').toLowerCase();
                 const suggest = new Set(ccFor(ppl, d.stream, ppl.find((c) => (c.email || '').toLowerCase() === toNow)?.id || null).map((c) => (c.email || '').toLowerCase()));
+                const mates = colleagues.filter((m) => m.email !== toNow && m.email !== (fresh?.account || box?.account || '').toLowerCase());
+                const label = (e: string) => { const w = why[e]; const n = w?.name || ppl.find((c) => (c.email || '').toLowerCase() === e)?.name || mates.find((m) => m.email === e)?.name; return `${n ? `${n} <${e}>` : e}${w?.team ? ` (${tr('colleague')})` : ''}${w && ['thread', 'before', 'subject', 'agent'].includes(w.why) ? ` · ${tr(`why.${w.why}` as 'why.thread')}` : ''}`; };
                 return <>
-                  {!!cc.length && <div className="small mt-1"><span className="muted">{tr('cc')}:</span> {cc.join(', ')}</div>}
-                  {ppl.length > 1 || fresh ? <details className="mt-2"><summary className="btn sm" style={{ listStyle: 'none', display: 'inline-flex' }}>{tr('change')}</summary>
+                  {!!cc.length && <div className="small mt-1" style={{ overflowWrap: 'anywhere' }}><span className="muted">{tr('cc')}:</span> {cc.map(label).join('; ')}</div>}
+                  <details className="mt-2"><summary className="btn sm" style={{ listStyle: 'none', display: 'inline-flex' }}>{tr('change')}</summary>
                     <form action={setRecipients} className="grid gap-2 mt-2 p-3" style={{ border: '1px solid var(--card-line)', borderRadius: 8 }}>
                       <input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={d.id} /><input type="hidden" name="seq" value={d.seq} />
-                      {fresh ? <label className="small grid gap-1"><span className="muted">{tr('to')}</span>
+                      {fresh && ppl.length ? <label className="small grid gap-1"><span className="muted">{tr('to')}</span>
                         <select name="to" className="input" defaultValue={toNow}>{ppl.map((c) => <option key={c.id} value={(c.email || '').toLowerCase()}>{c.name || c.email}{c.role ? ` (${c.role})` : ''} · {c.email}{(c.streams || []).includes(d.stream) ? ` · ${tr('handles')}` : ''}</option>)}</select>
-                      </label> : <div className="small"><span className="muted">{tr('to')}:</span> {replyTo} <span className="muted">{tr('replyStays')}</span></div>}
-                      <div className="small muted">{tr('ccLabel')}</div>
+                      </label> : <div className="small"><span className="muted">{tr('to')}:</span> {toNow} {!fresh && <span className="muted">{tr('replyStays')}</span>}</div>}
+                      <div className="small muted">{tr('ccLabel')}: {party?.name || ''}</div>
                       {ppl.filter((c) => fresh || (c.email || '').toLowerCase() !== toNow).map((c) => { const e = (c.email || '').toLowerCase(); return <label key={c.id} className="small flex items-center gap-2"><input type="checkbox" name="cc" value={e} defaultChecked={cc.includes(e)} />{c.name || c.email}{c.role ? ` (${c.role})` : ''} · {c.email}{suggest.has(e) ? <span className="pill">{tr('handles')}</span> : null}</label>; })}
+                      {!!mates.length && <div className="small muted">{tr('ccTeam')}</div>}
+                      {mates.map((m) => <label key={m.email} className="small flex items-center gap-2"><input type="checkbox" name="cc" value={m.email} defaultChecked={cc.includes(m.email)} />{m.name || m.email} · {m.email}</label>)}
+                      {cc.filter((e) => why[e]?.team && !mates.some((m) => m.email === e)).map((e) => <input key={e} type="hidden" name="cc" value={e} />)}
                       <div className="small muted">{tr('note')}</div>
                       <div><SubmitButton className="btn sm">{tr('save')}</SubmitButton></div>
-                    </form></details> : null}
+                    </form></details>
                 </>;
               })()}
               {!!files.length && <div className="small mt-1"><span className="muted">{t('files', { n: files.length })}:</span> {files.map((f, i) => <span key={f.id}>{i ? ', ' : ''}<a style={{ textDecoration: "underline" }} href={`/api/drafts/file?id=${f.id}`} target="_blank" rel="noreferrer">{f.filename}</a></span>)}</div>}

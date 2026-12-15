@@ -290,11 +290,19 @@
       "handles": "phụ trách chủ đề này",
       "replyStays": "(thư trả lời gửi cho người đã viết)",
       "ccLabel": "Đồng gửi cho",
-      "note": "Chỉ chọn được người trong danh sách liên hệ của công ty này. Hãy thêm người đó trên trang của công ty trước.",
+      "note": "Chỉ đồng gửi cho người trong danh sách liên hệ của công ty này và đồng nghiệp trong công ty mình. Danh sách được điền sẵn từ thư chúng ta trả lời, email gần nhất của chúng ta về PO hoặc mã hàng này và người phụ trách chủ đề; không gửi gì cho đến khi bạn duyệt.",
       "save": "Lưu người nhận",
       "errRole": "Vai trò của bạn không thể sửa bản nháp.",
       "errGone": "Bản nháp này không còn chờ duyệt.",
-      "errNotContact": "Địa chỉ đó không phải là người liên hệ của công ty này."
+      "errNotContact": "Địa chỉ đó không phải là người liên hệ của công ty này.",
+      "colleague": "đồng nghiệp",
+      "ccTeam": "Đồng gửi đồng nghiệp trong công ty",
+      "why": {
+        "thread": "có trong thư chúng ta trả lời",
+        "before": "lần trước đã đồng gửi về việc này",
+        "subject": "phụ trách chủ đề này",
+        "agent": "agent đã thêm"
+      }
     }
   },
   "admin": {
