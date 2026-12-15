@@ -155,6 +155,15 @@ F. Sync. Costings read from a PLM or ERP as sheets with `source` `plm`, read onl
 
 ## Open
 
-- Which sources and licences the market references use. The table is built and empty; VIA Labs enters rows once that is settled.
+- Market reference sources (founder, 15 Dec 2026, "go with the three for now"): ECB euro reference rates for FX
+  (ESCB policy: free reuse, commercial included, source quoted as "Source: ECB statistics", figures not modified,
+  so rates stay per EUR as published), ILOSTAT "Monthly minimum wage by currency" for wages (CC BY 4.0 for data
+  from 3 May 2023, ILO credited; it is the statutory minimum, not a garment-sector or factory wage), and the USDA
+  AMS Weekly Cotton Market Review seven-market average spot price for cotton (a US Government publication; USDA's
+  own reuse page could not be opened from the build session and is still to be read). First rows were entered as
+  drafts on 15 Dec 2026 for the founder to check and publish. Not entered: Cambodia and Myanmar wages, whose
+  ILOSTAT rows did not read consistently. Still without a source: polyester, yarn and fabric prices, freight,
+  energy and duty; the benchmarks the trade uses (Cotlook A Index, Freightos Baltic Index, Xeneta, Drewry, WTO
+  tariff data) do not allow redistribution without a licence.
 - Whether QC, compliance, logistics and viewers should ever see cost without margin. Today they see neither.
 - A sheet is in the style's currency. Exchange rates are entered by a person; there is no rate feed.
