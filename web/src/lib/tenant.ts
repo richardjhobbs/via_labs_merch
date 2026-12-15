@@ -25,6 +25,16 @@ export async function requireMe() {
   return m;
 }
 
+// The member a VIA admin is viewing the workspace as (cookie set by setViewAs), checked to belong to this company.
+async function viewedMember(slug: string): Promise<Membership | null> {
+  const asId = (await cookies()).get(`merch_viewas_${slug}`)?.value;
+  if (!asId) return null;
+  const sb = await supabaseServer();
+  const { data: row } = await sb.from('memberships').select('id, tenant_id, role, display_name, initials, title, locale, scopes, phone, avatar_path, tracks, tenants(id, slug, name, kind, locale, tz, currency, logo_path)').eq('id', asId).maybeSingle();
+  const mm = row as unknown as Membership | null;
+  return mm && mm.tenants?.slug === slug ? { ...mm, display_name: `${mm.display_name || 'member'} (viewed by VIA Labs)` } : null;
+}
+
 // Partners (people at a customer or supplier, role 'partner') reach only the shared compliance portal:
 // every other page and action sends them there. Pass { partner: true } only from the portal and the layout.
 export async function requireTenant(slug: string, opts: { partner?: boolean } = {}) {
@@ -45,15 +55,14 @@ export async function requireTenant(slug: string, opts: { partner?: boolean } = 
       await admin.from('support_access').update({ opened_at: new Date().toISOString() }).eq('id', grant.id);
       await admin.rpc('ledger_append', { p_tenant: t.id, p_channel: 'Console', p_actor: `VIA Labs (${m.user.email})`, p_actor_user: m.user.id, p_counterparty: null, p_stream: 'Setup', p_order: null, p_what: `VIA Labs opened the workspace under support access (until ${new Date(grant.expires_at!).toLocaleString('en-GB')}): ${grant.reason}`, p_gate: 'ADMIN', p_gated: true, p_ref: { support_access: grant.id } });
     }
-    const asId = (await cookies()).get(`merch_viewas_${slug}`)?.value;
-    if (asId) {
-      const { data: row } = await sb.from('memberships').select('id, tenant_id, role, display_name, initials, title, locale, scopes, phone, avatar_path, tracks, tenants(id, slug, name, kind, locale, tz, currency, logo_path)').eq('id', asId).maybeSingle();
-      const mm = row as unknown as Membership | null;
-      if (mm && mm.tenants.slug === slug) return { ...m, membership: { ...mm, display_name: `${mm.display_name || 'member'} (viewed by VIA Labs)` }, tenant: mm.tenants, viewingAs: mm.id, support: grant };
-    }
+    const as = await viewedMember(slug);
+    if (as?.role === 'partner' && !opts.partner) redirect(`/app/${slug}/shared`);
+    if (as) return { ...m, membership: as, tenant: as.tenants, viewingAs: as.id, support: grant };
     return { ...m, membership: { id: 'admin', tenant_id: t.id, role: 'manager' as Role, display_name: 'VIA Labs', initials: 'VIA', title: 'VIA Labs', locale: null, scopes: {}, tracks: ['production', 'development'], tenants: t } as Membership, tenant: t, viewingAs: null as string | null, support: grant };
   }
   if (!membership) redirect('/app');
+  // a VIA admin who is also a member of this company can view it as another member too (the View as menu)
+  if (m.isAdmin) { const as = await viewedMember(slug); if (as?.role === 'partner' && as.id !== membership.id && !opts.partner) redirect(`/app/${slug}/shared`); if (as && as.id !== membership.id) return { ...m, membership: as, tenant: as.tenants, viewingAs: as.id, support: null as Awaited<ReturnType<typeof activeSupportGrant>> }; }
   return { ...m, membership, tenant: membership.tenants, viewingAs: null as string | null, support: null as Awaited<ReturnType<typeof activeSupportGrant>> };
 }
 
