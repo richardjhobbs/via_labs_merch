@@ -100,3 +100,12 @@ test('the JSON holds the figures of the invoice and the packing list', () => {
   assert.equal(j.format, 'via.merch.commercial_invoice'); assert.equal(j.format_version, 1); assert.equal(j.totals.total, 2550); assert.equal(j.packing_list?.totals.cartons, 10); assert.equal(j.lines[0].quantity_by_size.M, 100);
   assert.equal(tradeDocJson({ kind: 'other', number: null, issue_date: null, due_date: null, currency: 'USD', approved: false, data: emptyDoc() }, { from: 'a', to: 'b', generated_at: 'x' }).packing_list, null);
 });
+
+test('a paper is recognised from its file name, typed by its extension, and stored under the document', async () => {
+  const { guessPaper, paperMime, paperKey, paperFixed } = await import('./papers');
+  assert.deepEqual(['Form A CO 48812.pdf', 'HBL-SGN1234.pdf', 'telex release.jpg', 'MAWB 176-1234.pdf', 'Final inspection report.pdf', 'fumigation cert.pdf', 'scan0001.pdf', 'colour test report.xlsx'].map(guessPaper), ['co', 'bl', 'bl', 'awb', 'inspection', 'fumigation', 'other', 'test']);
+  assert.equal(paperMime('BL.PDF'), 'application/pdf'); assert.equal(paperMime('run.exe'), null); assert.equal(paperMime('page.html'), null);
+  assert.equal(paperKey('t1', 'd1', '../../提单 copy.pdf', 'x'), 't1/docs/d1/papers/x-copy.pdf');
+  const p = { id: '1', kind: 'bl' as const, filename: 'a.pdf', storage_path: '', mime: '', bytes: 1, draft_id: 'q', created_at: '' };
+  assert.equal(paperFixed({ ...p, draft: { seq: 1, status: 'sent' } }), true); assert.equal(paperFixed({ ...p, draft: { seq: 1, status: 'rejected' } }), false); assert.equal(paperFixed({ ...p, draft: null }), false);
+});

@@ -2929,7 +2929,12 @@
       "noteNeeded": "Schreiben Sie einen kurzen Grund.",
       "notApproved": "Nur ein freigegebenes Dokument kann storniert werden.",
       "formatName": "Geben Sie dem Format einen Namen.",
-      "boss": "Nur ein Inhaber oder ein Manager kann das ändern."
+      "boss": "Nur ein Inhaber oder ein Manager kann das ändern.",
+      "paperKind": "Diese Dateiart kann nicht hinzugefügt werden. Verwenden Sie PDF, ein Bild, Excel, CSV oder Word.",
+      "paperMax": "Ein Dokument trägt bis zu {max} Papiere.",
+      "paperNone": "Kreuzen Sie mindestens ein Papier an, das nicht bereits auf Freigabe wartet.",
+      "paperFixed": "Dieses Papier hängt an einer Nachricht, die wartet oder schon gesendet wurde, und bleibt daher beim Dokument.",
+      "paperApproved": "Papiere werden einzeln gesendet, sobald das Dokument freigegeben ist. Vorher gehen sie mit dem Dokument mit."
     },
     "ed": {
       "head": "Dokument",
@@ -3076,6 +3081,35 @@
       "title": "Wer freigibt",
       "sub": "Inhaber und Manager geben immer frei. Haken Sie alle weiteren an, die es dürfen, zum Beispiel Ihre Buchhaltung.",
       "none": "Sonst ist noch niemand im Team."
+    },
+    "papers": {
+      "title": "Weitere Exportpapiere",
+      "sub": "Ursprungszeugnis, Konnossement und andere Papiere, die jemand anderes ausstellt. Sie bleiben wie hochgeladen und gehen mit der Nachricht mit, wenn das Dokument samt Nachricht zur Freigabe gesendet wird.",
+      "subApproved": "Fügen Sie Papiere hinzu, die später eintreffen, etwa das Konnossement, und stellen Sie sie für denselben Empfänger in die Warteschlange. Das freigegebene Dokument ändert sich nicht.",
+      "none": "Noch keine Papiere hinzugefügt.",
+      "what": "Was es ist",
+      "auto": "Aus dem Dateinamen ermitteln",
+      "add": "Papier hinzufügen",
+      "remove": "Entfernen",
+      "send": "Angekreuzte Papiere zum Senden einreihen",
+      "sendHelp": "Eine Nachricht mit den angekreuzten Dateien geht in die Freigaben. Vor der Freigabe wird nichts gesendet.",
+      "waiting": "In Q-{seq}, wartet auf Freigabe",
+      "sent": "Ging mit Q-{seq}",
+      "added": "Papier hinzugefügt.",
+      "removed": "Papier entfernt.",
+      "kind": {
+        "co": "Ursprungszeugnis",
+        "bl": "Konnossement",
+        "awb": "Luftfrachtbrief",
+        "inspection": "Inspektionszertifikat",
+        "test": "Prüfbericht",
+        "insurance": "Versicherungszertifikat",
+        "fumigation": "Begasungszertifikat",
+        "licence": "Ausfuhrgenehmigung",
+        "declaration": "Erklärung",
+        "customs": "Zollformular",
+        "other": "Anderes Papier"
+      }
     }
   }
 }

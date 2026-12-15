@@ -2929,7 +2929,12 @@
       "noteNeeded": "Write a short reason.",
       "notApproved": "Only an approved document can be voided.",
       "formatName": "Give the format a name.",
-      "boss": "Only an owner or a manager can change this."
+      "boss": "Only an owner or a manager can change this.",
+      "paperKind": "This kind of file cannot be added. Use PDF, an image, Excel, CSV or Word.",
+      "paperMax": "A document carries up to {max} papers.",
+      "paperNone": "Tick at least one paper that is not already waiting for approval.",
+      "paperFixed": "This paper is on a message that is waiting or has gone, so it stays with the document.",
+      "paperApproved": "Papers are sent on their own once the document is approved. Before that they go with the document."
     },
     "ed": {
       "head": "Document",
@@ -3076,6 +3081,35 @@
       "title": "Who approves",
       "sub": "Owners and managers always approve. Tick anyone else who may, such as your accountant.",
       "none": "Nobody else is on the team yet."
+    },
+    "papers": {
+      "title": "Other export papers",
+      "sub": "Certificate of origin, bill of lading and other papers issued by someone else. They are kept as uploaded and go with the message when the document is sent for approval with its message.",
+      "subApproved": "Add papers that arrive later, such as the bill of lading, and queue them to the same recipient. The approved document does not change.",
+      "none": "No papers added yet.",
+      "what": "What it is",
+      "auto": "Work it out from the file name",
+      "add": "Add the paper",
+      "remove": "Remove",
+      "send": "Queue the ticked papers for sending",
+      "sendHelp": "One message with the ticked files goes to the approval queue. Nothing is sent before it is approved.",
+      "waiting": "On Q-{seq}, waiting for approval",
+      "sent": "Went with Q-{seq}",
+      "added": "Paper added.",
+      "removed": "Paper removed.",
+      "kind": {
+        "co": "Certificate of origin",
+        "bl": "Bill of lading",
+        "awb": "Air waybill",
+        "inspection": "Inspection certificate",
+        "test": "Test report",
+        "insurance": "Insurance certificate",
+        "fumigation": "Fumigation certificate",
+        "licence": "Export licence",
+        "declaration": "Declaration",
+        "customs": "Customs form",
+        "other": "Other paper"
+      }
     }
   }
 }

@@ -14,11 +14,13 @@ import { ACCOUNTING_NAME } from '@/lib/tradedocs/accounting';
 import { DOC_WRITERS, checksFor, docInScope, docsOn, getDoc, listFormats, mayApprove, nextNumber, pickFormat, sellerOf } from '@/lib/tradedocs/load';
 import { DocEditor } from '../doc-editor';
 import { DocPreview } from '../doc-preview';
-import { decideDocAction, deleteDoc, readFactory, voidDoc } from '../actions';
+import { PAPER_ACCEPT, PAPER_KINDS, PAPER_MAX, listPapers, paperFixed } from '@/lib/tradedocs/papers';
+import { mb } from '@/lib/connectors/mime';
+import { addPaper, decideDocAction, deleteDoc, readFactory, removePaper, sendPapers, voidDoc } from '../actions';
 
 const PILL: Record<string, string> = { draft: '', submitted: 'warn', approved: 'ok', void: 'crit' };
 
-export default async function DocumentPage({ params, searchParams }: { params: Promise<{ tenant: string; id: string }>; searchParams: Promise<{ error?: string; saved?: string; submitted?: string; decided?: string; read?: string }> }) {
+export default async function DocumentPage({ params, searchParams }: { params: Promise<{ tenant: string; id: string }>; searchParams: Promise<{ error?: string; saved?: string; submitted?: string; decided?: string; read?: string; paper?: string }> }) {
   const { tenant: slug, id } = await params; const q = await searchParams;
   const { tenant, membership } = await requireTenant(slug);
   const [t, sb] = await Promise.all([getTranslations('documents'), supabaseServer()]);
@@ -26,7 +28,8 @@ export default async function DocumentPage({ params, searchParams }: { params: P
   const [on, d] = await Promise.all([docsOn(sb, tenant.id), getDoc(sb, tenant.id, id)]);
   if (!on) redirect(`/app/${slug}`);
   if (!d || !(await docInScope(sb, membership, d))) notFound();
-  const [formats, seller, approver, checks, { data: draft }, { data: order }] = await Promise.all([
+  const [papers, formats, seller, approver, checks, { data: draft }, { data: order }] = await Promise.all([
+    listPapers(sb, tenant.id, d.id),
     listFormats(sb, tenant.id), sellerOf(sb, tenant), mayApprove(sb, membership),
     d.status === 'draft' ? checksFor(sb, d) : Promise.resolve(d.checks),
     d.draft_id ? sb.from('drafts').select('seq, status').eq('id', d.draft_id).maybeSingle() : Promise.resolve({ data: null }),
@@ -39,6 +42,8 @@ export default async function DocumentPage({ params, searchParams }: { params: P
   const hidden = <><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={d.id} /></>;
   const L = t.raw('ed') as Record<string, string>;
   const read = asRead(d.source.read);
+  const waiting = (x: (typeof papers)[number]) => !!x.draft && ['queued', 'escalated'].includes(x.draft.status);
+  const canSendPapers = canWrite && d.status === 'approved' && papers.some((x) => !waiting(x));
   return (
     <div>
       <Link href={base} className="btn sm">← {t('title')}</Link>
@@ -50,6 +55,7 @@ export default async function DocumentPage({ params, searchParams }: { params: P
       {q.error && <div className="notice crit mt-3">{q.error}</div>}
       {q.saved && <div className="notice mt-3">{t('saved')}</div>}
       {q.read && <div className="notice mt-3">{t('readDone')}</div>}
+      {q.paper && <div className="notice mt-3">{t(q.paper === 'removed' ? 'papers.removed' : 'papers.added')}</div>}
       {q.submitted && <div className="notice mt-3">{t('submittedDone')}</div>}
       {q.decided && <div className="notice mt-3">{t(`decided.${q.decided === 'approved' ? 'approved' : q.decided === 'void' ? 'void' : 'rejected'}`)}</div>}
       {d.status === 'draft' && d.decision_note && <div className="notice warn mt-3">{t('sentBack', { note: d.decision_note })}</div>}
@@ -74,6 +80,22 @@ export default async function DocumentPage({ params, searchParams }: { params: P
           {d.status === 'approved' && fmt.spec.accounting === 'none' && <p className="small muted mt-2">{t('accountingNone')}</p>}
           {draft && <p className="small mt-3">{t('message', { seq: draft.seq, status: draft.status })} <Link className="btn sm" href={`/app/${slug}/queue#q-${draft.seq}`}>{t('openQueue')}</Link></p>}
         </div>
+        {(d.status !== 'void' || !!papers.length) && <div className="card" id="papers">
+          <h2 style={{ fontSize: 15 }}>{t('papers.title')}</h2><p className="small muted mt-1">{t(d.status === 'approved' ? 'papers.subApproved' : 'papers.sub')}</p>
+          {!papers.length && <p className="small muted mt-3">{t('papers.none')}</p>}
+          {!!papers.length && <ul className="small mt-3 grid gap-2">{papers.map((x) => <li key={x.id} className="flex gap-2 items-center flex-wrap">
+            {canSendPapers && <input type="checkbox" name="paper" value={x.id} form="send-papers" defaultChecked={!x.draft} disabled={waiting(x)} aria-label={x.filename} />}
+            <span className="pill">{t(`papers.kind.${x.kind}`)}</span>
+            <a href={`/api/docs/paper?id=${x.id}`} target="_blank" rel="noopener">{x.filename}</a><span className="muted">{mb(x.bytes)}</span>
+            {x.draft && x.draft.status !== 'rejected' && <span className="muted">{t(waiting(x) ? 'papers.waiting' : 'papers.sent', { seq: x.draft.seq })}</span>}
+            {canWrite && d.status !== 'submitted' && d.status !== 'void' && !paperFixed(x) && <form action={removePaper}>{hidden}<input type="hidden" name="paper" value={x.id} /><SubmitButton className="btn sm red">{t('papers.remove')}</SubmitButton></form>}
+          </li>)}</ul>}
+          {canSendPapers && <form id="send-papers" action={sendPapers} className="mt-3">{hidden}<SubmitButton className="btn sm primary">{t('papers.send')}</SubmitButton><p className="small muted mt-1">{t('papers.sendHelp')}</p></form>}
+          {canWrite && d.status !== 'void' && papers.length < PAPER_MAX && <form action={addPaper} className="mt-3 flex gap-2 flex-wrap items-center" style={{ borderTop: '1px solid var(--line2)', paddingTop: 12 }}>{hidden}
+            <select className="input" name="kind" defaultValue="auto" style={{ flex: '0 1 200px' }} aria-label={t('papers.what')}><option value="auto">{t('papers.auto')}</option>{PAPER_KINDS.map((k) => <option key={k} value={k}>{t(`papers.kind.${k}`)}</option>)}</select>
+            <input className="input" type="file" name="file" required accept={PAPER_ACCEPT} style={{ flex: '1 1 220px' }} /><SubmitButton className="btn sm">{t('papers.add')}</SubmitButton>
+          </form>}
+        </div>}
         {d.status === 'submitted' && <div className="card" style={{ borderColor: 'var(--warn-line)' }}>
           <h2 style={{ fontSize: 15 }}>{t('decideTitle')}</h2><p className="small muted mt-1">{approver ? t('decideSub') : t('decideWait')}</p>
           {approver && <form action={decideDocAction} className="mt-3 grid gap-2">{hidden}

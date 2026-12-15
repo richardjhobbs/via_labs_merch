@@ -2929,7 +2929,12 @@
       "noteNeeded": "Escriba un motivo breve.",
       "notApproved": "Solo se puede anular un documento aprobado.",
       "formatName": "Dé un nombre al formato.",
-      "boss": "Solo un propietario o un responsable puede cambiar esto."
+      "boss": "Solo un propietario o un responsable puede cambiar esto.",
+      "paperKind": "Este tipo de archivo no se puede añadir. Use PDF, una imagen, Excel, CSV o Word.",
+      "paperMax": "Un documento lleva hasta {max} documentos adjuntos.",
+      "paperNone": "Marque al menos un documento que no esté ya pendiente de aprobación.",
+      "paperFixed": "Este documento está en un mensaje pendiente o ya enviado, así que se queda con el documento.",
+      "paperApproved": "Los documentos se envían por separado una vez aprobado el documento. Antes van con el documento."
     },
     "ed": {
       "head": "Documento",
@@ -3076,6 +3081,35 @@
       "title": "Quién aprueba",
       "sub": "Los propietarios y los responsables siempre aprueban. Marque a cualquier otra persona que pueda hacerlo, por ejemplo su contable.",
       "none": "Todavía no hay nadie más en el equipo."
+    },
+    "papers": {
+      "title": "Otros documentos de exportación",
+      "sub": "Certificado de origen, conocimiento de embarque y otros documentos emitidos por terceros. Se guardan tal como se suben y van con el mensaje cuando el documento se envía a aprobación con su mensaje.",
+      "subApproved": "Añada los documentos que llegan después, como el conocimiento de embarque, y póngalos en cola para el mismo destinatario. El documento aprobado no cambia.",
+      "none": "Todavía no hay documentos añadidos.",
+      "what": "Qué es",
+      "auto": "Deducirlo del nombre del archivo",
+      "add": "Añadir el documento",
+      "remove": "Quitar",
+      "send": "Poner en cola los documentos marcados",
+      "sendHelp": "Un mensaje con los archivos marcados va a la cola de aprobación. No se envía nada antes de aprobarlo.",
+      "waiting": "En Q-{seq}, pendiente de aprobación",
+      "sent": "Salió con Q-{seq}",
+      "added": "Documento añadido.",
+      "removed": "Documento quitado.",
+      "kind": {
+        "co": "Certificado de origen",
+        "bl": "Conocimiento de embarque",
+        "awb": "Guía aérea",
+        "inspection": "Certificado de inspección",
+        "test": "Informe de ensayo",
+        "insurance": "Certificado de seguro",
+        "fumigation": "Certificado de fumigación",
+        "licence": "Licencia de exportación",
+        "declaration": "Declaración",
+        "customs": "Formulario de aduanas",
+        "other": "Otro documento"
+      }
     }
   }
 }

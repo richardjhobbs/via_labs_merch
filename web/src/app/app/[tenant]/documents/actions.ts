@@ -23,6 +23,7 @@ import { FactorySchema, READ_FACTORY_SYSTEM, normalizeFactory } from '@/lib/trad
 import { DOC_WRITERS, checksFor, docInScope, docsOn, getDoc, listFormats, mayApprove, orderFor, partyFacts, pickFormat, sellerOf } from '@/lib/tradedocs/load';
 import { docDecided, docName } from '@/lib/tradedocs/decide';
 import { sendFiles } from '@/lib/tradedocs/files';
+import { PAPER_BYTES, PAPER_MAX, guessPaper, listPapers, paperFixed, paperKey, paperKind, paperMime, type Paper } from '@/lib/tradedocs/papers';
 
 const UUID = /^[0-9a-f-]{36}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/;
 const SUPPLIERS = ['factory', 'mill', 'fibre', 'forwarder', 'carrier', 'lab', 'auditor', 'other'];
@@ -147,8 +148,10 @@ export async function submitDoc(form: FormData) {
     if (!party) fail(c.path, c.t('err.noParty'));
     const files = await sendFiles(d, fmt, { company: c.me.tenant.name, buyer: d.data.buyer.name }).catch((e) => { console.error('[docs] files failed', e instanceof Error ? e.message : e); return null; });
     if (!files || !files.length) fail(c.path, c.t('err.files'));
-    const route = await packRoute(c.admin, c.T, c.me.user.id, party!.id), size = files!.reduce((n, f) => n + f.data.length, 0), cap = capFor(route.box?.kind);
-    if (files!.length > MAX_FILES || size > cap) fail(c.path, c.t('err.filesBig', { size: mb(size), cap: mb(cap) }));
+    // the other export papers on the document travel with it, as uploaded
+    const papers = await listPapers(c.sb, c.T, id);
+    const route = await packRoute(c.admin, c.T, c.me.user.id, party!.id), size = files!.reduce((n, f) => n + f.data.length, 0) + papers.reduce((n, x) => n + x.bytes, 0), cap = capFor(route.box?.kind);
+    if (files!.length + papers.length > MAX_FILES || size > cap) fail(c.path, c.t('err.filesBig', { size: mb(size), cap: mb(cap) }));
     for (const f of files!) {
       const key = `${c.T}/docs/${id}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}-${f.filename}`;
       const { error } = await c.admin.storage.from('merch-development').upload(key, f.data, { contentType: f.mime });
@@ -160,7 +163,7 @@ export async function submitDoc(form: FormData) {
       `Please find attached the ${what}${d.data.po ? ` for PO ${d.data.po}` : ''}.`,
       [`${tot.qty.toLocaleString('en-US')} pieces`, tot.cartons ? `${tot.cartons.toLocaleString('en-US')} cartons` : '', `${d.currency} ${money(tot.total)}${d.data.incoterm ? ` ${d.data.incoterm}` : ''}`].filter(Boolean).join(', ') + '.',
       [d.data.vessel && `Vessel or flight: ${d.data.vessel}`, d.data.etd && `ETD ${d.data.etd}`, d.data.bl_no && `B/L or AWB ${d.data.bl_no}`].filter(Boolean).join('. '),
-      `Attached:\n${files!.map((f) => `- ${f.filename}`).join('\n')}`,
+      `Attached:\n${[...files!.map((f) => f.filename), ...papers.map((x) => x.filename)].map((n) => `- ${n}`).join('\n')}`,
       'Please confirm you have received these and tell us if anything needs correcting.',
     ].filter(Boolean).join('\n\n');
     const { data: contact } = route.contactId ? await c.admin.from('contacts').select('id, name').eq('id', route.contactId).maybeSingle() : { data: null };
@@ -177,11 +180,12 @@ export async function submitDoc(form: FormData) {
     const out = text;
     const g = await gateOf(c.T, 'production', DOC_STREAM);
     const title = `${d.data.title} ${d.number}${d.data.po ? ` for PO ${d.data.po}` : ''}`;
-    const impact = `${party!.name} is ${d.direction === 'customer' ? 'invoiced' : 'charged'} ${d.currency} ${money(tot.total)} for ${tot.qty.toLocaleString('en-US')} pieces. Approving this approves the document and it is then fixed. ${open.length ? `${open.length} point${open.length === 1 ? '' : 's'} to look at: ${open.slice(0, 6).map(checkText).join(' ')} ` : 'The cross-check found no difference from the PO. '}${files!.length} file${files!.length === 1 ? '' : 's'} attached (${mb(size)}). ${!route.box ? 'No mailbox is connected for the person who prepared it, so it will wait after approval. ' : !route.to ? 'The recipient has no email address on file, so it will wait after approval. ' : ''}Only an owner, a manager or a named approver can decide it.`;
+    const impact = `${party!.name} is ${d.direction === 'customer' ? 'invoiced' : 'charged'} ${d.currency} ${money(tot.total)} for ${tot.qty.toLocaleString('en-US')} pieces. Approving this approves the document and it is then fixed. ${open.length ? `${open.length} point${open.length === 1 ? '' : 's'} to look at: ${open.slice(0, 6).map(checkText).join(' ')} ` : 'The cross-check found no difference from the PO. '}${files!.length + papers.length} file${files!.length + papers.length === 1 ? '' : 's'} attached (${mb(size)})${papers.length ? `, ${papers.length} of them uploaded papers that were not checked by the cross-check` : ''}. ${!route.box ? 'No mailbox is connected for the person who prepared it, so it will wait after approval. ' : !route.to ? 'The recipient has no email address on file, so it will wait after approval. ' : ''}Only an owner, a manager or a named approver can decide it.`;
     const { data: dr, error } = await c.admin.from('drafts').insert({ tenant_id: c.T, role: 'manager', priority: 1, stream: DOC_STREAM, track: 'production', order_id: d.order_id, style_id: d.style_id, party_id: party!.id, contact_id: contact?.id || null, title, impact, body: out, body_en: english, lang: translated ? lang : 'en', gate_level: g.level, channel_id: route.box && route.to ? route.box.id : null, to_addr: route.box && route.to ? route.to : null }).select('id, seq').single();
     if (error || !dr) { await c.admin.storage.from('merch-development').remove(stored); fail(c.path, error?.message || 'draft failed'); }
-    const { error: fe } = await c.admin.from('draft_attachments').insert(files!.map((f, i) => ({ tenant_id: c.T, draft_id: dr!.id, record_id: null, storage_path: stored[i], mime: f.mime, filename: f.filename, bytes: f.data.length })));
+    const { error: fe } = await c.admin.from('draft_attachments').insert([...files!.map((f, i) => ({ tenant_id: c.T, draft_id: dr!.id, record_id: null, storage_path: stored[i], mime: f.mime, filename: f.filename, bytes: f.data.length })), ...papers.map(attRow(c.T, dr!.id))]);
     if (fe) { await c.admin.from('drafts').delete().eq('id', dr!.id); await c.admin.storage.from('merch-development').remove(stored); fail(c.path, fe.message); }
+    if (papers.length) await c.admin.from('trade_doc_files').update({ draft_id: dr!.id }).eq('tenant_id', c.T).eq('doc_id', id);
     draftId = dr!.id; seq = dr!.seq;
   }
   const { error } = await c.admin.from('trade_docs').update({ status: 'submitted', checks, draft_id: draftId, submitted_by: c.me.user.id, submitted_at: new Date().toISOString(), decision_note: null }).eq('tenant_id', c.T).eq('id', id).eq('status', 'draft');
@@ -227,9 +231,93 @@ export async function deleteDoc(form: FormData) {
   const c = await editable(slug, id);
   if (!c.writer) fail(c.path, c.t('err.role'));
   if (c.d.status !== 'draft') fail(c.path, c.t('err.locked'));
-  await c.admin.from('trade_docs').delete().eq('tenant_id', c.T).eq('id', id).eq('status', 'draft');
+  const gone = (await listPapers(c.sb, c.T, id)).map((x) => x.storage_path);
+  const { error } = await c.admin.from('trade_docs').delete().eq('tenant_id', c.T).eq('id', id).eq('status', 'draft');
+  if (!error && gone.length) await c.admin.storage.from('merch-development').remove(gone);
   await c.admin.rpc('ledger_append', { p_tenant: c.T, p_channel: 'Console', p_actor: c.who, p_actor_user: c.me.user.id, p_counterparty: null, p_stream: DOC_STREAM, p_order: c.d.order_id, p_what: `Deleted the unsent draft document D-${c.d.seq}`, p_gate: 'PERSON', p_gated: false, p_ref: {}, p_track: 'production', p_style: c.d.style_id });
   revalidatePath(c.base);
   redirect(c.base);
 }
 
+
+// ---- other export papers (lib/tradedocs/papers.ts): files issued by someone else, kept as uploaded, never read.
+const attRow = (tenant: string, draft: string) => (x: Paper) => ({ tenant_id: tenant, draft_id: draft, record_id: null, storage_path: x.storage_path, mime: x.mime, filename: x.filename, bytes: x.bytes });
+
+export async function addPaper(form: FormData) {
+  const slug = String(form.get('tenant')), id = String(form.get('id'));
+  const c = await editable(slug, id), back = `${c.path}#papers`;
+  if (!c.writer) fail(c.path, c.t('err.role'));
+  if (c.d.status === 'void') fail(c.path, c.t('err.locked'));
+  const file = form.get('file');
+  if (!(file instanceof File) || !file.size) fail(c.path, c.t('err.noFile'));
+  const f = file as File, name = f.name.replace(/[\r\n\0]+/g, ' ').trim().slice(0, 150) || 'file', mime = paperMime(name);
+  if (f.size > PAPER_BYTES) fail(c.path, c.t('err.tooBig'));
+  if (!mime) fail(c.path, c.t('err.paperKind'));
+  const have = await listPapers(c.sb, c.T, id);
+  if (have.length >= PAPER_MAX) fail(c.path, c.t('err.paperMax', { max: PAPER_MAX }));
+  const chosen = String(form.get('kind') || ''), kind = chosen && chosen !== 'auto' ? paperKind(chosen) : guessPaper(name);
+  const key = paperKey(c.T, id, name, `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`);
+  const { error: ue } = await c.admin.storage.from('merch-development').upload(key, Buffer.from(await f.arrayBuffer()), { contentType: mime! });
+  if (ue) fail(c.path, c.t('err.files'));
+  const { error } = await c.admin.from('trade_doc_files').insert({ tenant_id: c.T, doc_id: id, kind, filename: name, storage_path: key, mime, bytes: f.size, uploaded_by: c.me.user.id });
+  if (error) { await c.admin.storage.from('merch-development').remove([key]); fail(c.path, error.message); }
+  await c.admin.rpc('ledger_append', { p_tenant: c.T, p_channel: 'Console', p_actor: c.who, p_actor_user: c.me.user.id, p_counterparty: null, p_stream: DOC_STREAM, p_order: c.d.order_id, p_what: `Added a paper to document ${docName(c.d)}: ${name} (${kind}, ${mb(f.size)})`, p_gate: 'PERSON', p_gated: false, p_ref: { trade_doc: id, kind }, p_track: 'production', p_style: c.d.style_id });
+  redirect(back.replace('#', '?paper=added#'));
+}
+
+export async function removePaper(form: FormData) {
+  const slug = String(form.get('tenant')), id = String(form.get('id')), pid = String(form.get('paper'));
+  const c = await editable(slug, id);
+  if (!c.writer) fail(c.path, c.t('err.role'));
+  const p = (await listPapers(c.sb, c.T, id)).find((x) => x.id === pid);
+  if (!p) fail(c.path, c.t('err.paperNone'));
+  if (paperFixed(p!) || c.d.status === 'submitted') fail(c.path, c.t('err.paperFixed'));
+  const { error } = await c.admin.from('trade_doc_files').delete().eq('tenant_id', c.T).eq('id', pid);
+  if (error) fail(c.path, error.message);
+  await c.admin.storage.from('merch-development').remove([p!.storage_path]);
+  await c.admin.rpc('ledger_append', { p_tenant: c.T, p_channel: 'Console', p_actor: c.who, p_actor_user: c.me.user.id, p_counterparty: null, p_stream: DOC_STREAM, p_order: c.d.order_id, p_what: `Removed a paper from document ${docName(c.d)}: ${p!.filename}`, p_gate: 'PERSON', p_gated: false, p_ref: { trade_doc: id }, p_track: 'production', p_style: c.d.style_id });
+  redirect(`${c.path}?paper=removed#papers`);
+}
+
+// Papers that arrive after the document is approved (a bill of lading, a certificate of origin) go on ONE gated
+// draft of their own to the same party. The approved document is not reopened and nothing is sent here.
+export async function sendPapers(form: FormData) {
+  const slug = String(form.get('tenant')), id = String(form.get('id'));
+  const c = await editable(slug, id);
+  if (!c.writer) fail(c.path, c.t('err.role'));
+  if (c.d.status !== 'approved') fail(c.path, c.t('err.paperApproved'));
+  const ticked = new Set(form.getAll('paper').map(String));
+  const papers = (await listPapers(c.sb, c.T, id)).filter((x) => ticked.has(x.id) && !(x.draft && ['queued', 'escalated'].includes(x.draft.status)));
+  if (!papers.length) fail(c.path, c.t('err.paperNone'));
+  const party = await partyFacts(c.sb, c.T, c.d.party_id);
+  if (!party) fail(c.path, c.t('err.noParty'));
+  const route = await packRoute(c.admin, c.T, c.me.user.id, party!.id), size = papers.reduce((n, x) => n + x.bytes, 0), cap = capFor(route.box?.kind);
+  if (papers.length > MAX_FILES || size > cap) fail(c.path, c.t('err.filesBig', { size: mb(size), cap: mb(cap) }));
+  const d = c.d, ref = `${d.data.title.toLowerCase()} ${d.number}${d.data.po ? ` for PO ${d.data.po}` : ''}`;
+  const lines = [
+    `Please find attached the shipping documents that go with ${ref}.`,
+    [d.data.vessel && `Vessel or flight: ${d.data.vessel}`, d.data.etd && `ETD ${d.data.etd}`, d.data.bl_no && `B/L or AWB ${d.data.bl_no}`].filter(Boolean).join('. '),
+    `Attached:\n${papers.map((x) => `- ${x.filename}`).join('\n')}`,
+    'Please confirm you have received these.',
+  ].filter(Boolean).join('\n\n');
+  const { data: contact } = route.contactId ? await c.admin.from('contacts').select('id, name').eq('id', route.contactId).maybeSingle() : { data: null };
+  const sig = { agent: '', signer: c.me.membership.display_name || null, company: c.me.tenant.name };
+  const lang = (party!.lang || 'en').slice(0, 5);
+  let body = lines, translated = false;
+  if (lang !== 'en' && (hasLlm() || !!process.env.DEEPSEEK_API_KEY)) {
+    try { const r = await translate(lines, lang, 'en'); await recordUsage(c.T, { tokensIn: r.usage.tokensIn, tokensOut: r.usage.tokensOut, cost: r.usage.cost }, 'docs'); body = r.text; translated = true; }
+    catch (e) { console.error('[docs] translation failed', e instanceof Error ? e.message : e); }
+  }
+  const english = greet(signOff(lines, sig), contact?.name || null);
+  const g = await gateOf(c.T, 'production', DOC_STREAM);
+  const title = `Shipping documents for ${d.data.title} ${d.number}${d.data.po ? `, PO ${d.data.po}` : ''}`;
+  const impact = `${papers.length} uploaded paper${papers.length === 1 ? '' : 's'} (${mb(size)}) to ${party!.name}, to go with the approved ${ref}. The files are sent as uploaded and were not read or checked: open each one before approving. ${!route.box ? 'No mailbox is connected for the person who prepared it, so it will wait after approval. ' : !route.to ? 'The recipient has no email address on file, so it will wait after approval. ' : ''}`;
+  const { data: dr, error } = await c.admin.from('drafts').insert({ tenant_id: c.T, role: 'manager', priority: 2, stream: DOC_STREAM, track: 'production', order_id: d.order_id, style_id: d.style_id, party_id: party!.id, contact_id: contact?.id || null, title, impact, body: translated ? greet(signOff(body, sig), contact?.name || null) : english, body_en: english, lang: translated ? lang : 'en', gate_level: g.level, channel_id: route.box && route.to ? route.box.id : null, to_addr: route.box && route.to ? route.to : null }).select('id, seq').single();
+  if (error || !dr) fail(c.path, error?.message || 'draft failed');
+  const { error: fe } = await c.admin.from('draft_attachments').insert(papers.map(attRow(c.T, dr!.id)));
+  if (fe) { await c.admin.from('drafts').delete().eq('id', dr!.id); fail(c.path, fe.message); }
+  await c.admin.from('trade_doc_files').update({ draft_id: dr!.id }).eq('tenant_id', c.T).in('id', papers.map((x) => x.id));
+  await c.admin.rpc('ledger_append', { p_tenant: c.T, p_channel: 'Console', p_actor: c.who, p_actor_user: c.me.user.id, p_counterparty: party!.name, p_stream: DOC_STREAM, p_order: d.order_id, p_what: `Queued Q-${dr!.seq}: ${papers.length} paper${papers.length === 1 ? '' : 's'} for document ${docName(d)} (${papers.map((x) => x.filename).join(', ').slice(0, 200)})`, p_gate: `L${g.level} · queued`, p_gated: true, p_ref: { trade_doc: id, draft_id: dr!.id }, p_track: 'production', p_style: d.style_id });
+  revalidatePath(`/app/${slug}/queue`);
+  redirect(`/app/${slug}/queue#q-${dr!.seq}`);
+}

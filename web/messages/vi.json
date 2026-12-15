@@ -2929,7 +2929,12 @@
       "noteNeeded": "Hãy ghi ngắn gọn lý do.",
       "notApproved": "Chỉ hủy được chứng từ đã duyệt.",
       "formatName": "Hãy đặt tên cho mẫu.",
-      "boss": "Chỉ chủ sở hữu hoặc quản lý mới thay đổi được mục này."
+      "boss": "Chỉ chủ sở hữu hoặc quản lý mới thay đổi được mục này.",
+      "paperKind": "Không thêm được loại tệp này. Hãy dùng PDF, ảnh, Excel, CSV hoặc Word.",
+      "paperMax": "Một chứng từ mang tối đa {max} tệp kèm.",
+      "paperNone": "Chọn ít nhất một chứng từ chưa nằm trong hàng chờ duyệt.",
+      "paperFixed": "Chứng từ này nằm trên một tin nhắn đang chờ hoặc đã gửi nên được giữ lại.",
+      "paperApproved": "Chứng từ được gửi riêng sau khi chứng từ chính được duyệt. Trước đó chúng đi cùng chứng từ chính."
     },
     "ed": {
       "head": "Chứng từ",
@@ -3076,6 +3081,35 @@
       "title": "Ai duyệt",
       "sub": "Chủ sở hữu và quản lý luôn được duyệt. Đánh dấu thêm người khác được duyệt, ví dụ kế toán của bạn.",
       "none": "Chưa có ai khác trong nhóm."
+    },
+    "papers": {
+      "title": "Chứng từ xuất khẩu khác",
+      "sub": "Giấy chứng nhận xuất xứ, vận đơn và các chứng từ khác do bên khác cấp. Tệp được giữ nguyên như khi tải lên và đi kèm tin nhắn khi chứng từ được gửi duyệt cùng tin nhắn.",
+      "subApproved": "Thêm các chứng từ đến sau, như vận đơn, và xếp hàng gửi cho cùng người nhận. Chứng từ đã duyệt không thay đổi.",
+      "none": "Chưa có chứng từ nào.",
+      "what": "Đây là gì",
+      "auto": "Xác định theo tên tệp",
+      "add": "Thêm chứng từ",
+      "remove": "Gỡ",
+      "send": "Xếp hàng gửi các chứng từ đã chọn",
+      "sendHelp": "Một tin nhắn kèm các tệp đã chọn sẽ vào hàng chờ duyệt. Không gì được gửi trước khi duyệt.",
+      "waiting": "Trong Q-{seq}, đang chờ duyệt",
+      "sent": "Đã đi cùng Q-{seq}",
+      "added": "Đã thêm chứng từ.",
+      "removed": "Đã gỡ chứng từ.",
+      "kind": {
+        "co": "Giấy chứng nhận xuất xứ",
+        "bl": "Vận đơn đường biển",
+        "awb": "Vận đơn hàng không",
+        "inspection": "Chứng nhận kiểm hàng",
+        "test": "Báo cáo thử nghiệm",
+        "insurance": "Chứng nhận bảo hiểm",
+        "fumigation": "Chứng nhận hun trùng",
+        "licence": "Giấy phép xuất khẩu",
+        "declaration": "Bản cam kết",
+        "customs": "Tờ khai hải quan",
+        "other": "Chứng từ khác"
+      }
     }
   }
 }
