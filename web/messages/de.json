@@ -233,7 +233,8 @@
       "someone": "einem Manager",
       "reason": "Grund",
       "ledger": "Ledger öffnen"
-    }
+    },
+    "urgent": "Dringend"
   },
   "queue": {
     "title": "Freigaben",
@@ -1293,7 +1294,7 @@
     "draftsHere": "Entwürfe zu dieser Unterhaltung",
     "openQueue": "Freigaben öffnen",
     "original": "Original",
-    "awaitingChannel": "freigegeben, geht raus, sobald der Kanal verbunden ist",
+    "awaitingChannel": "Freigegeben, nicht gesendet: kein Postfach verbunden",
     "us": "Wir",
     "orderFile": "Auftragsakte",
     "fileCount": "{threads} Unterhaltungen · {messages} Nachrichten · {parties} Parteien",

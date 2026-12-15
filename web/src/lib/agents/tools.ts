@@ -2,7 +2,7 @@
 // server-side under the service role, scoped to one tenant. Sending is gated in code:
 // queue_draft never sends; request_approval sends itself only at L2+ on an uncapped stream.
 import { signOff, greet } from './signoff';
-import { openAgentDrafts } from '@/lib/open-draft';
+import { openAgentDrafts, approvedUnsent } from '@/lib/open-draft';
 import { packRoute } from '@/lib/pack-load';
 import { setupState } from '@/lib/setup-state';
 import { betaZodTool } from '@anthropic-ai/sdk/helpers/beta/zod';
@@ -306,6 +306,12 @@ export function toolsFor(ctx: AgentCtx) {
         ctx.drafts.push({ id: open.id, seq: open.seq, title: a.title, stream: a.stream, gate_level: g.level, party: p?.name || null, po: ref && !('error' in ref) ? ref.po : null, style: st?.code || null });
         await sb.rpc('ledger_append', { p_tenant: T, p_channel: 'Draft', p_actor: actorOf(ctx), p_actor_user: ctx.userId, p_counterparty: p?.name || a.party, p_stream: a.stream, p_order: o?.id || null, p_what: `Draft Q-${open.seq} updated: ${a.title}`, p_gate: `L${g.level}${g.locked != null ? ' · capped' : ''}`, p_gated: true, p_ref: { draft_id: open.id }, p_track: trk, p_style: st?.id || null });
         return { id: open.id, ref: `Q-${open.seq}`, queued: true, updated: true, autonomy: `L${g.level}`, note: `The reply still waiting for approval (Q-${open.seq}) was rewritten with this text; there is one open reply per conversation.`, ...(a.cc ? { copied } : {}) };
+      }
+      // the agent on its own (inbound or a scheduled pass) does not write again while an approved message on the same
+      // PO or style and subject still waits to go out; a person asking in chat still can
+      if (p && (ctx.trigger === 'inbound' || ctx.trigger === 'schedule')) {
+        const held = await approvedUnsent(sb, T, p.id, o?.id || null, o?.id ? null : st?.id || null, a.stream);
+        if (held) return { queued: false, skipped: true, note: `Not drafted: Q-${held.seq} (${held.title}) to ${p.name} on this subject is approved and has not gone out yet. Do not write another; say that it is waiting to be sent.` };
       }
       const { data: dr, error } = await sb.from('drafts').insert({ tenant_id: T, agent_id: ctx.agentId, role: 'merchandiser', priority: a.priority || 2, stream: a.stream, track: trk, style_id: st?.id || null, order_id: o?.id || null, party_id: p?.id || null, contact_id: toId, source_message_id: srcId, title: a.title, impact: a.impact || null, body: a.body, body_en, lang, gate_level: g.level, channel_id: route?.box?.id || null, to_addr: route?.box ? route.to : null, ...ccFields(picks) }).select('id, seq').single();
       if (error || !dr) throw new Error(error?.message || 'draft failed');

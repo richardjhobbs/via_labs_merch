@@ -233,7 +233,8 @@
       "someone": "un gerente",
       "reason": "Motivo",
       "ledger": "Abrir el registro"
-    }
+    },
+    "urgent": "Urgente"
   },
   "queue": {
     "title": "Cola de aprobación",
@@ -1293,7 +1294,7 @@
     "draftsHere": "Borradores en espera en esta conversación",
     "openQueue": "Abrir la cola",
     "original": "Original",
-    "awaitingChannel": "aprobado, se envía cuando se conecte el canal",
+    "awaitingChannel": "Aprobado, no enviado: no hay buzón conectado",
     "us": "Nosotros",
     "orderFile": "Expediente del pedido",
     "fileCount": "{threads} conversaciones · {messages} mensajes · {parties} interlocutores",

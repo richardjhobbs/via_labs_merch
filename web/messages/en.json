@@ -233,7 +233,8 @@
       "someone": "a manager",
       "reason": "Reason",
       "ledger": "Open the ledger"
-    }
+    },
+    "urgent": "Urgent"
   },
   "queue": {
     "title": "Approval queue",
@@ -1293,7 +1294,7 @@
     "draftsHere": "Drafts waiting on this conversation",
     "openQueue": "Open the queue",
     "original": "Original",
-    "awaitingChannel": "approved, goes out when the channel is connected",
+    "awaitingChannel": "Approved, not sent: no connected mailbox",
     "us": "Us",
     "orderFile": "Order file",
     "fileCount": "{threads} conversations · {messages} messages · {parties} parties",

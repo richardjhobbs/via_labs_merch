@@ -233,7 +233,8 @@
       "someone": "マネージャー",
       "reason": "理由",
       "ledger": "台帳を開く"
-    }
+    },
+    "urgent": "至急"
   },
   "queue": {
     "title": "承認キュー",
@@ -1293,7 +1294,7 @@
     "draftsHere": "この会話で待機中の下書き",
     "openQueue": "キューを開く",
     "original": "原文",
-    "awaitingChannel": "承認済み、チャネル接続後に送信",
+    "awaitingChannel": "承認済み・未送信：メールボックス未接続",
     "us": "自社",
     "orderFile": "オーダーファイル",
     "fileCount": "会話 {threads} · メッセージ {messages} · 取引先 {parties}",
