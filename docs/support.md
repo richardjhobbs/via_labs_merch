@@ -87,9 +87,11 @@ The whole path, reviewed end to end 16 Nov 2026 (runbook: `docs/support-triage.m
   them read (`merch.announcement_reads`). The support agent reads them with `list_updates`.
 - `merch.announcements` has no `tenant_id` (VIA Labs' own records, like `access_requests`); members never read
   it directly, `lib/helpdesk/updates.ts` filters under the service role.
-- **Who writes them:** the coding agent drafts every update for the founder's approval. The triage task
-  inserts a draft with each PR it opens (`docs/support-triage.md`), and any other session that ships a change
-  people will see adds a draft the same way. The console's Updates link shows the number of drafts waiting.
+- **Who writes them:** updates are few and whole (founder, 15 Dec 2026): one per feature as a whole, never
+  one per deployment. A coding session that ships a change does not draft an update; it asks the founder
+  whether one is due and drafts ONE, condensing the related work, only when the founder says so. The triage
+  task still inserts a draft with each PR it opens (`docs/support-triage.md`), addressed to the company that
+  asked. The console's Updates link shows the number of drafts waiting.
   The founder edits if needed and publishes; nothing is shown or emailed before that.
 - **On publish:** owners and managers of every company the update is theirs for are emailed once, in their
   language, with a link to the full text (`emailUpdate`, migration 0032; a re-publish does not email again).
