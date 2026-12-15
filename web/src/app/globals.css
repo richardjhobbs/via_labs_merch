@@ -525,3 +525,16 @@ html:is([lang=bn], [lang=zh], [lang=ja]) .ws h1 { font-family: var(--sans); font
 .nav-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 1000; overflow: hidden; background: color-mix(in srgb, #8a8a8a 25%, transparent); pointer-events: none; }
 .nav-progress::after { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; background: #2f9e6e; animation: nav-progress 1.1s ease-in-out infinite; }
 @keyframes nav-progress { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+
+/* Folding cards (founder, 15 Dec 2026; components/fold-group.tsx): a card in a .fold-group shows its heading row
+   prominently with an arrow at the right edge; only the open card shows its body. */
+:is(.fold-group > .card, .fold-group > div:not(.card) > .card):not([data-nofold]) > :first-child { position: relative; padding-right: 34px; cursor: pointer; user-select: none; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 28px; }
+:is(.fold-group > .card, .fold-group > div:not(.card) > .card):not([data-nofold]) > :first-child h2,
+:is(.fold-group > .card, .fold-group > div:not(.card) > .card):not([data-nofold]) > h2:first-child,
+:is(.fold-group > .card, .fold-group > div:not(.card) > .card):not([data-nofold]) > :first-child h3,
+:is(.fold-group > .card, .fold-group > div:not(.card) > .card):not([data-nofold]) > h3:first-child { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; margin: 0; }
+:is(.fold-group > .card, .fold-group > div:not(.card) > .card):not([data-nofold]) > :first-child::after { content: ''; position: absolute; right: 8px; top: 50%; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; opacity: .7; transform: translateY(-70%) rotate(45deg); transition: transform .15s ease; }
+:is(.fold-group > .card, .fold-group > div:not(.card) > .card)[data-open] > :first-child::after { transform: translateY(-25%) rotate(-135deg); }
+:is(.fold-group > .card, .fold-group > div:not(.card) > .card):not([data-nofold]) > :first-child:hover::after { opacity: 1; }
+:is(.fold-group > .card, .fold-group > div:not(.card) > .card):not([data-nofold]) > :first-child:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
+.fold-group[data-ready] :is(.fold-group > .card, .fold-group > div:not(.card) > .card):not([data-nofold]):not([data-open]) > :not(:first-child) { display: none; }

@@ -20,6 +20,7 @@ import { crossRef } from '@/lib/costing/library';
 import { libraryRows } from '@/lib/costing/library-db';
 import { COSTING_ROLES } from '@/lib/costing/load';
 import { HandoverCard } from '@/components/handover-card';
+import { FoldGroup } from '@/components/fold-group';
 
 export const maxDuration = 60;
 const CUSTOMER = ['brand', 'retailer', 'store', 'buying_office', 'trading'];
@@ -108,15 +109,15 @@ export default async function StylePage({ params, searchParams }: { params: Prom
           <div className="flex gap-2"><SubmitButton className="btn primary">{t('save')}</SubmitButton><Link className="btn" href={base}>{t('cancel')}</Link></div>
         </form>
       )}
-      <div className="grid gap-4 mt-4 lg:grid-cols-[1.5fr_1fr]">
-        <div className="grid gap-4">
-          {!!pending.length && <div className="card" style={{ borderLeft: '3px solid #c9a24a' }}><h2>{t('awaitingCheck', { n: pending.length })}</h2><p className="muted small mt-1">{t('awaitingNote')}</p>
+      {next && <div className="mt-4 p-3 flex items-center gap-3 flex-wrap" style={{ background: 'var(--accent-soft)', borderRadius: 10 }}><div className="small" style={{ flex: '1 1 320px' }}><b>{next.title}</b><div className="muted mt-1">{next.note}</div></div>{next.href && <Link className="btn primary" href={next.href}>{next.cta}</Link>}</div>}
+      <div className="grid gap-4 mt-4 lg:grid-cols-[1.5fr_1fr]" style={{ alignItems: 'start' }}>
+        <FoldGroup id="style-main" initial={q.request === '1' ? 'samples' : !latest ? (canEdit ? 'upload' : 'techpack') : round ? 'samples' : 'techpack'} className="grid gap-3">
+          {!!pending.length && <div className="card" data-nofold="" style={{ borderLeft: '3px solid #c9a24a' }}><h2>{t('awaitingCheck', { n: pending.length })}</h2><p className="muted small mt-1">{t('awaitingNote')}</p>
             {pending.map((r) => <div key={r.id} className="small flex items-center gap-2 flex-wrap mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}><span className="pill warn">{t(`kinds.${r.kind}`)}</span><b>{r.filename || r.title}</b><span className="muted">{r.created_by_name} · {when(r.created_at)}</span>{r.read_status === 'pending' && <span className="pill agent">{t('readingPill')}</span>}<Link className="btn primary sm ml-auto" href={`${base}/records/${r.id}`}>{t('check')}</Link></div>)}
           </div>}
-          <div className="card">
+          <div className="card" id="techpack">
             <div className="flex items-center gap-2 flex-wrap"><h2>{t('techPack')}</h2>{latest ? <span className="pill ok">v{latest.version}{latest.parsed?.version_label ? ` · ${latest.parsed.version_label}` : ''}</span> : <span className="muted small">{t('noTechPack')}</span>}
               {latest && <a className="btn sm ml-auto" href={`/api/records/file?id=${latest.id}`} target="_blank" rel="noopener">{t('openFile')}</a>}</div>
-            {next && <div className="mt-3 p-3 flex items-center gap-3 flex-wrap" style={{ background: 'var(--accent-soft)', borderRadius: 10 }}><div className="small" style={{ flex: '1 1 320px' }}><b>{next.title}</b><div className="muted mt-1">{next.note}</div></div>{next.href && <Link className="btn primary" href={next.href}>{next.cta}</Link>}</div>}
             {latest && !!changes.length && <div className="mt-3 p-3 small" style={{ background: 'var(--accent-soft)', borderRadius: 10 }}><b style={{ color: 'var(--accent)' }}>{t('changedSince', { v: prev!.version })}</b><ul className="mt-1 grid gap-1" style={{ paddingLeft: 18 }}>{changes.slice(0, 12).map((c, i) => <li key={i}><span className="muted">{t(`area.${c.area}`)}:</span> {c.what}</li>)}{changes.length > 12 && <li className="muted">{t('moreChanges', { n: changes.length - 12 })}</li>}</ul></div>}
             {latest?.parsed && <details className="mt-3" open={!changes.length}><summary className="small font-medium" style={{ cursor: 'pointer' }}>{t('showTechPack')}</summary><div className="mt-3"><TechPackView tp={latest.parsed} lang={Object.keys(latest.parsed.translations || {})[0]} /></div></details>}
             {latest && !latest.parsed && <p className="muted small mt-2">{t('notRead')}</p>}
@@ -148,9 +149,9 @@ export default async function StylePage({ params, searchParams }: { params: Prom
             {(threads || []).map((th) => { const p = th.parties as unknown as { name: string; kind: string } | null; return <div key={th.id} className="small mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}><div className="flex items-center gap-2 flex-wrap"><span className={`pill ${CUSTOMER.includes(p?.kind || '') ? 'agent' : ''}`}>{p?.name || '—'}</span><Link href={`/app/${slug}/threads/${th.id}`}>{th.subject || tt('conversation')}</Link><span className="muted ml-auto">{th.last_message_at ? when(th.last_message_at) : ''}</span></div>{th.summary && <div className="muted mt-1">{th.summary.slice(0, 200)}</div>}</div>; })}
             {(drafts || []).map((d) => <div key={d.id} className="grid mt-3"><PendingDraftCard slug={slug} back={base} d={d} labels={labels} /></div>)}
           </div>
-        </div>
-        <div className="grid gap-4" style={{ alignContent: 'start' }}>
-          <div className="card small"><h3>{t('details')}</h3><dl className="mt-2 grid gap-1" style={{ gridTemplateColumns: 'auto 1fr', columnGap: 12 }}>
+        </FoldGroup>
+        <FoldGroup id="style-side" initial="details" className="grid gap-3" >
+          <div className="card small" id="details"><h3>{t('details')}</h3><dl className="mt-2 grid gap-1" style={{ gridTemplateColumns: 'auto 1fr', columnGap: 12 }}>
             <dt className="muted">{t('fCustomer')}</dt><dd>{s.customer?.name || '—'}</dd><dt className="muted">{t('fSeason')}</dt><dd>{s.season || '—'}</dd><dt className="muted">{t('fCategory')}</dt><dd>{s.category || '—'}</dd>
             <dt className="muted">{t('fTargetPrice')}</dt><dd>{s.target_price != null ? `${s.currency} ${money(s.target_price)}` : '—'}</dd><dt className="muted">{t('fTargetDelivery')}</dt><dd>{s.target_delivery ? day(s.target_delivery) : '—'}</dd><dt className="muted">{t('fPlmRef')}</dt><dd style={{ overflowWrap: 'anywhere' }}>{s.plm_ref ? (/^https?:/.test(s.plm_ref) ? <a className="btn sm" href={s.plm_ref} target="_blank" rel="noopener">{t('openPlm')}</a> : s.plm_ref) : '—'}</dd>
           </dl>{s.description && <p className="mt-2">{s.description}</p>}</div>
@@ -158,7 +159,7 @@ export default async function StylePage({ params, searchParams }: { params: Prom
             {(ledger || []).map((r) => <div key={r.id} className="mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 6 }}><div className="muted">{when(r.at)} · {r.actor}{r.stream ? ` · ${r.stream}` : ''}</div><div>{r.what}</div></div>)}
             {!ledger?.length && <p className="muted mt-2">{t('noLedger')}</p>}
           </div>
-        </div>
+        </FoldGroup>
       </div>
     </div>
   );
