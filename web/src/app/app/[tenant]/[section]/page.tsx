@@ -4,6 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import { requireTenant } from '@/lib/tenant';
 import { supabaseServer } from '@/lib/supabase/server';
 import { decideSupport, revokeSupport } from '../settings-actions';
+import { FoldGroup } from '@/components/fold-group';
 import { isActive, SUPPORT_HOURS, type SupportGrant } from '@/lib/support';
 import { cookies } from 'next/headers';
 import { Avatar, CompanyLogo } from '@/components/avatar';
@@ -89,8 +90,9 @@ export default async function Section({ params, searchParams }: { params: Promis
       {psaved && <div className="notice mt-3">{t('profile.saved')}</div>}
       {perr && <div className="notice crit mt-3">{PERR[perr] || perr}</div>}
 
-      <div className="deck mt-4">
-      <section id="profile" className="card mt-4">
+      {/* one column of folding cards, one open at a time (founder, 15 Dec 2026; components/fold-group.tsx) */}
+      <FoldGroup id="settings" initial={pending.length && canDecide ? 'support' : 'profile'} className="grid gap-3 mt-4 max-w-[960px]">
+      <section id="profile" className="card">
         <h2 style={{ fontSize: 17 }}>{t('profile.title')}</h2>
         {mine ? <>
           <div className="flex items-center gap-4 mt-3 flex-wrap">
@@ -124,7 +126,7 @@ export default async function Section({ params, searchParams }: { params: Promis
 
       <TeamAdmin slug={slug} tenantId={tenant.id} role={viewingAs ? 'viewer' : membership.role} userId={viewingAs ? null : user.id} msg={{ tsent, tsaved, terr }} />
 
-      <section id="agents" className="card mt-4">
+      <section id="agents" className="card">
         <h2 style={{ fontSize: 17 }}>{t('mcp.title')}</h2>
         <p className="muted small mt-1">{t('mcp.sub')}</p>
         {mcp === 'revoked' && <div className="notice mt-3">{t('mcp.revokedMsg')}</div>}
@@ -138,7 +140,7 @@ export default async function Section({ params, searchParams }: { params: Promis
         {canDecide && otherTokens.length > 0 && <><h3 className="mt-5" style={{ fontSize: 14 }}>{t('mcp.all')}</h3>{tokenTable(otherTokens, true)}</>}
       </section>
 
-      <section id="hours" className="card mt-4">
+      <section id="hours" className="card">
         <h2 style={{ fontSize: 17 }}>{t('hours.title')}</h2>
         <p className="muted small mt-1">{t('hours.sub')}</p>
         {canHours ? <form action={saveHours} className="grid gap-3 mt-3">
@@ -153,13 +155,13 @@ export default async function Section({ params, searchParams }: { params: Promis
         </form> : <p className="mt-3">{wh.days.map(dayName).join(' · ')} · {wh.start}-{wh.end} · {wh.tz}</p>}
       </section>
 
-      <section className="card mt-4">
+      <section className="card">
         <h2 style={{ fontSize: 17 }}>{t('profile.display')}</h2>
         <p className="muted small mt-1">{t('profile.displaySub')}</p>
         <ThemePicker slug={slug} current={theme} labels={{ light: t('profile.day'), dark: t('profile.night'), system: t('profile.system') }} />
       </section>
 
-      <section className="card mt-4">
+      <section className="card">
         <h2 style={{ fontSize: 17 }}>{t('profile.logo')}</h2>
         <p className="muted small mt-1">{t('profile.logoSub')}</p>
         <div className="flex items-center gap-4 mt-3 flex-wrap">
@@ -174,7 +176,7 @@ export default async function Section({ params, searchParams }: { params: Promis
         {isOwner ? <p className="muted small mt-2">{t('profile.logoHelp')}</p> : <p className="muted small mt-2">{t('profile.ownerOnly')}</p>}
       </section>
 
-      {isOwner && mainAgent && <section id="names" className="card mt-4">
+      {isOwner && mainAgent && <section id="names" className="card">
         <h2 style={{ fontSize: 17 }}>{t('settings.names.title')}</h2>
         <p className="muted small mt-1">{t('settings.names.sub')}</p>
         {namesMsg && <div className={`notice mt-3 ${namesMsg === 'saved' ? '' : 'crit'}`}>{t(`settings.names.${['saved', 'name', 'desk', 'same', 'taken', 'owner'].includes(namesMsg) ? namesMsg : 'err'}` as never)}</div>}
@@ -187,7 +189,7 @@ export default async function Section({ params, searchParams }: { params: Promis
         </form>
       </section>}
 
-      <section className="card mt-4">
+      <section id="support" className="card">
         <h2 style={{ fontSize: 17 }}>{t('settings.support')}</h2>
         <p className="muted small mt-1">{t('settings.supportSub', { hours: SUPPORT_HOURS })}</p>
         {pending.map((r) => (
@@ -219,14 +221,14 @@ export default async function Section({ params, searchParams }: { params: Promis
         )}
       </section>
 
-      <section className="card mt-4">
+      <section className="card">
         <h2 style={{ fontSize: 17 }}>{t('settings.data')}</h2>
         <ul className="mt-2 grid gap-2 small" style={{ color: 'var(--fg2)' }}>
           {(['d1', 'd2', 'd3', 'd4', 'd5'] as const).map((k) => <li key={k} className="flex gap-2"><span style={{ color: 'var(--accent)' }}>→</span><span>{t(`settings.${k}`)}</span></li>)}
         </ul>
         <Link href="/trust" className="btn sm mt-4" target="_blank">{t('settings.dataLink')}</Link>
       </section>
-      </div>
+      </FoldGroup>
     </div>
   );
 }
