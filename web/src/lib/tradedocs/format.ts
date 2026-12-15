@@ -45,7 +45,10 @@ export function cleanFormat(raw: unknown): Format {
 }
 
 // ---- the table model
-export type Table = { head: string[]; right: boolean[]; weight: number[]; rows: string[][]; foot: string[] | null };
+export type Table = { head: string[]; fields: string[]; right: boolean[]; weight: number[]; rows: string[][]; foot: string[] | null };
+// the words the document prints around the figures, so a translated copy can carry its own
+export type Ui = { no: string; unnumbered: string; date: string; onBehalf: string; signature: string };
+export const UI_EN: Ui = { no: 'No.', unnumbered: '(not numbered)', date: 'Date', onBehalf: 'For and on behalf of', signature: 'Authorised signature' };
 export type DocView = {
   title: string; number: string; date: string;
   parties: { label: string; text: string }[];
@@ -55,6 +58,7 @@ export type DocView = {
   words: string;
   notes: { label: string; text: string }[];
   seller: string; signatory: string;
+  ui: Ui; lang: string; notice: string;
 };
 export type DocMeta = { number: string | null; issue_date: string | null; due_date: string | null; currency: string; data: DocData };
 
@@ -92,11 +96,11 @@ export function invoiceView(m: DocMeta, f: Format): DocView {
     // a title the person typed stays; one still at our default follows the format chosen now
     title: d.title && d.title !== 'COMMERCIAL INVOICE' ? d.title : f.invoice_title, number: m.number || '', date: day(m.issue_date), parties: parties(d),
     facts: [...shipment(d), ...packed, ...(d.payment_terms ? [['Payment terms', d.payment_terms] as [string, string]] : []), ...(m.due_date ? [['Due date', day(m.due_date)] as [string, string]] : []), ...d.extra.map((e) => [e.label, e.value] as [string, string])],
-    table: { head: cs.map((c) => c.heading), right: cs.map((c) => c.field === 'size' || RIGHT.has(c.field)), weight: cs.map((c) => (c.field === 'size' ? 5 : W[c.field] || 8)), rows: d.lines.map((l) => cs.map((c) => cell(c, l))), foot },
+    table: { head: cs.map((c) => c.heading), fields: cs.map((c) => c.field), right: cs.map((c) => c.field === 'size' || RIGHT.has(c.field)), weight: cs.map((c) => (c.field === 'size' ? 5 : W[c.field] || 8)), rows: d.lines.map((l) => cs.map((c) => cell(c, l))), foot },
     sums: [...(d.charges.length ? [[`Goods (${m.currency})`, $(t.goods)] as [string, string]] : []), ...d.charges.map((c) => [c.label, $(c.amount)] as [string, string]), [`TOTAL ${m.currency}${d.incoterm ? ` ${d.incoterm}` : ''}`, $(t.total)]],
     words: amountWords(t.total, m.currency),
     notes: [...(d.marks ? [{ label: 'Shipping marks', text: d.marks }] : []), ...((d.declaration || f.declaration) ? [{ label: 'Declaration', text: d.declaration || f.declaration }] : []), ...(d.bank ? [{ label: 'Payment instructions', text: d.bank }] : []), ...(d.notes ? [{ label: 'Notes', text: d.notes }] : [])],
-    seller: d.seller.name, signatory: d.signatory,
+    seller: d.seller.name, signatory: d.signatory, ui: UI_EN, lang: 'en', notice: '',
   };
 }
 
@@ -123,11 +127,11 @@ export function packingView(m: DocMeta, f: Format): DocView {
   return {
     title: d.packing_title && d.packing_title !== 'PACKING LIST' ? d.packing_title : f.packing_title, number: m.number || '', date: day(m.issue_date), parties: parties(d),
     facts: [...shipment(d), ...d.extra.map((e) => [e.label, e.value] as [string, string])],
-    table: { head: cs.map((c) => c.heading), right: cs.map((c) => c.field === 'size' || RIGHT.has(c.field)), weight: cs.map((c) => (c.field === 'size' ? 5 : W[c.field] || 8)), rows: d.cartons.map((k) => cs.map((c) => cell(c, k))), foot },
+    table: { head: cs.map((c) => c.heading), fields: cs.map((c) => c.field), right: cs.map((c) => c.field === 'size' || RIGHT.has(c.field)), weight: cs.map((c) => (c.field === 'size' ? 5 : W[c.field] || 8)), rows: d.cartons.map((k) => cs.map((c) => cell(c, k))), foot },
     sums: [['Total cartons', n(t.cartons)], ['Total pieces', n(t.packed)], ['Total net weight (kg)', n(t.nw, 2)], ['Total gross weight (kg)', n(t.gw, 2)], ['Total volume (CBM)', n(t.cbm, 3)]],
     words: '',
     notes: d.marks ? [{ label: 'Shipping marks', text: d.marks }] : [],
-    seller: d.seller.name, signatory: d.signatory,
+    seller: d.seller.name, signatory: d.signatory, ui: UI_EN, lang: 'en', notice: '',
   };
 }
 

@@ -24,13 +24,15 @@ export type DocData = {
   lines: DocLine[]; cartons: Carton[]; charges: Charge[];
   extra: { label: string; value: string }[];
   declaration: string; bank: string; notes: string; signatory: string;
+  // an additional language (lib/tradedocs/second.ts): its code, and the translation kept with the document
+  second_lang: string; second: { lang: string; map: Record<string, string> } | null;
 };
 export type Totals = { qty: number; goods: number; charges: number; total: number; cartons: number; packed: number; nw: number; gw: number; cbm: number };
 
 export const emptyDoc = (): DocData => ({
   title: 'COMMERCIAL INVOICE', packing_title: 'PACKING LIST', seller: { name: '', address: '', tax_id: '' }, buyer: { name: '', address: '', tax_id: '' }, consignee: '', notify: '',
   po: '', ref: '', lc_no: '', payment_terms: '', incoterm: '', incoterm_place: '', origin: '', vessel: '', bl_no: '', container: '', pol: '', pod: '', destination: '', etd: '', eta: '', marks: '',
-  sizes: [], lines: [], cartons: [], charges: [], extra: [], declaration: '', bank: '', notes: '', signatory: '',
+  sizes: [], lines: [], cartons: [], charges: [], extra: [], declaration: '', bank: '', notes: '', signatory: '', second_lang: '', second: null,
 });
 export const emptyLine = (): DocLine => ({ po: '', style: '', description: '', colour: '', composition: '', hs: '', origin: '', sizes: {}, qty: 0, unit: 'PCS', price: 0 });
 export const emptyCarton = (from = 1): Carton => ({ from, to: from, style: '', colour: '', sizes: {}, pcs: 0, nw: null, gw: null, l: null, w: null, h: null });
@@ -78,6 +80,9 @@ const bySize = (v: unknown, sizes: string[]) => { const src = (v && typeof v ===
 const arr = (v: unknown, max: number) => (Array.isArray(v) ? v.slice(0, max) : []);
 const obj = (v: unknown) => (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
 
+// the languages of lib/tradedocs/second.ts (kept here so this file stays free of imports)
+const SECOND = ['zh', 'ja', 'vi', 'bn', 'hi', 'ta', 'tr', 'de', 'fr', 'es', 'it', 'pt'];
+const secondOf = (v: unknown): DocData['second'] => { const o = obj(v), m = obj(o.map); if (!SECOND.includes(String(o.lang))) return null; const map: Record<string, string> = {}; for (const [k, x] of Object.entries(m).slice(0, 800)) if (typeof x === 'string' && k.length <= 1300) map[k] = x.slice(0, 2600); return { lang: String(o.lang), map }; };
 export function cleanDoc(raw: unknown): DocData {
   const r = obj(raw), s = obj(r.seller), b = obj(r.buyer);
   const sizes = [...new Set(arr(r.sizes, 30).map((x) => txt(x, 20)).filter(Boolean))];
@@ -95,6 +100,7 @@ export function cleanDoc(raw: unknown): DocData {
     charges: arr(r.charges, 12).map((x) => { const c = obj(x); return { label: txt(c.label, 80), amount: r3(num(c.amount, 1e9)) }; }).filter((c) => c.amount).map((c) => ({ ...c, label: c.label || 'Other charge' })),
     extra: arr(r.extra, 12).map((x) => { const e = obj(x); return { label: txt(e.label, 60), value: txt(e.value, 200) }; }).filter((e) => e.label && e.value),
     declaration: txt(r.declaration, 1200), bank: txt(r.bank, 1200), notes: txt(r.notes, 1200), signatory: txt(r.signatory, 120),
+    second_lang: SECOND.includes(String(r.second_lang)) ? String(r.second_lang) : '', second: secondOf(r.second),
   };
 }
 

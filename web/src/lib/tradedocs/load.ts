@@ -12,11 +12,11 @@ import type { OrderSeed, PartyFacts, Seller } from './build';
 
 type Client = SupabaseClient<any, 'merch', any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 export const DOC_WRITERS = ['owner', 'manager', 'merchandiser', 'logistics'];
-export const DOC_COLS = 'id, tenant_id, seq, kind, direction, party_id, order_id, style_id, sample_id, format_id, number, issue_date, due_date, currency, data, totals, checks, source, status, draft_id, created_by, submitted_by, submitted_at, approved_by, approved_at, decision_note, created_at, updated_at';
+export const DOC_COLS = 'id, tenant_id, seq, kind, direction, party_id, order_id, style_id, sample_id, format_id, number, issue_date, due_date, currency, data, totals, checks, source, status, draft_id, created_by, submitted_by, submitted_at, approved_by, approved_at, decision_note, submit_note, created_at, updated_at';
 export type DocRow = {
   id: string; tenant_id: string; seq: number; kind: DocKind; direction: 'customer' | 'supplier'; party_id: string | null; order_id: string | null; style_id: string | null; sample_id: string | null; format_id: string | null;
   number: string | null; issue_date: string | null; due_date: string | null; currency: string; data: DocData; totals: Totals; checks: Check[]; source: { filename?: string; read?: unknown; at?: string };
-  status: DocStatus; draft_id: string | null; created_by: string | null; submitted_by: string | null; submitted_at: string | null; approved_by: string | null; approved_at: string | null; decision_note: string | null; created_at: string; updated_at: string;
+  status: DocStatus; draft_id: string | null; created_by: string | null; submitted_by: string | null; submitted_at: string | null; approved_by: string | null; approved_at: string | null; decision_note: string | null; submit_note: string | null; created_at: string; updated_at: string;
 };
 
 export async function docsOn(sb: Client, tenantId: string) {

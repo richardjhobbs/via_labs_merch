@@ -3193,6 +3193,7 @@
     "fromBlankHelp": "Una factura en blanco a un cliente o a un proveedor, para cualquier otra cosa que haya que cobrar.",
     "pickParty": "Cliente o proveedor",
     "saved": "Guardado.",
+    "savedNoTranslation": "Guardado. No se pudo hacer la copia traducida ahora; se vuelve a intentar al guardar o al enviar para aprobación.",
     "readDone": "Se ha leído el archivo de la fábrica. Revise las cifras de abajo y luego cópielas en el documento.",
     "submittedDone": "Enviado a aprobación.",
     "decided": {
@@ -3266,6 +3267,7 @@
     "decideTitle": "Aprobación",
     "decideSub": "Revise las cifras y los archivos. Una vez aprobado, el documento es definitivo y no se puede cambiar, solo anular.",
     "decideWait": "En espera de un propietario, un responsable o un aprobador designado.",
+    "submitNote": "Nota de quien lo preparó:",
     "notePlaceholder": "Nota (necesaria si lo devuelve)",
     "approveSend": "Aprobar y enviar",
     "approve": "Aprobar",
@@ -3308,7 +3310,9 @@
       "paperMax": "Un documento lleva hasta {max} documentos adjuntos.",
       "paperNone": "Marque al menos un documento que no esté ya pendiente de aprobación.",
       "paperFixed": "Este documento está en un mensaje pendiente o ya enviado, así que se queda con el documento.",
-      "paperApproved": "Los documentos se envían por separado una vez aprobado el documento. Antes van con el documento."
+      "paperApproved": "Los documentos se envían por separado una vez aprobado el documento. Antes van con el documento.",
+      "submitNote": "Escriba una nota para quien aprueba explicando por qué necesita aprobación y para qué es.",
+      "translation": "No se pudo hacer la copia traducida. Inténtelo de nuevo o deje el documento solo en inglés."
     },
     "ed": {
       "head": "Documento",
@@ -3321,6 +3325,9 @@
       "formatAuto": "El formato del cliente o, si no hay, el estándar",
       "title": "Título de la factura",
       "packingTitle": "Título de la lista de empaque",
+      "secondLang": "Idioma adicional",
+      "secondNone": "Solo inglés",
+      "secondHelp": "El documento siempre está en inglés. Con un idioma adicional, cada archivo lleva además una copia traducida después del inglés, marcada como traducción; prevalece el inglés. Los nombres, direcciones, cifras, códigos, marcas de envío e instrucciones de pago no se traducen, y el importe en letras queda en inglés.",
       "parties": "Vendedor y comprador",
       "sellerName": "Vendedor",
       "sellerTax": "Número fiscal del vendedor",
@@ -3396,6 +3403,8 @@
       "unsaved": "Sin guardar",
       "save": "Guardar",
       "sendToo": "Poner en cola el mensaje que envía los archivos una vez aprobado",
+      "noteLabel": "Nota para quien aprueba",
+      "notePlaceholder": "Por qué necesita aprobación y para qué es, por ejemplo: último envío de la PO 48812, saldo tras el anticipo del 30 %",
       "submit": "Enviar a aprobación",
       "saveFirst": "Guarde primero sus cambios.",
       "fixFirst": "Corrija primero lo que detiene la verificación cruzada.",

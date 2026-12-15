@@ -17,7 +17,8 @@ function sheet(wb: ExcelJS.Workbook, name: string, v: DocView, mark: string | nu
   };
   const title = line([v.title], { bold: true, size: 14 }); ws.mergeCells(title.number, 1, title.number, cols); title.getCell(1).alignment = { horizontal: 'center' };
   if (mark) { const m = line([mark], { bold: true }); ws.mergeCells(m.number, 1, m.number, cols); m.getCell(1).font = { bold: true, color: { argb: 'FFCC0000' } }; m.getCell(1).alignment = { horizontal: 'center' }; }
-  line(['No.', v.number, 'Date', v.date], { bold: true });
+  if (v.notice) { const n = line([v.notice]); ws.mergeCells(n.number, 1, n.number, cols); n.getCell(1).alignment = { horizontal: 'center' }; }
+  line([v.ui.no, v.number, v.ui.date, v.date], { bold: true });
   ws.addRow([]);
   for (const p of v.parties) { const r = line([p.label, p.text]); r.getCell(1).font = { bold: true, size: 10 }; ws.mergeCells(r.number, 2, r.number, cols); r.height = Math.max(15, 13 * p.text.split('\n').length); }
   ws.addRow([]);
@@ -37,17 +38,19 @@ function sheet(wb: ExcelJS.Workbook, name: string, v: DocView, mark: string | nu
   if (v.words) { const r = line([v.words], { bold: true }); ws.mergeCells(r.number, 1, r.number, cols); }
   for (const nt of v.notes) { ws.addRow([]); line([nt.label], { bold: true }); const r = line([nt.text]); ws.mergeCells(r.number, 1, r.number, cols); r.height = Math.max(15, 13 * nt.text.split('\n').length); }
   ws.addRow([]); ws.addRow([]);
-  const s = line([`For and on behalf of ${v.seller}`]); ws.mergeCells(s.number, 1, s.number, cols);
+  const s = line([`${v.ui.onBehalf} ${v.seller}`]); ws.mergeCells(s.number, 1, s.number, cols);
   if (v.signatory) { const g = line([v.signatory]); ws.mergeCells(g.number, 1, g.number, cols); }
   const sum = t.weight.reduce((a, b) => a + b, 0) || 1, total = t.head.length > 9 ? 150 : 110;
   ws.columns.forEach((c, i) => { c.width = Math.max(9, Math.round(((t.weight[i] || sum / cols) / sum) * total)); });
   if (ws.columns[0]) ws.columns[0].width = Math.max(ws.columns[0].width || 0, 16);
 }
 
-export async function docXlsx(invoice: DocView, packing: DocView | null, o: { company: string; mark: string | null }): Promise<Buffer> {
+export async function docXlsx(invoice: DocView, packing: DocView | null, o: { company: string; mark: string | null; second?: { invoice: DocView; packing: DocView | null } | null }): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
   wb.creator = 'VIA Merch'; wb.company = o.company; wb.created = new Date();
   sheet(wb, 'Invoice', invoice, o.mark);
   if (packing) sheet(wb, 'Packing list', packing, o.mark);
+  // the translated copy on sheets of its own, after the English
+  if (o.second) { const tag = o.second.invoice.lang.toUpperCase(); sheet(wb, `Invoice ${tag}`, o.second.invoice, o.mark); if (o.second.packing) sheet(wb, `Packing list ${tag}`, o.second.packing, o.mark); }
   return Buffer.from(await wb.xlsx.writeBuffer());
 }

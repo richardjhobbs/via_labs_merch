@@ -3193,6 +3193,7 @@
     "fromBlankHelp": "Eine leere Rechnung an einen Kunden oder Lieferanten, für alles andere, was zu berechnen ist.",
     "pickParty": "Kunde oder Lieferant",
     "saved": "Gespeichert.",
+    "savedNoTranslation": "Gespeichert. Die übersetzte Fassung konnte gerade nicht erstellt werden; sie wird beim Speichern oder beim Senden zur Freigabe erneut versucht.",
     "readDone": "Die Datei der Fabrik wurde gelesen. Prüfen Sie die Zahlen unten und übernehmen Sie sie dann in das Dokument.",
     "submittedDone": "Zur Freigabe gesendet.",
     "decided": {
@@ -3266,6 +3267,7 @@
     "decideTitle": "Freigabe",
     "decideSub": "Prüfen Sie die Zahlen und die Dateien. Nach der Freigabe ist das Dokument fest und kann nicht mehr geändert, nur storniert werden.",
     "decideWait": "Wartet auf einen Inhaber, einen Manager oder einen benannten Freigeber.",
+    "submitNote": "Notiz der Person, die es erstellt hat:",
     "notePlaceholder": "Notiz (nötig, wenn Sie es zurücksenden)",
     "approveSend": "Freigeben und senden",
     "approve": "Freigeben",
@@ -3308,7 +3310,9 @@
       "paperMax": "Ein Dokument trägt bis zu {max} Papiere.",
       "paperNone": "Kreuzen Sie mindestens ein Papier an, das nicht bereits auf Freigabe wartet.",
       "paperFixed": "Dieses Papier hängt an einer Nachricht, die wartet oder schon gesendet wurde, und bleibt daher beim Dokument.",
-      "paperApproved": "Papiere werden einzeln gesendet, sobald das Dokument freigegeben ist. Vorher gehen sie mit dem Dokument mit."
+      "paperApproved": "Papiere werden einzeln gesendet, sobald das Dokument freigegeben ist. Vorher gehen sie mit dem Dokument mit.",
+      "submitNote": "Schreiben Sie eine Notiz an die freigebende Person, warum es freigegeben werden muss und wofür es ist.",
+      "translation": "Die übersetzte Fassung konnte nicht erstellt werden. Versuchen Sie es erneut oder stellen Sie das Dokument auf nur Englisch."
     },
     "ed": {
       "head": "Dokument",
@@ -3321,6 +3325,9 @@
       "formatAuto": "Das Format des Kunden, sonst Standard",
       "title": "Titel der Rechnung",
       "packingTitle": "Titel der Packliste",
+      "secondLang": "Zusätzliche Sprache",
+      "secondNone": "Nur Englisch",
+      "secondHelp": "Das Dokument ist immer auf Englisch. Mit einer zusätzlichen Sprache enthält jede Datei nach dem Englischen eine übersetzte Fassung, als Übersetzung gekennzeichnet; das Englische ist maßgeblich. Namen, Anschriften, Zahlen, Codes, Versandmarkierungen und Zahlungsanweisungen werden nicht übersetzt, und der Betrag in Worten bleibt auf Englisch.",
       "parties": "Verkäufer und Käufer",
       "sellerName": "Verkäufer",
       "sellerTax": "Steuernummer des Verkäufers",
@@ -3396,6 +3403,8 @@
       "unsaved": "Nicht gespeichert",
       "save": "Speichern",
       "sendToo": "Die Nachricht einreihen, die die Dateien nach der Freigabe versendet",
+      "noteLabel": "Notiz an die freigebende Person",
+      "notePlaceholder": "Warum es freigegeben werden muss und wofür es ist, zum Beispiel: letzte Lieferung zur PO 48812, Restbetrag nach 30 % Anzahlung",
       "submit": "Zur Freigabe senden",
       "saveFirst": "Speichern Sie zuerst Ihre Änderungen.",
       "fixFirst": "Korrigieren Sie zuerst, was die Gegenprüfung aufhält.",

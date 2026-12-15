@@ -91,7 +91,7 @@ test('the accounting file has one row per line and each charge, in the system\'s
   const xero = accountingCsv('xero', doc, { account_code: '200', tax_code: 'Tax Exempt' }).trim().split('\r\n');
   assert.equal(xero.length, 4); assert.ok(xero[0].startsWith('*ContactName,')); assert.ok(xero[1].includes('INV-0001,48812,2026-12-14,2027-01-13')); assert.ok(xero[3].includes('Freight,1,120'));
   assert.ok(accountingCsv('zoho', doc, { account_code: '', tax_code: '' }).startsWith('Invoice Date,Invoice Number'));
-  assert.ok(accountingCsv('quickbooks', doc, { account_code: '', tax_code: '' }).startsWith('InvoiceNo,Customer'));
+  assert.ok(accountingCsv('quickbooks', doc, { account_code: '', tax_code: '' }).startsWith('Invoice No.,Customer'));
 });
 
 test('the JSON holds the figures of the invoice and the packing list', () => {
@@ -159,4 +159,24 @@ test('the accounting file cannot carry a formula, and the JSON keeps extra lines
   assert.ok(csv.includes(`"'=HYPERLINK(""http://x"",""y"")"`)); assert.ok(csv.includes("'@Buyer")); assert.ok(csv.includes('one two')); assert.ok(!/[^,"']=HYPERLINK/.test(csv.split('\r\n')[1].slice(0, 1)));
   const j = tradeDocJson({ kind: 'other', number: 'I-1', issue_date: null, due_date: null, currency: 'USD', approved: true, data: d }, { from: 'a', to: 'b', generated_at: 'x' });
   assert.equal(j.references.po, '48812'); assert.deepEqual(j.references.other, [{ label: 'po', value: 'OVERRIDE' }]);
+});
+
+test('the translated copy translates words, never figures, codes, marks or payment text', async () => {
+  const { textsOf, localView, keepsFigures, SECOND_LANGS, missing, pruned } = await import('./second');
+  const d = { ...packed(built()), payment_terms: 'T/T 30 days after B/L', marks: 'NORTHFOLD\nPO 48812', bank: 'Bank: Example', notes: 'Second of two shipments' };
+  const v = invoiceView({ number: 'INV-1', issue_date: '2026-12-15', due_date: null, currency: 'USD', data: d }, defaultFormat());
+  const texts = textsOf([v], 'Chinese (Simplified)');
+  for (const t of ['COMMERCIAL INVOICE', 'Seller', 'Description of goods', 'Mens jersey tee', 'Navy', 'T/T 30 days after B/L', 'Second of two shipments', 'For and on behalf of']) assert.ok(texts.includes(t), t);
+  for (const t of ['NORTHFOLD\nPO 48812', 'Bank: Example', '48812', 'Chittagong', 'Northfold Supply Co.', '4.25']) assert.ok(!texts.includes(t), t);
+  const map = Object.fromEntries(texts.map((t) => [t, `译 ${t}`]));
+  const z = localView(v, map, 'zh', 'Chinese (Simplified)');
+  assert.equal(z.title, '译 COMMERCIAL INVOICE'); assert.equal(z.lang, 'zh'); assert.ok(z.notice.endsWith('The English version prevails.'));
+  const figures = (x: typeof v) => x.table.rows[0].filter((_, i) => !['description', 'colour', 'composition'].includes(x.table.fields[i]));
+  assert.deepEqual(figures(z), figures(v)); assert.equal(z.table.rows[0][v.table.fields.indexOf('composition')], '译 100% cotton');
+  assert.equal(z.notes.find((n) => n.text === 'Bank: Example')?.text, 'Bank: Example'); assert.equal(z.words, v.words); assert.equal(z.sums.at(-1)?.[1], v.sums.at(-1)?.[1]);
+  assert.equal(keepsFigures('T/T 30 days after B/L', 'T/T 提单日后 30 天'), true); assert.equal(keepsFigures('T/T 30 days', 'T/T 60 天'), false); assert.equal(keepsFigures('Style NF-204', '款式 NF-205'), false);
+  assert.deepEqual(missing(['a', 'b'], { a: 'x' }), ['b']); assert.deepEqual(pruned(['a'], { a: 'x', z: 'y' }), { a: 'x' });
+  // the list in cleanDoc agrees with the languages offered
+  for (const l of SECOND_LANGS) assert.equal(cleanDoc({ second_lang: l }).second_lang, l);
+  assert.equal(cleanDoc({ second_lang: 'ko' }).second_lang, ''); assert.equal(cleanDoc({ second: { lang: 'xx', map: {} } }).second, null);
 });

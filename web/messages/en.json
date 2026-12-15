@@ -3193,6 +3193,7 @@
     "fromBlankHelp": "A blank invoice to a customer or a supplier, for anything else that has to be charged.",
     "pickParty": "Customer or supplier",
     "saved": "Saved.",
+    "savedNoTranslation": "Saved. The translated copy could not be made just now; it is tried again when you save or send for approval.",
     "readDone": "The factory's file has been read. Check the figures below, then copy them into the document.",
     "submittedDone": "Sent for approval.",
     "decided": {
@@ -3266,6 +3267,7 @@
     "decideTitle": "Approval",
     "decideSub": "Check the figures and the files. Once approved the document is fixed and cannot be changed, only voided.",
     "decideWait": "Waiting for an owner, a manager or a named approver.",
+    "submitNote": "Note from the person who prepared it:",
     "notePlaceholder": "Note (needed when you send it back)",
     "approveSend": "Approve and send",
     "approve": "Approve",
@@ -3308,7 +3310,9 @@
       "paperMax": "A document carries up to {max} papers.",
       "paperNone": "Tick at least one paper that is not already waiting for approval.",
       "paperFixed": "This paper is on a message that is waiting or has gone, so it stays with the document.",
-      "paperApproved": "Papers are sent on their own once the document is approved. Before that they go with the document."
+      "paperApproved": "Papers are sent on their own once the document is approved. Before that they go with the document.",
+      "submitNote": "Write a note to the approver saying why it needs approval and what it is for.",
+      "translation": "The translated copy could not be made. Try again, or set the document to English only."
     },
     "ed": {
       "head": "Document",
@@ -3321,6 +3325,9 @@
       "formatAuto": "The customer's format, else standard",
       "title": "Invoice title",
       "packingTitle": "Packing list title",
+      "secondLang": "Additional language",
+      "secondNone": "English only",
+      "secondHelp": "The document is always in English. With an additional language, each file also carries a translated copy after the English, marked as a translation; the English prevails. Names, addresses, figures, codes, shipping marks and payment instructions are not translated, and the amount in words stays in English.",
       "parties": "Seller and buyer",
       "sellerName": "Seller",
       "sellerTax": "Seller tax number",
@@ -3396,6 +3403,8 @@
       "unsaved": "Not saved",
       "save": "Save",
       "sendToo": "Queue the message that sends the files once it is approved",
+      "noteLabel": "Note to the approver",
+      "notePlaceholder": "Why it needs approval and what it is for, for example: final shipment on PO 48812, balance after the 30% advance",
       "submit": "Send for approval",
       "saveFirst": "Save your changes first.",
       "fixFirst": "Put right what the cross-check stops on first.",

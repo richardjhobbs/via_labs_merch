@@ -4,8 +4,8 @@ import type { DocView } from '@/lib/tradedocs/format';
 export function DocPreview({ v }: { v: DocView }) {
   return (
     <div className="card" style={{ overflowX: 'auto' }}>
-      <div className="text-center" style={{ fontWeight: 600, fontSize: 16 }}>{v.title}</div>
-      <div className="flex justify-between gap-3 flex-wrap small mt-2"><b>{v.seller}</b><span><b>No. {v.number || '—'}</b>{v.date ? ` · ${v.date}` : ''}</span></div>
+      <div className="text-center" style={{ fontWeight: 600, fontSize: 16 }}>{v.title}</div>{v.notice && <div className="text-center small muted">{v.notice}</div>}
+      <div className="flex justify-between gap-3 flex-wrap small mt-2"><b>{v.seller}</b><span><b>{v.ui.no} {v.number || '—'}</b>{v.date ? ` · ${v.date}` : ''}</span></div>
       <div className="grid gap-3 mt-3 small" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))' }}>{v.parties.map((p) => <div key={p.label}><div className="muted" style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '.06em' }}>{p.label}</div><div style={{ whiteSpace: 'pre-line' }}>{p.text}</div></div>)}</div>
       <dl className="grid mt-3 small" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', columnGap: 16, rowGap: 2 }}>{v.facts.map(([k, val]) => <div key={k} className="flex gap-2"><dt className="muted" style={{ minWidth: 110 }}>{k}</dt><dd>{val}</dd></div>)}</dl>
       {!!v.table.head.length && <table className="t mt-3"><thead><tr>{v.table.head.map((h, i) => <th key={i} style={{ textAlign: v.table.right[i] ? 'right' : 'left' }}>{h}</th>)}</tr></thead><tbody>

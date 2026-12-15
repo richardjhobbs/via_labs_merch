@@ -24,7 +24,9 @@ export function accountingCsv(system: Exclude<Accounting, 'none'>, d: AccDoc, f:
     const head = ['Invoice Date', 'Invoice Number', 'Invoice Status', 'Customer Name', 'Due Date', 'PurchaseOrder', 'Currency Code', 'Item Name', 'Item Desc', 'Quantity', 'Item Price', 'Item Total', 'Account', 'Item Tax', 'Notes'];
     return csv([head, ...rows.map((r) => [d.issue_date, d.number, 'Draft', d.buyer, due, ref, d.currency, r.code || r.text.slice(0, 100), r.text, r.qty, r.price, r.amount, f.account_code, f.tax_code, d.data.notes])]);
   }
-  const head = ['InvoiceNo', 'Customer', 'InvoiceDate', 'DueDate', 'Terms', 'Memo', 'Item(Product/Service)', 'ItemDescription', 'ItemQuantity', 'ItemRate', 'ItemAmount', 'ItemTaxCode', 'Currency'];
+  // the headers of QuickBooks' sample import file as third-party guides give them (15 Dec 2026, not yet checked
+  // against a live account); the import screen matches columns, so a header it does not know is matched by hand
+  const head = ['Invoice No.', 'Customer', 'Invoice Date', 'Due Date', 'Terms', 'Memo', 'Item (Product/Service)', 'Item Description', 'Item Quantity', 'Item Rate', 'Item Amount', 'Item Tax Code', 'Currency'];
   return csv([head, ...rows.map((r) => [d.number, d.buyer, d.issue_date, due, d.data.payment_terms, ref, r.code, r.text, r.qty, r.price, r.amount, f.tax_code, d.currency])]);
 }
 export const ACCOUNTING_NAME: Record<Exclude<Accounting, 'none'>, string> = { xero: 'Xero', zoho: 'Zoho Books', quickbooks: 'QuickBooks Online' };

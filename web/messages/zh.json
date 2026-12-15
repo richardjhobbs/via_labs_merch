@@ -3193,6 +3193,7 @@
     "fromBlankHelp": "开给客户或供应商的空白发票，用于其他需要收费的项目。",
     "pickParty": "客户或供应商",
     "saved": "已保存。",
+    "savedNoTranslation": "已保存。译本暂时未能生成；保存或送审时会再次尝试。",
     "readDone": "工厂的文件已读取。请核对下方数字，再复制到单据里。",
     "submittedDone": "已提交审批。",
     "decided": {
@@ -3266,6 +3267,7 @@
     "decideTitle": "审批",
     "decideSub": "请核对数字和文件。批准后单据即锁定，不能修改，只能作废。",
     "decideWait": "等待所有者、主管或指定审批人处理。",
+    "submitNote": "制单人的说明：",
     "notePlaceholder": "备注（退回时必填）",
     "approveSend": "批准并发送",
     "approve": "批准",
@@ -3308,7 +3310,9 @@
       "paperMax": "一份单据最多附 {max} 份文件。",
       "paperNone": "请至少勾选一份尚未在等待审批的单据。",
       "paperFixed": "这份单据在一条等待中或已发出的消息上，因此保留在单据中。",
-      "paperApproved": "单据批准后，这些文件可单独发送。在此之前它们随单据一起发送。"
+      "paperApproved": "单据批准后，这些文件可单独发送。在此之前它们随单据一起发送。",
+      "submitNote": "请写一句给审批人的说明，讲明为何需要审批以及用途。",
+      "translation": "译本未能生成。请重试，或将文件设为仅英文。"
     },
     "ed": {
       "head": "单据",
@@ -3321,6 +3325,9 @@
       "formatAuto": "用客户的格式，没有则用标准格式",
       "title": "发票抬头名称",
       "packingTitle": "装箱单抬头名称",
+      "secondLang": "附加语言",
+      "secondNone": "仅英文",
+      "secondHelp": "文件始终为英文。选择附加语言后，每个文件在英文之后另附一份译本，并注明为译文，以英文为准。名称、地址、数字、代码、唛头和付款说明不翻译，金额大写保留英文。",
       "parties": "卖方和买方",
       "sellerName": "卖方",
       "sellerTax": "卖方税号",
@@ -3396,6 +3403,8 @@
       "unsaved": "未保存",
       "save": "保存",
       "sendToo": "同时生成发送文件的消息，批准后进入队列",
+      "noteLabel": "给审批人的说明",
+      "notePlaceholder": "为何需要审批以及用途，例如：PO 48812 最后一批出货，扣除 30% 预付款后的余款",
       "submit": "提交审批",
       "saveFirst": "请先保存修改。",
       "fixFirst": "请先改正交叉核对拦下的问题。",

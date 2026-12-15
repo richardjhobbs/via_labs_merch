@@ -23,6 +23,7 @@ import { FactorySchema, READ_FACTORY_SYSTEM, normalizeFactory } from '@/lib/trad
 import { DOC_WRITERS, checksFor, docInScope, docsOn, getDoc, listFormats, mayApprove, orderFor, partyFacts, pickFormat, sellerOf } from '@/lib/tradedocs/load';
 import { docDecided, docName, stopUnsent } from '@/lib/tradedocs/decide';
 import { sendFiles } from '@/lib/tradedocs/files';
+import { ensureSecond } from '@/lib/tradedocs/second-job';
 import { PAPER_BYTES, PAPER_MAX, guessPaper, listPapers, paperFixed, paperKey, paperKind, paperMime, type Paper } from '@/lib/tradedocs/papers';
 
 const UUID = /^[0-9a-f-]{36}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -92,15 +93,19 @@ export async function saveDoc(form: FormData) {
   if (c.d.status !== 'draft') fail(c.path, c.t('err.locked'));
   let raw: unknown = null;
   try { raw = JSON.parse(String(form.get('data') || '{}')); } catch { fail(c.path, c.t('err.form')); }
-  const data = cleanDoc(raw), day = (k: string) => { const v = String(form.get(k) || ''); return DAY.test(v) ? v : null; };
+  const day = (k: string) => { const v = String(form.get(k) || ''); return DAY.test(v) ? v : null; };
   const number = String(form.get('number') || '').trim().slice(0, 40) || null, currency = (String(form.get('currency') || c.d.currency).trim().toUpperCase().slice(0, 3)) || 'USD';
   const fid = String(form.get('format') || '');
-  const next = { ...c.d, data, number, issue_date: day('issue_date'), due_date: day('due_date'), currency };
+  const [formats] = await Promise.all([listFormats(c.sb, c.T)]);
+  // the translated copy is brought up to date at every save: only text not yet translated goes to the model
+  const tr = await ensureSecond(c.T, cleanDoc(raw), { number, issue_date: day('issue_date'), due_date: day('due_date'), currency }, pickFormat(formats, UUID.test(fid) ? fid : null, c.d.party_id).spec);
+  const data2 = tr.data;
+  const next = { ...c.d, data: data2, number, issue_date: day('issue_date'), due_date: day('due_date'), currency };
   const checks = await checksFor(c.sb, next, c.admin);
-  const { error } = await c.admin.from('trade_docs').update({ data, totals: totalsOf(data, dpOf(currency)), checks, number, issue_date: next.issue_date, due_date: next.due_date, currency, format_id: UUID.test(fid) ? fid : null }).eq('tenant_id', c.T).eq('id', id).eq('status', 'draft');
+  const { error } = await c.admin.from('trade_docs').update({ data: data2, totals: totalsOf(data2, dpOf(currency)), checks, number, issue_date: next.issue_date, due_date: next.due_date, currency, format_id: UUID.test(fid) ? fid : null }).eq('tenant_id', c.T).eq('id', id).eq('status', 'draft');
   if (error) fail(c.path, /trade_docs_number/.test(error.message) ? c.t('err.numberTaken', { number: number || '' }) : error.message);
   revalidatePath(c.path);
-  redirect(`${c.path}?saved=${Date.now().toString(36)}`);
+  redirect(`${c.path}?saved=${Date.now().toString(36)}${tr.complete ? '' : '&tr=0'}`);
 }
 
 // The factory's own packing list or invoice, read into figures the person can copy in. The file is not stored.
@@ -136,14 +141,21 @@ export async function readFactory(form: FormData) {
 // time, so the approver sees exactly what would leave and one decision covers both.
 export async function submitDoc(form: FormData) {
   const slug = String(form.get('tenant')), id = String(form.get('id')), send = !!form.get('send');
+  // the person sending it says why it needs approval and what it is for
+  const note = String(form.get('note') || '').replace(/\r/g, '').trim().slice(0, 500);
   const c = await editable(slug, id);
   if (!c.writer) fail(c.path, c.t('err.role'));
   if (c.d.status !== 'draft') fail(c.path, c.t('err.locked'));
+  if (!note) fail(c.path, c.t('err.submitNote'));
   const checks = await checksFor(c.sb, c.d, c.admin);
   if (blocked(checks)) { await c.admin.from('trade_docs').update({ checks }).eq('id', id).eq('status', 'draft'); fail(c.path, c.t('err.blocked')); }
   const d = { ...c.d, checks, status: 'submitted' as const }, tot = d.totals;
   const [formats, party] = await Promise.all([listFormats(c.sb, c.T), partyFacts(c.sb, c.T, d.party_id)]);
   const fmt = pickFormat(formats, d.format_id, d.party_id).spec, open = checks.filter((x) => x.level === 'check');
+  // the translated copy must be whole before anything is made from it
+  const tr = await ensureSecond(c.T, d.data, d, fmt);
+  if (!tr.complete) { await c.admin.from('trade_docs').update({ data: tr.data }).eq('tenant_id', c.T).eq('id', id).eq('status', 'draft'); fail(c.path, c.t('err.translation')); }
+  d.data = tr.data;
   let draftId: string | null = null, seq: number | null = null;
   const stored: string[] = [];
   if (send) {
@@ -182,7 +194,7 @@ export async function submitDoc(form: FormData) {
     const out = text;
     const g = await gateOf(c.T, 'production', DOC_STREAM);
     const title = `${d.data.title} ${d.number}${d.data.po ? ` for PO ${d.data.po}` : ''}`;
-    const impact = `${party!.name} is ${d.direction === 'customer' ? 'invoiced' : 'charged'} ${d.currency} ${cash(tot.total, d.currency)}${howMany(d.data, tot.qty) ? ` for ${howMany(d.data, tot.qty)}` : ''}. Approving this approves the document and it is then fixed. ${open.length ? `${open.length} point${open.length === 1 ? '' : 's'} to look at: ${open.slice(0, 6).map(checkText).join(' ')} ` : (d.order_id ? 'The cross-check found no difference from the PO. ' : 'The cross-check found nothing to look at. ')}${files!.length + papers.length} file${files!.length + papers.length === 1 ? '' : 's'} attached (${mb(size)})${papers.length ? `, ${papers.length} of them uploaded papers that were not checked by the cross-check` : ''}. ${!route.box ? 'No mailbox is connected for the person who prepared it, so it will wait after approval. ' : !route.to ? 'The recipient has no email address on file, so it will wait after approval. ' : ''}Only an owner, a manager or a named approver can decide it.`;
+    const impact = `Note from ${c.who}: ${note} ${party!.name} is ${d.direction === 'customer' ? 'invoiced' : 'charged'} ${d.currency} ${cash(tot.total, d.currency)}${howMany(d.data, tot.qty) ? ` for ${howMany(d.data, tot.qty)}` : ''}. Approving this approves the document and it is then fixed. ${open.length ? `${open.length} point${open.length === 1 ? '' : 's'} to look at: ${open.slice(0, 6).map(checkText).join(' ')} ` : (d.order_id ? 'The cross-check found no difference from the PO. ' : 'The cross-check found nothing to look at. ')}${files!.length + papers.length} file${files!.length + papers.length === 1 ? '' : 's'} attached (${mb(size)})${papers.length ? `, ${papers.length} of them uploaded papers that were not checked by the cross-check` : ''}. ${!route.box ? 'No mailbox is connected for the person who prepared it, so it will wait after approval. ' : !route.to ? 'The recipient has no email address on file, so it will wait after approval. ' : ''}Only an owner, a manager or a named approver can decide it.`;
     const { data: dr, error } = await c.admin.from('drafts').insert({ tenant_id: c.T, role: 'manager', priority: 1, stream: DOC_STREAM, track: 'production', order_id: d.order_id, style_id: d.style_id, party_id: party!.id, contact_id: contact?.id || null, title, impact, body: out, body_en: english, lang: translated ? lang : 'en', gate_level: g.level, channel_id: route.box && route.to ? route.box.id : null, to_addr: route.box && route.to ? route.to : null }).select('id, seq').single();
     if (error || !dr) { await c.admin.storage.from('merch-development').remove(stored); fail(c.path, error?.message || 'draft failed'); }
     const { error: fe } = await c.admin.from('draft_attachments').insert([...files!.map((f, i) => ({ tenant_id: c.T, draft_id: dr!.id, record_id: null, storage_path: stored[i], mime: f.mime, filename: f.filename, bytes: f.data.length })), ...papers.map(attRow(c.T, dr!.id))]);
@@ -190,12 +202,12 @@ export async function submitDoc(form: FormData) {
     if (papers.length) await c.admin.from('trade_doc_files').update({ draft_id: dr!.id }).eq('tenant_id', c.T).eq('doc_id', id);
     draftId = dr!.id; seq = dr!.seq;
   }
-  const { error } = await c.admin.from('trade_docs').update({ status: 'submitted', checks, draft_id: draftId, submitted_by: c.me.user.id, submitted_at: new Date().toISOString(), decision_note: null }).eq('tenant_id', c.T).eq('id', id).eq('status', 'draft');
+  const { error } = await c.admin.from('trade_docs').update({ status: 'submitted', checks, data: d.data, draft_id: draftId, submitted_by: c.me.user.id, submitted_at: new Date().toISOString(), decision_note: null, submit_note: note }).eq('tenant_id', c.T).eq('id', id).eq('status', 'draft');
   if (error) { if (draftId) await c.admin.from('drafts').delete().eq('id', draftId); if (stored.length) await c.admin.storage.from('merch-development').remove(stored); fail(c.path, error.message); }
   // the number series moves on when the document took the next number
   const s = await sellerOf(c.admin, c.me.tenant), m = d.number && d.number.startsWith(s.prefix) ? d.number.slice(s.prefix.length).match(/^(\d+)$/) : null;
   if (m && Number(m[1]) >= s.next) await c.admin.from('trade_settings').upsert({ tenant_id: c.T, next_number: Number(m[1]) + 1 });
-  await c.admin.rpc('ledger_append', { p_tenant: c.T, p_channel: 'Console', p_actor: c.who, p_actor_user: c.me.user.id, p_counterparty: party?.name || null, p_stream: DOC_STREAM, p_order: d.order_id, p_what: `Document ${docName(d)} sent for approval: ${d.currency} ${cash(tot.total, d.currency)}${howMany(d.data, tot.qty) ? `, ${howMany(d.data, tot.qty)}` : ''}${open.length ? `, ${open.length} point${open.length === 1 ? '' : 's'} to look at` : ''}${seq ? `, message Q-${seq} queued` : ''}`, p_gate: 'L1 · capped', p_gated: true, p_ref: { trade_doc: id, draft_id: draftId, checks: open.map((x) => x.code) }, p_track: 'production', p_style: d.style_id });
+  await c.admin.rpc('ledger_append', { p_tenant: c.T, p_channel: 'Console', p_actor: c.who, p_actor_user: c.me.user.id, p_counterparty: party?.name || null, p_stream: DOC_STREAM, p_order: d.order_id, p_what: `Document ${docName(d)} sent for approval: ${d.currency} ${cash(tot.total, d.currency)}${howMany(d.data, tot.qty) ? `, ${howMany(d.data, tot.qty)}` : ''}${open.length ? `, ${open.length} point${open.length === 1 ? '' : 's'} to look at` : ''}${seq ? `, message Q-${seq} queued` : ''}. Note: ${note.slice(0, 200)}`, p_gate: 'L1 · capped', p_gated: true, p_ref: { trade_doc: id, draft_id: draftId, checks: open.map((x) => x.code) }, p_track: 'production', p_style: d.style_id });
   revalidatePath(c.base);
   redirect(`${c.path}?submitted=1`);
 }

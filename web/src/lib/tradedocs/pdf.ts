@@ -8,15 +8,18 @@ import type { DocView } from './format';
 
 const INK = '#1a1a1a', SOFT = '#666666', LINE = '#bbbbbb', FILL = '#f1f1ee';
 
-export async function docPdf(v: DocView, o: { draft: boolean; company: string; void?: boolean }): Promise<Buffer> {
-  const wide = v.table.head.length > 9;
-  const doc = new PDFDocument({ size: 'A4', layout: wide ? 'landscape' : 'portrait', margins: { top: 42, bottom: 48, left: 40, right: 40 }, bufferPages: true, info: { Title: `${v.title} ${v.number}`.trim(), Author: o.company, Creator: 'VIA Merch' } });
+// One file, one or more copies of the document (the English, then a translated copy), each from a new page.
+export async function docPdf(views: DocView | DocView[], o: { draft: boolean; company: string; void?: boolean }): Promise<Buffer> {
+  const all = Array.isArray(views) ? views : [views], v0 = all[0];
+  const wide = all.some((x) => x.table.head.length > 9);
+  const doc = new PDFDocument({ size: 'A4', layout: wide ? 'landscape' : 'portrait', margins: { top: 42, bottom: 48, left: 40, right: 40 }, bufferPages: true, info: { Title: `${v0.title} ${v0.number}`.trim(), Author: o.company, Creator: 'VIA Merch' } });
   const chunks: Buffer[] = [];
   doc.on('data', (c: Buffer) => chunks.push(c));
   const done = new Promise<Buffer>((res, rej) => { doc.on('end', () => res(Buffer.concat(chunks))); doc.on('error', rej); });
   const loaded = new Set<string>();
   // a script with no font here is set in the Latin face rather than failing the document
-  const font = (text: string, bold = false) => { const f = fontFor(pdfReady(text) ? text : '', bold); if (!loaded.has(f.key)) { doc.registerFont(f.key, fs.readFileSync(f.file)); loaded.add(f.key); } doc.font(f.key); };
+  let lang = 'en';
+  const font = (text: string, bold = false) => { const f = fontFor(pdfReady(text) ? text : '', bold, lang); if (!loaded.has(f.key)) { doc.registerFont(f.key, fs.readFileSync(f.file)); loaded.add(f.key); } doc.font(f.key); };
   const L = doc.page.margins.left, W = doc.page.width - L - doc.page.margins.right, bottom = () => doc.page.height - doc.page.margins.bottom;
   // Text in one script is set in one piece. Left-aligned text that mixes scripts (a Bengali or Chinese name with
   // Latin figures and punctuation) is set run by run, each in a font that holds it, so no sign is left as a box.
@@ -28,13 +31,19 @@ export async function docPdf(v: DocView, o: { draft: boolean; company: string; v
   };
   const high = (text: string, width: number, size = 8.5, bold = false) => { font(text, bold); return doc.fontSize(size).heightOfString(text || ' ', { width, lineGap: 1.5 }); };
 
+  const starts: number[] = [];
+  for (const v of all) {
+  if (starts.length) doc.addPage();
+  starts.push(doc.bufferedPageRange().start + doc.bufferedPageRange().count - 1);
+  lang = v.lang;
   // ---- head: title, number and date, then the parties side by side
   put(v.title, L, doc.y, W, { size: 15, bold: true, align: 'center' });
   doc.y += 6;
+  if (v.notice) { put(v.notice, L, doc.y, W, { size: 8, color: SOFT, align: 'center' }); doc.y += 6; }
   const y0 = doc.y;
   put(v.seller, L, y0, W * 0.6, { size: 10, bold: true });
-  put(`No. ${v.number || '(not numbered)'}`, L + W * 0.6, y0, W * 0.4, { size: 10, bold: true, align: 'right' });
-  put(v.date ? `Date: ${v.date}` : '', L + W * 0.6, y0 + 14, W * 0.4, { align: 'right' });
+  put(`${v.ui.no} ${v.number || v.ui.unnumbered}`, L + W * 0.6, y0, W * 0.4, { size: 10, bold: true, align: 'right' });
+  put(v.date ? `${v.ui.date}: ${v.date}` : '', L + W * 0.6, y0 + 14, W * 0.4, { align: 'right' });
   doc.y = y0 + 30;
   const pw = W / Math.max(2, Math.min(4, v.parties.length)) - 8;
   const py = doc.y;
@@ -85,8 +94,9 @@ export async function docPdf(v: DocView, o: { draft: boolean; company: string; v
   room(54); doc.y += 12;
   const sy = doc.y;
   doc.moveTo(L + W * 0.6, sy + 28).lineTo(L + W, sy + 28).lineWidth(0.5).strokeColor(INK).stroke();
-  put(`For and on behalf of ${v.seller}`, L + W * 0.6, sy, W * 0.4, { size: 8 });
-  put(v.signatory || 'Authorised signature', L + W * 0.6, sy + 32, W * 0.4, { size: 8, color: SOFT });
+  put(`${v.ui.onBehalf} ${v.seller}`, L + W * 0.6, sy, W * 0.4, { size: 8 });
+  put(v.signatory || v.ui.signature, L + W * 0.6, sy + 32, W * 0.4, { size: 8, color: SOFT });
+  }
 
   const range = doc.bufferedPageRange();
   for (let i = 0; i < range.count; i++) {
@@ -97,7 +107,8 @@ export async function docPdf(v: DocView, o: { draft: boolean; company: string; v
       doc.save(); doc.rotate(-30, { origin: [doc.page.width / 2, doc.page.height / 2] }); font(word, true);
       doc.fontSize(o.void ? 110 : 52).fillColor('#cc0000').opacity(0.13).text(word, 0, doc.page.height / 2 - 40, { width: doc.page.width, align: 'center', lineBreak: false }); doc.restore(); doc.opacity(1);
     }
-    font('', false); doc.fontSize(7).fillColor(SOFT);
+    const k = starts.filter((s) => s <= range.start + i).length - 1, v = all[Math.max(0, k)];
+    lang = v.lang; font(v.title, false); doc.fontSize(7).fillColor(SOFT);
     doc.text(`${v.title} ${v.number}`.trim(), L, doc.page.height - 30, { width: W / 2, lineBreak: false });
     doc.text(`${i + 1} / ${range.count}`, L, doc.page.height - 30, { width: W, align: 'right', lineBreak: false });
   }

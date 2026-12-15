@@ -3193,6 +3193,7 @@
     "fromBlankHelp": "Hóa đơn trống gửi khách hàng hoặc nhà cung cấp, cho mọi khoản khác cần tính phí.",
     "pickParty": "Khách hàng hoặc nhà cung cấp",
     "saved": "Đã lưu.",
+    "savedNoTranslation": "Đã lưu. Bản dịch chưa tạo được lúc này; sẽ thử lại khi bạn lưu hoặc gửi duyệt.",
     "readDone": "Đã đọc file của nhà máy. Kiểm tra số liệu bên dưới, rồi chép vào chứng từ.",
     "submittedDone": "Đã gửi duyệt.",
     "decided": {
@@ -3266,6 +3267,7 @@
     "decideTitle": "Duyệt",
     "decideSub": "Kiểm tra số liệu và các file. Sau khi duyệt, chứng từ được chốt và không sửa được, chỉ có thể hủy.",
     "decideWait": "Đang chờ chủ sở hữu, quản lý hoặc người duyệt được chỉ định.",
+    "submitNote": "Ghi chú của người lập:",
     "notePlaceholder": "Ghi chú (bắt buộc khi trả lại)",
     "approveSend": "Duyệt và gửi",
     "approve": "Duyệt",
@@ -3308,7 +3310,9 @@
       "paperMax": "Một chứng từ mang tối đa {max} tệp kèm.",
       "paperNone": "Chọn ít nhất một chứng từ chưa nằm trong hàng chờ duyệt.",
       "paperFixed": "Chứng từ này nằm trên một tin nhắn đang chờ hoặc đã gửi nên được giữ lại.",
-      "paperApproved": "Chứng từ được gửi riêng sau khi chứng từ chính được duyệt. Trước đó chúng đi cùng chứng từ chính."
+      "paperApproved": "Chứng từ được gửi riêng sau khi chứng từ chính được duyệt. Trước đó chúng đi cùng chứng từ chính.",
+      "submitNote": "Hãy viết ghi chú cho người duyệt, nêu vì sao cần duyệt và dùng cho việc gì.",
+      "translation": "Không tạo được bản dịch. Hãy thử lại hoặc đặt tài liệu chỉ bằng tiếng Anh."
     },
     "ed": {
       "head": "Chứng từ",
@@ -3321,6 +3325,9 @@
       "formatAuto": "Mẫu của khách hàng, nếu không có thì mẫu chuẩn",
       "title": "Tiêu đề hóa đơn",
       "packingTitle": "Tiêu đề packing list",
+      "secondLang": "Ngôn ngữ bổ sung",
+      "secondNone": "Chỉ tiếng Anh",
+      "secondHelp": "Tài liệu luôn bằng tiếng Anh. Khi chọn ngôn ngữ bổ sung, mỗi tệp có thêm một bản dịch sau bản tiếng Anh, ghi rõ là bản dịch; bản tiếng Anh có giá trị ưu tiên. Tên, địa chỉ, số liệu, mã, ký mã hiệu và hướng dẫn thanh toán không được dịch, và số tiền bằng chữ giữ tiếng Anh.",
       "parties": "Người bán và người mua",
       "sellerName": "Người bán",
       "sellerTax": "Mã số thuế người bán",
@@ -3396,6 +3403,8 @@
       "unsaved": "Chưa lưu",
       "save": "Lưu",
       "sendToo": "Xếp sẵn tin nhắn gửi các file ngay khi được duyệt",
+      "noteLabel": "Ghi chú cho người duyệt",
+      "notePlaceholder": "Vì sao cần duyệt và dùng cho việc gì, ví dụ: lô cuối của PO 48812, phần còn lại sau khoản tạm ứng 30%",
       "submit": "Gửi duyệt",
       "saveFirst": "Hãy lưu thay đổi trước.",
       "fixFirst": "Hãy sửa những điểm phần đối chiếu đang chặn trước.",

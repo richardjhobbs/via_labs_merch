@@ -12,7 +12,7 @@ import { saveDoc, submitDoc } from './actions';
 
 type Props = {
   slug: string; id: string; number: string; issueDate: string; dueDate: string; currency: string; formatId: string; data: DocData;
-  formats: { id: string; name: string }[]; suggest: string; factory: ReadFactory | null; factoryFile: string | null; canSubmit: boolean; hasParty: boolean; saved: string; L: Record<string, string>;
+  formats: { id: string; name: string }[]; suggest: string; factory: ReadFactory | null; factoryFile: string | null; canSubmit: boolean; hasParty: boolean; saved: string; langs: { code: string; name: string }[]; lastNote: string; L: Record<string, string>;
 };
 const cell = { padding: '3px 5px', minWidth: 0 } as const;
 // One box of a table. While the person types it shows exactly what they typed (so "4." can become "4.85" and a
@@ -84,7 +84,9 @@ export function DocEditor(p: Props) {
           <label className="f" style={{ margin: 0 }}><span>{L.currency}</span><input className="input" maxLength={3} value={head.currency} onChange={(e) => setH({ currency: e.target.value.toUpperCase() })} /></label>
           <label className="f" style={{ margin: 0 }}><span>{L.format}</span><select className="input" value={head.format} onChange={(e) => setH({ format: e.target.value })}><option value="">{L.formatAuto}</option>{p.formats.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select></label>
           {F('title', L.title)}{F('packing_title', L.packingTitle)}
+          <label className="f" style={{ margin: 0 }}><span>{L.secondLang}</span><select className="input" value={d.second_lang} onChange={(e) => set({ second_lang: e.target.value })}><option value="">{L.secondNone}</option>{p.langs.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}</select></label>
         </div>
+        <p className="small muted mt-2">{L.secondHelp}</p>
       </div>
 
       <div className="card"><h2 style={{ fontSize: 15 }}>{L.parties}</h2>
@@ -166,6 +168,7 @@ export function DocEditor(p: Props) {
           </div>
         </div>
         <form action={submitDoc} className="flex gap-3 items-center flex-wrap small mt-3 pt-3" style={{ borderTop: '1px solid var(--line2)' }}><input type="hidden" name="tenant" value={p.slug} /><input type="hidden" name="id" value={p.id} />
+          <label className="f" style={{ margin: 0, flex: '1 1 100%' }}><span>{L.noteLabel}</span><textarea className="input" name="note" rows={2} required maxLength={500} defaultValue={p.lastNote} placeholder={L.notePlaceholder} /></label>
           <label className="flex gap-2 items-center"><input type="checkbox" name="send" defaultChecked={p.hasParty} disabled={!p.hasParty} />{L.sendToo}</label>
           <SubmitButton className="btn" disabled={dirty || !p.canSubmit}>{L.submit}</SubmitButton>
           <span className="muted">{dirty ? L.saveFirst : !p.canSubmit ? L.fixFirst : L.submitHelp}</span>
