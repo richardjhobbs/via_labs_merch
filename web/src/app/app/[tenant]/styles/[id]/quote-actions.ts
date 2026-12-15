@@ -159,9 +159,13 @@ export async function draftQuote(form: FormData) {
   } catch (e) { console.error('[quote] file failed', e instanceof Error ? e.message : e); await undo(); return back({ error: t('quote.fileFailed') }); }
 
   // the customer's latest message on this style: the quote goes out in that conversation, else as new mail
-  const { data: last } = await admin.from('messages').select('id, channel_id').eq('tenant_id', T).eq('direction', 'in').eq('party_id', party!.id).eq('style_id', styleId).not('channel_id', 'is', null).order('created_at', { ascending: false }).limit(1).maybeSingle();
-  const route = last ? null : await packRoute(admin, T, me.user.id, party!.id);
-  const { data: contact } = await admin.from('contacts').select('id, name').eq('tenant_id', T).eq('party_id', party!.id).order('is_primary', { ascending: false }).limit(1).maybeSingle();
+  const { data: last } = await admin.from('messages').select('id, channel_id, contact_id').eq('tenant_id', T).eq('direction', 'in').eq('party_id', party!.id).eq('style_id', styleId).not('channel_id', 'is', null).order('created_at', { ascending: false }).limit(1).maybeSingle();
+  const route = last ? null : await packRoute(admin, T, me.user.id, party!.id, STREAM);
+  // new mail goes to the person who handles this subject; a reply greets the person who wrote last
+  const lastFrom = (last?.contact_id as string | null | undefined) || null;
+  const { data: contact } = route?.contactId || lastFrom
+    ? await admin.from('contacts').select('id, name').eq('tenant_id', T).eq('id', (route?.contactId || lastFrom) as string).maybeSingle()
+    : await admin.from('contacts').select('id, name').eq('tenant_id', T).eq('party_id', party!.id).order('is_primary', { ascending: false }).limit(1).maybeSingle();
   const { data: box } = last ? await admin.from('channels').select('kind').eq('id', last.channel_id).maybeSingle() : { data: route?.box || null };
   const size = made.reduce((n, f) => n + f.bytes, 0), cap = capFor(box?.kind);
   if (size > cap) { await undo(); back({ error: t('quote.tooBig', { size: mb(size), cap: mb(cap) }) }); }
@@ -237,7 +241,7 @@ export async function draftRfq(form: FormData) {
   const tr = new Map<string, string>();
   let first: number | null = null;
   for (const party of parties) {
-    const route = await packRoute(admin, T, me.user.id, party.id);
+    const route = await packRoute(admin, T, me.user.id, party.id, STREAM);
     const cap = capFor(route.box?.kind), fits = !file || file.bytes <= cap;
     const lang = (party.lang || 'en').slice(0, 5);
     if (lang !== 'en' && !tr.has(lang) && (hasLlm() || process.env.DEEPSEEK_API_KEY)) {
@@ -289,7 +293,7 @@ export async function draftCounter(form: FormData) {
   const english = counterText({ code: s.code, name: s.name, currency: sheet.currency, quoted: basis.price, counter: counter!, incoterm: sheet.incoterm, points: points.map((p) => p.text), replyBy, note });
   const sig = { agent: '', signer: me.membership.display_name || null, company: me.tenant.name };
   const g = await gateOf(T, 'development', STREAM);
-  const route = await packRoute(admin, T, me.user.id, party.id);
+  const route = await packRoute(admin, T, me.user.id, party.id, STREAM);
   const lang = (party.lang || 'en').slice(0, 5);
   let text = english;
   if (lang !== 'en' && (hasLlm() || process.env.DEEPSEEK_API_KEY)) {

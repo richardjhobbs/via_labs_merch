@@ -209,7 +209,8 @@
     "preview": {
       "to": "To",
       "noParty": "No recipient set",
-      "files": "Files ({n}):"
+      "files": "Files ({n}):",
+      "cc": "Copy"
     },
     "manager": {
       "title": "Waiting for you as an owner or manager",
@@ -280,6 +281,20 @@
       "approved": "Approved",
       "sent": "Sent",
       "rejected": "Rejected"
+    },
+    "recipients": {
+      "saved": "Recipients saved.",
+      "cc": "Copy",
+      "change": "Change who it goes to",
+      "to": "To",
+      "handles": "handles this subject",
+      "replyStays": "(a reply goes to the person who wrote)",
+      "ccLabel": "Copy to",
+      "note": "Only people on this company's contact list can be chosen. Add someone on the company's page first.",
+      "save": "Save recipients",
+      "errRole": "Your role cannot change a draft.",
+      "errGone": "This draft is no longer waiting for approval.",
+      "errNotContact": "That address is not a contact of this company."
     }
   },
   "admin": {
@@ -696,7 +711,7 @@
     "fillSame": "{name} is already on your list. Check it is not the same company before you save.",
     "contacts": {
       "title": "People at this company",
-      "intro": "Mail from every address here comes in and is filed under this company. The main contact gets new messages that answer nobody in particular.",
+      "intro": "Add everyone you deal with at this company, each with their own email. Mail from every address here is filed under this company. Tick the subjects each person handles: a new message on that subject goes to them, anything else to the main contact. A reply always goes to the person who wrote.",
       "none": "No contact yet. Add at least one so mail from them comes in and drafts can be sent.",
       "name": "Name",
       "role": "Job title",
@@ -722,7 +737,10 @@
       "errSame": "This address is already a contact here.",
       "errOther": "This address is a contact at {party}. One address belongs to one company, so its mail is filed in one place.",
       "errFailed": "That did not save. Try again.",
-      "errGone": "That contact is no longer here."
+      "errGone": "That contact is no longer here.",
+      "subjects": "Subjects they handle",
+      "subjectsNote": "New messages on these subjects go to this person. Leave all unticked for someone who handles nothing in particular.",
+      "handles": "Handles"
     }
   },
   "connections": {

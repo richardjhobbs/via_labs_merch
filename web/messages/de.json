@@ -209,7 +209,8 @@
     "preview": {
       "to": "An",
       "noParty": "Kein Empfänger festgelegt",
-      "files": "Dateien ({n}):"
+      "files": "Dateien ({n}):",
+      "cc": "Kopie"
     },
     "manager": {
       "title": "Wartet auf Sie als Inhaber oder Manager",
@@ -280,6 +281,20 @@
       "approved": "Freigegeben",
       "sent": "Gesendet",
       "rejected": "Abgelehnt"
+    },
+    "recipients": {
+      "saved": "Empfänger gespeichert.",
+      "cc": "Kopie",
+      "change": "Empfänger ändern",
+      "to": "An",
+      "handles": "betreut dieses Thema",
+      "replyStays": "(eine Antwort geht an die Person, die geschrieben hat)",
+      "ccLabel": "Kopie an",
+      "note": "Wählbar sind nur Personen aus der Kontaktliste dieses Unternehmens. Fügen Sie jemanden zuerst auf der Seite des Unternehmens hinzu.",
+      "save": "Empfänger speichern",
+      "errRole": "Ihre Rolle kann keinen Entwurf ändern.",
+      "errGone": "Dieser Entwurf wartet nicht mehr auf Freigabe.",
+      "errNotContact": "Diese Adresse ist kein Kontakt dieses Unternehmens."
     }
   },
   "admin": {
@@ -696,7 +711,7 @@
     "fillSame": "{name} steht bereits in Ihrer Liste. Prüfen Sie vor dem Speichern, dass es nicht dasselbe Unternehmen ist.",
     "contacts": {
       "title": "Personen bei diesem Unternehmen",
-      "intro": "Mails von jeder Adresse hier kommen herein und werden diesem Unternehmen zugeordnet. Der Hauptkontakt erhält neue Nachrichten, die niemandem im Besonderen antworten.",
+      "intro": "Erfassen Sie alle Ansprechpartner bei diesem Unternehmen, jeweils mit eigener E-Mail. Mail von jeder dieser Adressen wird diesem Unternehmen zugeordnet. Haken Sie an, welche Themen jede Person betreut: Eine neue Nachricht zu diesem Thema geht an sie, alles andere an den Hauptkontakt. Eine Antwort geht immer an die Person, die geschrieben hat.",
       "none": "Noch kein Kontakt. Fügen Sie mindestens einen hinzu, damit Mails von ihm hereinkommen und Entwürfe gesendet werden können.",
       "name": "Name",
       "role": "Funktion",
@@ -722,7 +737,10 @@
       "errSame": "Diese Adresse ist hier schon ein Kontakt.",
       "errOther": "Diese Adresse ist ein Kontakt bei {party}. Eine Adresse gehört zu einem Unternehmen, damit ihre Mails an einer Stelle landen.",
       "errFailed": "Das wurde nicht gespeichert. Versuchen Sie es erneut.",
-      "errGone": "Dieser Kontakt ist nicht mehr vorhanden."
+      "errGone": "Dieser Kontakt ist nicht mehr vorhanden.",
+      "subjects": "Betreute Themen",
+      "subjectsNote": "Neue Nachrichten zu diesen Themen gehen an diese Person. Lassen Sie alles leer für jemanden ohne festes Thema.",
+      "handles": "Betreut"
     }
   },
   "connections": {

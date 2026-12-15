@@ -77,9 +77,13 @@ export async function draftSampleReview(form: FormData) {
   // the customer's latest message on this style: the reply goes out in that conversation, from that mailbox
   const { data: recMsgs } = await admin.from('records').select('source_message_id').eq('tenant_id', T).eq('style_id', styleId).not('source_message_id', 'is', null);
   const msgIds = [...new Set((recMsgs || []).map((x) => x.source_message_id as string))];
-  const { data: last } = await admin.from('messages').select('id, channel_id').eq('tenant_id', T).eq('direction', 'in').eq('party_id', party!.id).not('channel_id', 'is', null).or(`style_id.eq.${styleId}${msgIds.length ? `,id.in.(${msgIds.join(',')})` : ''}`).order('created_at', { ascending: false }).limit(1).maybeSingle();
-  const route = last ? null : await packRoute(admin, T, me.user.id, party!.id);
-  const { data: contact } = await admin.from('contacts').select('id, name').eq('tenant_id', T).eq('party_id', party!.id).order('is_primary', { ascending: false }).limit(1).maybeSingle();
+  const { data: last } = await admin.from('messages').select('id, channel_id, contact_id').eq('tenant_id', T).eq('direction', 'in').eq('party_id', party!.id).not('channel_id', 'is', null).or(`style_id.eq.${styleId}${msgIds.length ? `,id.in.(${msgIds.join(',')})` : ''}`).order('created_at', { ascending: false }).limit(1).maybeSingle();
+  const route = last ? null : await packRoute(admin, T, me.user.id, party!.id, STREAM);
+  // new mail goes to the person who handles this subject; a reply greets the person who wrote last
+  const lastFrom = (last?.contact_id as string | null | undefined) || null;
+  const { data: contact } = route?.contactId || lastFrom
+    ? await admin.from('contacts').select('id, name').eq('tenant_id', T).eq('id', (route?.contactId || lastFrom) as string).maybeSingle()
+    : await admin.from('contacts').select('id, name').eq('tenant_id', T).eq('party_id', party!.id).order('is_primary', { ascending: false }).limit(1).maybeSingle();
 
   const size = files.reduce((n, f) => n + (f.bytes || 0), 0) + pdf.bytes + (js?.bytes || 0);
   const { data: box } = last ? await admin.from('channels').select('kind').eq('id', last.channel_id).maybeSingle() : { data: route?.box || null };

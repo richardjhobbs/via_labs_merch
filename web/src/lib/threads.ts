@@ -94,6 +94,19 @@ export async function recordOutbound(tenantId: string, draft: { id: string; body
       }
     }
   }
+  // people copied on an email, set by a person before approval: only contacts of the same party, never the To again
+  if (send && channelId && draft.party_id) {
+    const r = (send as { reply?: { to?: string; cc?: string[] } }).reply;
+    const { data: dc } = await sb.from('drafts').select('cc_addrs').eq('tenant_id', tenantId).eq('id', draft.id).maybeSingle();
+    const want = ((dc?.cc_addrs || []) as string[]).map((x) => x.trim().toLowerCase()).filter(Boolean);
+    const { data: ch } = await sb.from('channels').select('kind').eq('id', channelId).maybeSingle();
+    if (r && want.length && ch && ['email_gmail', 'email_m365'].includes(ch.kind as string)) {
+      const { data: cs } = await sb.from('contacts').select('email').eq('tenant_id', tenantId).eq('party_id', draft.party_id).not('email', 'is', null);
+      const ok = new Set((cs || []).map((c) => String(c.email).trim().toLowerCase()));
+      const to = (r.to || '').trim().toLowerCase();
+      r.cc = [...new Set(want)].filter((x) => ok.has(x) && x !== to);
+    }
+  }
   if (!threadId) threadId = await findOrCreateThread(sb, tenantId, draft.party_id, draft.order_id, kind, null, { track, styleId: draft.style_id || null });
   // a factory or other supplier reads its own language first and the English below it in the same message (founder, 10 Dec 2026)
   let text = draft.body;

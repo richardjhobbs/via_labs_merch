@@ -128,13 +128,14 @@ const fileOf = (f: OutFile) => ({ '@odata.type': '#microsoft.graph.fileAttachmen
 export async function sendReply(sb: Client, ch: Channel, r: Reply, body: string, files: OutFile[] = []) {
   const token = await accessToken(sb, ch);
   if (r.fresh) {
-    await graph(token, '/sendMail', { method: 'POST', body: JSON.stringify({ message: { subject: r.subject || '(no subject)', body: { contentType: 'Text', content: body }, toRecipients: [{ emailAddress: { address: r.to } }], ...(files.length ? { attachments: files.map(fileOf) } : {}) }, saveToSentItems: true }) });
+    await graph(token, '/sendMail', { method: 'POST', body: JSON.stringify({ message: { subject: r.subject || '(no subject)', body: { contentType: 'Text', content: body }, toRecipients: [{ emailAddress: { address: r.to } }], ...(r.cc?.length ? { ccRecipients: r.cc.map((address) => ({ emailAddress: { address } })) } : {}), ...(files.length ? { attachments: files.map(fileOf) } : {}) }, saveToSentItems: true }) });
     return { id: '', threadId: '' };
   }
   if (!r.provider_id) throw new Error('no original message to reply to');
   const d = await graph<{ id: string; conversationId?: string }>(token, `/messages/${r.provider_id}/createReply`, { method: 'POST', body: '{}' });
   const patch: Record<string, unknown> = { body: { contentType: 'Text', content: body } };
   if (r.to) patch.toRecipients = [{ emailAddress: { address: r.to } }];
+  if (r.cc?.length) patch.ccRecipients = r.cc.map((address) => ({ emailAddress: { address } }));
   await graph(token, `/messages/${d.id}`, { method: 'PATCH', body: JSON.stringify(patch) });
   for (const f of files) await graph(token, `/messages/${d.id}/attachments`, { method: 'POST', body: JSON.stringify(fileOf(f)) });
   await graph(token, `/messages/${d.id}/send`, { method: 'POST', body: '{}' });

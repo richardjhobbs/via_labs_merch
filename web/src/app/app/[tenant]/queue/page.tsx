@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant, scopeOf } from '@/lib/tenant';
 import { supabaseServer } from '@/lib/supabase/server';
-import { approveDraft, rejectDraft } from './actions';
+import { approveDraft, rejectDraft, setRecipients } from './actions';
+import { ccFor, validEmail, type RouteContact } from '@/lib/contact-route';
 import { trackFor, inboxView } from '@/lib/tracks';
 
 export default async function Queue({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ saved?: string; error?: string; mine?: string; drafted?: string; view?: string }> }) {
@@ -17,14 +18,18 @@ export default async function Queue({ params, searchParams }: { params: Promise<
   const { tracks } = await trackFor(sb, slug, tenant.id, membership);
   const { view, shown: onTracks } = inboxView(q.view, tracks), both = tracks.length > 1;
   const tl = await getTranslations('nav.track');
-  const [{ data: draftsAll }, { data: decided }, { data: people }, { data: recent }, { data: docRows }] = await Promise.all([
-    sb.from('drafts').select('id, seq, track, priority, stream, title, impact, body, body_en, lang, gate_level, status, created_at, written_at, order_id, style_id, party_id, assignee_user_id, waiting_layer, to_addr, out:channels!drafts_channel_id_fkey(kind, account, status), files:draft_attachments(id, filename, bytes), orders(po, customer_id), styles(id, code, customer_id), parties(name, short, channel_pref), source:messages!drafts_source_message_id_fkey(sender_name, from_addr, text_en, text, thread_id, raw, channel:channels(kind, account, status))').eq('tenant_id', tenant.id).in('track', onTracks).in('status', ['queued', 'escalated']).order('created_at', { ascending: false }),
+  const [{ data: draftsAll }, { data: decided }, { data: people }, { data: recent }, { data: docRows }, { data: contactRows }] = await Promise.all([
+    sb.from('drafts').select('id, seq, track, priority, stream, title, impact, body, body_en, lang, gate_level, status, created_at, written_at, order_id, style_id, party_id, assignee_user_id, waiting_layer, to_addr, cc_addrs, contact_id, source_message_id, out:channels!drafts_channel_id_fkey(kind, account, status), files:draft_attachments(id, filename, bytes), orders(po, customer_id), styles(id, code, customer_id), parties(name, short, channel_pref), source:messages!drafts_source_message_id_fkey(sender_name, from_addr, text_en, text, thread_id, raw, channel:channels(kind, account, status))').eq('tenant_id', tenant.id).in('track', onTracks).in('status', ['queued', 'escalated']).order('created_at', { ascending: false }),
     sb.from('drafts').select('id, seq, title, status, decided_at, decision_note, orders(po), styles(code)').eq('tenant_id', tenant.id).in('track', onTracks).in('status', ['approved', 'sent', 'rejected']).gte('decided_at', since).order('decided_at', { ascending: false }).limit(20),
     sb.from('memberships').select('user_id, display_name').eq('tenant_id', tenant.id),
     // messages that arrived after a draft was written, on the same style or PO: the draft may be overtaken
     sb.from('messages').select('order_id, style_id, created_at, sender_name, parties(name)').eq('tenant_id', tenant.id).eq('direction', 'in').gte('created_at', new Date(Date.now() - 14 * 864e5).toISOString()).order('created_at', { ascending: false }).limit(400),
     sb.from('trade_docs').select('draft_id').eq('tenant_id', tenant.id).eq('status', 'submitted').not('draft_id', 'is', null),
+    // the people at each company, for choosing who an email goes to and who is copied
+    sb.from('contacts').select('id, party_id, name, role, email, is_primary, streams').eq('tenant_id', tenant.id).not('email', 'is', null).limit(3000),
   ]);
+  const tr = await getTranslations('queue.recipients');
+  const peopleOf = (pid: string | null) => ((contactRows || []) as (RouteContact & { party_id: string; role: string | null })[]).filter((c) => c.party_id === pid && validEmail(c.email));
   const docDrafts = new Set((docRows || []).map((r) => r.draft_id as string));
   const newer = (d: { order_id: string | null; style_id: string | null; written_at: string; party_id: string | null }) => (recent || []).find((m) => m.created_at > d.written_at && ((d.order_id && m.order_id === d.order_id) || (!d.order_id && d.style_id && m.style_id === d.style_id)));
   const drafts = (draftsAll || []).filter((d) => !scope || (d.parties && scope.includes(d.party_id as string)) || scope.includes((d.orders as unknown as { customer_id: string } | null)?.customer_id || '') || scope.includes((d.styles as unknown as { customer_id: string } | null)?.customer_id || ''));
@@ -38,7 +43,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
       <h1>{t('title')}</h1>
       <p className="muted mt-1" style={{ maxWidth: '70ch' }}>{t('sub')}</p>
       {q.error && <div className="notice crit mt-4">{q.error}</div>}
-      {q.saved && <div className="notice ok mt-4">{t(q.saved === 'rejected' ? 'rejectedNote' : 'approvedNote')}</div>}
+      {q.saved && <div className="notice ok mt-4">{q.saved === 'recipients' ? tr('saved') : t(q.saved === 'rejected' ? 'rejectedNote' : 'approvedNote')}</div>}
       {q.drafted && <div className="notice ok mt-4"><b>{t('draftedTitle', { ref: `Q-${q.drafted}` })}</b> {t('draftedNote')}</div>}
       {both && <div className="flex gap-2 mt-4 flex-wrap">{(['all', 'development', 'production'] as const).map((v) => <Link key={v} className={`btn sm ${view === v ? 'primary' : ''}`} href={`/app/${slug}/queue${v === 'all' ? '' : `?view=${v}`}`}>{v === 'all' ? t('viewAll') : tl(v)}</Link>)}</div>}
       {(mineCount > 0 || q.mine) && <div className="flex gap-2 mt-4 flex-wrap"><Link className={`btn sm ${q.mine ? '' : 'primary'}`} href={`/app/${slug}/queue`}>{t('all', { n: drafts.length })}</Link><Link className={`btn sm ${q.mine ? 'primary' : ''}`} href={`/app/${slug}/queue?mine=1`}>{t('mine', { n: mineCount })}</Link></div>}
@@ -68,6 +73,28 @@ export default async function Queue({ params, searchParams }: { params: Promise<
               {(() => { const n = newer(d as unknown as { order_id: string | null; style_id: string | null; written_at: string; party_id: string | null }); return n ? <div className="notice warn small mt-2">{t('overtaken', { who: (n.parties as unknown as { name: string } | null)?.name || n.sender_name || '?', when: new Date(n.created_at).toLocaleString('en-GB', { timeZone: tenant.tz, hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }) })}</div> : null; })()}
               {d.impact && <div className="small mt-1" style={{ color: 'var(--fg2)' }}><span className="muted">{t('impact')}:</span> {d.impact}</div>}
               <div className="small mt-1"><span className="muted">{t('to')}:</span> {party?.name || '—'} · {fresh ? t('viaNew', { to: d.to_addr || '', from: fresh.account || '' }) : box ? t('viaEmail', { to: replyTo, from: box.account || '' }) : chat ? t('viaChat', { app: chat.kind === 'zalo' ? 'Zalo OA' : 'WhatsApp Business', to: src?.sender_name || src?.from_addr || '' }) : t('manual', { channel: party?.name || '—' })}</div>
+              {(() => {
+                // one company, several people: new mail goes to the person who handles the subject; anyone there can be copied
+                const ppl = peopleOf(d.party_id as string | null), cc = ((d.cc_addrs as string[] | null) || []);
+                const isMail = !!fresh || !!box;
+                if (!isMail || !ppl.length) return null;
+                const toNow = (fresh ? d.to_addr : replyTo || '').toLowerCase();
+                const suggest = new Set(ccFor(ppl, d.stream, ppl.find((c) => (c.email || '').toLowerCase() === toNow)?.id || null).map((c) => (c.email || '').toLowerCase()));
+                return <>
+                  {!!cc.length && <div className="small mt-1"><span className="muted">{tr('cc')}:</span> {cc.join(', ')}</div>}
+                  {ppl.length > 1 || fresh ? <details className="mt-2"><summary className="btn sm" style={{ listStyle: 'none', display: 'inline-flex' }}>{tr('change')}</summary>
+                    <form action={setRecipients} className="grid gap-2 mt-2 p-3" style={{ border: '1px solid var(--card-line)', borderRadius: 8 }}>
+                      <input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={d.id} /><input type="hidden" name="seq" value={d.seq} />
+                      {fresh ? <label className="small grid gap-1"><span className="muted">{tr('to')}</span>
+                        <select name="to" className="input" defaultValue={toNow}>{ppl.map((c) => <option key={c.id} value={(c.email || '').toLowerCase()}>{c.name || c.email}{c.role ? ` (${c.role})` : ''} · {c.email}{(c.streams || []).includes(d.stream) ? ` · ${tr('handles')}` : ''}</option>)}</select>
+                      </label> : <div className="small"><span className="muted">{tr('to')}:</span> {replyTo} <span className="muted">{tr('replyStays')}</span></div>}
+                      <div className="small muted">{tr('ccLabel')}</div>
+                      {ppl.filter((c) => fresh || (c.email || '').toLowerCase() !== toNow).map((c) => { const e = (c.email || '').toLowerCase(); return <label key={c.id} className="small flex items-center gap-2"><input type="checkbox" name="cc" value={e} defaultChecked={cc.includes(e)} />{c.name || c.email}{c.role ? ` (${c.role})` : ''} · {c.email}{suggest.has(e) ? <span className="pill">{tr('handles')}</span> : null}</label>; })}
+                      <div className="small muted">{tr('note')}</div>
+                      <div><SubmitButton className="btn sm">{tr('save')}</SubmitButton></div>
+                    </form></details> : null}
+                </>;
+              })()}
               {!!files.length && <div className="small mt-1"><span className="muted">{t('files', { n: files.length })}:</span> {files.map((f, i) => <span key={f.id}>{i ? ', ' : ''}<a style={{ textDecoration: "underline" }} href={`/api/drafts/file?id=${f.id}`} target="_blank" rel="noreferrer">{f.filename}</a></span>)}</div>}
               {src && <details className="small mt-2"><summary className="muted" style={{ cursor: 'pointer' }}>{t('source')} {src.sender_name || src.from_addr}</summary><blockquote className="mt-1 pl-3" style={{ borderLeft: '2px solid var(--line)', whiteSpace: 'pre-wrap', color: 'var(--fg2)' }}>{src.text_en || src.text}</blockquote>{src.thread_id && <Link className="btn sm" href={`/app/${slug}/threads/${src.thread_id}`}>{t('openThread')}</Link>}</details>}
               <form action={approveDraft} className="mt-3 grid gap-2">

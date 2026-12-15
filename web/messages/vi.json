@@ -209,7 +209,8 @@
     "preview": {
       "to": "Gửi",
       "noParty": "Chưa có người nhận",
-      "files": "Tệp ({n}):"
+      "files": "Tệp ({n}):",
+      "cc": "Đồng gửi"
     },
     "manager": {
       "title": "Đang chờ bạn với vai trò chủ sở hữu hoặc quản lý",
@@ -280,6 +281,20 @@
       "approved": "Đã duyệt",
       "sent": "Đã gửi",
       "rejected": "Đã từ chối"
+    },
+    "recipients": {
+      "saved": "Đã lưu người nhận.",
+      "cc": "Đồng gửi",
+      "change": "Đổi người nhận",
+      "to": "Gửi đến",
+      "handles": "phụ trách chủ đề này",
+      "replyStays": "(thư trả lời gửi cho người đã viết)",
+      "ccLabel": "Đồng gửi cho",
+      "note": "Chỉ chọn được người trong danh sách liên hệ của công ty này. Hãy thêm người đó trên trang của công ty trước.",
+      "save": "Lưu người nhận",
+      "errRole": "Vai trò của bạn không thể sửa bản nháp.",
+      "errGone": "Bản nháp này không còn chờ duyệt.",
+      "errNotContact": "Địa chỉ đó không phải là người liên hệ của công ty này."
     }
   },
   "admin": {
@@ -696,7 +711,7 @@
     "fillSame": "{name} đã có trong danh sách của bạn. Hãy kiểm tra để chắc đây không phải cùng một công ty trước khi lưu.",
     "contacts": {
       "title": "Người liên hệ tại công ty này",
-      "intro": "Thư từ mọi địa chỉ ở đây đều được nhận và xếp vào công ty này. Người liên hệ chính nhận các tin nhắn mới không trả lời riêng ai.",
+      "intro": "Thêm mọi người bạn làm việc cùng tại công ty này, mỗi người một email riêng. Thư từ mọi địa chỉ ở đây được xếp vào công ty này. Đánh dấu các chủ đề mỗi người phụ trách: tin nhắn mới về chủ đề đó gửi cho họ, còn lại gửi cho người liên hệ chính. Thư trả lời luôn gửi cho người đã viết.",
       "none": "Chưa có người liên hệ. Thêm ít nhất một người để nhận được thư của họ và gửi được bản nháp.",
       "name": "Tên",
       "role": "Chức danh",
@@ -722,7 +737,10 @@
       "errSame": "Địa chỉ này đã là người liên hệ ở đây.",
       "errOther": "Địa chỉ này là người liên hệ của {party}. Một địa chỉ chỉ thuộc một công ty để thư được xếp vào một chỗ.",
       "errFailed": "Chưa lưu được. Thử lại.",
-      "errGone": "Người liên hệ đó không còn nữa."
+      "errGone": "Người liên hệ đó không còn nữa.",
+      "subjects": "Chủ đề phụ trách",
+      "subjectsNote": "Tin nhắn mới về các chủ đề này gửi cho người này. Để trống nếu người này không phụ trách chủ đề cụ thể nào.",
+      "handles": "Phụ trách"
     }
   },
   "connections": {

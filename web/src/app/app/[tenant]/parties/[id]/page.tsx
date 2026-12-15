@@ -21,7 +21,7 @@ export default async function EditParty({ params, searchParams }: { params: Prom
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const t = await getTranslations('parties');
   const sb = await supabaseServer();
-  const { data: p } = await sb.from('parties').select('id, kind, name, country, city, lang, tier, channel_pref, meta, archived_at, contacts(id, name, role, email, phone, lang, track_default, is_primary)').eq('id', id).eq('tenant_id', tenant.id).maybeSingle();
+  const { data: p } = await sb.from('parties').select('id, kind, name, country, city, lang, tier, channel_pref, meta, archived_at, contacts(id, name, role, email, phone, lang, track_default, is_primary, streams)').eq('id', id).eq('tenant_id', tenant.id).maybeSingle();
   if (!p) notFound();
   const canRemove = membership.id !== 'admin' && ['owner', 'manager'].includes(membership.role);
   const [{ data: accounts }, act, { data: tn }] = await Promise.all([

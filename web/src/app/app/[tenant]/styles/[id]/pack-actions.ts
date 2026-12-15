@@ -33,7 +33,7 @@ export async function draftPack(form: FormData) {
   // the files a person ticked, checked again against what this pack may carry, and how the draft will travel
   const ids = new Set(form.getAll('file').map(String));
   const files = L.files.filter((f) => ids.has(f.id));
-  const route = await packRoute(admin, T, me.user.id, party.id);
+  const route = await packRoute(admin, T, me.user.id, party.id, STREAM);
   if (files.length > MAX_FILES) back({ error: t('tooMany', { n: MAX_FILES }) });
   const size = files.reduce((n, f) => n + f.bytes, 0), cap = capFor(route.box?.kind);
   if (size > cap) back({ error: t('tooBig', { size: mb(size), cap: mb(cap) }) });

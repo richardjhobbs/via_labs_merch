@@ -209,7 +209,8 @@
     "preview": {
       "to": "Para",
       "noParty": "Sin destinatario",
-      "files": "Archivos ({n}):"
+      "files": "Archivos ({n}):",
+      "cc": "Copia"
     },
     "manager": {
       "title": "Esperando por ti como propietario o responsable",
@@ -280,6 +281,20 @@
       "approved": "Aprobado",
       "sent": "Enviado",
       "rejected": "Rechazado"
+    },
+    "recipients": {
+      "saved": "Destinatarios guardados.",
+      "cc": "Copia",
+      "change": "Cambiar destinatarios",
+      "to": "Para",
+      "handles": "lleva este tema",
+      "replyStays": "(una respuesta va a quien escribió)",
+      "ccLabel": "Copia a",
+      "note": "Solo se puede elegir a personas de la lista de contactos de esta empresa. Añada primero a la persona en la página de la empresa.",
+      "save": "Guardar destinatarios",
+      "errRole": "Su rol no puede cambiar un borrador.",
+      "errGone": "Este borrador ya no espera aprobación.",
+      "errNotContact": "Esa dirección no es un contacto de esta empresa."
     }
   },
   "admin": {
@@ -696,7 +711,7 @@
     "fillSame": "{name} ya está en tu lista. Comprueba que no es la misma empresa antes de guardar.",
     "contacts": {
       "title": "Personas de esta empresa",
-      "intro": "El correo de cada dirección de aquí entra y se archiva con esta empresa. El contacto principal recibe los mensajes nuevos que no responden a nadie en concreto.",
+      "intro": "Añada a todas las personas con las que trata en esta empresa, cada una con su propio correo. El correo de cada dirección se archiva en esta empresa. Marque los temas que lleva cada persona: un mensaje nuevo sobre ese tema va a ella, lo demás al contacto principal. Una respuesta siempre va a quien escribió.",
       "none": "Aún no hay contacto. Añade al menos uno para que entre su correo y se puedan enviar borradores.",
       "name": "Nombre",
       "role": "Cargo",
@@ -722,7 +737,10 @@
       "errSame": "Esta dirección ya es un contacto aquí.",
       "errOther": "Esta dirección es un contacto de {party}. Una dirección pertenece a una sola empresa, para que su correo se archive en un solo lugar.",
       "errFailed": "No se guardó. Inténtalo de nuevo.",
-      "errGone": "Ese contacto ya no está."
+      "errGone": "Ese contacto ya no está.",
+      "subjects": "Temas que lleva",
+      "subjectsNote": "Los mensajes nuevos sobre estos temas van a esta persona. Déjelo todo sin marcar si no lleva ningún tema concreto.",
+      "handles": "Lleva"
     }
   },
   "connections": {

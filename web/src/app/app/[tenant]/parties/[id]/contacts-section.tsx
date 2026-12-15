@@ -1,10 +1,11 @@
 // The people at a customer or supplier: every contact, which one is the main contact, and forms to add, edit or remove.
+import { PROD_STREAMS, DEV_STREAMS } from '@/lib/tracks';
 import { SubmitButton } from '@/components/submit-button';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { LANGUAGES, languageName } from '@/lib/countries';
 import { addContact, updateContact, makePrimary, removeContact } from '../contact-actions';
 
-export type ContactRow = { id: string; name: string; role: string | null; email: string | null; phone: string | null; lang: string | null; track_default: string | null; is_primary: boolean };
+export type ContactRow = { id: string; name: string; role: string | null; email: string | null; phone: string | null; lang: string | null; track_default: string | null; is_primary: boolean; streams?: string[] | null };
 
 export async function ContactsSection({ slug, partyId, contacts, canWrite, dev }: { slug: string; partyId: string; contacts: ContactRow[]; canWrite: boolean; dev: boolean }) {
   const [t, tt, locale] = await Promise.all([getTranslations('parties.contacts'), getTranslations('nav.track'), getLocale()]);
@@ -18,6 +19,15 @@ export async function ContactsSection({ slug, partyId, contacts, canWrite, dev }
       <label className="f"><span>{t('phone')}</span><input className="input" name="phone" maxLength={30} placeholder="+880…" defaultValue={c?.phone || ''} /></label>
       <label className="f"><span>{t('lang')}</span><select className="input" name="lang" defaultValue={c?.lang || ''}><option value="">{t('langParty')}</option>{LANGUAGES.map((l) => <option key={l} value={l} suppressHydrationWarning>{languageName(l, locale)}</option>)}</select></label>
       {dev && <label className="f"><span>{t('track')}</span><select className="input" name="track_default" defaultValue={c?.track_default || ''}><option value="">{t('trackEither')}</option><option value="development">{tt('development')}</option><option value="production">{tt('production')}</option></select></label>}
+      <details className="f" style={{ gridColumn: '1 / -1' }} open={!!c?.streams?.length}>
+        <summary className="btn sm" style={{ listStyle: 'none', display: 'inline-flex' }}>{t('subjects')}</summary>
+        <p className="muted small mt-1">{t('subjectsNote')}</p>
+        {[{ k: 'production', l: PROD_STREAMS as readonly string[] }, ...(dev ? [{ k: 'development', l: DEV_STREAMS.filter((x) => !(PROD_STREAMS as readonly string[]).includes(x)) as readonly string[] }] : [])].map((g) => (
+          <div key={g.k} className="mt-2"><div className="small muted">{tt(g.k as 'production' | 'development')}</div>
+            <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1">{g.l.map((s) => <label key={s} className="small flex items-center gap-1"><input type="checkbox" name="streams" value={s} defaultChecked={!!c?.streams?.includes(s)} />{s}</label>)}</div>
+          </div>
+        ))}
+      </details>
     </div>
   );
   return (
@@ -32,6 +42,7 @@ export async function ContactsSection({ slug, partyId, contacts, canWrite, dev }
             {c.is_primary && <span className="pill">{t('primary')}</span>}
             {c.track_default && dev && <span className="pill">{tt(c.track_default)}</span>}
           </div>
+          {!!c.streams?.length && <div className="small mt-1"><span className="muted">{t('handles')}:</span> {c.streams.join(', ')}</div>}
           <div className="small mt-1" style={{ overflowWrap: 'anywhere' }}>
             {c.email && <a href={`mailto:${c.email}`}>{c.email}</a>}{c.email && c.phone && ' · '}{c.phone}
             {c.lang && <span className="muted"> · {languageName(c.lang, locale)}</span>}
