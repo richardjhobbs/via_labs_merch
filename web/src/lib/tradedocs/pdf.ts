@@ -3,31 +3,47 @@
 import fs from 'node:fs';
 import PDFDocument from 'pdfkit';
 import '../pdf-std-font';
-import { fontFor, pdfReady } from '../pack-pdf';
+import { fontFor, pdfReady, runs } from '../pack-pdf';
 import type { DocView } from './format';
 
 const INK = '#1a1a1a', SOFT = '#666666', LINE = '#bbbbbb', FILL = '#f1f1ee';
 
-export async function docPdf(v: DocView, o: { draft: boolean; company: string; void?: boolean }): Promise<Buffer> {
-  const wide = v.table.head.length > 9;
-  const doc = new PDFDocument({ size: 'A4', layout: wide ? 'landscape' : 'portrait', margins: { top: 42, bottom: 48, left: 40, right: 40 }, bufferPages: true, info: { Title: `${v.title} ${v.number}`.trim(), Author: o.company, Creator: 'VIA Merch' } });
+// One file, one or more copies of the document (the English, then a translated copy), each from a new page.
+export async function docPdf(views: DocView | DocView[], o: { draft: boolean; company: string; void?: boolean }): Promise<Buffer> {
+  const all = Array.isArray(views) ? views : [views], v0 = all[0];
+  const wide = all.some((x) => x.table.head.length > 9);
+  const doc = new PDFDocument({ size: 'A4', layout: wide ? 'landscape' : 'portrait', margins: { top: 42, bottom: 48, left: 40, right: 40 }, bufferPages: true, info: { Title: `${v0.title} ${v0.number}`.trim(), Author: o.company, Creator: 'VIA Merch' } });
   const chunks: Buffer[] = [];
   doc.on('data', (c: Buffer) => chunks.push(c));
   const done = new Promise<Buffer>((res, rej) => { doc.on('end', () => res(Buffer.concat(chunks))); doc.on('error', rej); });
   const loaded = new Set<string>();
   // a script with no font here is set in the Latin face rather than failing the document
-  const font = (text: string, bold = false) => { const f = fontFor(pdfReady(text) ? text : '', bold); if (!loaded.has(f.key)) { doc.registerFont(f.key, fs.readFileSync(f.file)); loaded.add(f.key); } doc.font(f.key); };
+  let lang = 'en';
+  const font = (text: string, bold = false) => { const f = fontFor(pdfReady(text) ? text : '', bold, lang); if (!loaded.has(f.key)) { doc.registerFont(f.key, fs.readFileSync(f.file)); loaded.add(f.key); } doc.font(f.key); };
   const L = doc.page.margins.left, W = doc.page.width - L - doc.page.margins.right, bottom = () => doc.page.height - doc.page.margins.bottom;
-  const put = (text: string, x: number, y: number, width: number, s: { size?: number; bold?: boolean; color?: string; align?: 'left' | 'right' | 'center' } = {}) => { font(text, s.bold); doc.fontSize(s.size ?? 8.5).fillColor(s.color ?? INK).text(text, x, y, { width, align: s.align ?? 'left', lineGap: 1.5 }); };
+  // Text in one script is set in one piece. Left-aligned text that mixes scripts (a Bengali or Chinese name with
+  // Latin figures and punctuation) is set run by run, each in a font that holds it, so no sign is left as a box.
+  const put = (text: string, x: number, y: number, width: number, s: { size?: number; bold?: boolean; color?: string; align?: 'left' | 'right' | 'center' } = {}) => {
+    const rs = pdfReady(text) && (s.align ?? 'left') === 'left' ? runs(text) : [];
+    doc.fontSize(s.size ?? 8.5).fillColor(s.color ?? INK);
+    if (rs.length < 2) { font(text, s.bold); doc.text(text, x, y, { width, align: s.align ?? 'left', lineGap: 1.5 }); return; }
+    rs.forEach((r, i) => { font(r.text, s.bold); const o = { width, continued: i < rs.length - 1, lineGap: 1.5 }; if (i === 0) doc.text(r.text, x, y, o); else doc.text(r.text, o); });
+  };
   const high = (text: string, width: number, size = 8.5, bold = false) => { font(text, bold); return doc.fontSize(size).heightOfString(text || ' ', { width, lineGap: 1.5 }); };
 
+  const starts: number[] = [];
+  for (const v of all) {
+  if (starts.length) doc.addPage();
+  starts.push(doc.bufferedPageRange().start + doc.bufferedPageRange().count - 1);
+  lang = v.lang;
   // ---- head: title, number and date, then the parties side by side
   put(v.title, L, doc.y, W, { size: 15, bold: true, align: 'center' });
   doc.y += 6;
+  if (v.notice) { put(v.notice, L, doc.y, W, { size: 8, color: SOFT, align: 'center' }); doc.y += 6; }
   const y0 = doc.y;
   put(v.seller, L, y0, W * 0.6, { size: 10, bold: true });
-  put(`No. ${v.number || '(not numbered)'}`, L + W * 0.6, y0, W * 0.4, { size: 10, bold: true, align: 'right' });
-  put(v.date ? `Date: ${v.date}` : '', L + W * 0.6, y0 + 14, W * 0.4, { align: 'right' });
+  put(`${v.ui.no} ${v.number || v.ui.unnumbered}`, L + W * 0.6, y0, W * 0.4, { size: 10, bold: true, align: 'right' });
+  put(v.date ? `${v.ui.date}: ${v.date}` : '', L + W * 0.6, y0 + 14, W * 0.4, { align: 'right' });
   doc.y = y0 + 30;
   const pw = W / Math.max(2, Math.min(4, v.parties.length)) - 8;
   const py = doc.y;
@@ -68,17 +84,19 @@ export async function docPdf(v: DocView, o: { draft: boolean; company: string; v
   }
   doc.y += 8;
   const room = (h: number) => { if (doc.y + h > bottom()) doc.addPage(); };
-  // ---- sums on the right, then the amount in words
-  for (const [k, val] of v.sums) { room(14); const y = doc.y, last = k === v.sums[v.sums.length - 1][0] && !!v.words; put(k, L + W * 0.45, y, W * 0.33, { align: 'right', bold: last, size: last ? 9.5 : 8.5 }); put(val, L + W * 0.78, y, W * 0.22, { align: 'right', bold: last, size: last ? 9.5 : 8.5 }); doc.y = Math.max(doc.y, y + 12); }
-  if (v.words) { room(16); doc.y += 4; put(v.words, L, doc.y, W, { bold: true }); }
+  // ---- sums on the right, then the amount in words: kept on one page, so a total is never parted from its charges
+  room(v.sums.length * 13 + (v.words ? high(v.words, W, 8.5, true) + 10 : 0));
+  for (const [k, val] of v.sums) { const y = doc.y, last = k === v.sums[v.sums.length - 1][0] && !!v.words; put(k, L + W * 0.45, y, W * 0.33, { align: 'right', bold: last, size: last ? 9.5 : 8.5 }); put(val, L + W * 0.78, y, W * 0.22, { align: 'right', bold: last, size: last ? 9.5 : 8.5 }); doc.y = Math.max(doc.y, y + 12); }
+  if (v.words) { doc.y += 4; put(v.words, L, doc.y, W, { bold: true }); }
   doc.y += 8;
-  for (const nt of v.notes) { room(34); put(nt.label.toUpperCase(), L, doc.y, W, { size: 7, color: SOFT }); put(nt.text, L, doc.y + 1, W); doc.y += 6; }
+  for (const nt of v.notes) { room(Math.min(120, high(nt.text, W) + 14)); put(nt.label.toUpperCase(), L, doc.y, W, { size: 7, color: SOFT }); put(nt.text, L, doc.y + 1, W); doc.y += 6; }
   // ---- signature
-  room(64); doc.y += 18;
+  room(54); doc.y += 12;
   const sy = doc.y;
   doc.moveTo(L + W * 0.6, sy + 28).lineTo(L + W, sy + 28).lineWidth(0.5).strokeColor(INK).stroke();
-  put(`For and on behalf of ${v.seller}`, L + W * 0.6, sy, W * 0.4, { size: 8 });
-  put(v.signatory || 'Authorised signature', L + W * 0.6, sy + 32, W * 0.4, { size: 8, color: SOFT });
+  put(`${v.ui.onBehalf} ${v.seller}`, L + W * 0.6, sy, W * 0.4, { size: 8 });
+  put(v.signatory || v.ui.signature, L + W * 0.6, sy + 32, W * 0.4, { size: 8, color: SOFT });
+  }
 
   const range = doc.bufferedPageRange();
   for (let i = 0; i < range.count; i++) {
@@ -89,7 +107,8 @@ export async function docPdf(v: DocView, o: { draft: boolean; company: string; v
       doc.save(); doc.rotate(-30, { origin: [doc.page.width / 2, doc.page.height / 2] }); font(word, true);
       doc.fontSize(o.void ? 110 : 52).fillColor('#cc0000').opacity(0.13).text(word, 0, doc.page.height / 2 - 40, { width: doc.page.width, align: 'center', lineBreak: false }); doc.restore(); doc.opacity(1);
     }
-    font('', false); doc.fontSize(7).fillColor(SOFT);
+    const k = starts.filter((s) => s <= range.start + i).length - 1, v = all[Math.max(0, k)];
+    lang = v.lang; font(v.title, false); doc.fontSize(7).fillColor(SOFT);
     doc.text(`${v.title} ${v.number}`.trim(), L, doc.page.height - 30, { width: W / 2, lineBreak: false });
     doc.text(`${i + 1} / ${range.count}`, L, doc.page.height - 30, { width: W, align: 'right', lineBreak: false });
   }

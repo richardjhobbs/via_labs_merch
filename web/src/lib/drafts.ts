@@ -12,23 +12,29 @@ type Me = Awaited<ReturnType<typeof requireTenant>>;
 
 export async function decideDraft(me: Me, id: string, status: 'approved' | 'rejected', opts: { body?: string; note?: string } = {}): Promise<{ ok: boolean; error?: string; seq?: number }> {
   const { tenant, membership, user } = me;
-  if (membership.role === 'viewer') return { ok: false, error: 'viewers cannot decide drafts' };
   const sb = await supabaseServer();
   const { data: d } = await sb.from('drafts').select('id, seq, title, body, body_en, lang, stream, status, order_id, party_id, source_message_id, track, style_id, parties(name)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle();
   if (!d) return { ok: false, error: 'draft not found' };
   if (d.status !== 'queued' && d.status !== 'escalated') return { ok: false, error: `already ${d.status}`, seq: d.seq };
   // a message that carries an invoice or packing list is decided by an owner, a manager or a named approver only
   const doc = await docOfDraft(sb, tenant.id, id);
+  // a viewer decides nothing, except a document they are named to approve (the accountant may hold a viewer's login)
+  if (membership.role === 'viewer' && !doc) return { ok: false, error: 'viewers cannot decide drafts' };
   if (doc && !(await mayApprove(sb, membership))) return { ok: false, error: 'Only an owner, a manager or a person named as approver of documents decides this one.', seq: d.seq };
   if (doc && doc.status !== 'submitted') return { ok: false, error: `the document is ${doc.status}, not waiting for approval`, seq: d.seq };
   const body = (opts.body || '').trim(), note = (opts.note || '').trim();
+  const who = membership.display_name || user.email || 'member', partyName = (d.parties as unknown as { name: string } | null)?.name || null;
+  // the document is decided first, and only by the one click that finds it waiting: two approvers pressing
+  // together cannot send it twice, and a document the cross-check now stops is not sent at all
+  if (doc) { const r = await docDecided(tenant, user, who, doc, status, note, partyName); if (!r.ok) return { ok: false, error: r.error, seq: d.seq }; }
   const edited = status === 'approved' && !!body && body !== d.body.trim();
-  const who = membership.display_name || user.email || 'member';
-  const { error } = await sb.from('drafts').update({ status, body: edited ? body : d.body, edited, decided_by: user.id, decided_at: new Date().toISOString(), decision_note: note || null }).eq('id', id);
+  // a person named as approver of documents (the accountant) may hold a role that cannot write drafts: the
+  // document's own approval rule was checked above, so its message is written by the server
+  const { data: won, error } = await (doc ? supabaseAdmin() : sb).from('drafts').update({ status, body: edited ? body : d.body, edited, decided_by: user.id, decided_at: new Date().toISOString(), decision_note: note || null }).eq('tenant_id', tenant.id).eq('id', id).in('status', ['queued', 'escalated']).select('id');
   if (error) return { ok: false, error: error.message };
+  if (!won?.length) return { ok: false, error: 'already decided', seq: d.seq };
   const hh = new Date().toLocaleTimeString('en-GB', { timeZone: tenant.tz, hour: '2-digit', minute: '2-digit' });
-  await sb.rpc('ledger_append', { p_tenant: tenant.id, p_channel: 'Console', p_actor: who, p_actor_user: user.id, p_counterparty: (d.parties as unknown as { name: string } | null)?.name || null, p_stream: d.stream, p_order: d.order_id, p_what: `${status === 'approved' ? (edited ? 'Edited and approved' : 'Approved') : 'Rejected'} Q-${d.seq}: ${d.title}${note ? ` (${note})` : ''}`, p_gate: `${status.toUpperCase()} ${hh} · ${who}`, p_gated: true, p_ref: { draft_id: id }, p_track: d.track || 'production', p_style: d.style_id || null });
-  if (doc) await docDecided(tenant, user, who, doc, status, note, (d.parties as unknown as { name: string } | null)?.name || null);
+  await (doc ? supabaseAdmin() : sb).rpc('ledger_append', { p_tenant: tenant.id, p_channel: 'Console', p_actor: who, p_actor_user: user.id, p_counterparty: (d.parties as unknown as { name: string } | null)?.name || null, p_stream: d.stream, p_order: d.order_id, p_what: `${status === 'approved' ? (edited ? 'Edited and approved' : 'Approved') : 'Rejected'} Q-${d.seq}: ${d.title}${note ? ` (${note})` : ''}`, p_gate: `${status.toUpperCase()} ${hh} · ${who}`, p_gated: true, p_ref: { draft_id: id }, p_track: d.track || 'production', p_style: d.style_id || null });
   if (status === 'approved') await recordOutbound(tenant.id, { id: d.id, body: edited ? body : d.body, body_en: d.body_en, lang: d.lang, stream: d.stream, party_id: d.party_id, order_id: d.order_id, source_message_id: d.source_message_id, track: d.track, style_id: d.style_id }, who);
   await recordDecision(tenant.id, d.id, status, user.id, who);
   // a person's correction is something to learn from: an agent proposes a lesson, a person confirms it

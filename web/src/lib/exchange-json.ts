@@ -6,7 +6,7 @@
 // by name so the receiver can pair them. Pure, so the build can test it.
 import type { Pack } from './pack';
 import type { FormRow } from './sample-form-pdf';
-import { cartonCount, lineAmount, totalsOf, type DocData } from './tradedocs/types';
+import { cartonCount, dpOf, lineAmount, totalsOf, type DocData } from './tradedocs/types';
 
 export const EXCHANGE_VERSION = 1;
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
@@ -59,20 +59,21 @@ export function sampleReviewJson(d: { code: string; name: string | null; season:
 // The invoice with its packing list (lib/tradedocs): what the PDF and the Excel file hold, as figures. Written
 // only for a document a person has sent for approval; `approved` says whether it has been approved yet.
 export function tradeDocJson(d: { kind: string; number: string | null; issue_date: string | null; due_date: string | null; currency: string; approved: boolean; data: DocData }, e: Envelope) {
-  const x = d.data, t = totalsOf(x), none = (s: string) => text(s);
+  const x = d.data, dp = dpOf(d.currency), t = totalsOf(x, dp), none = (s: string) => text(s);
   return {
     ...envelope('via.merch.commercial_invoice', e),
+    format_version: 2, // 2: references.other is a list, buyer.tax_id, a carton's style
     note: 'Data for the receiving system. Figures are as on the invoice and packing list this file travels with.',
     document: { kind: d.kind, title: x.title, number: d.number, issue_date: d.issue_date, due_date: d.due_date, currency: d.currency, approved: d.approved },
     seller: { name: x.seller.name, address: none(x.seller.address), tax_id: none(x.seller.tax_id) },
-    buyer: { name: x.buyer.name, address: none(x.buyer.address) }, consignee: none(x.consignee), notify_party: none(x.notify),
-    references: { po: none(x.po), reference: none(x.ref), lc_no: none(x.lc_no), ...Object.fromEntries(x.extra.map((h) => [h.label, h.value])) },
+    buyer: { name: x.buyer.name, address: none(x.buyer.address), tax_id: none(x.buyer.tax_id) }, consignee: none(x.consignee), notify_party: none(x.notify),
+    references: { po: none(x.po), reference: none(x.ref), lc_no: none(x.lc_no), other: x.extra.map((h) => ({ label: h.label, value: h.value })) },
     terms: { payment: none(x.payment_terms), incoterm: none(x.incoterm), incoterm_place: none(x.incoterm_place) },
     shipment: { country_of_origin: none(x.origin), vessel: none(x.vessel), bl_no: none(x.bl_no), container: none(x.container), port_of_loading: none(x.pol), port_of_discharge: none(x.pod), final_destination: none(x.destination), etd: none(x.etd), eta: none(x.eta), marks: none(x.marks) },
-    lines: x.lines.map((l, i) => ({ line: i + 1, po: none(l.po), style: none(l.style), description: l.description, colour: none(l.colour), composition: none(l.composition), hs_code: none(l.hs), origin: none(l.origin), quantity_by_size: l.sizes, quantity: l.qty, unit: l.unit, unit_price: l.price, amount: lineAmount(l) })),
+    lines: x.lines.map((l, i) => ({ line: i + 1, po: none(l.po), style: none(l.style), description: l.description, colour: none(l.colour), composition: none(l.composition), hs_code: none(l.hs), origin: none(l.origin), quantity_by_size: l.sizes, quantity: l.qty, unit: l.unit, unit_price: l.price, amount: lineAmount(l, dp) })),
     charges: x.charges,
     totals: { quantity: t.qty, goods: t.goods, charges: t.charges, total: t.total },
-    packing_list: x.cartons.length ? { title: x.packing_title, cartons: x.cartons.map((c) => ({ from: c.from, to: c.to, count: cartonCount(c), colour: none(c.colour), pieces_per_carton_by_size: c.sizes, pieces_per_carton: c.pcs, net_weight_kg: c.nw, gross_weight_kg: c.gw, length_cm: c.l, width_cm: c.w, height_cm: c.h })), totals: { cartons: t.cartons, pieces: t.packed, net_weight_kg: t.nw, gross_weight_kg: t.gw, volume_cbm: t.cbm } } : null,
+    packing_list: x.cartons.length ? { title: x.packing_title, cartons: x.cartons.map((c) => ({ from: c.from, to: c.to, count: cartonCount(c), style: none(c.style), colour: none(c.colour), pieces_per_carton_by_size: c.sizes, pieces_per_carton: c.pcs, net_weight_kg: c.nw, gross_weight_kg: c.gw, length_cm: c.l, width_cm: c.w, height_cm: c.h })), totals: { cartons: t.cartons, pieces: t.packed, net_weight_kg: t.nw, gross_weight_kg: t.gw, volume_cbm: t.cbm } } : null,
     declaration: none(x.declaration), payment_instructions: none(x.bank), notes: none(x.notes),
   };
 }

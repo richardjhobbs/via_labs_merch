@@ -2,13 +2,16 @@
 // sent for approval, the files, and the decision (an owner, a manager or a named approver).
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { requireTenant } from '@/lib/tenant';
-import { supabaseServer } from '@/lib/supabase/server';
+import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { SubmitButton } from '@/components/submit-button';
-import { money } from '@/lib/tradedocs/types';
+import { cash } from '@/lib/tradedocs/types';
+import { accountingReady } from '@/lib/tradedocs/files';
 import { blocked } from '@/lib/tradedocs/check';
 import { invoiceView, packingView } from '@/lib/tradedocs/format';
+import { SECOND_LANGS, localView } from '@/lib/tradedocs/second';
+import { languageName } from '@/lib/tradedocs/second-job';
 import { asRead } from '@/lib/tradedocs/read';
 import { ACCOUNTING_NAME } from '@/lib/tradedocs/accounting';
 import { DOC_WRITERS, checksFor, docInScope, docsOn, getDoc, listFormats, mayApprove, nextNumber, pickFormat, sellerOf } from '@/lib/tradedocs/load';
@@ -20,18 +23,19 @@ import { addPaper, decideDocAction, deleteDoc, readFactory, removePaper, sendPap
 
 const PILL: Record<string, string> = { draft: '', submitted: 'warn', approved: 'ok', void: 'crit' };
 
-export default async function DocumentPage({ params, searchParams }: { params: Promise<{ tenant: string; id: string }>; searchParams: Promise<{ error?: string; saved?: string; submitted?: string; decided?: string; read?: string; paper?: string }> }) {
+export default async function DocumentPage({ params, searchParams }: { params: Promise<{ tenant: string; id: string }>; searchParams: Promise<{ error?: string; saved?: string; submitted?: string; decided?: string; read?: string; paper?: string; tr?: string }> }) {
   const { tenant: slug, id } = await params; const q = await searchParams;
-  const { tenant, membership } = await requireTenant(slug);
-  const [t, sb] = await Promise.all([getTranslations('documents'), supabaseServer()]);
+  const { tenant, membership, user } = await requireTenant(slug);
+  const [t, sb, locale] = await Promise.all([getTranslations('documents'), supabaseServer(), getLocale()]);
   const base = `/app/${slug}/documents`;
   const [on, d] = await Promise.all([docsOn(sb, tenant.id), getDoc(sb, tenant.id, id)]);
   if (!on) redirect(`/app/${slug}`);
-  if (!d || !(await docInScope(sb, membership, d))) notFound();
+  if (!d || !(await docInScope(sb, membership, d, user.id))) notFound();
   const [papers, formats, seller, approver, checks, { data: draft }, { data: order }] = await Promise.all([
     listPapers(sb, tenant.id, d.id),
     listFormats(sb, tenant.id), sellerOf(sb, tenant), mayApprove(sb, membership),
-    d.status === 'draft' ? checksFor(sb, d) : Promise.resolve(d.checks),
+    // while it can still be changed or decided the cross-check is run against what is on file now
+    d.status === 'draft' || d.status === 'submitted' ? checksFor(sb, d, supabaseAdmin()) : Promise.resolve(d.checks),
     d.draft_id ? sb.from('drafts').select('seq, status').eq('id', d.draft_id).maybeSingle() : Promise.resolve({ data: null }),
     d.order_id ? sb.from('orders').select('po').eq('id', d.order_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
@@ -41,6 +45,8 @@ export default async function DocumentPage({ params, searchParams }: { params: P
   const file = (as: string) => `/api/docs/file?id=${d.id}&as=${as}`;
   const hidden = <><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={d.id} /></>;
   const L = t.raw('ed') as Record<string, string>;
+  const second = d.data.second_lang && d.data.second?.lang === d.data.second_lang ? d.data.second : null;
+  const names = new Intl.DisplayNames([locale], { type: 'language' }), langs = SECOND_LANGS.map((code) => ({ code, name: names.of(code) || code }));
   const read = asRead(d.source.read);
   const waiting = (x: (typeof papers)[number]) => !!x.draft && ['queued', 'escalated'].includes(x.draft.status);
   const canSendPapers = canWrite && d.status === 'approved' && papers.some((x) => !waiting(x));
@@ -51,9 +57,9 @@ export default async function DocumentPage({ params, searchParams }: { params: P
         <h1>{d.data.title} {d.number || `D-${d.seq}`}</h1><span className={`pill ${PILL[d.status]}`}>{t(`status.${d.status}`)}</span>
         {order?.po && <Link href={`/app/${slug}/orders/${encodeURIComponent(order.po)}`}>PO {order.po}</Link>}
       </div>
-      <p className="muted small mt-1">{t(`kind.${d.kind}`)} · {d.data.buyer.name || '—'} · {d.currency} {money(d.totals.total)} · {d.totals.qty.toLocaleString('en-US')} {L.tPieces}</p>
+      <p className="muted small mt-1">{t(`kind.${d.kind}`)} · {d.data.buyer.name || '—'} · {d.currency} {cash(d.totals.total, d.currency)} · {d.totals.qty.toLocaleString('en-US')} {L.tPieces}</p>
       {q.error && <div className="notice crit mt-3">{q.error}</div>}
-      {q.saved && <div className="notice mt-3">{t('saved')}</div>}
+      {q.saved && <div className={`notice mt-3${q.tr === '0' ? ' warn' : ''}`}>{q.tr === '0' ? t('savedNoTranslation') : t('saved')}</div>}
       {q.read && <div className="notice mt-3">{t('readDone')}</div>}
       {q.paper && <div className="notice mt-3">{t(q.paper === 'removed' ? 'papers.removed' : 'papers.added')}</div>}
       {q.submitted && <div className="notice mt-3">{t('submittedDone')}</div>}
@@ -69,16 +75,17 @@ export default async function DocumentPage({ params, searchParams }: { params: P
           {!!looks.length && <><p className="small mt-3" style={{ fontWeight: 600 }}>{t('checkLooks')}</p><ul className="small mt-1 grid gap-1" style={{ paddingLeft: 18, listStyle: 'disc' }}>{looks.map((c, i) => <li key={i}>{t(`check.${c.code}`, c.p)}</li>)}</ul></>}
         </div>
         <div className="card">
-          <h2 style={{ fontSize: 15 }}>{t('filesTitle')}</h2><p className="small muted mt-1">{d.status === 'draft' ? t('filesDraft') : t('filesSub', { format: formats.find((f) => f.id === fmt.id)?.name || t('formatStandard') })}</p>
+          <h2 style={{ fontSize: 15 }}>{t('filesTitle')}</h2><p className="small muted mt-1">{d.status === 'draft' || d.status === 'submitted' ? t('filesDraft') : t('filesSub', { format: formats.find((f) => f.id === fmt.id)?.name || t('formatStandard') })}</p>
           <div className="flex gap-2 flex-wrap mt-3">
             <a className="btn sm" href={file('invoice')} target="_blank" rel="noopener">{t('fileInvoice')}</a>
             {!!d.data.cartons.length && <a className="btn sm" href={file('packing')} target="_blank" rel="noopener">{t('filePacking')}</a>}
             <a className="btn sm" href={file('xlsx')}>{t('fileXlsx')}</a>
             {d.status !== 'draft' && <a className="btn sm" href={file('json')}>{t('fileJson')}</a>}
-            {d.status === 'approved' && fmt.spec.accounting !== 'none' && <a className="btn sm" href={file('accounting')}>{t('fileAccounting', { system: ACCOUNTING_NAME[fmt.spec.accounting] })}</a>}
+            {accountingReady(d, fmt.spec) && fmt.spec.accounting !== 'none' && <a className="btn sm" href={file('accounting')}>{t('fileAccounting', { system: ACCOUNTING_NAME[fmt.spec.accounting] })}</a>}
           </div>
-          {d.status === 'approved' && fmt.spec.accounting === 'none' && <p className="small muted mt-2">{t('accountingNone')}</p>}
-          {draft && <p className="small mt-3">{t('message', { seq: draft.seq, status: draft.status })} <Link className="btn sm" href={`/app/${slug}/queue#q-${draft.seq}`}>{t('openQueue')}</Link></p>}
+          {d.status === 'approved' && d.direction === 'customer' && fmt.spec.accounting === 'none' && <p className="small muted mt-2">{t('accountingNone')}</p>}
+          {d.status === 'approved' && d.direction === 'customer' && fmt.spec.accounting === 'xero' && !accountingReady(d, fmt.spec) && <p className="small mt-2" style={{ color: 'var(--crit)' }}>{t('accountingCodes')}</p>}
+          {draft && <p className="small mt-3">{t('message', { seq: draft.seq, status: t(`messageState.${['queued', 'escalated'].includes(draft.status) ? 'waiting' : draft.status === 'rejected' ? 'rejected' : draft.status === 'sent' ? 'sent' : 'approved'}`) })} <Link className="btn sm" href={`/app/${slug}/queue#q-${draft.seq}`}>{t('openQueue')}</Link></p>}
         </div>
         {(d.status !== 'void' || !!papers.length) && <div className="card" id="papers">
           <h2 style={{ fontSize: 15 }}>{t('papers.title')}</h2><p className="small muted mt-1">{t(d.status === 'approved' ? 'papers.subApproved' : 'papers.sub')}</p>
@@ -98,6 +105,7 @@ export default async function DocumentPage({ params, searchParams }: { params: P
         </div>}
         {d.status === 'submitted' && <div className="card" style={{ borderColor: 'var(--warn-line)' }}>
           <h2 style={{ fontSize: 15 }}>{t('decideTitle')}</h2><p className="small muted mt-1">{approver ? t('decideSub') : t('decideWait')}</p>
+          {d.submit_note && <div className="notice mt-3 small" style={{ whiteSpace: 'pre-line' }}><b>{t('submitNote')}</b> {d.submit_note}</div>}
           {approver && <form action={decideDocAction} className="mt-3 grid gap-2">{hidden}
             <input className="input" name="note" placeholder={t('notePlaceholder')} maxLength={300} />
             <div className="flex gap-2 flex-wrap"><SubmitButton className="btn primary sm" name="decision" value="approved" disabled={blocked(checks)}>{draft ? t('approveSend') : t('approve')}</SubmitButton><SubmitButton className="btn sm red" name="decision" value="rejected">{t('sendBack')}</SubmitButton></div>
@@ -116,8 +124,8 @@ export default async function DocumentPage({ params, searchParams }: { params: P
 
       <div className="mt-4">
         {d.status === 'draft' && canWrite
-          ? <DocEditor slug={slug} id={d.id} number={d.number || ''} issueDate={d.issue_date || ''} dueDate={d.due_date || ''} currency={d.currency} formatId={d.format_id || ''} data={d.data} formats={formats.filter((f) => f.checked).map((f) => ({ id: f.id, name: f.name }))} suggest={nextNumber(seller)} factory={read} factoryFile={d.source.filename || null} canSubmit={!blocked(checks)} hasParty={!!d.party_id} L={L} />
-          : <div className="grid gap-4"><DocPreview v={invoiceView(meta, fmt.spec)} />{!!d.data.cartons.length && <DocPreview v={packingView(meta, fmt.spec)} />}</div>}
+          ? <DocEditor slug={slug} id={d.id} number={d.number || ''} issueDate={d.issue_date || ''} dueDate={d.due_date || ''} currency={d.currency} formatId={d.format_id || ''} data={d.data} formats={formats.filter((f) => f.checked).map((f) => ({ id: f.id, name: f.name }))} suggest={nextNumber(seller)} factory={read} factoryFile={d.source.filename || null} canSubmit={!blocked(checks)} hasParty={!!d.party_id} saved={q.saved || ''} langs={langs} lastNote={d.submit_note || ''} L={L} />
+          : <div className="grid gap-4">{[invoiceView(meta, fmt.spec), ...(d.data.cartons.length ? [packingView(meta, fmt.spec)] : [])].flatMap((v) => second ? [v, localView(v, second.map, second.lang, languageName(second.lang))] : [v]).map((v, i) => <DocPreview key={i} v={v} />)}</div>}
       </div>
       {d.status === 'draft' && canWrite && <form action={deleteDoc} className="mt-4">{hidden}<SubmitButton className="btn sm red">{t('delete')}</SubmitButton></form>}
     </div>

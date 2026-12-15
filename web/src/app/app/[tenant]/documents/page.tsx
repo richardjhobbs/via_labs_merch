@@ -5,24 +5,24 @@ import { getTranslations } from 'next-intl/server';
 import { requireTenant, scopeOf } from '@/lib/tenant';
 import { supabaseServer } from '@/lib/supabase/server';
 import { RowLink } from '@/components/row-link';
-import { money, type Totals } from '@/lib/tradedocs/types';
+import { cash, type Totals } from '@/lib/tradedocs/types';
 import { DOC_WRITERS, docsOn } from '@/lib/tradedocs/load';
 
 const PILL: Record<string, string> = { draft: '', submitted: 'warn', approved: 'ok', void: 'crit' };
 const RANK: Record<string, number> = { submitted: 0, draft: 1, approved: 2, void: 3 };
-type Row = { id: string; seq: number; kind: string; direction: string; number: string | null; issue_date: string | null; currency: string; totals: Totals; status: string; party_id: string | null; updated_at: string; data: { buyer?: { name?: string }; po?: string }; orders: { po: string; customer_id: string | null } | null; styles: { code: string; customer_id: string | null } | null };
+type Row = { id: string; seq: number; kind: string; direction: string; number: string | null; issue_date: string | null; currency: string; totals: Totals; status: string; party_id: string | null; order_id: string | null; style_id: string | null; created_by: string | null; updated_at: string; data: { buyer?: { name?: string }; po?: string }; orders: { po: string; customer_id: string | null } | null; styles: { code: string; customer_id: string | null } | null };
 
 export default async function Documents({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ status?: string }> }) {
   const { tenant: slug } = await params; const f = await searchParams;
-  const { tenant, membership } = await requireTenant(slug);
+  const { tenant, membership, user } = await requireTenant(slug);
   const [t, sb] = await Promise.all([getTranslations('documents'), supabaseServer()]);
   const [on, { data }] = await Promise.all([
     docsOn(sb, tenant.id),
-    sb.from('trade_docs').select('id, seq, kind, direction, number, issue_date, currency, totals, status, party_id, updated_at, data, orders(po, customer_id), styles(code, customer_id)').eq('tenant_id', tenant.id).order('created_at', { ascending: false }).limit(300),
+    sb.from('trade_docs').select('id, seq, kind, direction, number, issue_date, currency, totals, status, party_id, order_id, style_id, created_by, updated_at, data, orders(po, customer_id), styles(code, customer_id)').eq('tenant_id', tenant.id).order('created_at', { ascending: false }).limit(300),
   ]);
   if (!on) redirect(`/app/${slug}`);
   const scope = scopeOf(membership);
-  const all = ((data || []) as unknown as Row[]).filter((d) => !scope || [d.party_id, d.orders?.customer_id, d.styles?.customer_id].some((x) => x && scope.includes(x)));
+  const all = ((data || []) as unknown as Row[]).filter((d) => !scope || [d.party_id, d.orders?.customer_id, d.styles?.customer_id].some((x) => x && scope.includes(x)) || (!d.order_id && !d.style_id && d.created_by === user.id));
   const count = (s: string) => all.filter((d) => d.status === s).length;
   const rows = all.filter((d) => !f.status || d.status === f.status).sort((a, b) => RANK[a.status] - RANK[b.status] || b.updated_at.localeCompare(a.updated_at));
   const base = `/app/${slug}/documents`, canWrite = DOC_WRITERS.includes(membership.role) && membership.id !== 'admin';
@@ -47,7 +47,7 @@ export default async function Documents({ params, searchParams }: { params: Prom
             <td data-l={t('colFor')}>{d.orders?.po ? `PO ${d.orders.po}` : d.styles?.code || d.data?.po || '—'}</td>
             <td data-l={t('colDate')} className="small nowrap">{day(d.issue_date)}</td>
             <td data-l={t('colPieces')} style={{ textAlign: 'right' }}>{(d.totals?.qty || 0).toLocaleString('en-US')}</td>
-            <td data-l={t('colTotal')} style={{ textAlign: 'right' }} className="nowrap">{d.currency} {money(d.totals?.total || 0)}</td>
+            <td data-l={t('colTotal')} style={{ textAlign: 'right' }} className="nowrap">{d.currency} {cash(d.totals?.total || 0, d.currency)}</td>
             <td data-l={t('colStatus')}><span className={`pill ${PILL[d.status]}`}>{t(`status.${d.status}`)}</span></td>
           </RowLink>))}
         {!rows.length && <tr><td colSpan={7} className="muted">{t('none')}</td></tr>}
