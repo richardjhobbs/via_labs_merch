@@ -3106,6 +3106,48 @@
       "onFileNote": "Accepted CM prices from factories for this category, for reference when you enter the CM line.",
       "quotesN": "{n} quotes",
       "row": "Accepted CM on file"
+    },
+    "q": {
+      "title": "Materials against your library",
+      "summary": "{approved} approved, {onFile} on file, {fresh} new",
+      "note": "Each material in this tech pack is checked against your materials library by name. An approved quality is one a person has approved, by you or by the customer. A near name is only offered as a possible match for you to settle.",
+      "colState": "Quality",
+      "colEntry": "In the library",
+      "colQuality": "Quality",
+      "state": {
+        "approved": "Approved quality",
+        "on_file": "On file, not approved",
+        "rejected": "Not approved for use",
+        "possible": "Possible match",
+        "new": "New to the library"
+      },
+      "quality": {
+        "approved": "Approved quality",
+        "unapproved": "Not yet approved",
+        "rejected": "Not approved for use"
+      },
+      "byUs": "approved by us",
+      "byCustomer": "approved by the customer",
+      "viaCompany": "through the company library",
+      "looksLike": "Looks like {item}",
+      "same": "Same quality",
+      "approve": "Approve quality",
+      "reject": "Not approved for use",
+      "clear": "Clear the decision",
+      "who": "Who decided",
+      "srcUs": "We approved it",
+      "srcCustomer": "The customer approved it",
+      "addTo": "Add the ticked materials to",
+      "addGo": "Add to the library",
+      "addNote": "Added without a price and not yet approved.",
+      "noneTicked": "Tick at least one material that is not in the library yet.",
+      "cardTitle": "Quality approval",
+      "cardNote": "Approve this quality once and every tech pack that uses it shows it as approved. Say who decided and what it rests on: a test report, a lab dip, the customer's message.",
+      "aliases": "Also known as",
+      "notePh": "Test report, lab dip or message it rests on",
+      "handover": "{n} materials on this style are not an approved quality in your library. Check them before the PO.",
+      "check": "Check materials",
+      "openEntry": "Open in the library"
     }
   }
 }

@@ -9,7 +9,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { COSTING_ROLES } from '@/lib/costing/load';
 import { trend } from '@/lib/costing/library';
 import { SubmitButton } from '@/components/submit-button';
-import { addPrice, archiveEntry, linkEntry, saveEntry } from '../actions';
+import { addPrice, archiveEntry, decideQuality, linkEntry, saveEntry } from '../actions';
 
 const fmt = (v: number | null | undefined) => (v == null ? '' : Number(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 4 }));
 type P = { id: string; library_id: string; price: number; currency: string; unit: string | null; party_name: string | null; source: string; note: string | null; created_by_name: string | null; created_at: string; style: { id: string; code: string } | null };
@@ -22,7 +22,7 @@ export default async function LibraryEntry({ params, searchParams }: { params: P
   const back = <Link href={base} className="btn sm">← {t('lib.title')}</Link>;
   if (!COSTING_ROLES.includes(membership.role)) return <div className="max-w-5xl">{back}<div className="notice mt-3">{t('noAccess')}</div></div>;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const { data: r } = await sb.from('cost_library').select('id, customer_id, linked_id, grp, item, description, unit, currency, price, price_at, price_party, points, note, archived_at, customer:parties!cost_library_customer_id_fkey(name)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle();
+  const { data: r } = await sb.from('cost_library').select('id, customer_id, linked_id, grp, item, description, unit, currency, price, price_at, price_party, points, note, archived_at, quality, quality_source, quality_by_name, quality_at, quality_note, aliases, customer:parties!cost_library_customer_id_fkey(name)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle();
   if (!r) notFound();
   const canEdit = membership.id !== 'admin', customer = (r.customer as unknown as { name: string } | null)?.name || null;
   const [{ data: hist }, { data: company }, { data: ps }] = await Promise.all([
@@ -40,6 +40,7 @@ export default async function LibraryEntry({ params, searchParams }: { params: P
       {back}
       <div className="flex items-baseline gap-3 mt-2 flex-wrap"><h1>{r.item}</h1><span className="pill">{t(`group.${r.grp}`)}</span>
         {customer ? <span className="pill agent">{t('lib.brand', { name: customer })}</span> : <span className="muted">{t('lib.company')}</span>}
+        <span className={`pill ${r.quality === 'approved' ? 'ok' : r.quality === 'rejected' ? 'crit' : 'warn'}`}>{t(`q.quality.${r.quality}`)}</span>
         {r.archived_at && <span className="pill warn">{t('lib.archived')}</span>}</div>
       {q.added && <div className="notice ok mt-3">{t('lib.added')}</div>}
       {q.saved && <div className="notice ok mt-3">{t('saved')}</div>}
@@ -65,6 +66,19 @@ export default async function LibraryEntry({ params, searchParams }: { params: P
       </div>
 
       {canEdit && <div className="deck mt-3">
+        <form action={decideQuality} className="card small" id="quality">
+          {hidden}
+          <h2>{t('q.cardTitle')}</h2>
+          <p className="muted mt-1">{t('q.cardNote')}</p>
+          {r.quality !== 'unapproved' && <p className="mt-2"><b>{t(`q.quality.${r.quality}`)}</b> · {t(r.quality_source === 'customer' ? 'q.byCustomer' : 'q.byUs')} · {[r.quality_by_name, day(r.quality_at)].filter(Boolean).join(', ')}{r.quality_note ? <span className="muted"> · {r.quality_note}</span> : null}</p>}
+          {((r.aliases as string[] | null) || []).length > 0 && <p className="muted mt-2">{t('q.aliases')}: {(r.aliases as string[]).join(', ')}</p>}
+          <div className="grid gap-2 mt-3">
+            <label className="f"><span>{t('q.who')}</span><select className="input sm" name="source" defaultValue={r.quality_source || 'us'}><option value="us">{t('q.srcUs')}</option><option value="customer">{t('q.srcCustomer')}</option></select></label>
+            <label className="f"><span>{t('f.note')}</span><input className="input sm" name="quality_note" maxLength={400} defaultValue={r.quality_note || ''} placeholder={t('q.notePh')} /></label>
+          </div>
+          <div className="flex gap-2 flex-wrap mt-2"><SubmitButton className="btn primary sm" name="decision" value="approved">{t('q.approve')}</SubmitButton><SubmitButton className="btn sm" name="decision" value="rejected">{t('q.reject')}</SubmitButton>{r.quality !== 'unapproved' && <SubmitButton className="btn sm" name="decision" value="unapproved">{t('q.clear')}</SubmitButton>}</div>
+        </form>
+
         <form action={addPrice} className="card small">
           {hidden}
           <h2>{t('lib.addPrice')}</h2>

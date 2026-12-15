@@ -3106,6 +3106,48 @@
       "onFileNote": "Giá CM đã chấp nhận của các nhà máy cho chủng loại này, để tham khảo khi nhập dòng CM.",
       "quotesN": "{n} báo giá",
       "row": "CM đã chấp nhận"
+    },
+    "q": {
+      "title": "Nguyên phụ liệu so với thư viện",
+      "summary": "{approved} đã duyệt, {onFile} đã có, {fresh} mới",
+      "note": "Mỗi nguyên phụ liệu trong tech pack này được đối chiếu theo tên với thư viện nguyên phụ liệu của bạn. Chất lượng đã duyệt là chất lượng do một người duyệt, phía bạn hoặc khách hàng. Tên gần giống chỉ được đưa ra như một khả năng trùng để bạn quyết định.",
+      "colState": "Chất lượng",
+      "colEntry": "Trong thư viện",
+      "colQuality": "Chất lượng",
+      "state": {
+        "approved": "Chất lượng đã duyệt",
+        "on_file": "Đã có, chưa duyệt",
+        "rejected": "Không duyệt để dùng",
+        "possible": "Có thể trùng",
+        "new": "Chưa có trong thư viện"
+      },
+      "quality": {
+        "approved": "Chất lượng đã duyệt",
+        "unapproved": "Chưa duyệt",
+        "rejected": "Không duyệt để dùng"
+      },
+      "byUs": "do chúng tôi duyệt",
+      "byCustomer": "do khách hàng duyệt",
+      "viaCompany": "qua thư viện công ty",
+      "looksLike": "Có vẻ là {item}",
+      "same": "Cùng chất lượng",
+      "approve": "Duyệt chất lượng",
+      "reject": "Không duyệt để dùng",
+      "clear": "Xóa quyết định",
+      "who": "Ai quyết định",
+      "srcUs": "Chúng tôi đã duyệt",
+      "srcCustomer": "Khách hàng đã duyệt",
+      "addTo": "Thêm các mục đã chọn vào",
+      "addGo": "Thêm vào thư viện",
+      "addNote": "Được thêm không có giá và chưa duyệt.",
+      "noneTicked": "Hãy chọn ít nhất một nguyên phụ liệu chưa có trong thư viện.",
+      "cardTitle": "Duyệt chất lượng",
+      "cardNote": "Duyệt chất lượng này một lần và mọi tech pack dùng nó sẽ hiển thị là đã duyệt. Ghi rõ ai quyết định và căn cứ: báo cáo thử nghiệm, lab dip, tin nhắn của khách hàng.",
+      "aliases": "Còn gọi là",
+      "notePh": "Báo cáo thử nghiệm, lab dip hoặc tin nhắn làm căn cứ",
+      "handover": "{n} nguyên phụ liệu của mã hàng này chưa phải chất lượng đã duyệt trong thư viện. Hãy kiểm tra trước khi có PO.",
+      "check": "Kiểm tra nguyên phụ liệu",
+      "openEntry": "Mở trong thư viện"
     }
   }
 }

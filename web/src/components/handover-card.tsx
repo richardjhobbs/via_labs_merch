@@ -10,8 +10,8 @@ import { sizesFrom } from '@/lib/split';
 type Party = { id: string; name: string; kind: string };
 type Order = { id: string; po: string; style: string | null; customer_id: string | null; status: string };
 
-export async function HandoverCard({ slug, s, parties, orders, linked, canEdit, techPackVersion, colours = [], sizes = null }: { slug: string; s: StyleRow; parties: Party[]; orders: Order[]; linked: { id: string; po: string; status: string }[]; canEdit: boolean; techPackVersion: number | null; colours?: string[]; sizes?: string | null }) {
-  const t = await getTranslations('handover');
+export async function HandoverCard({ slug, s, parties, orders, linked, canEdit, techPackVersion, colours = [], sizes = null, qualityOpen = 0 }: { slug: string; s: StyleRow; parties: Party[]; orders: Order[]; linked: { id: string; po: string; status: string }[]; canEdit: boolean; techPackVersion: number | null; colours?: string[]; sizes?: string | null; qualityOpen?: number }) {
+  const t = await getTranslations('handover'), tq = qualityOpen ? await getTranslations('costing') : null;
   const factories = parties.filter((p) => ['factory', 'trading', 'other'].includes(p.kind));
   const free = orders.filter((o) => !o.customer_id || o.customer_id === s.customer?.id);
   return (
@@ -19,6 +19,7 @@ export async function HandoverCard({ slug, s, parties, orders, linked, canEdit, 
       <div className="flex items-center gap-2 flex-wrap"><h2>{t('cardTitle')}</h2>{s.status === 'handed_over' && <span className="pill ok">{t('done')}</span>}</div>
       {!!linked.length && <div className="small mt-2">{t('linkedOrders')}: {linked.map((o) => <Link key={o.id} className="pill mr-1" href={`/app/${slug}/orders/${encodeURIComponent(o.po)}`}>PO {o.po}{o.status !== 'open' ? ` · ${o.status}` : ''}</Link>)}</div>}
       <p className="muted small mt-1">{t('cardNote')}{techPackVersion ? ` ${t('withTechPack', { v: techPackVersion })}` : ` ${t('noTechPack')}`}</p>
+      {tq && s.status !== 'handed_over' && <div className="notice warn small mt-2">{tq('q.handover', { n: qualityOpen })} <Link className="btn sm ml-1" href={`/app/${slug}/styles/${s.id}#materials`}>{tq('q.check')}</Link></div>}
       {canEdit && (
         <details className="mt-3" open={s.status === 'adopted'}><summary className="small font-medium" style={{ cursor: 'pointer' }}>{s.status === 'handed_over' ? t('another') : t('handOver')}</summary>
           <form action={handoverStyle} className="grid gap-3 mt-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="style" value={s.id} />{s.status === 'handed_over' && <input type="hidden" name="again" value="1" />}

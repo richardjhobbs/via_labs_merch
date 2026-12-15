@@ -9,7 +9,8 @@ import { requireTenant, scopeOf } from '@/lib/tenant';
 import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { num } from '@/lib/records';
 import { COSTING_ROLES } from '@/lib/costing/load';
-import { LIB_GROUPS, libKey } from '@/lib/costing/library';
+import { LIB_GROUPS, KIND_LIB, QUALITIES, crossRef, libKey } from '@/lib/costing/library';
+import { libraryRows } from '@/lib/costing/library-db';
 
 const clean = (v: FormDataEntryValue | null, max = 200) => String(v || '').trim().slice(0, max) || null;
 const uuid = (v: FormDataEntryValue | null) => (/^[0-9a-f-]{36}$/i.test(String(v || '')) ? String(v) : null);
@@ -92,4 +93,63 @@ export async function archiveEntry(form: FormData) {
   await g.log(`materials library: ${r.item} ${restore ? 'restored' : 'archived'}`, { cost_library_id: r.id }, r.customer?.name || null);
   revalidatePath(g.base);
   g.go(restore ? `${g.base}/${r.id}` : g.base, { saved: '1' });
+}
+
+// ---- quality approval and the tech pack cross-reference (migration 0055)
+/** Where the person came from, when it is a page of this workspace; else the given page. */
+const backTo = (g: G, form: FormData, fallback: string) => { const b = String(form.get('back') || ''); return b.startsWith(`/app/${g.slug}/`) && !b.includes('//') && !/[\s\\]/.test(b) ? b : fallback; };
+
+/** A person approves or refuses a quality, or clears the decision, and says who decided: us or the customer.
+ *  Always a person's action; the agent has no tool for it. */
+export async function decideQuality(form: FormData) {
+  const g = await guard(form), r = await g.row(uuid(form.get('id')));
+  if (!r) return g.go(g.base, { error: 'not found' });
+  const quality = String(form.get('decision') || ''), source = form.get('source') === 'customer' ? 'customer' : 'us', to = backTo(g, form, `${g.base}/${r.id}`);
+  if (!(QUALITIES as readonly string[]).includes(quality)) g.go(to, { error: 'decision' });
+  const decided = quality !== 'unapproved';
+  const { error } = await g.admin.from('cost_library').update({ quality, quality_source: decided ? source : null, quality_by_name: decided ? g.who : null, quality_at: decided ? new Date().toISOString() : null, quality_note: decided ? clean(form.get('quality_note'), 400) : null }).eq('id', r.id);
+  if (error) g.go(to, { error: error.message });
+  await g.log(`materials library: quality of ${r.item} ${quality === 'approved' ? 'approved' : quality === 'rejected' ? 'not approved for use' : 'decision cleared'}${decided ? (source === 'customer' ? ' (the customer\'s decision)' : ' (our decision)') : ''}`, { cost_library_id: r.id, quality }, r.customer?.name || null);
+  revalidatePath(g.base); revalidatePath(`${g.base}/${r.id}`); revalidatePath(to.split('?')[0].split('#')[0]);
+  g.go(to, { saved: '1' });
+}
+
+/** A person says a material named differently in a tech pack is this quality: the name is kept on the row so the
+ *  next tech pack that uses it is recognised. */
+export async function sameQuality(form: FormData) {
+  const g = await guard(form), r = await g.row(uuid(form.get('id')));
+  if (!r) return g.go(g.base, { error: 'not found' });
+  const item = clean(form.get('item'), 200), k = item ? libKey(item) : '', to = backTo(g, form, `${g.base}/${r.id}`);
+  if (!k) g.go(to, { error: g.t('lib.needItem') });
+  const { data: cur } = await g.admin.from('cost_library').select('key, aliases').eq('tenant_id', g.T).eq('id', r.id).maybeSingle();
+  const aliases = [...new Set([...((cur?.aliases as string[] | null) || []), k])].filter((a) => a !== cur?.key).slice(0, 40);
+  const { error } = await g.admin.from('cost_library').update({ aliases }).eq('id', r.id);
+  if (error) g.go(to, { error: error.message });
+  await g.log(`materials library: "${item}" recorded as the same quality as ${r.item}`, { cost_library_id: r.id }, r.customer?.name || null);
+  revalidatePath(to.split('?')[0].split('#')[0]);
+  g.go(to, { saved: '1' });
+}
+
+/** The ticked materials of a tech pack reading that the library does not hold yet are added to it, without a price
+ *  and not approved. They go to the customer's library unless the person chooses the company's. */
+export async function addFromRecord(form: FormData) {
+  const g = await guard(form), styleId = uuid(form.get('style')), recordId = uuid(form.get('record'));
+  const to = backTo(g, form, g.base);
+  const { data: rec } = styleId && recordId ? await g.sb.from('records').select('id, parsed, style:styles!inner(id, code, customer:parties!styles_customer_id_fkey(id, name))').eq('tenant_id', g.T).eq('id', recordId).eq('style_id', styleId).maybeSingle() : { data: null };
+  const style = (rec?.style as unknown as { id: string; code: string; customer: { id: string; name: string } | null } | null) || null;
+  const bom = ((rec?.parsed as { bom?: { kind: string; item: string; composition?: string | null; construction?: string | null; weight?: string | null }[] } | null)?.bom || []);
+  if (!rec || !style || !bom.length) return g.go(to, { error: 'not found' });
+  const toCompany = form.get('lib') === 'company' || !style.customer, customerId = toCompany ? null : style.customer!.id;
+  const picked = new Set(form.getAll('line').map((v) => Number(v))), refs = crossRef(bom, await libraryRows(g.sb, g.T), style.customer?.id || null);
+  const seen = new Set<string>(); let n = 0;
+  for (const [i, b] of bom.entries()) {
+    if (!picked.has(i) || !['new', 'possible'].includes(refs[i].state)) continue;
+    const grp = KIND_LIB[b.kind] || 'other', key = libKey(b.item);
+    if (!key || seen.has(`${grp}:${key}`)) continue; seen.add(`${grp}:${key}`);
+    const { error } = await g.admin.from('cost_library').insert({ tenant_id: g.T, customer_id: customerId, grp, key, item: b.item.slice(0, 200), description: [b.composition, b.construction, b.weight].filter(Boolean).join(' · ').slice(0, 400) || null, created_by_name: g.who });
+    if (!error) n++;
+  }
+  if (n) await g.log(`materials library: ${n} materials added from the tech pack of ${style.code}${customerId ? ` to the ${style.customer!.name} library` : ''}`, { record_id: rec.id, count: n }, style.customer?.name || null);
+  revalidatePath(g.base); revalidatePath(to.split('?')[0].split('#')[0]);
+  g.go(to, n ? { saved: '1' } : { error: g.t('q.noneTicked') });
 }

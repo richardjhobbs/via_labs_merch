@@ -3106,6 +3106,48 @@
       "onFileNote": "Angenommene CM-Preise von Fabriken für diese Kategorie, als Anhaltspunkt für die CM-Zeile.",
       "quotesN": "{n} Angebote",
       "row": "Angenommener CM"
+    },
+    "q": {
+      "title": "Materialien gegen Ihre Bibliothek",
+      "summary": "{approved} freigegeben, {onFile} vorhanden, {fresh} neu",
+      "note": "Jedes Material in diesem Tech Pack wird dem Namen nach mit Ihrer Materialbibliothek abgeglichen. Eine freigegebene Qualität hat eine Person freigegeben, Sie oder der Kunde. Ein ähnlicher Name wird nur als möglicher Treffer angeboten, den Sie entscheiden.",
+      "colState": "Qualität",
+      "colEntry": "In der Bibliothek",
+      "colQuality": "Qualität",
+      "state": {
+        "approved": "Freigegebene Qualität",
+        "on_file": "Vorhanden, nicht freigegeben",
+        "rejected": "Nicht zur Verwendung freigegeben",
+        "possible": "Möglicher Treffer",
+        "new": "Neu in der Bibliothek"
+      },
+      "quality": {
+        "approved": "Freigegebene Qualität",
+        "unapproved": "Noch nicht freigegeben",
+        "rejected": "Nicht zur Verwendung freigegeben"
+      },
+      "byUs": "von uns freigegeben",
+      "byCustomer": "vom Kunden freigegeben",
+      "viaCompany": "über die Unternehmensbibliothek",
+      "looksLike": "Sieht aus wie {item}",
+      "same": "Gleiche Qualität",
+      "approve": "Qualität freigeben",
+      "reject": "Nicht zur Verwendung freigeben",
+      "clear": "Entscheidung löschen",
+      "who": "Wer entschieden hat",
+      "srcUs": "Wir haben sie freigegeben",
+      "srcCustomer": "Der Kunde hat sie freigegeben",
+      "addTo": "Angekreuzte Materialien hinzufügen zu",
+      "addGo": "Zur Bibliothek hinzufügen",
+      "addNote": "Ohne Preis und noch nicht freigegeben hinzugefügt.",
+      "noneTicked": "Kreuzen Sie mindestens ein Material an, das noch nicht in der Bibliothek ist.",
+      "cardTitle": "Qualitätsfreigabe",
+      "cardNote": "Geben Sie diese Qualität einmal frei, und jedes Tech Pack, das sie verwendet, zeigt sie als freigegeben. Geben Sie an, wer entschieden hat und worauf es beruht: Prüfbericht, Lab Dip, Nachricht des Kunden.",
+      "aliases": "Auch bekannt als",
+      "notePh": "Prüfbericht, Lab Dip oder Nachricht als Grundlage",
+      "handover": "{n} Materialien dieses Styles sind in Ihrer Bibliothek keine freigegebene Qualität. Prüfen Sie sie vor der PO.",
+      "check": "Materialien prüfen",
+      "openEntry": "In der Bibliothek öffnen"
     }
   }
 }

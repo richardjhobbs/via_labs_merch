@@ -3106,6 +3106,48 @@
       "onFileNote": "Precios de CM aceptados de fábricas para esta categoría, como referencia al introducir la línea de CM.",
       "quotesN": "{n} cotizaciones",
       "row": "CM aceptado registrado"
+    },
+    "q": {
+      "title": "Materiales frente a su biblioteca",
+      "summary": "{approved} aprobados, {onFile} registrados, {fresh} nuevos",
+      "note": "Cada material de esta ficha técnica se compara por nombre con su biblioteca de materiales. Una calidad aprobada es la que una persona ha aprobado, ustedes o el cliente. Un nombre parecido solo se ofrece como posible coincidencia para que usted decida.",
+      "colState": "Calidad",
+      "colEntry": "En la biblioteca",
+      "colQuality": "Calidad",
+      "state": {
+        "approved": "Calidad aprobada",
+        "on_file": "Registrado, sin aprobar",
+        "rejected": "No aprobado para uso",
+        "possible": "Posible coincidencia",
+        "new": "Nuevo en la biblioteca"
+      },
+      "quality": {
+        "approved": "Calidad aprobada",
+        "unapproved": "Aún sin aprobar",
+        "rejected": "No aprobado para uso"
+      },
+      "byUs": "aprobado por nosotros",
+      "byCustomer": "aprobado por el cliente",
+      "viaCompany": "a través de la biblioteca de la empresa",
+      "looksLike": "Se parece a {item}",
+      "same": "Misma calidad",
+      "approve": "Aprobar calidad",
+      "reject": "No aprobado para uso",
+      "clear": "Borrar la decisión",
+      "who": "Quién decidió",
+      "srcUs": "La aprobamos nosotros",
+      "srcCustomer": "La aprobó el cliente",
+      "addTo": "Añadir los materiales marcados a",
+      "addGo": "Añadir a la biblioteca",
+      "addNote": "Se añaden sin precio y aún sin aprobar.",
+      "noneTicked": "Marque al menos un material que aún no esté en la biblioteca.",
+      "cardTitle": "Aprobación de calidad",
+      "cardNote": "Apruebe esta calidad una vez y cada ficha técnica que la use la mostrará como aprobada. Indique quién decidió y en qué se basa: un informe de ensayo, un lab dip, el mensaje del cliente.",
+      "aliases": "También conocido como",
+      "notePh": "Informe de ensayo, lab dip o mensaje en que se basa",
+      "handover": "{n} materiales de este estilo no son una calidad aprobada en su biblioteca. Revíselos antes de la PO.",
+      "check": "Revisar materiales",
+      "openEntry": "Abrir en la biblioteca"
     }
   }
 }

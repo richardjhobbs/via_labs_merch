@@ -3106,6 +3106,48 @@
       "onFileNote": "该品类工厂已接受的 CM 价格，供填写 CM 行时参考。",
       "quotesN": "{n} 份报价",
       "row": "在档的已接受 CM"
+    },
+    "q": {
+      "title": "物料与物料库对照",
+      "summary": "{approved} 项已批准，{onFile} 项在库，{fresh} 项新增",
+      "note": "此技术包中的每个物料都按名称与贵公司的物料库对照。已批准的品质是由人批准的，可以是贵公司，也可以是客户。名称相近的只作为可能的匹配，由您决定。",
+      "colState": "品质",
+      "colEntry": "物料库中",
+      "colQuality": "品质",
+      "state": {
+        "approved": "已批准的品质",
+        "on_file": "在库，未批准",
+        "rejected": "不批准使用",
+        "possible": "可能匹配",
+        "new": "物料库中没有"
+      },
+      "quality": {
+        "approved": "已批准的品质",
+        "unapproved": "尚未批准",
+        "rejected": "不批准使用"
+      },
+      "byUs": "我方批准",
+      "byCustomer": "客户批准",
+      "viaCompany": "通过公司物料库",
+      "looksLike": "看起来是 {item}",
+      "same": "同一品质",
+      "approve": "批准品质",
+      "reject": "不批准使用",
+      "clear": "清除决定",
+      "who": "由谁决定",
+      "srcUs": "我方批准",
+      "srcCustomer": "客户批准",
+      "addTo": "把勾选的物料加入",
+      "addGo": "加入物料库",
+      "addNote": "加入时没有价格，且尚未批准。",
+      "noneTicked": "请至少勾选一个物料库中还没有的物料。",
+      "cardTitle": "品质批准",
+      "cardNote": "此品质批准一次后，凡使用它的技术包都会显示为已批准。请说明由谁决定及依据：测试报告、色样或客户的消息。",
+      "aliases": "又称",
+      "notePh": "所依据的测试报告、色样或消息",
+      "handover": "此款式有 {n} 个物料在贵公司物料库中不是已批准的品质。请在下 PO 前核对。",
+      "check": "核对物料",
+      "openEntry": "在物料库中打开"
     }
   }
 }

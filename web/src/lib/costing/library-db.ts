@@ -1,10 +1,10 @@
 // The library's reads and its server-side writes (docs/costing.md, Stage C). Writes run under the service role
 // after the calling action has checked the person's role; every query carries the company.
-import { categoryKey, learnCm, libGroup, libKey, libraryPrices, type LibRow } from './library';
+import { categoryKey, learnCm, libGroup, libKey, libraryPrices, type LibRow, type QRow } from './library';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Client = any;
-const ROW = 'id, customer_id, linked_id, grp, key, item, unit, currency, price, price_at, price_party';
+const ROW = 'id, customer_id, linked_id, grp, key, aliases, item, unit, currency, price, price_at, price_party, quality, quality_source, quality_by_name, quality_at';
 
 export type Point = { group: string; item: string; price: number; currency: string; unit?: string | null; party_id?: string | null; party_name?: string | null; source: 'material' | 'factory_quote' | 'manual'; style_id?: string | null; sheet_id?: string | null; note?: string | null };
 
@@ -13,11 +13,12 @@ export type Point = { group: string; item: string; price: number; currency: stri
 export async function feedLibrary(admin: Client, tenantId: string, customerId: string | null, points: Point[], by: string): Promise<number> {
   const clean = points.map((p) => ({ ...p, grp: libGroup(p.group), key: libKey(p.item), currency: (p.currency || '').toUpperCase() })).filter((p) => p.grp && p.key && p.price > 0 && /^[A-Z]{3}$/.test(p.currency));
   if (!clean.length) return 0;
-  const { data } = await admin.from('cost_library').select(ROW).eq('tenant_id', tenantId).in('key', [...new Set(clean.map((p) => p.key))]);
-  const rows = (data || []) as LibRow[];
+  // every live row of the company, so a material priced under one of its other names lands on the same row
+  const { data } = await admin.from('cost_library').select(ROW).eq('tenant_id', tenantId).is('archived_at', null).limit(5000);
+  const rows = (data || []) as LibRow[], is = (r: LibRow, k: string) => r.key === k || (r.aliases || []).includes(k);
   let n = 0;
   for (const p of clean) {
-    let row = (customerId ? rows.find((r) => r.customer_id === customerId && r.grp === p.grp && r.key === p.key) : null) || rows.find((r) => !r.customer_id && r.grp === p.grp && r.key === p.key) || null;
+    let row = (customerId ? rows.find((r) => r.customer_id === customerId && r.grp === p.grp && is(r, p.key)) : null) || rows.find((r) => !r.customer_id && r.grp === p.grp && is(r, p.key)) || null;
     if (!row) {
       const { data: made } = await admin.from('cost_library').insert({ tenant_id: tenantId, grp: p.grp, key: p.key, item: p.item.slice(0, 200), unit: p.unit || null, created_by_name: by }).select(ROW).single();
       if (!made) continue;
@@ -41,6 +42,12 @@ export async function pricesFor(sb: Client, tenantId: string, customerId: string
   q = customerId ? q.or(`customer_id.is.null,customer_id.eq.${customerId}`) : q.is('customer_id', null);
   const { data } = await q.limit(2000);
   return libraryPrices((data || []) as LibRow[], customerId);
+}
+
+/** Every live library row this person may read (their role and customer scope decide), with its quality decision. */
+export async function libraryRows(sb: Client, tenantId: string): Promise<QRow[]> {
+  const { data } = await sb.from('cost_library').select(ROW).eq('tenant_id', tenantId).is('archived_at', null).limit(5000);
+  return (data || []) as QRow[];
 }
 
 export type CmRow = { id: string; party_id: string; category: string; currency: string; cm: number; low: number | null; high: number | null; samples: number; status: string; decided_by_name: string | null; decided_at: string | null; created_at: string; party: { id: string; name: string } | null };

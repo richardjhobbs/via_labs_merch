@@ -38,7 +38,7 @@ A factory costs materials from the BOM and CM from minutes: SAM x minute cost / 
 or buying office enters the factory's garment price as one line (group `garment`) and adds its own freight,
 testing, overhead, commission and margin. The same sheet and the same sums serve both.
 
-## Data (migrations 0051 to 0054)
+## Data (migrations 0051 to 0055)
 
 - `merch.cost_rules`: the company's starting figures (minute cost, efficiency, wastage, overhead, finance,
   commission, margin, export allowance, volume breaks, exchange rates). One row for the company; a row with
@@ -103,6 +103,19 @@ C. Libraries and learning. BUILT (migration 0054, `lib/costing/library.ts`, `lib
    - Customer rules: the Costing rules page takes a customer; only the fields that differ are stored.
    - The agent reads the accepted CM and the library prices for the style's materials through `get_costing`
      (same roles, chat only). It has no tool that writes either.
+   - Tech pack cross-reference and quality approval (founder, 15 Dec 2026; migration 0055, `crossRef` in
+     `lib/costing/library.ts`, `components/library-check.tsx`). A library row is a quality, and it carries its own
+     approval: approved, not approved for use or not yet decided, with who decided (us or the customer), who
+     recorded it, when and what it rests on. As soon as a tech pack, spec or BOM has been read, its page shows
+     every material against the library: approved quality, on file without approval, a possible match or new.
+     The match is by name (and the other names a person has recorded for the row, `aliases`); a near name is only
+     offered, and "Same quality" is a person's click. The customer's own row comes first; one left undecided takes
+     the decision of the company row it is linked to. From the same card a person approves a quality or adds the
+     new materials to the customer's or the company's library (no price, not approved). The style's Materials
+     card shows the same state per line, and the handover card warns while a material is not an approved
+     quality; it does not block. Approval is always a person's action (`decideQuality`, a ledger row); the agent
+     sees the state through `get_style` and `get_costing` for the three roles in chat and has no tool that
+     approves one.
    Not built in C: a library fed from a PLM, and price alerts when a material moves.
 
 D. Market knowledge and negotiation. A VIA-curated reference set (fibre and yarn prices, wages, FX, freight,

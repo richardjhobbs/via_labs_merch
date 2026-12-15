@@ -12,7 +12,7 @@ import { addEntry } from './actions';
 
 const CUSTOMER = ['brand', 'retailer', 'store', 'buying_office', 'trading'];
 const fmt = (v: number | null | undefined) => (v == null ? '' : Number(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 4 }));
-type Row = { id: string; customer_id: string | null; linked_id: string | null; grp: string; item: string; unit: string | null; currency: string | null; price: number | null; price_at: string | null; price_party: string | null; points: number; archived_at: string | null; customer: { name: string } | null };
+type Row = { id: string; customer_id: string | null; linked_id: string | null; grp: string; item: string; unit: string | null; currency: string | null; price: number | null; price_at: string | null; price_party: string | null; points: number; archived_at: string | null; quality: string; customer: { name: string } | null };
 
 export default async function LibraryPage({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ q?: string; lib?: string; archived?: string; saved?: string; error?: string }> }) {
   const { tenant: slug } = await params; const q = await searchParams;
@@ -23,7 +23,7 @@ export default async function LibraryPage({ params, searchParams }: { params: Pr
   if (!COSTING_ROLES.includes(membership.role)) return <div className="max-w-5xl">{back}<h1 className="mt-2">{t('lib.title')}</h1><div className="notice mt-3">{t('noAccess')}</div></div>;
   const scope = scopeOf(membership), canEdit = membership.id !== 'admin';
   const [{ data }, { data: ps }] = await Promise.all([
-    sb.from('cost_library').select('id, customer_id, linked_id, grp, item, unit, currency, price, price_at, price_party, points, archived_at, customer:parties!cost_library_customer_id_fkey(name)').eq('tenant_id', tenant.id).order('grp').order('item').limit(1500),
+    sb.from('cost_library').select('id, customer_id, linked_id, grp, item, unit, currency, price, price_at, price_party, points, archived_at, quality, customer:parties!cost_library_customer_id_fkey(name)').eq('tenant_id', tenant.id).order('grp').order('item').limit(1500),
     sb.from('parties').select('id, name, kind').eq('tenant_id', tenant.id).is('archived_at', null).order('name'),
   ]);
   const parties = (ps || []) as { id: string; name: string; kind: string }[];
@@ -48,9 +48,10 @@ export default async function LibraryPage({ params, searchParams }: { params: Pr
       </form>
 
       <div className="card mt-3 small">
-        {!rows.length ? <p className="muted">{t('lib.none')}</p> : <div className="tw"><table className="t" style={{ minWidth: 860 }}><thead><tr><th>{t('lib.colItem')}</th><th>{t('lib.fGroup')}</th><th>{t('lib.fLib')}</th><th className="text-right">{t('lib.colPrice')}</th><th>{t('lib.colFrom')}</th><th>{t('lib.colDate')}</th><th className="text-right">{t('lib.colPoints')}</th><th></th></tr></thead><tbody>
+        {!rows.length ? <p className="muted">{t('lib.none')}</p> : <div className="tw"><table className="t" style={{ minWidth: 860 }}><thead><tr><th>{t('lib.colItem')}</th><th>{t('lib.fGroup')}</th><th>{t('lib.fLib')}</th><th>{t('q.colQuality')}</th><th className="text-right">{t('lib.colPrice')}</th><th>{t('lib.colFrom')}</th><th>{t('lib.colDate')}</th><th className="text-right">{t('lib.colPoints')}</th><th></th></tr></thead><tbody>
           {rows.map((r) => <tr key={r.id}><td><b>{r.item}</b></td><td className="muted">{t(`group.${r.grp}`)}</td>
             <td>{r.customer_id ? <span className="pill agent">{r.customer?.name || ''}</span> : <span className="muted">{t('lib.company')}</span>}{r.linked_id ? <span className="pill ml-1">{t('lib.linked')}</span> : null}</td>
+            <td><span className={`pill ${r.quality === 'approved' ? 'ok' : r.quality === 'rejected' ? 'crit' : 'warn'}`}>{t(`q.quality.${r.quality}`)}</span></td>
             <td className="text-right" style={{ whiteSpace: 'nowrap' }}>{r.price != null ? <b>{r.currency} {fmt(r.price)}{r.unit ? ` / ${r.unit}` : ''}</b> : <span className="muted">{t('lib.noPrice')}</span>}</td>
             <td>{r.price_party || ''}</td><td className="muted">{day(r.price_at)}</td><td className="text-right">{r.points}</td>
             <td className="text-right"><Link className="btn sm" href={`${base}/${r.id}`}>{t('lib.open')}</Link></td></tr>)}
