@@ -17,7 +17,7 @@ export default async function AppHome() {
         <div className="grid gap-3 mt-4">
           {m.memberships.map((x) => (
             <Link key={x.id} className="card flex items-center justify-between" href={`/app/${x.tenants.slug}`}>
-              <div><b>{x.tenants.name}</b><div className="muted small">{x.tenants.kind.replace('_', ' ')} · {t(`roles.${x.role}`)}</div></div><span>→</span>
+              <div><b>{x.tenants.name}</b><div className="muted small">{t(`parties.kinds.${x.tenants.kind}`)} · {t(`roles.${x.role}`)}</div></div><span>→</span>
             </Link>
           ))}
           {m.isAdmin && <Link className="card flex items-center justify-between" href="/admin"><div><b>{t('admin.title')}</b><div className="muted small">{t('admin.tenants')}, {t('admin.requests').toLowerCase()}</div></div><span>→</span></Link>}

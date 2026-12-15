@@ -6,12 +6,13 @@ import { usePathname, useRouter } from 'next/navigation';
 import { askAgent, decideFromAssistant, attachedStatus, sortAttached, type ChatTurn, type AskResult } from '@/app/app/[tenant]/assistant-actions';
 import { readDocument } from '@/app/app/[tenant]/parties/actions';
 import { startStyleFromTechPack, prepareUpload, readUploaded } from '@/app/app/[tenant]/styles/actions';
-import type { DraftRef } from '@/lib/agents/tools';
+import type { ChatDraft } from '@/app/app/[tenant]/assistant-actions';
+import { languageName } from '@/lib/countries';
 import { encodeFill } from '@/lib/party-fill';
 
 // note: shown, never sent to the agent as history. hold: a queued turn waiting for its file to be read.
 // send: what goes to the agent in place of the shown text. id and href: a status line the upload keeps up to date.
-type Turn = ChatTurn & { queued?: boolean; note?: boolean; hold?: boolean; typed?: boolean; send?: string; id?: string; href?: string; calls?: AskResult['calls']; drafts?: (DraftRef & { decided?: 'approved' | 'rejected' })[]; error?: string };
+type Turn = ChatTurn & { queued?: boolean; note?: boolean; hold?: boolean; typed?: boolean; send?: string; id?: string; href?: string; calls?: AskResult['calls']; drafts?: (ChatDraft & { decided?: 'approved' | 'rejected' })[]; error?: string };
 type Labels = Record<string, string>;
 
 const ATTACH_TYPES = '.pdf,.xlsx,.xls,.xlsm,.csv,.png,.jpg,.jpeg,.webp';
@@ -311,16 +312,18 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, st
           <div key={i} style={{ display: 'grid', gap: 6 }}>
             <div className={`msg ${m.role === 'user' ? 'me' : 'ai'}`} style={m.error ? { color: 'var(--crit)' } : m.queued ? { opacity: 0.6 } : undefined}>{m.text}{m.href && <> <a className="btn sm" href={m.href} onClick={(e) => { e.preventDefault(); router.push(m.href!); }} style={{ textDecoration: 'underline' }}>{labels.attachOpen}</a></>}</div>
             {m.queued && !m.hold && <div className="small muted" style={{ justifySelf: 'end', fontSize: 11 }}>{labels.queued.replace('{name}', agentName)}</div>}
-            {m.role === 'assistant' && !!m.calls?.length && <div className="small muted mono" style={{ fontSize: 11 }}>{labels.used}: {m.calls.map((c) => `${c.name}${c.ok ? '' : ' ✗'}`).join(', ')}</div>}
             {m.drafts?.map((d) => (
               <div key={d.id} className="card">
-                <div className="flex items-center gap-2 flex-wrap"><span className="mono small muted">Q-{d.seq}</span><span className="pill">{d.stream}</span><span className="pill agent">L{d.gate_level}</span>{d.po && <span className="pill">PO {d.po}</span>}</div>
+                <div className="flex items-center gap-2 flex-wrap"><span className="mono small muted">Q-{d.seq}</span><span className="pill">{d.stream}</span><span className="pill agent">{d.gate_level >= 2 ? labels.gate2 : labels.gate1}</span>{d.po && <span className="pill">PO {d.po}</span>}</div>
                 <div className="mt-1 font-medium">{d.title}</div>
-                {d.party && <div className="small muted">→ {d.party}</div>}
+                <div className="small muted mt-1" style={{ overflowWrap: 'anywhere' }}><b>{labels.previewTo}</b> {d.party || labels.previewNoParty}{d.to ? ` · ${d.to}` : ''}{d.lang && d.lang !== 'en' ? ` · ${languageName(d.lang, lang)}` : ''}</div>
+                {!!d.cc?.length && <div className="small muted" style={{ overflowWrap: 'anywhere' }}><b>{labels.previewCc}</b> {d.cc.join('; ')}</div>}
+                {!!d.files?.length && <div className="small muted" style={{ overflowWrap: 'anywhere' }}><b>{labels.previewFiles.replace('{n}', String(d.files.length))}</b> {d.files.join(', ')}</div>}
+                {d.body && <pre className="small mt-1 p-2" style={{ whiteSpace: 'pre-wrap', background: 'var(--paper)', borderRadius: 8, fontFamily: 'inherit', maxHeight: '12em', overflow: 'auto' }}>{d.body}</pre>}
                 {d.decided ? <div className={`notice mt-2 ${d.decided === 'approved' ? 'ok' : 'crit'}`} style={{ padding: '6px 10px' }}>{d.decided === 'approved' ? labels.approved : labels.rejected}</div> : (
                   <div className="flex gap-2 mt-2 flex-wrap">
                     <button className="btn primary sm" disabled={pending || !!deciding} aria-busy={deciding === `${d.id}:approved`} onClick={() => decide(d.id, 'approved', i)}>{deciding === `${d.id}:approved` && <span className="spinner btn-spin" role="status" aria-label={labels.working} />}{labels.approve}</button>
-                    <button className="btn sm" onClick={() => router.push(`${base}/queue`)}>{labels.hold} · {labels.inQueue}</button>
+                    <button className="btn sm" onClick={() => router.push(`${base}/queue#q-${d.seq}`)}>{labels.hold}</button>
                     <button className="btn sm" disabled={pending || !!deciding} aria-busy={deciding === `${d.id}:rejected`} onClick={() => decide(d.id, 'rejected', i)}>{deciding === `${d.id}:rejected` && <span className="spinner btn-spin" role="status" aria-label={labels.working} />}{labels.reject}</button>
                   </div>
                 )}

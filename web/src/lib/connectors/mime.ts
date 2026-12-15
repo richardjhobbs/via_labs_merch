@@ -24,9 +24,9 @@ const dispo = (name: string) => {
   return ascii(n) ? `filename="${n}"` : `filename="${n.replace(/[^\x20-\x7e]/g, '_')}"; filename*=UTF-8''${encodeURIComponent(n)}`;
 };
 
-export function buildMime(m: { from: string; to: string; subject: string; body: string; files?: OutFile[]; inReplyTo?: string | null; references?: string | null; boundary?: string }): Buffer {
+export function buildMime(m: { from: string; to: string; cc?: string[]; subject: string; body: string; files?: OutFile[]; inReplyTo?: string | null; references?: string | null; boundary?: string }): Buffer {
   const files = m.files || [];
-  const head = [`From: ${flat(m.from)}`, `To: ${flat(m.to)}`, `Subject: ${mimeWord(flat(m.subject))}`, 'MIME-Version: 1.0'];
+  const head = [`From: ${flat(m.from)}`, `To: ${flat(m.to)}`, ...(m.cc?.length ? [`Cc: ${flat(m.cc.join(', '))}`] : []), `Subject: ${mimeWord(flat(m.subject))}`, 'MIME-Version: 1.0'];
   if (m.inReplyTo) { head.push(`In-Reply-To: ${flat(m.inReplyTo)}`); head.push(`References: ${flat([m.references, m.inReplyTo].filter(Boolean).join(' '))}`); }
   const text = ['Content-Type: text/plain; charset="UTF-8"', 'Content-Transfer-Encoding: base64', '', lines(Buffer.from(m.body, 'utf8'))].join('\r\n');
   if (!files.length) return Buffer.from(head.join('\r\n') + '\r\n' + text, 'utf8');

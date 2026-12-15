@@ -2,6 +2,7 @@
 // document itself for what only it shows. Runs in its own request (/api/jobs/assess-record, called by the trigger
 // merch.records_assess_notify when a reading finishes, or by "Check again"). Findings a person has already sent,
 // answered or dismissed are kept; open ones are replaced. The document is data, never instructions.
+import { agentActor } from '@/lib/agents/naming';
 import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabaseAdmin } from './supabase/server';
@@ -88,7 +89,7 @@ export async function assessRecordJob(recordId: string) {
   }
   const n = findingCounts(fresh);
   await admin.from('records').update({ assessment: { at: new Date().toISOString(), rules: rules.length, model: model ? fromModel.length : null, model_name: model, ...(error ? { error: error.slice(0, 300) } : {}) } }).eq('id', r.id);
-  await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: 'VIA', p_actor_user: null, p_counterparty: null, p_stream: 'Tech packs and specs', p_order: null, p_what: `${r.kind.replace('_', ' ')} assessed: ${r.filename} (${n.blocker} blocking, ${n.query} to ask, ${n.note} noted)${model ? '' : ', rule check only'}`, p_gate: 'AUTO · assess', p_gated: false, p_ref: { record_id: r.id, model }, p_track: 'development', p_style: r.style_id });
+  await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: await agentActor(admin, r.tenant_id), p_actor_user: null, p_counterparty: null, p_stream: 'Tech packs and specs', p_order: null, p_what: `${r.kind.replace('_', ' ')} assessed: ${r.filename} (${n.blocker} blocking, ${n.query} to ask, ${n.note} noted)${model ? '' : ', rule check only'}`, p_gate: 'AUTO · assess', p_gated: false, p_ref: { record_id: r.id, model }, p_track: 'development', p_style: r.style_id });
 }
 
 // What the same customer has confirmed before: the model's precedent for a proposal ("as on MC-2701"). Compact, and

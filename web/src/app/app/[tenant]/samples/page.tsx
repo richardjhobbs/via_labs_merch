@@ -14,7 +14,7 @@ export default async function Samples({ params, searchParams }: { params: Promis
   const t = await getTranslations('samples');
   const sb = await supabaseServer();
   const scope = scopeOf(membership);
-  let all = (await listSamples(tenant.id, {}, sb)).filter((s) => !scope || (s.style?.customer_id && scope.includes(s.style.customer_id)));
+  let all = (await listSamples(tenant.id, {}, sb)).filter((s) => s.style_id).filter((s) => !scope || (s.style?.customer_id && scope.includes(s.style.customer_id)));
   const states = all.map((s) => sampleState(s));
   const count = (st: SampleState) => states.filter((x) => x === st).length;
   if (f.state) all = all.filter((s) => sampleState(s) === f.state);

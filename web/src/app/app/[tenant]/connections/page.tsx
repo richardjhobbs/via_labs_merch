@@ -5,7 +5,7 @@ import { SubmitButton } from '@/components/submit-button';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant } from '@/lib/tenant';
 import { supabaseServer } from '@/lib/supabase/server';
-import { CONNECTORS, CATEGORIES, STATUS_LABEL, type ConnectorCategory } from '@/lib/connectors/catalog';
+import { CONNECTORS, CATEGORIES, type ConnectorCategory } from '@/lib/connectors/catalog';
 import { BrandIcon, BrandCluster, BrandRow } from '@/components/brand-icon';
 import { googleConfigured } from '@/lib/connectors/google';
 import { microsoftConfigured } from '@/lib/connectors/microsoft';
@@ -81,7 +81,7 @@ export default async function Connections({ params, searchParams }: { params: Pr
             <div key={c.id} className="flex gap-3 p-3" style={{ border: '1px solid var(--line)', borderRadius: 10 }}>
               {c.logos ? <BrandCluster logos={c.logos} names={c.vendor || c.name} size={36} /> : <BrandIcon name={c.name} logo={c.logo} size={36} />}
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 flex-wrap"><span className="font-medium">{c.name}</span>{c.vendor && <span className="muted small">{c.vendor}</span>}<span className={`pill ${(connected.has(c.id) || (c.id === 'forward' && myForward)) ? 'ok' : c.status === 'via' ? 'agent' : ''} ml-auto`}>{(connected.has(c.id) || (c.id === 'forward' && myForward)) ? t('connected') : c.pilot ? t('pilot') : STATUS_LABEL[c.status]}</span></div>
+                <div className="flex items-center gap-2 flex-wrap"><span className="font-medium">{c.name}</span>{c.vendor && <span className="muted small">{c.vendor}</span>}<span className={`pill ${(connected.has(c.id) || (c.id === 'forward' && myForward)) ? 'ok' : c.status === 'via' ? 'agent' : ''} ml-auto`}>{(connected.has(c.id) || (c.id === 'forward' && myForward)) ? t('connected') : c.pilot ? t('pilot') : t(`status.${c.status}`)}</span></div>
                 <div className="small mt-1" style={{ color: 'var(--fg2)' }}>{c.use}</div>
                 <details className="mt-2 small"><summary className="muted" style={{ cursor: 'pointer' }}>{t('howTo')} · {c.auth}</summary><ol className="mt-2 pl-5 grid gap-1" style={{ listStyle: 'decimal' }}>{c.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>{c.docs && <a className="btn sm" href={c.docs} target="_blank" rel="noopener">{t('docs')}</a>}</details>
                 {c.id === 'drive' && <>
@@ -211,7 +211,7 @@ export default async function Connections({ params, searchParams }: { params: Pr
                 <summary className="flex items-center gap-3" style={{ cursor: 'pointer', listStyle: 'none' }}>
                   <BrandIcon name={c.name} logo={c.logo} size={30} />
                   <span className="min-w-0"><span className="font-medium">{c.name}</span>{c.vendor && <span className="muted small"> · {c.vendor}</span>}</span>
-                  <span className="pill ml-auto">{STATUS_LABEL[c.status]}</span>
+                  <span className="pill ml-auto">{t(`status.${c.status}`)}</span>
                 </summary>
                 <div className="small mt-3" style={{ color: 'var(--fg2)' }}>{c.use}</div>
                 <div className="small mt-2"><span className="muted">{t('needs')}:</span> {c.auth}</div>

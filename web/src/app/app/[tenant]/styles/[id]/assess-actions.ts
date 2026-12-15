@@ -1,4 +1,5 @@
 'use server';
+import { suggestCc, ccFields } from '@/lib/cc-suggest';
 // What a person does with a tech pack's findings (lib/assess.ts, migration 0040): send the chosen questions to
 // the customer as one draft in the approval queue, record the customer's answer, dismiss a finding, or run the
 // check again. Findings are written only here, under the service role after a role check; every action is a
@@ -51,10 +52,12 @@ export async function askFindings(form: FormData) {
   ]);
   if (!rows?.length || !s) back(path, { error: t('assess.pickOne') });
   if (!s!.customer_id) back(path, { error: t('assess.noCustomer') });
-  const [{ data: party }, { data: contact }] = await Promise.all([
+  // the person at the customer who handles tech packs, else the main contact; greeted and addressed alike
+  const [{ data: party }, route] = await Promise.all([
     admin.from('parties').select('id, name, lang').eq('tenant_id', T).eq('id', s!.customer_id).maybeSingle(),
-    admin.from('contacts').select('id, name').eq('party_id', s!.customer_id).order('is_primary', { ascending: false }).limit(1).maybeSingle(),
+    packRoute(admin, T, me.user.id, s!.customer_id as string, STREAM),
   ]);
+  const contact = route.contactId ? { id: route.contactId, name: route.contactName } : null;
   if (!party) back(path, { error: t('assess.noCustomer') });
   // in the order shown on the page, each in the person's wording when they changed it
   const picked = ids.map((x) => rows!.find((f) => f.id === x)).filter((f): f is NonNullable<typeof f> => !!f).map((f) => ({ id: f.id, question: String(form.get(`q_${f.id}`) || '').trim().slice(0, 900) || f.question, blocker: f.severity === 'blocker' }));
@@ -76,8 +79,7 @@ export async function askFindings(form: FormData) {
   const g = await gateOf(T, 'development', STREAM);
   const title = `Questions on ${s!.code} ${r.kind.replace('_', ' ')} (${picked.length})`;
   // it answers no incoming message, so it goes as new mail from the asker's own mailbox once approved
-  const route = await packRoute(admin, T, me.user.id, party!.id);
-  const { data: dr, error } = await admin.from('drafts').insert({ tenant_id: T, role: 'merchandiser', priority: 2, stream: STREAM, track: 'development', style_id: styleId, party_id: party!.id, contact_id: route.contactId || contact?.id || null, channel_id: route.box?.id || null, to_addr: route.box ? route.to : null, title, impact: 'The sample cannot be started correctly until these are answered.', body, body_en, lang: body === english ? 'en' : lang, gate_level: g.level }).select('id, seq').single();
+  const { data: dr, error } = await admin.from('drafts').insert({ ...ccFields(await suggestCc(admin, T, { partyId: party!.id, stream: STREAM, styleId, sourceMessageId: null, to: route.to, toContactId: route.contactId || contact?.id || null, from: route.box?.account || null })), tenant_id: T, role: 'merchandiser', priority: 2, stream: STREAM, track: 'development', style_id: styleId, party_id: party!.id, contact_id: route.contactId || contact?.id || null, channel_id: route.box?.id || null, to_addr: route.box ? route.to : null, title, impact: 'The sample cannot be started correctly until these are answered.', body, body_en, lang: body === english ? 'en' : lang, gate_level: g.level }).select('id, seq').single();
   if (error || !dr) back(path, { error: error?.message || 'draft failed' });
   await admin.from('record_findings').update({ status: 'asked', draft_id: dr!.id, decided_by: me.user.id, decided_by_name: who(me), decided_at: new Date().toISOString() }).eq('tenant_id', T).in('id', picked.map((f) => f.id)).eq('status', 'open');
   // keep the wording that went out

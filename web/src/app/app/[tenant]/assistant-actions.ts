@@ -13,7 +13,8 @@ import { memberTracks, currentTrack } from '@/lib/tracks';
 import { getOrder } from '@/lib/orders';
 
 export type ChatTurn = { role: 'user' | 'assistant'; text: string };
-export type AskResult = { text: string; calls: { name: string; ok: boolean; ms: number }[]; drafts: DraftRef[]; nav: { screen: string; id?: string; fill?: PartyFill } | null; error?: string; errorKind?: ModelErrorKind };
+export type ChatDraft = DraftRef & { cc?: string[]; body?: string; to?: string | null; lang?: string | null; files?: string[] };
+export type AskResult = { text: string; calls: { name: string; ok: boolean; ms: number }[]; drafts: ChatDraft[]; nav: { screen: string; id?: string; fill?: PartyFill } | null; error?: string; errorKind?: ModelErrorKind };
 
 export async function askAgent(slug: string, history: ChatTurn[], question: string, lang: string, page: string): Promise<AskResult> {
   const { tenant, membership, user } = await requireTenant(slug);
@@ -35,7 +36,19 @@ export async function askAgent(slug: string, history: ChatTurn[], question: stri
   where += ' To identify an order, pass what the person said (PO in any form, customer, style, product, quantity) to the order tools. When a tool returns "closest", offer those orders by PO, customer and product and ask which one; never reply that you cannot find an order.';
   const r = await runAgent({ tenantId: tenant.id, trigger: 'chat', track, userId: user.id, userName: membership.display_name || user.email, userEmail: user.email, userLang: lang, role: membership.role, scope: scopeOf(membership), messages, extraSystem: where, customerId });
   if (r.drafts.length) { revalidatePath(`/app/${slug}/queue`); revalidatePath(`/app/${slug}`); }
-  return { text: r.text, calls: r.calls.map((c) => ({ name: c.name, ok: c.ok, ms: c.ms })), drafts: r.drafts, nav: r.nav, error: r.error, errorKind: r.errorKind };
+  return { text: r.text, calls: r.calls.map((c) => ({ name: c.name, ok: c.ok, ms: c.ms })), drafts: await withText(sb, tenant.id, r.drafts), nav: r.nav, error: r.error, errorKind: r.errorKind };
+}
+
+// The approver sees what a draft says and who it goes to before approving it in the chat.
+async function withText(sb: Awaited<ReturnType<typeof supabaseServer>>, tenantId: string, drafts: DraftRef[]): Promise<ChatDraft[]> {
+  if (!drafts.length) return drafts;
+  const { data } = await sb.from('drafts').select('id, body, lang, to_addr, cc_addrs, cc_why, contacts(name), files:draft_attachments(filename), source:messages!drafts_source_message_id_fkey(from_addr)').eq('tenant_id', tenantId).in('id', drafts.map((d) => d.id));
+  const by = new Map((data || []).map((r) => [r.id as string, r]));
+  return drafts.map((d) => {
+    const r = by.get(d.id); if (!r) return d;
+    const contact = (r.contacts as unknown as { name: string } | null)?.name || null, addr = (r.to_addr as string | null) || (r.source as unknown as { from_addr: string | null } | null)?.from_addr || null;
+    return { ...d, body: r.body as string, lang: r.lang as string | null, to: [contact, addr && addr !== contact ? (contact ? `<${addr}>` : addr) : null].filter(Boolean).join(' ') || null, files: ((r.files as unknown as { filename: string }[] | null) || []).map((f) => f.filename), cc: ((r.cc_addrs as string[] | null) || []).map((e) => { const n = ((r.cc_why || {}) as Record<string, { name?: string | null }>)[e]?.name; return n ? `${n} <${e}>` : e; }) };
+  });
 }
 
 export async function decideFromAssistant(slug: string, id: string, status: 'approved' | 'rejected') {

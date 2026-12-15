@@ -20,6 +20,8 @@ import { lessonTextOk } from './learning-rules';
 import { routeDraft } from './desks';
 import { localDay } from '@/lib/work-hours';
 import { ALL_STREAMS, type Track } from '@/lib/tracks';
+import { pickContact, validEmail, type RouteContact, type CcPick } from '@/lib/contact-route';
+import { suggestCc, ccFields, ccAllowed, teamMail } from '@/lib/cc-suggest';
 import { styleTools } from './style-tools';
 import { PartyFillSchema, cleanFill, type PartyFill } from '@/lib/party-fill';
 import type { Masker } from '@/lib/private-members-core';
@@ -152,7 +154,10 @@ export function toolsFor(ctx: AgentCtx) {
       const parent = ([oa?.parent].flat()[0] || null) as unknown as { id: string; name: string; layer: string } | null;
       const desk_rules = parent?.layer === 'desk' ? await deskRules(sb, T, parent) : null;
       const hv = (o.meta?.handover || null) as { tech_pack_version?: number | null; at?: string } | null;
-      return { order_agent_brief: agentBrief, reports_to: parent ? (parent.layer === 'desk' ? `desk "${parent.name}", which reports to ${ctx.agentName}` : ctx.agentName) : null, ...(customer_rules ? { customer_rules } : {}), ...(desk_rules ? { desk_rules } : {}), development: o.dev_style ? { style: o.dev_style.code, style_id: o.dev_style.id, name: o.dev_style.name, handed_over_at: hv?.at || null, tech_pack_version: hv?.tech_pack_version || null, note: 'Use get_style, get_samples and get_materials with this style for the tech pack, fit history and approved materials behind the PO.' } : null, ...orderBrief(o), composition: o.composition, category: o.category, sizes: o.sizes, colours: o.colours, pieces_by_colour_and_size: (o.meta?.breakdown as { by_colour?: unknown } | undefined)?.by_colour || null, incoterm: o.incoterm, route: `${o.pol || '?'} → ${o.pod || '?'}`, destination_country: o.destination, in_store: o.instore_date, season: o.season, supply_chain: { factory: o.factory?.name, mill: o.mill?.name, fibre: o.fibre?.name },
+      const { data: rounds } = await sb.from('samples').select('type, round, size, colourway, due_at, sent_at, received_at, decision, decision_source, comments').eq('tenant_id', T).eq('order_id', o.id).order('created_at');
+      // the PO's own PP, TOP and shipment rounds; a decision here was recorded by a person, never by an agent
+      const po_samples = (rounds || []).map((r) => ({ ...r, comments: r.comments ? String(r.comments).slice(0, 400) : null }));
+      return { order_agent_brief: agentBrief, reports_to: parent ? (parent.layer === 'desk' ? `desk "${parent.name}", which reports to ${ctx.agentName}` : ctx.agentName) : null, ...(customer_rules ? { customer_rules } : {}), ...(desk_rules ? { desk_rules } : {}), development: o.dev_style ? { style: o.dev_style.code, style_id: o.dev_style.id, name: o.dev_style.name, handed_over_at: hv?.at || null, tech_pack_version: hv?.tech_pack_version || null, note: 'Use get_style, get_samples and get_materials with this style for the tech pack, fit history and approved materials behind the PO.' } : null, po_samples, ...orderBrief(o), composition: o.composition, category: o.category, sizes: o.sizes, colours: o.colours, pieces_by_colour_and_size: (o.meta?.breakdown as { by_colour?: unknown } | undefined)?.by_colour || null, incoterm: o.incoterm, route: `${o.pol || '?'} → ${o.pod || '?'}`, destination_country: o.destination, in_store: o.instore_date, season: o.season, supply_chain: { factory: o.factory?.name, mill: o.mill?.name, fibre: o.fibre?.name },
         factory_proposal: factoryProposalOf(o),
         critical_path_status: pathStatus(o.meta),
         critical_path: MILESTONES.map((k) => h.p[k]).filter(Boolean).map((m) => ({ milestone: LABELS[m.key], key: m.key, owner: m.owner, plan: d(m.plan), note: o.milestones.find((r) => r.key === m.key)?.note || null, forecast: d(m.status === 'done' ? m.actual : m.f), reported_expected: d(m.expected), actual: d(m.actual), status: m.status, slip_days: m.status === 'done' ? 0 : m.slip })),
@@ -184,7 +189,7 @@ export function toolsFor(ctx: AgentCtx) {
       if (ctx.scope && CUSTOMER_KINDS.includes(p.kind) && !ctx.scope.includes(p.id)) return { error: OUTSIDE };
       const [{ data: full }, { data: contacts }, orders] = await Promise.all([
         sb.from('parties').select('tier, city, score, policy, report_format').eq('id', p.id).single(),
-        sb.from('contacts').select('name, role, email, phone, lang').eq('party_id', p.id),
+        sb.from('contacts').select('name, role, email, phone, lang, is_primary, subjects:streams').eq('party_id', p.id),
         listOrders(T, { status: 'open', customers: ctx.scope }, sb),
       ]);
       const mine = orders.filter((o) => [o.customer?.id, o.factory?.id, o.mill?.id, o.fibre?.id].includes(p.id));
@@ -235,7 +240,7 @@ export function toolsFor(ctx: AgentCtx) {
   const queue_draft = betaZodTool({
     name: 'queue_draft',
     description: 'Create an outbound message draft and put it in the approval queue. It is NOT sent. Write in the merchandiser\'s voice: short, firm, specific dates and PO numbers. If the recipient works in another language, write the message in their language and put the full English translation in body_en; when the body is English, leave body_en out.',
-    inputSchema: z.object({ stream: z.enum(STREAMS), po: z.string().optional().describe('PO number or empty'), customer: z.string().optional().describe('customer name or code; needed only when two customers use the same PO number'), style: z.string().optional().describe('style code (development track) or empty'), party: z.string().describe('customer or supplier the message goes to (name or code)'), title: z.string().describe('one-line summary'), body: z.string().describe('the full message in the recipient\'s language'), body_en: z.string().optional().describe('full English translation when body is not English; omit when body is English'), lang: z.string().optional().describe('ISO code of body, e.g. zh'), impact: z.string().optional().describe('why it matters: dates, money, risk'), priority: z.number().int().min(1).max(3).optional().describe('1 urgent, 2 normal, 3 low') }),
+    inputSchema: z.object({ stream: z.enum(STREAMS), po: z.string().optional().describe('PO number or empty'), customer: z.string().optional().describe('customer name or code; needed only when two customers use the same PO number'), style: z.string().optional().describe('style code (development track) or empty'), party: z.string().describe('customer or supplier the message goes to (name or code)'), to: z.string().optional().describe('name or email of one contact at that party, when the message is for a particular person; left out, it goes to the contact who handles this stream, else the main contact (get_party lists each contact with their subjects)'), cc: z.array(z.string()).optional().describe('names or emails to copy: people at that same company and colleagues in our company only. Leave out to copy the people suggested from the message being answered, our last email to them on this PO or style, and those who handle this subject; the result lists who is copied and why, so tell the person. Give [] to copy nobody.'), title: z.string().describe('one-line summary'), body: z.string().describe('the full message in the recipient\'s language'), body_en: z.string().optional().describe('full English translation when body is not English; omit when body is English'), lang: z.string().optional().describe('ISO code of body, e.g. zh'), impact: z.string().optional().describe('why it matters: dates, money, risk'), priority: z.number().int().min(1).max(3).optional().describe('1 urgent, 2 normal, 3 low') }),
     run: wrap('queue_draft', async (a) => {
       const p = await partyByRef(T, a.party);
       if (p && ctx.scope && CUSTOMER_KINDS.includes(p.kind) && !ctx.scope.includes(p.id)) return { error: OUTSIDE };
@@ -254,7 +259,11 @@ export function toolsFor(ctx: AgentCtx) {
       // a draft about a style with no PO is development work, whichever track the run started on
       const trk: typeof ctx.track = st && !a.po ? 'development' : ctx.track;
       const g = await gateOf(T, trk, a.stream);
-      const { data: contact } = p ? await sb.from('contacts').select('id').eq('party_id', p.id).order('is_primary', { ascending: false }).limit(1).maybeSingle() : { data: null };
+      // the person named, else the person at that company who handles this subject, else the main contact
+      const pcs = p ? ((await sb.from('contacts').select('id, name, email, is_primary, streams').eq('tenant_id', T).eq('party_id', p.id)).data || []) as RouteContact[] : [];
+      const named = a.to ? pcs.find((c) => (c.email || '').toLowerCase() === a.to!.trim().toLowerCase() || (c.name || '').toLowerCase() === a.to!.trim().toLowerCase()) : undefined;
+      if (a.to && p && !named) return { error: `No contact "${a.to}" at ${p.name}. Use get_party to see its contacts, or leave "to" out.` };
+      const contact = named || pickContact(pcs, a.stream);
       // a draft a person asked for in chat answers no incoming message, so it carries its own way out: that person's
       // connected mailbox and the party's contact address. Once approved it goes as new mail; without either it waits.
       // A draft to another party than the one who wrote in (the customer told what the factory confirmed) never
@@ -271,22 +280,34 @@ export function toolsFor(ctx: AgentCtx) {
           srcId = (o?.id || st?.id) ? ((await lq.order('created_at', { ascending: false }).limit(1).maybeSingle()).data?.id as string | undefined) || null : null;
         }
       }
-      const route = !srcId && owner && p ? await packRoute(sb, T, owner, p.id) : null;
+      const route = !srcId && owner && p ? await packRoute(sb, T, owner, p.id, a.stream) : null;
+      if (route && named) { route.contactId = named.id; route.to = validEmail(named.email) ? String(named.email).trim().toLowerCase() : route.to; }
       // addressed to the contact by name
-      const toId = route?.contactId || contact?.id || null;
+      const toId = named?.id || route?.contactId || contact?.id || null;
       const toName = toId ? ((await sb.from('contacts').select('name').eq('id', toId).maybeSingle()).data?.name as string | null) : null;
+      // who is copied: preloaded from the thread, our last email to them and the subject; the agent may set it
+      const team = p ? await teamMail(sb, T) : [];
+      let picks: CcPick[] = p ? await suggestCc(sb, T, { partyId: p.id, stream: a.stream, orderId: o?.id || null, styleId: st?.id || null, sourceMessageId: srcId, to: route?.to || null, toContactId: toId, from: route?.box?.account || null, team }) : [];
+      if (a.cc && p) {
+        const allow = await ccAllowed(sb, T, p.id, team), toLow = (route?.to || '').toLowerCase();
+        const res = a.cc.map((x) => { const k = x.trim().toLowerCase(); const hit = allow.get(k) ? k : [...allow.entries()].find(([, v]) => (v.name || '').toLowerCase() === k)?.[0]; return { x, hit }; });
+        const bad = res.filter((r) => !r.hit).map((r) => r.x);
+        if (bad.length) return { error: `Cannot copy ${bad.join(', ')}: only contacts of ${p.name} and colleagues in our company can be copied.` };
+        picks = [...new Set(res.map((r) => r.hit as string))].filter((e) => e !== toLow).map((e) => ({ email: e, name: allow.get(e)!.name, why: 'agent' as const, team: allow.get(e)!.team }));
+      }
+      const copied = picks.map((c) => ({ name: c.name, email: c.email, why: c.why === 'thread' ? 'on the message being answered' : c.why === 'before' ? 'copied on our last email to them about this' : c.why === 'subject' ? 'handles this subject there' : 'chosen by the agent', colleague: c.team }));
       a.body = greet(a.body, toName);
       if (body_en) body_en = lang === 'en' ? a.body : greet(body_en, toName);
       // one open reply per conversation (lib/open-draft.ts): rewrite the waiting draft rather than add a second
       const open = p ? (await openAgentDrafts(sb, T, p.id, o?.id || null, o?.id ? null : st?.id || null))[0] : undefined;
       if (open) {
-        const { error: ue } = await sb.from('drafts').update({ title: a.title, impact: a.impact || null, body: a.body, body_en, lang, stream: a.stream, priority: a.priority || 2, gate_level: g.level, contact_id: toId, ...(srcId ? { source_message_id: srcId } : {}), ...(route?.box ? { channel_id: route.box.id, to_addr: route.to } : {}) }).eq('id', open.id).in('status', ['queued', 'escalated']);
+        const { error: ue } = await sb.from('drafts').update({ title: a.title, impact: a.impact || null, body: a.body, body_en, lang, stream: a.stream, priority: a.priority || 2, gate_level: g.level, contact_id: toId, ...(srcId ? { source_message_id: srcId } : {}), ...(route?.box ? { channel_id: route.box.id, to_addr: route.to } : {}), ...(a.cc ? ccFields(picks) : {}) }).eq('id', open.id).in('status', ['queued', 'escalated']);
         if (ue) throw new Error(ue.message);
         ctx.drafts.push({ id: open.id, seq: open.seq, title: a.title, stream: a.stream, gate_level: g.level, party: p?.name || null, po: ref && !('error' in ref) ? ref.po : null, style: st?.code || null });
         await sb.rpc('ledger_append', { p_tenant: T, p_channel: 'Draft', p_actor: actorOf(ctx), p_actor_user: ctx.userId, p_counterparty: p?.name || a.party, p_stream: a.stream, p_order: o?.id || null, p_what: `Draft Q-${open.seq} updated: ${a.title}`, p_gate: `L${g.level}${g.locked != null ? ' · capped' : ''}`, p_gated: true, p_ref: { draft_id: open.id }, p_track: trk, p_style: st?.id || null });
-        return { id: open.id, ref: `Q-${open.seq}`, queued: true, updated: true, autonomy: `L${g.level}`, note: `The reply still waiting for approval (Q-${open.seq}) was rewritten with this text; there is one open reply per conversation.` };
+        return { id: open.id, ref: `Q-${open.seq}`, queued: true, updated: true, autonomy: `L${g.level}`, note: `The reply still waiting for approval (Q-${open.seq}) was rewritten with this text; there is one open reply per conversation.`, ...(a.cc ? { copied } : {}) };
       }
-      const { data: dr, error } = await sb.from('drafts').insert({ tenant_id: T, agent_id: ctx.agentId, role: 'merchandiser', priority: a.priority || 2, stream: a.stream, track: trk, style_id: st?.id || null, order_id: o?.id || null, party_id: p?.id || null, contact_id: route?.contactId || contact?.id || null, source_message_id: srcId, title: a.title, impact: a.impact || null, body: a.body, body_en, lang, gate_level: g.level, channel_id: route?.box?.id || null, to_addr: route?.box ? route.to : null }).select('id, seq').single();
+      const { data: dr, error } = await sb.from('drafts').insert({ tenant_id: T, agent_id: ctx.agentId, role: 'merchandiser', priority: a.priority || 2, stream: a.stream, track: trk, style_id: st?.id || null, order_id: o?.id || null, party_id: p?.id || null, contact_id: toId, source_message_id: srcId, title: a.title, impact: a.impact || null, body: a.body, body_en, lang, gate_level: g.level, channel_id: route?.box?.id || null, to_addr: route?.box ? route.to : null, ...ccFields(picks) }).select('id, seq').single();
       if (error || !dr) throw new Error(error?.message || 'draft failed');
       ctx.drafts.push({ id: dr.id, seq: dr.seq, title: a.title, stream: a.stream, gate_level: g.level, party: p?.name || null, po: ref && !('error' in ref) ? ref.po : null, style: st?.code || null });
       await sb.rpc('ledger_append', { p_tenant: T, p_channel: 'Draft', p_actor: actorOf(ctx), p_actor_user: ctx.userId, p_counterparty: p?.name || a.party, p_stream: a.stream, p_order: o?.id || null, p_what: `Draft Q-${dr.seq}: ${a.title}`, p_gate: `L${g.level}${g.locked != null ? ' · capped' : ''}`, p_gated: true, p_ref: { draft_id: dr.id }, p_track: ctx.track, p_style: st?.id || null });
@@ -294,10 +315,10 @@ export function toolsFor(ctx: AgentCtx) {
       // Chat and MCP drafts never route: a person asked, so a person decides (docs/mcp.md).
       if ((ctx.trigger === 'inbound' || ctx.trigger === 'schedule') && ctx.track === 'production' && o?.id) {
         const r = await routeDraft(T, dr.id);
-        if (r.routed && 'approvedBy' in r) return { id: dr.id, ref: `Q-${dr.seq}`, queued: false, approved: true, note: `Approved by ${r.approvedBy} under L${r.level}.` };
-        if (r.routed) return { id: dr.id, ref: `Q-${dr.seq}`, queued: true, autonomy: `L${g.level}`, note: `Waiting for ${r.waitingFor} to decide.` };
+        if (r.routed && 'approvedBy' in r) return { id: dr.id, ref: `Q-${dr.seq}`, queued: false, approved: true, note: `Approved by ${r.approvedBy} under L${r.level}.`, copied };
+        if (r.routed) return { id: dr.id, ref: `Q-${dr.seq}`, queued: true, autonomy: `L${g.level}`, note: `Waiting for ${r.waitingFor} to decide.`, copied };
       }
-      return { id: dr.id, ref: `Q-${dr.seq}`, queued: true, autonomy: `L${g.level}`, note: g.level >= 2 && g.locked == null ? 'Routine stream at L2: request_approval may send it.' : 'A person must approve before it is sent.' };
+      return { id: dr.id, ref: `Q-${dr.seq}`, queued: true, autonomy: `L${g.level}`, note: g.level >= 2 && g.locked == null ? 'Routine stream at L2: request_approval may send it.' : 'A person must approve before it is sent.', copied };
     }),
   });
 

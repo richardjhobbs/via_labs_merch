@@ -199,7 +199,7 @@ const UPLOAD = 'https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/s
 export async function sendReply(sb: Client, ch: Channel, r: Reply, body: string, files: OutFile[] = []) {
   const token = await accessToken(sb, ch);
   const subject = r.fresh ? (r.subject || '(no subject)') : r.subject ? (/^re:/i.test(r.subject) ? r.subject : `Re: ${r.subject}`) : 'Re:';
-  const raw = buildMime({ from: ch.account || '', to: r.to, subject, body, files, inReplyTo: r.fresh ? null : r.message_id, references: r.references });
+  const raw = buildMime({ from: ch.account || '', to: r.to, cc: r.cc, subject, body, files, inReplyTo: r.fresh ? null : r.message_id, references: r.references });
   if (!files.length) return gmail<{ id: string; threadId: string }>(token, '/messages/send', { method: 'POST', body: JSON.stringify({ raw: b64url(raw), ...(r.thread_id && !r.fresh ? { threadId: r.thread_id } : {}) }) });
   const thread = r.thread_id && !r.fresh ? r.thread_id : null;
   let res: Response;

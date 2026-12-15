@@ -68,6 +68,11 @@ export default async function DocumentPage({ params, searchParams }: { params: P
       {d.status === 'void' && d.decision_note && <div className="notice crit mt-3">{t('voided', { note: d.decision_note })}</div>}
 
       <div className="grid gap-4 mt-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))' }}>
+        {d.status === 'draft' && canWrite && <div className="card">
+          <h2 style={{ fontSize: 15 }}>{t('factoryTitle')}</h2><p className="small muted mt-1">{t('factorySub')}</p>
+          <form action={readFactory} className="mt-3 flex gap-2 flex-wrap items-center">{hidden}<input className="input" type="file" name="file" required accept=".xlsx,.xls,.csv,.pdf,.png,.jpg,.jpeg,.webp" style={{ flex: '1 1 220px' }} /><SubmitButton className="btn sm">{t('factoryRead')}</SubmitButton></form>
+          {d.source.filename && <p className="small muted mt-2">{t('factoryLast', { file: d.source.filename })}</p>}
+        </div>}
         <div className="card" style={{ borderColor: stops.length ? 'var(--crit-line)' : looks.length ? 'var(--warn-line)' : 'var(--ok-line)' }}>
           <h2 style={{ fontSize: 15 }}>{t('checkTitle')}</h2><p className="small muted mt-1">{t('checkSub')}</p>
           {!checks.length && <p className="small mt-2"><span className="pill ok">{t('checkClean')}</span></p>}
@@ -114,11 +119,6 @@ export default async function DocumentPage({ params, searchParams }: { params: P
         {d.status === 'approved' && approver && <div className="card">
           <h2 style={{ fontSize: 15 }}>{t('voidTitle')}</h2><p className="small muted mt-1">{t('voidSub')}</p>
           <form action={voidDoc} className="mt-3 flex gap-2 flex-wrap">{hidden}<input className="input" name="note" placeholder={t('voidReason')} maxLength={300} required style={{ flex: '1 1 200px' }} /><SubmitButton className="btn sm red">{t('void')}</SubmitButton></form>
-        </div>}
-        {d.status === 'draft' && canWrite && <div className="card">
-          <h2 style={{ fontSize: 15 }}>{t('factoryTitle')}</h2><p className="small muted mt-1">{t('factorySub')}</p>
-          <form action={readFactory} className="mt-3 flex gap-2 flex-wrap items-center">{hidden}<input className="input" type="file" name="file" required accept=".xlsx,.xls,.csv,.pdf,.png,.jpg,.jpeg,.webp" style={{ flex: '1 1 220px' }} /><SubmitButton className="btn sm">{t('factoryRead')}</SubmitButton></form>
-          {d.source.filename && <p className="small muted mt-2">{t('factoryLast', { file: d.source.filename })}</p>}
         </div>}
       </div>
 

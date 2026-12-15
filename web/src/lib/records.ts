@@ -2,6 +2,7 @@
 // Stage A covers tech packs and briefs on a style: the original in the private bucket merch-development,
 // the extraction in `parsed`, final only once a person has checked it. Stage E adds costing sheets (read into
 // a cost breakdown) and 3D files (stored and previewed, never read). The document is data, never instructions.
+import { agentActor } from '@/lib/agents/naming';
 import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabaseAdmin } from './supabase/server';
@@ -280,7 +281,7 @@ export async function adoptStyleFromTechPack(tenantId: string, styleId: string |
   if (clash && meta.file_on_match) {
     await admin.from('records').update({ style_id: clash }).eq('id', recordId).eq('tenant_id', tenantId);
     await admin.from('styles').update({ status: 'dropped', meta: { ...meta, provisional: false, merged_into: clash, matched: 'same style code' } }).eq('id', styleId).eq('tenant_id', tenantId);
-    await admin.rpc('ledger_append', { p_tenant: tenantId, p_channel: 'Console', p_actor: 'VIA', p_actor_user: null, p_counterparty: tp.customer, p_stream: 'Tech packs and specs', p_order: null, p_what: `A second file names style ${code}: filed on that style instead of opening another`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: recordId, style_id: clash, placeholder: styleId }, p_track: 'development', p_style: clash });
+    await admin.rpc('ledger_append', { p_tenant: tenantId, p_channel: 'Console', p_actor: await agentActor(admin, tenantId), p_actor_user: null, p_counterparty: tp.customer, p_stream: 'Tech packs and specs', p_order: null, p_what: `A second file names style ${code}: filed on that style instead of opening another`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: recordId, style_id: clash, placeholder: styleId }, p_track: 'development', p_style: clash });
     return { joined: clash, code };
   }
   const iso = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
@@ -292,7 +293,7 @@ export async function adoptStyleFromTechPack(tenantId: string, styleId: string |
   };
   const { error } = await admin.from('styles').update(patch).eq('id', styleId).eq('tenant_id', tenantId);
   if (error) { console.error('[records] style adopt failed', styleId, error.message); return null; }
-  await admin.rpc('ledger_append', { p_tenant: tenantId, p_channel: 'Console', p_actor: 'VIA', p_actor_user: null, p_counterparty: tp.customer, p_stream: 'Design briefs', p_order: null, p_what: `Style ${patch.code}${patch.name ? ` ${patch.name}` : ''}${season ? ` (${season})` : ''} set up from its tech pack${tp.customer && !customer_id ? `; customer ${tp.customer} is not on file yet` : ''}${clash ? `; code ${code} is already used for this customer and season, so the placeholder code stays` : ''}`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: recordId, style_id: styleId }, p_track: 'development', p_style: styleId });
+  await admin.rpc('ledger_append', { p_tenant: tenantId, p_channel: 'Console', p_actor: await agentActor(admin, tenantId), p_actor_user: null, p_counterparty: tp.customer, p_stream: 'Design briefs', p_order: null, p_what: `Style ${patch.code}${patch.name ? ` ${patch.name}` : ''}${season ? ` (${season})` : ''} set up from its tech pack${tp.customer && !customer_id ? `; customer ${tp.customer} is not on file yet` : ''}${clash ? `; code ${code} is already used for this customer and season, so the placeholder code stays` : ''}`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: recordId, style_id: styleId }, p_track: 'development', p_style: styleId });
   return null;
 }
 
@@ -342,7 +343,7 @@ export async function readRecordJob(recordId: string) {
       if (!data) return fail('empty');
       const parsed = normalizeCosting(data);
       await admin.from('records').update({ parsed, lang: parsed.lang || null, title: parsed.version_label ? `${r.filename} (${parsed.version_label})` : r.filename, read_status: 'done' }).eq('id', r.id);
-      await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: 'VIA', p_actor_user: null, p_counterparty: null, p_stream: 'Costing and quotes', p_order: null, p_what: `costing read: ${r.filename} (${parsed.lines.length} cost lines${parsed.price != null ? `, ${parsed.currency || ''} ${parsed.price} per piece${parsed.incoterm ? ` ${parsed.incoterm}` : ''}` : ''}), awaiting a check`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: r.id, model: usage.model }, p_track: 'development', p_style: r.style_id });
+      await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: await agentActor(admin, r.tenant_id), p_actor_user: null, p_counterparty: null, p_stream: 'Costing and quotes', p_order: null, p_what: `costing read: ${r.filename} (${parsed.lines.length} cost lines${parsed.price != null ? `, ${parsed.currency || ''} ${parsed.price} per piece${parsed.incoterm ? ` ${parsed.incoterm}` : ''}` : ''}), awaiting a check`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: r.id, model: usage.model }, p_track: 'development', p_style: r.style_id });
       return;
     }
     if (r.kind === 'measurement_sheet') {
@@ -351,7 +352,7 @@ export async function readRecordJob(recordId: string) {
       if (!data) return fail('empty');
       const parsed = normalizeMeasurement(data);
       await admin.from('records').update({ parsed, lang: parsed.lang || null, read_status: 'done' }).eq('id', r.id);
-      await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: 'VIA', p_actor_user: null, p_counterparty: null, p_stream: 'Sample comments and approvals', p_order: null, p_what: `measurement report read: ${r.filename} (${parsed.rows.length} points${parsed.size ? `, size ${parsed.size}` : ''})`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: r.id }, p_track: 'development', p_style: r.style_id });
+      await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: await agentActor(admin, r.tenant_id), p_actor_user: null, p_counterparty: null, p_stream: 'Sample comments and approvals', p_order: null, p_what: `measurement report read: ${r.filename} (${parsed.rows.length} points${parsed.size ? `, size ${parsed.size}` : ''})`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: r.id }, p_track: 'development', p_style: r.style_id });
       return;
     }
     const { data, usage } = await extract(TechPackSchema, READ_TECH_PACK_SYSTEM, content, { maxTokens: 16000 });
@@ -365,9 +366,9 @@ export async function readRecordJob(recordId: string) {
     if (home) {
       const { data: ph } = await admin.from('styles').select('meta').eq('id', r.style_id).maybeSingle();
       await admin.from('styles').update({ status: 'dropped', meta: { ...((ph?.meta as Record<string, unknown>) || {}), provisional: false, merged_into: home.id, matched: home.why } }).eq('id', r.style_id).eq('tenant_id', r.tenant_id);
-      await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: 'VIA', p_actor_user: null, p_counterparty: null, p_stream: 'Tech packs and specs', p_order: null, p_what: `${r.filename} names style ${parsed.style_code}, matched to style ${home.code} on file (${home.why}): filed there for a check instead of opening a second style`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: r.id, style_id: home.id, placeholder: r.style_id }, p_track: 'development', p_style: home.id });
+      await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: await agentActor(admin, r.tenant_id), p_actor_user: null, p_counterparty: null, p_stream: 'Tech packs and specs', p_order: null, p_what: `${r.filename} names style ${parsed.style_code}, matched to style ${home.code} on file (${home.why}): filed there for a check instead of opening a second style`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: r.id, style_id: home.id, placeholder: r.style_id }, p_track: 'development', p_style: home.id });
       r.style_id = home.id;
     } else { const j = await adoptStyleFromTechPack(r.tenant_id, r.style_id, r.id, parsed); if (j) r.style_id = j.joined; }
-    await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: 'VIA', p_actor_user: null, p_counterparty: null, p_stream: 'Tech packs and specs', p_order: null, p_what: `${kind.replace('_', ' ')} read: ${r.filename} (${parsed.bom.length} BOM lines, ${parsed.poms.length} points of measure, ${parsed.construction.length} construction notes), awaiting a check`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: r.id, model: usage.model }, p_track: 'development', p_style: r.style_id });
+    await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: await agentActor(admin, r.tenant_id), p_actor_user: null, p_counterparty: null, p_stream: 'Tech packs and specs', p_order: null, p_what: `${kind.replace('_', ' ')} read: ${r.filename} (${parsed.bom.length} BOM lines, ${parsed.poms.length} points of measure, ${parsed.construction.length} construction notes), awaiting a check`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: r.id, model: usage.model }, p_track: 'development', p_style: r.style_id });
   } catch (e) { await fail(e instanceof Error ? e.message : String(e)); }
 }

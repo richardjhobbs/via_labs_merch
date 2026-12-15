@@ -92,52 +92,7 @@ export default async function CostingReview({ params, searchParams }: { params: 
       {!shown && <div className="notice warn mt-3 flex items-center gap-2 flex-wrap"><span>{t('review.noOurs')}</span><Link className="btn sm" href={`${base}/costing`}>{t('openOurs')}</Link></div>}
       {shown && !basis && <div className="notice warn mt-3 flex items-center gap-2 flex-wrap"><span>{t('review.oursDraft', { v: shown.version })}</span><Link className="btn sm" href={`${base}/costing`}>{t('openOurs')}</Link></div>}
 
-      <div className="card mt-3 small">
-        <h2>{t('review.matrix')}</h2>
-        <p className="muted mt-1">{t('review.matrixNote', { cur })}</p>
-        {!cols.length && <div className="notice mt-2">{t('review.none')}</div>}
-        {(shown || cols.length > 0) && <div className="tw mt-2"><table className="t" style={{ minWidth: 260 + 190 * (cols.length + 1) }}><thead><tr><th></th>
-          <th className="text-right">{shown ? t('review.oursCol', { v: shown.version }) : t('cmp.ours')}</th>
-          {cols.map((c) => <th key={c.id} className="text-right">{c.party}<div className="muted" style={{ fontWeight: 400 }}>v{c.version}{c.currency !== cur ? ` · ${c.currency} ${fmt(c.price)}` : ''}</div></th>)}</tr></thead><tbody>
-          {COMPARE_ROWS.map((k) => { const mine = cols.find((c) => c.rows)?.rows?.find((r) => r.key === k)?.ours ?? (k === 'price' ? ours?.price ?? null : null); return (
-            <tr key={k} style={k === 'price' ? { fontWeight: 600 } : undefined}><td className="muted">{rowName(k)}</td><td className="text-right">{fmt(mine)}</td>
-              {cols.map((c) => { const r = c.rows?.find((x) => x.key === k); return <td key={c.id} className="text-right" style={{ whiteSpace: 'nowrap' }}>{fmt(r?.theirs)}
-                {r?.diff != null && Math.abs(r.diff) > 0.005 && <span style={{ marginLeft: 6, color: r.diff > 0 ? 'var(--crit)' : 'var(--ok)', fontWeight: 400 }}>{r.diff > 0 ? '+' : ''}{fmt(r.diff)}{r.diff_pct != null ? ` (${r.diff_pct > 0 ? '+' : ''}${fmt(r.diff_pct, 0)}%)` : ''}</span>}</td>; })}</tr>); })}
-          {cols.some((c) => c.asked != null) && <tr><td className="muted">{t('review.asked')}</td><td></td>{cols.map((c) => { const d = c.asked_ours != null && c.price_ours != null ? c.price_ours - c.asked_ours : null; return <td key={c.id} className="text-right" style={{ whiteSpace: 'nowrap' }}>{c.asked == null ? '—' : c.asked_ours != null ? fmt(c.asked_ours) : `${c.asked_currency} ${fmt(c.asked)}`}
-            {d != null && <span style={{ marginLeft: 6, color: d > 0.004 ? 'var(--crit)' : 'var(--ok)' }}>{d > 0.004 ? t('review.overAsked', { diff: fmt(d) }) : t('review.metAsked')}</span>}</td>; })}</tr>}
-          {cols.some((c) => cms.some((m) => m.party_id === c.party_id)) && <tr><td className="muted">{t('cm.row')}</td><td></td>{cols.map((c) => { const m = cms.find((x) => x.party_id === c.party_id); return <td key={c.id} className="text-right" style={{ whiteSpace: 'nowrap' }}>{m ? `${m.currency} ${fmt(m.cm)}` : '—'}</td>; })}</tr>}
-          {target != null && <tr><td className="muted">{t('review.target')}</td><td className="text-right">{fmt(target)}</td>{cols.map((c) => <td key={c.id} className="text-right">{fmt(target)}</td>)}</tr>}
-          <tr><td className="muted">{t('f.quantity')}</td><td className="text-right">{qty != null ? qty.toLocaleString('en-GB') : '—'}</td>{cols.map((c) => <td key={c.id} className="text-right">{c.quantity != null ? c.quantity.toLocaleString('en-GB') : '—'}</td>)}</tr>
-          <tr><td className="muted">{t('review.moq')}</td><td></td>{cols.map((c) => <td key={c.id} className="text-right">{c.moq || '—'}</td>)}</tr>
-          <tr><td className="muted">{t('review.leadTime')}</td><td></td>{cols.map((c) => <td key={c.id} className="text-right">{c.lead_time || '—'}</td>)}</tr>
-          <tr><td className="muted">{t('review.validUntil')}</td><td></td>{cols.map((c) => <td key={c.id} className="text-right">{c.valid_until || '—'}</td>)}</tr>
-          {cols.some((c) => c.buy) && <tr><td className="muted">{t('review.ifBuy', { m: rules.margin_pct })}</td><td></td>{cols.map((c) => <td key={c.id} className="text-right">{fmt(c.buy?.price)}</td>)}</tr>}
-          {target != null && cols.some((c) => c.buy) && <tr><td className="muted">{t('review.ifBuyTarget')}</td><td></td>{cols.map((c) => <td key={c.id} className="text-right">{c.buy?.margin_at_target != null ? <span className={`pill ${c.buy.margin_at_target < rules.margin_pct ? 'crit' : 'ok'}`}>{fmt(c.buy.margin_at_target, 1)}%</span> : '—'}</td>)}</tr>}
-        </tbody></table></div>}
-      </div>
-
-      <div className="deck mt-3">
-        <div className="card small">
-          <h2>{t('review.obs')}</h2>
-          <p className="muted mt-1">{t('review.obsNote')}</p>
-          {!flags.length ? <p className="mt-2">{t('flag.none')}</p> : <ul className="mt-2" style={{ paddingLeft: 18, listStyle: 'disc' }}>{flags.map((f, i) => <li key={i} style={{ color: tone(f), marginTop: 4 }}>{flagText(f)}</li>)}</ul>}
-        </div>
-
-        <div className="card small">
-          <h2>{t('fq.title')}</h2>
-          <p className="muted mt-1">{t('fq.note')}</p>
-          {fq.map((x) => <div key={x.id} className="flex items-center gap-2 flex-wrap mt-2">
-            <b>{x.party?.name || '?'}</b><span className="muted">v{x.version}{x.confirmed_by_name ? ` · ${x.confirmed_by_name}` : ''}</span>
-            <span className="ml-auto flex gap-2">{x.record_id && <Link className="btn sm" href={`${base}/records/${x.record_id}`}>{t('fq.open')}</Link>}
-              {canEdit && <form action={setAsideSheet}>{hidden}<input type="hidden" name="sheet" value={x.id} /><SubmitButton className="btn sm">{t('fq.setAside')}</SubmitButton></form>}</span></div>)}
-          {canEdit && (files.length ? <form action={addFactoryQuote} className="grid gap-2 mt-3">
-            {hidden}
-            <label className="f"><span>{t('fq.file')}</span><select className="input sm" name="record" required>{files.map((r) => <option key={r.id} value={r.id}>{[r.parsed?.supplier, r.filename, `v${r.version}`].filter(Boolean).join(' · ')}</option>)}</select></label>
-            <label className="f"><span>{t('fq.party')}</span><select className="input sm" name="party" required defaultValue={guess(files[0].parsed?.supplier)}><option value="">…</option>{parties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-            <div><SubmitButton className="btn primary sm">{t('fq.add')}</SubmitButton></div>
-          </form> : <p className="muted mt-3">{t('fq.noFiles')}</p>)}
-        </div>
-
+      <div className="grid gap-3 mt-3">
         <div className="card small">
           <h2>{t('rfq.title')}</h2>
           <p className="muted mt-1">{t('rfq.note')}</p>
@@ -158,14 +113,47 @@ export default async function CostingReview({ params, searchParams }: { params: 
         </div>
 
         <div className="card small">
-          <h2>{t('mkt.title')}</h2>
-          <p className="muted mt-1">{t('mkt.note')}</p>
-          {!refs.length ? <p className="muted mt-3">{t('mkt.none')}</p> : <div className="tw mt-2"><table className="t"><thead><tr><th>{t('mkt.colRef')}</th><th className="text-right">{t('mkt.colValue')}</th><th>{t('mkt.colMove')}</th><th>{t('mkt.colSource')}</th></tr></thead><tbody>
-            {refs.map((r) => <tr key={r.series}><td>{r.name}<div className="muted">{kindName(r.kind)} · {r.region || t('mkt.world')}</div>{r.latest.note && <div className="muted">{r.latest.note}</div>}</td>
-              <td className="text-right" style={{ whiteSpace: 'nowrap' }}>{figure(r.latest) || '—'}<div className="muted">{r.latest.as_of}</div></td>
-              <td>{r.change_pct != null && r.prev ? <span style={{ color: r.change_pct > 0.9 ? 'var(--crit)' : r.change_pct < -0.9 ? 'var(--ok)' : undefined }}>{t('mkt.since', { pct: `${r.change_pct > 0 ? '+' : ''}${r.change_pct}`, date: r.prev.as_of })}</span> : '—'}</td>
-              <td className="muted">{r.latest.source_url ? <a href={r.latest.source_url} target="_blank" rel="noreferrer">{r.latest.source}</a> : r.latest.source}</td></tr>)}
+          <h2>{t('fq.title')}</h2>
+          <p className="muted mt-1">{t('fq.note')}</p>
+          {fq.map((x) => <div key={x.id} className="flex items-center gap-2 flex-wrap mt-2">
+            <b>{x.party?.name || '?'}</b><span className="muted">v{x.version}{x.confirmed_by_name ? ` · ${x.confirmed_by_name}` : ''}</span>
+            <span className="ml-auto flex gap-2">{x.record_id && <Link className="btn sm" href={`${base}/records/${x.record_id}`}>{t('fq.open')}</Link>}
+              {canEdit && <form action={setAsideSheet}>{hidden}<input type="hidden" name="sheet" value={x.id} /><SubmitButton className="btn sm">{t('fq.setAside')}</SubmitButton></form>}</span></div>)}
+          {canEdit && (files.length ? <form action={addFactoryQuote} className="grid gap-2 mt-3">
+            {hidden}
+            <label className="f"><span>{t('fq.file')}</span><select className="input sm" name="record" required>{files.map((r) => <option key={r.id} value={r.id}>{[r.parsed?.supplier, r.filename, `v${r.version}`].filter(Boolean).join(' · ')}</option>)}</select></label>
+            <label className="f"><span>{t('fq.party')}</span><select className="input sm" name="party" required defaultValue={guess(files[0].parsed?.supplier)}><option value="">…</option>{parties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+            <div><SubmitButton className="btn primary sm">{t('fq.add')}</SubmitButton></div>
+          </form> : <p className="muted mt-3">{t('fq.noFiles')} <Link className="btn sm" href={`${base}#upload`}>{t('fq.addFile')}</Link></p>)}
+        </div>
+
+        <div className="card small">
+          <h2>{t('review.matrix')}</h2>
+          <p className="muted mt-1">{t('review.matrixNote', { cur })}</p>
+          {!cols.length && <div className="notice mt-2">{t('review.none')}</div>}
+          {(shown || cols.length > 0) && <div className="tw mt-2"><table className="t" style={{ minWidth: 260 + 190 * (cols.length + 1) }}><thead><tr><th></th>
+            <th className="text-right">{shown ? t('review.oursCol', { v: shown.version }) : t('cmp.ours')}</th>
+            {cols.map((c) => <th key={c.id} className="text-right">{c.party}<div className="muted" style={{ fontWeight: 400 }}>v{c.version}{c.currency !== cur ? ` · ${c.currency} ${fmt(c.price)}` : ''}</div></th>)}</tr></thead><tbody>
+            {COMPARE_ROWS.map((k) => { const mine = cols.find((c) => c.rows)?.rows?.find((r) => r.key === k)?.ours ?? (k === 'price' ? ours?.price ?? null : null); return (
+              <tr key={k} style={k === 'price' ? { fontWeight: 600 } : undefined}><td className="muted">{rowName(k)}</td><td className="text-right">{fmt(mine)}</td>
+                {cols.map((c) => { const r = c.rows?.find((x) => x.key === k); return <td key={c.id} className="text-right" style={{ whiteSpace: 'nowrap' }}>{fmt(r?.theirs)}
+                  {r?.diff != null && Math.abs(r.diff) > 0.005 && <span style={{ marginLeft: 6, color: r.diff > 0 ? 'var(--crit)' : 'var(--ok)', fontWeight: 400 }}>{r.diff > 0 ? '+' : ''}{fmt(r.diff)}{r.diff_pct != null ? ` (${r.diff_pct > 0 ? '+' : ''}${fmt(r.diff_pct, 0)}%)` : ''}</span>}</td>; })}</tr>); })}
+            {cols.some((c) => c.asked != null) && <tr><td className="muted">{t('review.asked')}</td><td></td>{cols.map((c) => { const d = c.asked_ours != null && c.price_ours != null ? c.price_ours - c.asked_ours : null; return <td key={c.id} className="text-right" style={{ whiteSpace: 'nowrap' }}>{c.asked == null ? '—' : c.asked_ours != null ? fmt(c.asked_ours) : `${c.asked_currency} ${fmt(c.asked)}`}
+              {d != null && <span style={{ marginLeft: 6, color: d > 0.004 ? 'var(--crit)' : 'var(--ok)' }}>{d > 0.004 ? t('review.overAsked', { diff: fmt(d) }) : t('review.metAsked')}</span>}</td>; })}</tr>}
+            {cols.some((c) => cms.some((m) => m.party_id === c.party_id)) && <tr><td className="muted">{t('cm.row')}</td><td></td>{cols.map((c) => { const m = cms.find((x) => x.party_id === c.party_id); return <td key={c.id} className="text-right" style={{ whiteSpace: 'nowrap' }}>{m ? `${m.currency} ${fmt(m.cm)}` : '—'}</td>; })}</tr>}
+            {target != null && <tr><td className="muted">{t('review.target')}</td><td className="text-right">{fmt(target)}</td>{cols.map((c) => <td key={c.id} className="text-right">{fmt(target)}</td>)}</tr>}
+            <tr><td className="muted">{t('f.quantity')}</td><td className="text-right">{qty != null ? qty.toLocaleString('en-GB') : '—'}</td>{cols.map((c) => <td key={c.id} className="text-right">{c.quantity != null ? c.quantity.toLocaleString('en-GB') : '—'}</td>)}</tr>
+            <tr><td className="muted">{t('review.moq')}</td><td></td>{cols.map((c) => <td key={c.id} className="text-right">{c.moq || '—'}</td>)}</tr>
+            <tr><td className="muted">{t('review.leadTime')}</td><td></td>{cols.map((c) => <td key={c.id} className="text-right">{c.lead_time || '—'}</td>)}</tr>
+            <tr><td className="muted">{t('review.validUntil')}</td><td></td>{cols.map((c) => <td key={c.id} className="text-right">{c.valid_until || '—'}</td>)}</tr>
+            {cols.some((c) => c.buy) && <tr><td className="muted">{t('review.ifBuy', { m: rules.margin_pct })}</td><td></td>{cols.map((c) => <td key={c.id} className="text-right">{fmt(c.buy?.price)}</td>)}</tr>}
+            {target != null && cols.some((c) => c.buy) && <tr><td className="muted">{t('review.ifBuyTarget')}</td><td></td>{cols.map((c) => <td key={c.id} className="text-right">{c.buy?.margin_at_target != null ? <span className={`pill ${c.buy.margin_at_target < rules.margin_pct ? 'crit' : 'ok'}`}>{fmt(c.buy.margin_at_target, 1)}%</span> : '—'}</td>)}</tr>}
           </tbody></table></div>}
+        </div>
+        <div className="card small">
+          <h2>{t('review.obs')}</h2>
+          <p className="muted mt-1">{t('review.obsNote')}</p>
+          {!flags.length ? <p className="mt-2">{t('flag.none')}</p> : <ul className="mt-2" style={{ paddingLeft: 18, listStyle: 'disc' }}>{flags.map((f, i) => <li key={i} style={{ color: tone(f), marginTop: 4 }}>{flagText(f)}</li>)}</ul>}
         </div>
 
         <div className="card small">
@@ -188,6 +176,17 @@ export default async function CostingReview({ params, searchParams }: { params: 
                 <div style={{ gridColumn: '1 / -1' }}><SubmitButton className="btn primary sm">{t('counter.go')}</SubmitButton></div>
               </form></details>}
           </div>)}
+        </div>
+
+        <div className="card small">
+          <h2>{t('mkt.title')}</h2>
+          <p className="muted mt-1">{t('mkt.note')}</p>
+          {!refs.length ? <p className="muted mt-3">{t('mkt.none')}</p> : <div className="tw mt-2"><table className="t"><thead><tr><th>{t('mkt.colRef')}</th><th className="text-right">{t('mkt.colValue')}</th><th>{t('mkt.colMove')}</th><th>{t('mkt.colSource')}</th></tr></thead><tbody>
+            {refs.map((r) => <tr key={r.series}><td>{r.name}<div className="muted">{kindName(r.kind)} · {r.region || t('mkt.world')}</div>{r.latest.note && <div className="muted">{r.latest.note}</div>}</td>
+              <td className="text-right" style={{ whiteSpace: 'nowrap' }}>{figure(r.latest) || '—'}<div className="muted">{r.latest.as_of}</div></td>
+              <td>{r.change_pct != null && r.prev ? <span style={{ color: r.change_pct > 0.9 ? 'var(--crit)' : r.change_pct < -0.9 ? 'var(--ok)' : undefined }}>{t('mkt.since', { pct: `${r.change_pct > 0 ? '+' : ''}${r.change_pct}`, date: r.prev.as_of })}</span> : '—'}</td>
+              <td className="muted">{r.latest.source_url ? <a href={r.latest.source_url} target="_blank" rel="noreferrer">{r.latest.source}</a> : r.latest.source}</td></tr>)}
+          </tbody></table></div>}
         </div>
 
         <div className="card small">

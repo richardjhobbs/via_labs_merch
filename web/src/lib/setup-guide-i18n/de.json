@@ -15,7 +15,7 @@
     "what": "Wer sich anmelden darf, was er tun darf und an welchen Kunden und Tracks er arbeitet. Die Anmeldung erfolgt nur auf Einladung.",
     "who": "Inhaber und Leitung. Eine Leitung kann keinen Inhaber machen oder ändern, niemand ändert die eigene Rolle, und der letzte Inhaber bleibt.",
     "steps": [
-      "Öffnen Sie Einstellungen, Team. Geben Sie E-Mail, Name, Rolle und Position der Person ein und senden Sie die Einladung.",
+      "Öffnen Sie Einstellungen, Team, und drücken Sie Person einladen. Geben Sie E-Mail, Name, Rolle und Position der Person ein und senden Sie die Einladung.",
       "Wählen Sie die Rolle: Inhaber oder Leitung für Personen, die das Konto führen; Merchandiser, QC, Compliance oder Logistik für Personen, die die Arbeit tun und Entwürfe freigeben; Leser für Personen, die nur lesen.",
       "Um eine Person auf bestimmte Kunden zu beschränken, haken Sie diese Kunden an. Nichts angehakt bedeutet alle Kunden.",
       "Wenn Ihr Unternehmen den Entwicklungs-Track nutzt, haken Sie für jede Person Entwickeln, Produzieren oder beides an."
@@ -74,7 +74,7 @@
     "what": "Wie der Agent Ihre Arbeitsweisen lernt. Eine Lektion ist eine kurze feste Anweisung. Die Bibliothek enthält Ihre Playbooks, Kundenhandbücher und Standards. Das Ausgabenlimit begrenzt, was die Agenten an einem Tag kosten dürfen.",
     "who": "Inhaber und Leitung bestätigen oder verwerfen Lektionen, fügen Bibliotheksdokumente hinzu und legen das Limit fest.",
     "steps": [
-      "Öffnen Sie Agenten und gehen Sie zu Lernen. Vorgeschlagene Lektionen stehen oben: Sie kommen aus einem Entwurf, den jemand bearbeitet oder abgelehnt hat, oder von jemandem, der dem Agenten im Chat gesagt hat, wie es laufen soll.",
+      "Öffnen Sie Agenten und scrollen Sie zu Lektionen. Vorgeschlagene Lektionen stehen oben: Sie kommen aus einem Entwurf, den jemand bearbeitet oder abgelehnt hat, oder von jemandem, der dem Agenten im Chat gesagt hat, wie es laufen soll.",
       "Bestätigen Sie eine Lektion, um sie zur Regel zu machen, oder verwerfen Sie sie. Markieren Sie eine Lektion für einen Kunden, wenn sie nur für diesen Kunden gilt.",
       "Fügen Sie Dokumente zur Bibliothek hinzu, für das ganze Unternehmen oder für einen Kunden.",
       "Legen Sie das tägliche Ausgabenlimit im selben Bereich fest."
@@ -120,11 +120,11 @@
     "what": "Ein Mitglied kann einen selbst betriebenen Agenten als sich selbst im Workspace arbeiten lassen, über ein persönliches Token.",
     "who": "Jedes Mitglied stellt sein eigenes Token aus. Inhaber und Leitung können jedes Token im Unternehmen sehen und widerrufen.",
     "steps": [
-      "Öffnen Sie Einstellungen und suchen Sie Ihre Agenten. Benennen Sie das Token, wählen Sie seine Tracks und ob es Entwürfe einreihen darf, und erstellen Sie es.",
+      "Öffnen Sie Einstellungen und suchen Sie Ihre eigenen KI-Werkzeuge (MCP-Tokens). Benennen Sie das Token, wählen Sie seine Tracks und ob es Entwürfe einreihen darf, und erstellen Sie es.",
       "Kopieren Sie das Token sofort, da es nur einmal angezeigt wird, und fügen Sie es mit der angezeigten Adresse in den Einstellungen Ihres Agenten ein.",
       "Widerrufen Sie ein Token dort, sobald es nicht mehr gebraucht wird."
     ],
-    "outcome": "Dieser Agent liest, was die Person lesen kann, und reiht, wenn erlaubt, Entwürfe und gemeldete Daten zur Freigabe ein. Er sendet, gibt nie frei und entscheidet nie. Ein Token gilt 90 Tage, und jeder Aufruf wird protokolliert."
+    "outcome": "Dieser Agent liest, was die Person lesen kann, und reiht, wenn erlaubt, Entwürfe zur Freigabe ein und erfasst die gemeldeten Termine und Compliance-Werte. Er sendet nie, gibt nie frei und entscheidet nie. Ein Token gilt 90 Tage, und jeder Aufruf wird protokolliert."
   },
   "via-access": {
     "title": "VIA Labs Zugang, Zusatzmodule und Hilfe",

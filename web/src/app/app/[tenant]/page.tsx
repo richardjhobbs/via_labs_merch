@@ -1,4 +1,5 @@
 // My day: the approval queue and the numbers that matter for this person.
+import { DraftPreview } from '@/components/draft-preview';
 import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { seesTeam, tenantSettings } from '@/lib/private-members';
@@ -15,6 +16,7 @@ import { esgEnabled, esgSnapshot, isMine, STATE_PILL } from '@/lib/esg';
 import { trackFor } from '@/lib/tracks';
 import { MorningBrief } from '@/components/morning-brief';
 import { DevelopmentDay } from './day-development';
+import { ManagerWaiting } from '@/components/manager-waiting';
 
 export default async function MyDay({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
   const { tenant: slug } = await params; const q = await searchParams;
@@ -23,9 +25,9 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
   const sb = await supabaseServer();
   const scope = scopeOf(membership), manager = ['owner', 'manager'].includes(membership.role);
   const { track } = await trackFor(sb, slug, tenant.id, membership);
-  if (track === 'development') return <DevelopmentDay slug={slug} tenant={tenant} membership={membership} scope={scope} saved={q.saved} error={q.error} />;
+  if (track === 'development') return <DevelopmentDay slug={slug} tenant={tenant} userId={user.id} membership={membership} scope={scope} saved={q.saved} error={q.error} />;
   const [{ data: queuedRows }, { count: approvedToday }, orders, { data: scopeNames }, { data: tnRow }, esgAll, { data: alertRows }, lp, { data: agent }] = await Promise.all([
-    sb.from('drafts').select('id, seq, priority, stream, title, impact, body, lang, gate_level, created_at, party_id, orders(po, customer_id), parties(name), source:messages!drafts_source_message_id_fkey(thread_id)').eq('tenant_id', tenant.id).eq('track', 'production').in('status', ['queued', 'escalated']).order('priority').order('seq'),
+    sb.from('drafts').select('id, seq, priority, stream, title, impact, body, lang, gate_level, created_at, party_id, to_addr, cc_addrs, orders(po, customer_id), parties(name), contacts(name), files:draft_attachments(filename), source:messages!drafts_source_message_id_fkey(thread_id, from_addr, sender_name)').eq('tenant_id', tenant.id).eq('track', 'production').in('status', ['queued', 'escalated']).order('priority').order('seq'),
     sb.from('drafts').select('id', { count: 'exact', head: true }).eq('tenant_id', tenant.id).eq('track', 'production').eq('status', 'sent').gte('decided_at', new Date(new Date().setHours(0, 0, 0, 0)).toISOString()),
     listOrders(tenant.id, { status: 'open', customers: scope }),
     scope ? sb.from('parties').select('name').in('id', scope) : Promise.resolve({ data: null }),
@@ -42,7 +44,7 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
   const esgDue = esgOn ? esgAll.filter((x) => ['overdue', 'due', 'returned'].includes(x.state) && (manager || isMine(x, user.id, membership.role))) : [];
   const prepared = (queuedRows || []).filter((d) => !scope || (d.party_id && scope.includes(d.party_id)) || scope.includes((d.orders as unknown as { customer_id: string } | null)?.customer_id || ''));
   const queued = prepared.length;
-  const agentName = agent?.name || 'Mira';
+  const agentName = agent?.name || t('agentOf', { company: tenant.name });
   const ex = exceptionsOf(orders), off = orders.filter((o) => o.health.state !== 'green');
   const h = Number(new Date().toLocaleString('en-GB', { hour: 'numeric', hour12: false, timeZone: tenant.tz }));
   const period = h < 12 ? t('morning') : h < 18 ? t('afternoon') : t('evening');
@@ -57,6 +59,7 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
         <div className="kpi ok"><div className="n">{approvedToday ?? 0}</div><div className="l">{t('approved')}</div></div>
       </div>
       {q.saved && <div className="notice ok mt-4">{t('decided')}</div>}
+      {manager && membership.id !== 'admin' && <ManagerWaiting slug={slug} tenantId={tenant.id} />}
       {q.error && <div className="notice crit mt-4">{q.error}</div>}
       <MorningBrief slug={slug} tenantId={tenant.id} membershipId={membership.id} role={membership.role} tz={tenant.tz} />
       {!!alerts.length && <div className="card mt-4" style={{ borderLeft: '3px solid var(--crit)' }}>
@@ -72,7 +75,7 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
             <div className="mt-1">{a.kind === 'silence' ? (d.days_silent != null ? t('alerts.silence', { label: d.label || '', date: a.due_date || '', party: d.party || '', n: d.days_silent }) : t('alerts.silenceNever', { label: d.label || '', date: a.due_date || '', party: d.party || '' })) : a.kind === 'unsent' ? t('alerts.unsent', { party: d.party || '' }) : t('alerts.failed', { party: d.party || '', error: d.error || '' })}</div>
             <div className="flex gap-2 mt-2 flex-wrap items-center">
               {a.kind === 'silence' ? <>
-                <form action={chaseAlert}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={a.id} /><SubmitButton className="btn primary sm">{t('alerts.chase', { party: d.party || '' })}</SubmitButton></form>
+                <form action={chaseAlert}><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={a.id} /><SubmitButton className="btn primary sm">{t('alerts.chase', { party: d.party || '', agent: agentName })}</SubmitButton></form>
                 {d.po && <Link className="btn sm" href={`/app/${slug}/orders/${encodeURIComponent(d.po)}`}>{t('alerts.update')}</Link>}
               </> : <Link className="btn primary sm" href={`/app/${slug}/queue`}>{t('alerts.openQueue')}</Link>}
               <form action={dismissAlert} className="flex gap-2 items-center"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={a.id} />
@@ -91,19 +94,18 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
           <div className="grid gap-3 mt-3">
             {prepared.slice(0, 6).map((d) => { const po = (d.orders as unknown as { po: string } | null)?.po, party = (d.parties as unknown as { name: string } | null)?.name; return (
               <div key={d.id} className="small" style={{ borderTop: '1px solid var(--line2)', paddingTop: 10 }}>
-                <div className="flex items-center gap-2 flex-wrap"><span className="mono muted">Q-{d.seq}</span><span className={`pill ${d.priority === 1 ? 'crit' : ''}`}>{d.stream}</span><span className="pill agent">L{d.gate_level}</span>{po && <Link className="pill" href={`/app/${slug}/orders/${encodeURIComponent(po)}`}>PO {po}</Link>}</div>
+                <div className="flex items-center gap-2 flex-wrap"><span className="mono muted">Q-{d.seq}</span><span className={`pill ${d.priority === 1 ? 'crit' : ''}`}>{d.stream}</span><span className="pill agent" title={t('gateHelp')}>{d.gate_level >= 2 ? t('gate2') : t('gate1')}</span>{po && <Link className="pill" href={`/app/${slug}/orders/${encodeURIComponent(po)}`}>PO {po}</Link>}</div>
                 <div className="mt-1 font-medium">{d.title}</div>
-                {party && <div className="muted">→ {party}{d.lang && d.lang !== 'en' ? ` · ${d.lang}` : ''}</div>}
                 {d.impact && <div className="muted mt-1">{d.impact}</div>}
-                <details className="mt-1"><summary className="muted" style={{ cursor: 'pointer' }}>{t('showMessage')}</summary><pre className="mt-1 p-2" style={{ whiteSpace: 'pre-wrap', background: 'var(--paper)', borderRadius: 8, fontFamily: 'inherit' }}>{d.body}</pre></details>
+                <DraftPreview d={{ body: d.body, lang: d.lang, to_addr: d.to_addr, cc: d.cc_addrs as string[] | null, party, contact: (d.contacts as unknown as { name: string } | null)?.name, replyTo: (d.source as unknown as { from_addr: string | null } | null)?.from_addr, files: d.files as unknown as { filename: string }[] }} />
                 <form action={approveDraft} className="flex gap-2 mt-2 flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={d.id} /><input type="hidden" name="back" value={`/app/${slug}`} />
-                  <SubmitButton className="btn primary sm">{t('approve')}</SubmitButton><Link className="btn sm" href={`/app/${slug}/queue`}>{t('hold')}</Link><SubmitButton className="btn sm" formAction={rejectDraft}>{t('reject')}</SubmitButton>{(d.source as unknown as { thread_id: string | null } | null)?.thread_id && <Link className="btn sm" href={`/app/${slug}/threads/${(d.source as unknown as { thread_id: string }).thread_id}`}>{t('conversation')}</Link>}</form>
+                  <SubmitButton className="btn primary sm">{t('approve')}</SubmitButton><Link className="btn sm" href={`/app/${slug}/queue#q-${d.seq}`}>{t('hold')}</Link><SubmitButton className="btn sm" formAction={rejectDraft}>{t('reject')}</SubmitButton>{(d.source as unknown as { thread_id: string | null } | null)?.thread_id && <Link className="btn sm" href={`/app/${slug}/threads/${(d.source as unknown as { thread_id: string }).thread_id}`}>{t('conversation')}</Link>}</form>
               </div>); })}
             {queued > 6 && <Link className="btn sm" href={`/app/${slug}/queue`}>{t('more', { n: queued - 6 })}</Link>}
           </div>
         </div>
         <div className="card"><h2>{t('exceptionsTitle')}</h2>
-          {ex.slice(0, 6).map((e) => <div key={e.id} className="small" style={{ padding: '8px 0', borderTop: '1px solid var(--line2)' }}><span className={`pill ${e.sev}`}>{e.sev === 'crit' ? 'Critical' : 'Warning'}</span> <Link href={`/app/${slug}/orders/${encodeURIComponent(e.po)}`}>{e.title}</Link><div className="muted">{e.chain.at(-2)?.t} · {e.chain.at(-1)?.t}</div></div>)}
+          {ex.slice(0, 6).map((e) => <div key={e.id} className="small" style={{ padding: '8px 0', borderTop: '1px solid var(--line2)' }}><span className={`pill ${e.sev}`}>{e.sev === 'crit' ? t('sevCrit') : t('sevWarn')}</span> <Link href={`/app/${slug}/orders/${encodeURIComponent(e.po)}`}>{e.title}</Link><div className="muted">{e.chain.at(-2)?.t} · {e.chain.at(-1)?.t}</div></div>)}
           {!ex.length && <p className="muted small mt-2">{t('noExceptions')}</p>}
         </div>
       </div>

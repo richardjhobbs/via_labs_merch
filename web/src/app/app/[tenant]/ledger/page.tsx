@@ -1,4 +1,5 @@
 // Ledger & autonomy: the signed record and the gate per stream.
+import { gateParts } from '@/lib/gate-words';
 import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
@@ -11,6 +12,7 @@ export default async function Ledger({ params, searchParams }: { params: Promise
   const { tenant: slug } = await params; const q = await searchParams;
   const { tenant, membership } = await requireTenant(slug);
   const t = await getTranslations('ledger');
+  const tl = await getTranslations('nav.track');
   const sb = await supabaseServer();
   const canSet = ['owner', 'manager'].includes(membership.role);
   const { track } = await trackFor(sb, slug, tenant.id, membership);
@@ -35,24 +37,10 @@ export default async function Ledger({ params, searchParams }: { params: Promise
         <div className="kpi"><div className="n">{tot.cost.toFixed(2)}</div><div className="l">{t('cost')} · 14d</div></div>
       </div>
 
-      {/* The ledger takes the full width and the autonomy card sits below it (P4): side by side, the What column was cut off. */}
-      <div className="mt-6">
-        <div className="card tw" style={{ padding: 0 }}>
-          <table className="t stack"><thead><tr><th>{t('when')}</th><th>{t('who')}</th><th>{t('stream')}</th><th>{track === 'development' ? t('style') : t('po')}</th><th>{t('what')}</th><th>{t('gate')}</th></tr></thead><tbody>
-            {(rows || []).map((r) => { const po = (r.orders as unknown as { po: string } | null)?.po, st = r.styles as unknown as { id: string; code: string } | null; return (
-              <tr key={r.id}>
-                <td className="small muted" style={{ whiteSpace: 'nowrap' }}>{new Date(r.at).toLocaleString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
-                <td className="small" data-l={t('who')}>{r.actor}{r.counterparty ? <span className="muted"> → {r.counterparty}</span> : ''}</td>
-                <td className="small muted" data-l={t('stream')}>{r.stream}</td>
-                <td className="small" data-l={po || st ? t('po') : undefined}>{po ? <Link href={`/app/${slug}/orders/${encodeURIComponent(po)}`}>{po}</Link> : st ? <Link href={`/app/${slug}/styles/${st.id}`}>{st.code}</Link> : ''}</td>
-                <td className="small" style={{ overflowWrap: 'anywhere' }}>{r.what}</td>
-                <td data-l={t('gate')} style={{ whiteSpace: 'nowrap' }}><span className={`pill ${r.gated ? (r.gate?.startsWith('APPROVED') || r.gate?.startsWith('ADMIN') ? 'ok' : r.gate?.startsWith('REJECTED') ? 'crit' : 'warn') : r.gate?.startsWith('AUTO') ? 'agent' : ''}`}>{r.gate}</span></td>
-              </tr>); })}
-          </tbody></table>
-        </div>
-        <div className="mt-6" style={{ maxWidth: 560 }}>
+      {/* What the agent may send on its own comes first: a manager looks for it here (founder review, 15 Dec 2026). */}
+        <div className="mt-6" style={{ maxWidth: 640 }}>
           <div className="card">
-            <h2 style={{ fontSize: 15 }}>{t('gates')}</h2>
+            <h2 style={{ fontSize: 15 }}>{t('gatesFor', { track: tl(track) })}</h2>
             <p className="muted small mt-1">{t('gateNote')}</p>
             <table className="t mt-3"><thead><tr><th>{t('stream')}</th><th>{t('level')}</th><th>{t('cap')}</th></tr></thead><tbody>
               {(gates || []).map((g) => (
@@ -66,6 +54,20 @@ export default async function Ledger({ params, searchParams }: { params: Promise
               ))}
             </tbody></table>
           </div>
+        </div>
+      <div className="mt-6">
+        <div className="card tw" style={{ padding: 0 }}>
+          <table className="t stack"><thead><tr><th>{t('when')}</th><th>{t('who')}</th><th>{t('stream')}</th><th>{track === 'development' ? t('style') : t('po')}</th><th>{t('what')}</th><th>{t('gate')}</th></tr></thead><tbody>
+            {(rows || []).map((r) => { const po = (r.orders as unknown as { po: string } | null)?.po, st = r.styles as unknown as { id: string; code: string } | null; return (
+              <tr key={r.id}>
+                <td className="small muted" style={{ whiteSpace: 'nowrap' }}>{new Date(r.at).toLocaleString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
+                <td className="small" data-l={t('who')}>{r.actor}{r.counterparty ? <span className="muted"> → {r.counterparty}</span> : ''}</td>
+                <td className="small muted" data-l={t('stream')}>{r.stream}</td>
+                <td className="small" data-l={po || st ? t('po') : undefined}>{po ? <Link href={`/app/${slug}/orders/${encodeURIComponent(po)}`}>{po}</Link> : st ? <Link href={`/app/${slug}/styles/${st.id}`}>{st.code}</Link> : ''}</td>
+                <td className="small" style={{ overflowWrap: 'anywhere' }}>{r.what}</td>
+                <td data-l={t('gate')} style={{ whiteSpace: 'nowrap' }}><span className={`pill ${r.gated ? (r.gate?.startsWith('APPROVED') || r.gate?.startsWith('ADMIN') ? 'ok' : r.gate?.startsWith('REJECTED') ? 'crit' : 'warn') : r.gate?.startsWith('AUTO') ? 'agent' : ''}`}>{(() => { const g = gateParts(r.gate); return g.code ? <>{t(`gateWord.${g.code}`)}{g.rest && <span className="muted"> · {g.rest}</span>}</> : r.gate; })()}</span></td>
+              </tr>); })}
+          </tbody></table>
         </div>
       </div>
     </div>

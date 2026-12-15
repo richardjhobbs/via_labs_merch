@@ -11,7 +11,7 @@ export type ProvisionalPath = { plan: Record<MilestoneKey, string>; notes: PathN
 export type PathMeta = { status: 'provisional' | 'confirmed'; by: string; at: string; notes: PathNote[]; closures: Closure[]; stated: MilestoneKey[]; confirmed_by?: string; confirmed_at?: string };
 
 // the order the milestones happen in when planned from the ETD (GAP in path.ts)
-const SEQ: MilestoneKey[] = ['labdip', 'fit', 'fabric', 'pp', 'cut', 'inline', 'final', 'exf', 'etd'];
+const SEQ: MilestoneKey[] = ['labdip', 'fit', 'fabric', 'pp', 'cut', 'top', 'inline', 'final', 'exf', 'etd'];
 const isIso = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s));
 const fmt = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const span = (c: Closure) => `${c.name} ${fmt(c.from)} to ${fmt(c.to)}${c.source === 'factory' ? ' (stated by the factory)' : ' (typical closure, check with the factory)'}`;

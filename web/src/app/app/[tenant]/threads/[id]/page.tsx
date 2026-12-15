@@ -1,9 +1,12 @@
 // One conversation: the chain, the agent's "where we are", and any draft waiting on it.
+import { channelLabel } from '@/lib/channel-label';
+import { languageName } from '@/lib/countries';
 import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { requireTenant } from '@/lib/tenant';
+import { trackFor } from '@/lib/tracks';
 import { supabaseServer } from '@/lib/supabase/server';
 import { threadSummary } from '@/lib/threads';
 import { Chain } from '@/components/chain';
@@ -15,7 +18,7 @@ import { fileAttachment } from '../attachment-actions';
 export default async function Thread({ params }: { params: Promise<{ tenant: string; id: string }> }) {
   const { tenant: slug, id } = await params;
   const { tenant, membership } = await requireTenant(slug);
-  const t = await getTranslations('threads');
+  const [t, locale] = await Promise.all([getTranslations('threads'), getLocale()]);
   const sb = await supabaseServer();
   const { data: th } = await sb.from('threads').select('id, subject, kind, party_id, order_id, style_id, track, track_unsure, parties(name, kind, lang, channel_pref), orders(po, style, description), styles(id, code, name)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle();
   if (!th) notFound();
@@ -28,6 +31,7 @@ export default async function Thread({ params }: { params: Promise<{ tenant: str
     sb.from('styles').select('id, code, name, season').eq('tenant_id', tenant.id).neq('status', 'dropped').order('updated_at', { ascending: false }).limit(100),
   ]);
   const canFile = membership.role !== 'viewer' && membership.id !== 'admin';
+  const canMove = canFile && (await trackFor(sb, slug, tenant.id, membership)).tracks.length > 1;
   const p = th.parties as unknown as { name: string; kind: string; lang: string; channel_pref: string | null } | null, o = th.orders as unknown as { po: string; style: string; description: string } | null;
   // drafts that answer a message in this chain, or were raised for this party on this PO
   const open = (drafts || []).filter((d) => d.order_id === th.order_id || (msgs || []).some((m) => m.id === d.source_message_id));
@@ -38,7 +42,7 @@ export default async function Thread({ params }: { params: Promise<{ tenant: str
       <h1 className="mt-1">{p?.name} <span className="muted" style={{ fontWeight: 400 }}>· {th.subject || t('conversation')}</span></h1>
       <div className="flex gap-2 mt-2 flex-wrap small">
         {o && <Link className="pill" href={`/app/${slug}/orders/${encodeURIComponent(o.po)}`}>PO {o.po} · {o.style}</Link>}
-        <span className="pill">{th.kind || p?.channel_pref || '—'}</span><span className="pill">{p?.lang}</span>
+        <span className="pill">{channelLabel(th.kind || p?.channel_pref) || '—'}</span>{p?.lang && <span className="pill">{languageName(p.lang, locale)}</span>}
         {(contacts || []).map((c) => <span key={c.name} className="pill" title={c.email || c.phone || ''}>{c.name}{c.role ? ` · ${c.role}` : ''}</span>)}
       </div>
       <div className="grid gap-6 mt-5 lg:grid-cols-[1fr_320px]">
@@ -60,8 +64,8 @@ export default async function Thread({ params }: { params: Promise<{ tenant: str
           {!!open.length && <div className="card"><div className="small font-medium">{t('draftsHere')}</div>{open.map((d) => <div key={d.id} className="small mt-2"><span className="mono muted">Q-{d.seq}</span> {d.title}</div>)}<Link className="btn sm mt-3" href={`/app/${slug}/queue`}>{t('openQueue')}</Link></div>}
           {o && <Link className="btn sm" href={`/app/${slug}/orders/${encodeURIComponent(o.po)}`}>{t('openOrderFile')}</Link>}
           {(() => { const st = th.styles as unknown as { id: string; code: string; name: string | null } | null; return st ? <Link className="btn sm" href={`/app/${slug}/styles/${st.id}`}>{t('openStyle', { code: st.code })}</Link> : null; })()}
-          {th.track_unsure && <form action={moveThread} className="small flex gap-2 items-center flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} /><input type="hidden" name="track" value={th.track || 'production'} /><span className="pill warn">{t('unsureLong')}</span><SubmitButton className="btn sm">{t('keepOn', { track: t(`track.${th.track || 'production'}`) })}</SubmitButton></form>}
-          <form action={moveThread} className="small muted flex gap-2 items-center flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} /><input type="hidden" name="track" value={th.track === 'development' ? 'production' : 'development'} />{t('onTrack', { track: t(`track.${th.track || 'production'}`) })}<SubmitButton className="btn sm">{t('moveTo', { track: t(`track.${th.track === 'development' ? 'production' : 'development'}`) })}</SubmitButton></form>
+          {canMove && th.track_unsure && <form action={moveThread} className="small flex gap-2 items-center flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} /><input type="hidden" name="track" value={th.track || 'production'} /><span className="pill warn">{t('unsureLong')}</span><SubmitButton className="btn sm">{t('keepOn', { track: t(`track.${th.track || 'production'}`) })}</SubmitButton></form>}
+          {canMove && <form action={moveThread} className="small muted flex gap-2 items-center flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={id} /><input type="hidden" name="track" value={th.track === 'development' ? 'production' : 'development'} />{t('onTrack', { track: t(`track.${th.track || 'production'}`) })}<SubmitButton className="btn sm">{t('moveTo', { track: t(`track.${th.track === 'development' ? 'production' : 'development'}`) })}</SubmitButton></form>}
         </div>
       </div>
     </div>

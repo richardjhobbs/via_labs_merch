@@ -1,3 +1,4 @@
+import { pickContact, validEmail, type RouteContact } from '@/lib/contact-route';
 // What the pack page and its draft action read (lib/pack.ts): the newest confirmed tech pack of the style, the
 // answers a person has confirmed on it, and, for one supplier, the materials that supplier provides. Read with the
 // caller's client, so a person's own access decides what they can build a pack from.
@@ -32,12 +33,14 @@ export async function loadPack(sb: Client, tenantId: string, styleId: string, pa
 
 // How the pack's draft would travel: as new mail from the person's own connected mailbox to the party's contact
 // (the primary one first). Either may be missing; the draft is then approved and waits, as any draft with no route.
-export async function packRoute(sb: Client, tenantId: string, userId: string, partyId: string) {
+export async function packRoute(sb: Client, tenantId: string, userId: string, partyId: string, stream?: string | null) {
   const [{ data: chs }, { data: cs }] = await Promise.all([
     sb.from('channels').select('id, kind, account, status').eq('tenant_id', tenantId).eq('owner_user_id', userId).in('kind', ['email_gmail', 'email_m365']).eq('status', 'connected').order('created_at').limit(1),
-    sb.from('contacts').select('id, email, is_primary').eq('tenant_id', tenantId).eq('party_id', partyId).order('is_primary', { ascending: false }),
+    sb.from('contacts').select('id, name, email, is_primary, streams').eq('tenant_id', tenantId).eq('party_id', partyId),
   ]);
   const box = (chs || [])[0] as { id: string; kind: string; account: string | null } | undefined;
-  const withMail = (cs || []).find((c) => c.email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(c.email).trim()));
-  return { box: box || null, to: withMail ? String(withMail.email).trim().toLowerCase() : null, contactId: (withMail?.id || (cs || [])[0]?.id || null) as string | null };
+  // the person who handles this subject at that company, else the main contact (lib/contact-route.ts)
+  const c = pickContact((cs || []) as RouteContact[], stream);
+  const to = c && validEmail(c.email) ? String(c.email).trim().toLowerCase() : null;
+  return { box: box || null, to, contactId: (c?.id || null) as string | null, contactName: (c?.name || null) as string | null };
 }

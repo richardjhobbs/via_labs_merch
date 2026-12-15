@@ -1,4 +1,5 @@
 'use server';
+import { suggestCc, ccFields } from '@/lib/cc-suggest';
 // The pack for the factory or one supplier as ONE gated draft (lib/pack.ts): the confirmed tech pack with the
 // customer's confirmed answers beside each section, in the recipient's language, in the approval queue. Nothing
 // is sent from here: the gate and a person decide. A ledger row on the development track.
@@ -33,7 +34,7 @@ export async function draftPack(form: FormData) {
   // the files a person ticked, checked again against what this pack may carry, and how the draft will travel
   const ids = new Set(form.getAll('file').map(String));
   const files = L.files.filter((f) => ids.has(f.id));
-  const route = await packRoute(admin, T, me.user.id, party.id);
+  const route = await packRoute(admin, T, me.user.id, party.id, STREAM);
   if (files.length > MAX_FILES) back({ error: t('tooMany', { n: MAX_FILES }) });
   const size = files.reduce((n, f) => n + f.bytes, 0), cap = capFor(route.box?.kind);
   if (size > cap) back({ error: t('tooBig', { size: mb(size), cap: mb(cap) }) });
@@ -93,7 +94,7 @@ export async function draftPack(form: FormData) {
   const n = packCount(pack);
   const title = `${own ? 'Materials extract' : 'Tech pack'} for ${L.style!.code}${L.version ? ` v${L.version}` : ''}${n ? ` with ${n} confirmed point${n === 1 ? '' : 's'}` : ''}`;
   const impact = `${party.name} works from this. ${L.open ? `${L.open} point${L.open === 1 ? ' is' : 's are'} still open with the customer and not in it. ` : ''}${!translated && lang !== 'en' ? 'It could not be translated and is in English. ' : ''}${names.length ? `${names.length} file${names.length === 1 ? '' : 's'} attached (${mb(total)}): ${names.join(', ').slice(0, 300)}. ${pdf?.english ? 'The PDF is in English: this language cannot be set as a PDF yet. ' : ''}${pdf ? 'The PDF is fixed when drafted: an edit to the message does not change it. ' : ''}` : 'No file attached: the drawings are not in the text. '}${!route.box ? 'No mailbox is connected for the person who drafted it, so it will wait after approval. ' : !route.to ? 'The recipient has no email address on file, so it will wait after approval. ' : ''}Check it against the tech pack before approving.`;
-  const { data: dr, error } = await admin.from('drafts').insert({ tenant_id: T, role: 'merchandiser', priority: 2, stream: STREAM, track: 'development', style_id: styleId, party_id: party.id, contact_id: contact?.id || null, title, impact, body, body_en: english2, lang: translated ? lang : 'en', gate_level: g.level, channel_id: route.box && route.to ? route.box.id : null, to_addr: route.box && route.to ? route.to : null }).select('id, seq').single();
+  const { data: dr, error } = await admin.from('drafts').insert({ ...ccFields(await suggestCc(admin, T, { partyId: party.id, stream: STREAM, styleId, sourceMessageId: null, to: route.to, toContactId: contact?.id || null, from: route.box?.account || null })), tenant_id: T, role: 'merchandiser', priority: 2, stream: STREAM, track: 'development', style_id: styleId, party_id: party.id, contact_id: contact?.id || null, title, impact, body, body_en: english2, lang: translated ? lang : 'en', gate_level: g.level, channel_id: route.box && route.to ? route.box.id : null, to_addr: route.box && route.to ? route.to : null }).select('id, seq').single();
   if (error || !dr) back({ error: error?.message || 'draft failed' });
   if (names.length) {
     const { error: fe } = await admin.from('draft_attachments').insert([

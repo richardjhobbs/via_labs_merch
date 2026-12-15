@@ -53,7 +53,7 @@ export async function sendPending(sb: Client, deadline: number) {
     try {
       const s = ch.kind === 'email_m365' ? await outlookReply(sb, ch as Channel, raw.reply, m.text, files) : ch.kind === 'whatsapp' ? await sendWhatsApp(sb, ch as Channel, raw.reply, m.text) : ch.kind === 'zalo' ? await sendZalo(sb, ch as Channel, raw.reply, m.text) : await gmailReply(sb, ch as Channel, raw.reply, m.text, files);
       const at = new Date().toISOString();
-      await sb.from('messages').update({ sent_at: at, external_id: s.id || null, from_addr: ch.account, to_addr: [raw.reply.to], raw: { ...raw, send: 'sent', sent: s } }).eq('id', m.id);
+      await sb.from('messages').update({ sent_at: at, external_id: s.id || null, from_addr: ch.account, to_addr: [raw.reply.to, ...(raw.reply.cc || [])], raw: { ...raw, send: 'sent', sent: s } }).eq('id', m.id);
       if (raw.draft_id) await sb.from('drafts').update({ status: 'sent' }).eq('id', raw.draft_id);
       await sb.rpc('ledger_append', { p_tenant: m.tenant_id, p_channel: 'Email', p_actor: m.sender_name || ch.account, p_actor_user: null, p_counterparty: raw.reply.to, p_stream: m.stream, p_order: m.order_id, p_what: `Sent from ${ch.account} to ${raw.reply.to}: ${raw.reply.subject || '(no subject)'}${withFiles}`, p_gate: 'SENT', p_gated: true, p_ref: { message_id: m.id, draft_id: raw.draft_id || null, files: files.map((f) => f.filename) } });
       out.sent++;

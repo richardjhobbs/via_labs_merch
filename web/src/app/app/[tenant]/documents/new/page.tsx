@@ -12,7 +12,7 @@ import { createDoc } from '../actions';
 export default async function NewDocument({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ order?: string; sample?: string; error?: string }> }) {
   const { tenant: slug } = await params; const q = await searchParams;
   const { tenant, membership } = await requireTenant(slug);
-  const [t, sb] = await Promise.all([getTranslations('documents'), supabaseServer()]);
+  const [t, sb, tsm, tp] = await Promise.all([getTranslations('documents'), supabaseServer(), getTranslations('samples.type'), getTranslations('parties.kinds')]);
   const base = `/app/${slug}/documents`;
   const [on, { data: orders }, { data: samples }, { data: parties }] = await Promise.all([
     docsOn(sb, tenant.id),
@@ -38,13 +38,13 @@ export default async function NewDocument({ params, searchParams }: { params: Pr
         </form>
         <form action={createDoc} className="card">{hidden}<input type="hidden" name="mode" value="sample" />
           <h2 style={{ fontSize: 15 }}>{t('fromSample')}</h2><p className="small muted mt-1">{t('fromSampleHelp')}</p>
-          <label className="f mt-3"><span>{t('pickSample')}</span><select className="input" name="sample" required defaultValue={q.sample || ''}><option value="" disabled>{t('choose')}</option>{ss.map((s) => <option key={s.id} value={s.id}>{s.st!.code} · {s.type.replace(/_/g, ' ')} {s.round}{s.size ? ` · ${s.size}` : ''}</option>)}</select></label>
+          <label className="f mt-3"><span>{t('pickSample')}</span><select className="input" name="sample" required defaultValue={q.sample || ''}><option value="" disabled>{t('choose')}</option>{ss.map((s) => <option key={s.id} value={s.id}>{s.st!.code} · {tsm(s.type)}{s.round > 1 ? ` ${s.round}` : ''}{s.size ? ` · ${s.size}` : ''}</option>)}</select></label>
           <div className="flex gap-4 small mb-3"><label className="flex gap-2 items-center"><input type="radio" name="to" value="customer" defaultChecked />{t('toCustomer')}</label><label className="flex gap-2 items-center"><input type="radio" name="to" value="supplier" />{t('toMaker')}</label></div>
           <SubmitButton className="btn primary sm" disabled={!ss.length}>{t('start')}</SubmitButton>
         </form>
         <form action={createDoc} className="card">{hidden}<input type="hidden" name="mode" value="other" />
           <h2 style={{ fontSize: 15 }}>{t('fromBlank')}</h2><p className="small muted mt-1">{t('fromBlankHelp')}</p>
-          <label className="f mt-3"><span>{t('pickParty')}</span><select className="input" name="party" required defaultValue=""><option value="" disabled>{t('choose')}</option>{(parties || []).filter((p) => !scope || !['brand', 'retailer', 'store', 'buying_office', 'trading'].includes(p.kind) || scope.includes(p.id)).map((p) => <option key={p.id} value={p.id}>{p.name} · {p.kind.replace(/_/g, ' ')}</option>)}</select></label>
+          <label className="f mt-3"><span>{t('pickParty')}</span><select className="input" name="party" required defaultValue=""><option value="" disabled>{t('choose')}</option>{(parties || []).filter((p) => !scope || !['brand', 'retailer', 'store', 'buying_office', 'trading'].includes(p.kind) || scope.includes(p.id)).map((p) => <option key={p.id} value={p.id}>{p.name} · {tp(p.kind)}</option>)}</select></label>
           <SubmitButton className="btn primary sm">{t('start')}</SubmitButton>
         </form>
       </div>

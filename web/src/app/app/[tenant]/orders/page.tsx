@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant, scopeOf } from '@/lib/tenant';
 import { listOrders } from '@/lib/orders';
-import { LABELS, MILESTONES, isoOf } from '@/lib/core/path';
+import { MILESTONES, isoOf } from '@/lib/core/path';
 import { MsCell, HealthPill } from '@/components/milestones';
 import { RowLink } from '@/components/row-link';
 
@@ -17,7 +17,8 @@ export default async function Orders({ params, searchParams }: { params: Promise
   if (f.factory) all = all.filter((o) => o.factory?.id === f.factory);
   if (f.off) all = all.filter((o) => o.health.state !== 'green');
   const open = all.filter((o) => o.status === 'open');
-  const units = open.reduce((a, o) => a + (o.qty || 0), 0), fob = open.reduce((a, o) => a + (o.qty || 0) * (o.fob || 0), 0);
+  const units = open.reduce((a, o) => a + (o.qty || 0), 0), fobBy = open.reduce((m, o) => { const c = (o as { currency?: string | null }).currency || 'USD'; m.set(c, (m.get(c) || 0) + (o.qty || 0) * (o.fob || 0)); return m; }, new Map<string, number>());
+  const fob = [...fobBy].sort((a, b) => b[1] - a[1]).map(([c, v]) => `${c} ${Math.round(v).toLocaleString('en-GB')}`).join(' · ') || 'USD 0';
   const base = `/app/${slug}/orders`;
   const qs = (patch: Record<string, string | undefined>) => { const p = new URLSearchParams(); for (const [k, v] of Object.entries({ ...f, ...patch })) if (v) p.set(k, v); const s = p.toString(); return base + (s ? '?' + s : ''); };
   return (
@@ -29,7 +30,7 @@ export default async function Orders({ params, searchParams }: { params: Promise
       <div className="grid gap-3 mt-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
         <div className="kpi"><div className="n">{open.length}</div><div className="l">{t('live')}</div></div>
         <div className="kpi"><div className="n">{units.toLocaleString('en-GB')}</div><div className="l">{t('units')}</div></div>
-        <div className="kpi"><div className="n">USD {Math.round(fob).toLocaleString('en-GB')}</div><div className="l">{t('fobValue')}</div></div>
+        <div className="kpi"><div className="n" style={fobBy.size > 1 ? { fontSize: 18 } : undefined}>{fob}</div><div className="l">{t('fobValue')}</div></div>
         <div className={`kpi ${open.some((o) => o.health.late) ? 'crit' : 'ok'}`}><div className="n">{open.filter((o) => o.health.late).length}</div><div className="l">{t('lateMilestone')}</div></div>
         <div className={`kpi ${open.some((o) => o.health.etdSlip > 0) ? 'warn' : 'ok'}`}><div className="n">{open.filter((o) => o.health.etdSlip > 0).length}</div><div className="l">{t('etdRisk')}</div></div>
       </div>
@@ -48,12 +49,12 @@ export default async function Orders({ params, searchParams }: { params: Promise
             <div className="flex items-center gap-2"><span className="mono" style={{ color: 'var(--accent)' }}>{o.po}</span>{o.status !== 'open' && <span className="pill">{o.status}</span>}<span className="ml-auto"><HealthPill h={o.health} /></span></div>
             <div className="mt-1"><b>{o.style}</b> <span className="muted small">{o.description}</span></div>
             <div className="small muted mt-1">{o.customer?.name} · {o.factory?.short || o.factory?.name} · {o.qty?.toLocaleString('en-GB')} @ {o.fob?.toFixed(2)}</div>
-            {next && <div className="small mt-1"><span className="muted">{LABELS[next[0]]}</span> <MsCell m={next[1]!} /></div>}
+            {next && <div className="small mt-1"><span className="muted">{t(`ms.${next[0]}`)}</span> <MsCell m={next[1]!} /></div>}
           </Link>); })}
         {!all.length && <div className="card muted">{t('none')}</div>}
       </div>
       <div className="card tw mt-4 hidden md:block" style={{ padding: 0 }}>
-        <table className="t"><thead><tr><th>PO</th><th>{t('style')}</th><th className="text-right">{t('qty')}</th><th className="text-right">FOB</th><th>{t('health')}</th>{MILESTONES.map((k) => <th key={k}>{LABELS[k]}</th>)}<th>{t('instore')}</th></tr></thead>
+        <table className="t"><thead><tr><th>PO</th><th>{t('style')}</th><th className="text-right">{t('qty')}</th><th className="text-right">FOB</th><th>{t('health')}</th>{MILESTONES.map((k) => <th key={k}>{t(`ms.${k}`)}</th>)}<th>{t('instore')}</th></tr></thead>
           <tbody>{all.map((o) => (
             <RowLink key={o.id} href={`${base}/${o.id}`}><td><Link href={`${base}/${o.id}`} className="mono" style={{ fontWeight: 600, textDecoration: 'underline' }}>{o.po}</Link>{o.status !== 'open' && <div><span className="pill">{o.status}</span></div>}</td>
               <td><b>{o.style}</b><div className="muted small">{o.description}</div><div className="small">{o.customer?.name} <span className="muted">· {o.factory?.short || o.factory?.name}</span></div></td>

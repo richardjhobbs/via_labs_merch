@@ -8,6 +8,8 @@ type Client = SupabaseClient<any, 'merch', any>; // eslint-disable-line @typescr
 
 export const SAMPLE_TYPES = ['proto', 'fit', 'size_set', 'sms', 'pp', 'top', 'shipment', 'labdip', 'strikeoff', 'handloom', 'trim_card', 'wash', 'other'] as const;
 export type SampleType = (typeof SAMPLE_TYPES)[number];
+// the rounds that belong to a PO on the production track
+export const ORDER_SAMPLE_TYPES = ['pp', 'top', 'shipment', 'other'] as const;
 export const DECISIONS = ['approved', 'approved_with_comments', 'rejected', 'resubmit'] as const;
 export type Decision = (typeof DECISIONS)[number];
 export const DECISION_SOURCES = ['workspace', 'customer_email', 'customer_plm', 'customer_meeting', 'other'] as const;

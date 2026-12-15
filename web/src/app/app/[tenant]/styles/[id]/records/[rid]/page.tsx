@@ -42,7 +42,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const tp = techPackOf(r), cost = costingOf(r), is3d = r.kind === 'model_3d';
   const changes = tp && against?.parsed ? diffTechPack(against.parsed, tp) : [];
   const prevCost = r.kind === 'costing' ? (r.confirmed_at ? costs.find((x) => x.id === r.supersedes_id) : costs[0]) || null : null;
-  const versionsOfKind = r.kind === 'costing' ? costs : tps;
+  const versionsOfKind = r.kind === 'costing' ? costs : r.kind === 'tech_pack' ? tps : records.filter((x) => x.kind === r.kind && x.confirmed_at && x.id !== r.id).sort((a, b) => b.version - a.version);
   const canEdit = membership.role !== 'viewer' && membership.id !== 'admin';
   // the assessment follows the reading by a few seconds; the page waits for it only while it can still be on its way
   const assessedAt = (meta?.assessment as { at?: string } | null)?.at || null;

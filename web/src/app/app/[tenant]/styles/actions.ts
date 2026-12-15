@@ -13,7 +13,7 @@ import { recordUsage, hasLlm, translate } from '@/lib/llm';
 import { pickedFile } from '@/lib/connectors/drive';
 import { DEV_BUCKET, MAX_RECORD_BYTES, RECORD_KINDS, signedUpload, readRecordJob, readableRecord, recordKindOf, isTechPack, type RecordKind, type RecordParsed, type TechPack } from '@/lib/records';
 import { STYLE_STATUSES, type StyleStatus } from '@/lib/styles';
-import { isTrack } from '@/lib/tracks';
+import { isTrack, trackFor } from '@/lib/tracks';
 
 type Me = Awaited<ReturnType<typeof requireTenant>>;
 const CAN_WRITE = ['owner', 'manager', 'merchandiser', 'qc', 'compliance', 'logistics'];
@@ -112,9 +112,10 @@ export async function readUploaded(slug: string, styleId: string, path: string, 
   const buf = Buffer.from(await blob.arrayBuffer());
   if (!buf.length || buf.length > MAX_RECORD_BYTES) { await admin.storage.from(DEV_BUCKET).remove([path]); return { ok: false, error: t('tooBig') }; }
   const sha256 = createHash('sha256').update(buf).digest('hex');
-  // "auto" means tech pack unless the file is plainly a costing or a 3D file; the model refines the kind on reading
+  // "auto" means tech pack unless the file name plainly says a costing, a 3D file or a report of what was measured,
+  // inspected or tested; the model refines the kind of a tech pack, spec, BOM or brief on reading
   const guess = recordKindOf(filename);
-  const kind: RecordKind = (RECORD_KINDS as readonly string[]).includes(kindHint) ? (kindHint as RecordKind) : guess === 'costing' || guess === 'model_3d' ? guess : 'tech_pack';
+  const kind: RecordKind = (RECORD_KINDS as readonly string[]).includes(kindHint) ? (kindHint as RecordKind) : (['costing', 'model_3d', 'measurement_sheet', 'inspection_report', 'test_report'] as string[]).includes(guess) ? guess : 'tech_pack';
   const readable = readableRecord(filename, kind);
   const sb = await supabaseServer();
   const { data: r, error } = await sb.from('records').insert({ tenant_id: me.tenant.id, track: 'development', kind, style_id: styleId, version: 0, title: filename, source, source_ref: sourceRef, storage_path: path, filename: filename.slice(0, 200), mime: mime || null, bytes: buf.length, sha256, parsed: null, read_status: readable && hasLlm() ? 'pending' : 'skipped', created_by: me.user.id, created_by_name: who(me) }).select('id').single();
@@ -234,8 +235,8 @@ export async function moveThread(form: FormData) {
   const me = await requireTenant(slug);
   const back0 = String(form.get('back') || '');
   const path = back0.startsWith(`/app/${slug}/`) ? back0 : `/app/${slug}/threads/${id}`;
-  if (!CAN_WRITE.includes(me.membership.role) || me.membership.id === 'admin' || !isTrack(track)) back(path, { error: 'not allowed' });
   const sb = await supabaseServer();
+  if (!CAN_WRITE.includes(me.membership.role) || me.membership.id === 'admin' || !isTrack(track) || !(await trackFor(sb, slug, me.tenant.id, me.membership)).tracks.includes(track)) back(path, { error: (await getTranslations('threads'))('moveNotAllowed') });
   const { data: th } = await sb.from('threads').select('id, track, subject, track_unsure').eq('tenant_id', me.tenant.id).eq('id', id).maybeSingle();
   if (!th) redirect(path);
   // pressing the track it is already on settles an unsure flag; a move takes its waiting drafts along

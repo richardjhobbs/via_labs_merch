@@ -1,4 +1,5 @@
 'use server';
+import { suggestCc, ccFields } from '@/lib/cc-suggest';
 // A sample round sent to the customer for THEIR decision (founder, 10 Dec 2026): one gated draft with the sample
 // review form as a PDF (lib/sample-form-pdf.ts: our measurements against the spec, our comments, a box for the
 // customer's decision) and the files a person ticked (a measurement report, photos). It answers the customer's
@@ -77,9 +78,13 @@ export async function draftSampleReview(form: FormData) {
   // the customer's latest message on this style: the reply goes out in that conversation, from that mailbox
   const { data: recMsgs } = await admin.from('records').select('source_message_id').eq('tenant_id', T).eq('style_id', styleId).not('source_message_id', 'is', null);
   const msgIds = [...new Set((recMsgs || []).map((x) => x.source_message_id as string))];
-  const { data: last } = await admin.from('messages').select('id, channel_id').eq('tenant_id', T).eq('direction', 'in').eq('party_id', party!.id).not('channel_id', 'is', null).or(`style_id.eq.${styleId}${msgIds.length ? `,id.in.(${msgIds.join(',')})` : ''}`).order('created_at', { ascending: false }).limit(1).maybeSingle();
-  const route = last ? null : await packRoute(admin, T, me.user.id, party!.id);
-  const { data: contact } = await admin.from('contacts').select('id, name').eq('tenant_id', T).eq('party_id', party!.id).order('is_primary', { ascending: false }).limit(1).maybeSingle();
+  const { data: last } = await admin.from('messages').select('id, channel_id, contact_id').eq('tenant_id', T).eq('direction', 'in').eq('party_id', party!.id).not('channel_id', 'is', null).or(`style_id.eq.${styleId}${msgIds.length ? `,id.in.(${msgIds.join(',')})` : ''}`).order('created_at', { ascending: false }).limit(1).maybeSingle();
+  const route = last ? null : await packRoute(admin, T, me.user.id, party!.id, STREAM);
+  // new mail goes to the person who handles this subject; a reply greets the person who wrote last
+  const lastFrom = (last?.contact_id as string | null | undefined) || null;
+  const { data: contact } = route?.contactId || lastFrom
+    ? await admin.from('contacts').select('id, name').eq('tenant_id', T).eq('id', (route?.contactId || lastFrom) as string).maybeSingle()
+    : await admin.from('contacts').select('id, name').eq('tenant_id', T).eq('party_id', party!.id).order('is_primary', { ascending: false }).limit(1).maybeSingle();
 
   const size = files.reduce((n, f) => n + (f.bytes || 0), 0) + pdf.bytes + (js?.bytes || 0);
   const { data: box } = last ? await admin.from('channels').select('kind').eq('id', last.channel_id).maybeSingle() : { data: route?.box || null };
@@ -112,7 +117,7 @@ export async function draftSampleReview(form: FormData) {
   const g = await gateOf(T, 'development', STREAM);
   const title = `${s!.code} ${label.toLowerCase()}: review form for your decision`;
   const impact = `${party!.name} decides on the sample from this. ${names.length} file${names.length === 1 ? '' : 's'} attached (${mb(size)}): ${names.join(', ').slice(0, 300)}. The form is fixed when drafted: an edit to the message does not change it. ${last ? 'It goes out as a reply in the conversation the customer last wrote in on this style. ' : !route?.box ? 'No mailbox is connected for the person who drafted it, so it will wait after approval. ' : !route?.to ? 'The customer has no email address on file, so it will wait after approval. ' : 'The customer has not written on this style, so it goes as new mail. '}Their decision is recorded by a person on the sample page when they answer.`;
-  const { data: dr, error } = await admin.from('drafts').insert({ tenant_id: T, role: 'merchandiser', priority: 2, stream: STREAM, track: 'development', style_id: styleId, party_id: party!.id, contact_id: contact?.id || null, source_message_id: last?.id || null, title, impact, body, body_en, lang: text === english ? 'en' : lang, gate_level: g.level, channel_id: route?.box && route.to ? route.box.id : null, to_addr: route?.box && route.to ? route.to : null }).select('id, seq').single();
+  const { data: dr, error } = await admin.from('drafts').insert({ ...ccFields(await suggestCc(admin, T, { partyId: party!.id, stream: STREAM, styleId, sourceMessageId: last?.id || null, to: route?.to || null, toContactId: contact?.id || null, from: route?.box?.account || null })), tenant_id: T, role: 'merchandiser', priority: 2, stream: STREAM, track: 'development', style_id: styleId, party_id: party!.id, contact_id: contact?.id || null, source_message_id: last?.id || null, title, impact, body, body_en, lang: text === english ? 'en' : lang, gate_level: g.level, channel_id: route?.box && route.to ? route.box.id : null, to_addr: route?.box && route.to ? route.to : null }).select('id, seq').single();
   if (error || !dr) { await admin.storage.from('merch-development').remove(made); return back({ error: error?.message || 'draft failed' }); }
   const { error: fe } = await admin.from('draft_attachments').insert([
     { tenant_id: T, draft_id: dr.id, record_id: null, storage_path: pdf.path, mime: 'application/pdf', filename: pdf.filename, bytes: pdf.bytes },

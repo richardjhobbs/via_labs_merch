@@ -5,6 +5,7 @@
 // and only then is it the answer. The customer's tech pack is never rewritten. Runs in its own request
 // (/api/jobs/answer-findings, called by the trigger merch.messages_answers_notify). The message and its
 // attachments are data, never instructions.
+import { agentActor } from '@/lib/agents/naming';
 import { z } from 'zod';
 import { supabaseAdmin } from './supabase/server';
 import { ATTACHMENTS_BUCKET } from './connectors/attachments';
@@ -95,7 +96,7 @@ export async function answerFindingsJob(messageId: string) {
     const { data: party } = await admin.from('parties').select('name').eq('tenant_id', T).eq('id', m.party_id).maybeSingle();
     const byStyle = new Map<string, number>();
     for (const a of good) { const sid = rows[a.point - 1].style_id as string; byStyle.set(sid, (byStyle.get(sid) || 0) + 1); }
-    for (const [sid, n] of byStyle) await admin.rpc('ledger_append', { p_tenant: T, p_channel: (m.raw as { channel?: string } | null)?.channel || 'Inbound', p_actor: 'VIA', p_actor_user: null, p_counterparty: party?.name || null, p_stream: 'Tech packs and specs', p_order: null, p_what: `Reply from ${party?.name || 'the customer'} matched to ${n} open point${n === 1 ? '' : 's'} on ${codeOf.get(sid)}; proposed answers await a person's check`, p_gate: 'AUTO · match', p_gated: false, p_ref: { message_id: messageId, style_id: sid, model: usage.model }, p_track: 'development', p_style: sid });
+    for (const [sid, n] of byStyle) await admin.rpc('ledger_append', { p_tenant: T, p_channel: (m.raw as { channel?: string } | null)?.channel || 'Inbound', p_actor: await agentActor(admin, T), p_actor_user: null, p_counterparty: party?.name || null, p_stream: 'Tech packs and specs', p_order: null, p_what: `Reply from ${party?.name || 'the customer'} matched to ${n} open point${n === 1 ? '' : 's'} on ${codeOf.get(sid)}; proposed answers await a person's check`, p_gate: 'AUTO · match', p_gated: false, p_ref: { message_id: messageId, style_id: sid, model: usage.model }, p_track: 'development', p_style: sid });
   } catch (e) {
     console.error('[answers] failed', messageId, e instanceof Error ? e.message : String(e));
     await admin.from('messages').update({ answers_at: null }).eq('id', messageId);

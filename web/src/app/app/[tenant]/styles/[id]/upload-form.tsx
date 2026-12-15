@@ -8,7 +8,7 @@ import { DrivePicker } from '@/components/drive-picker';
 import { prepareUpload, readUploaded, readFromDrive } from '../actions';
 import { SyncToSystem } from '@/components/system-sync';
 
-const KINDS = ['auto', 'tech_pack', 'brief', 'spec', 'bom', 'costing', 'model_3d', 'photo', 'reference', 'other'] as const;
+const KINDS = ['auto', 'tech_pack', 'brief', 'spec', 'bom', 'costing', 'measurement_sheet', 'inspection_report', 'test_report', 'model_3d', 'photo', 'reference', 'other'] as const;
 
 export function UploadForm({ tenant, styleId, live }: { tenant: string; styleId: string; live: boolean }) {
   const t = useTranslations('styles');
@@ -31,7 +31,7 @@ export function UploadForm({ tenant, styleId, live }: { tenant: string; styleId:
       const put = await fetch(link.url, { method: 'PUT', headers: { 'content-type': f.type || 'application/octet-stream', 'x-upsert': 'true' }, body: f });
       if (!put.ok) { setError(t('uploadFailed', { status: String(put.status) })); setState('idle'); again(); return; }
       setState('reading');
-      const r = await readUploaded(tenant, link.styleId, link.path, f.name, f.type, kind === 'auto' ? 'tech_pack' : kind);
+      const r = await readUploaded(tenant, link.styleId, link.path, f.name, f.type, kind);
       if (!r.ok) { setError(r.error); setState('idle'); again(); return; }
       router.push(`/app/${tenant}/styles/${link.styleId}/records/${r.recordId}`);
     } catch (err) { setError(err instanceof Error ? err.message : String(err)); setState('idle'); again(); }

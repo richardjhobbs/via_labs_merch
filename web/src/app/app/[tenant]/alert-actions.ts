@@ -7,6 +7,7 @@ import { requireTenant, scopeOf } from '@/lib/tenant';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { runAgent } from '@/lib/agents/run';
 import { hasLlm } from '@/lib/llm';
+import { getTranslations } from 'next-intl/server';
 
 async function load(slug: string, id: string) {
   const me = await requireTenant(slug);
@@ -21,16 +22,17 @@ export async function chaseAlert(form: FormData) {
   const slug = String(form.get('tenant')), id = String(form.get('id'));
   const { me, sb, a, who } = await load(slug, id);
   const d = (a.detail || {}) as { po?: string; style?: string; party?: string; label?: string; days_silent?: number | null };
-  if (!hasLlm()) redirect(`/app/${slug}?error=${encodeURIComponent('The agent is not switched on.')}`);
+  const t = await getTranslations('day.alerts');
+  if (!hasLlm()) redirect(`/app/${slug}?error=${encodeURIComponent(t('noAgent'))}`);
   const dev = a.track === 'development';
   const brief = dev
     ? `Nothing has come in from ${d.party} about style ${d.style}: the ${d.label} is due ${a.due_date}${d.days_silent != null ? ` and the last message from them was ${d.days_silent} days ago` : ''}. Queue exactly one chaser with queue_draft on stream "Sample schedule" with style "${d.style}" to ${d.party}, in their own language with body_en: ask them to confirm the sample ships for ${a.due_date} with the courier and AWB, or give the new date and the reason, and to reply within one working day. Use get_samples and get_style first. Do not promise anything and do not approve anything. Reply with one line: the draft ref.`
     : `Nothing has come in from ${d.party} about PO ${d.po}: ${d.label} is due ${a.due_date}${d.days_silent != null ? ` and the last message from them was ${d.days_silent} days ago` : ''}. Queue exactly one chaser with queue_draft on stream "Production status" to ${d.party}, in their own language with body_en: ask them to confirm ${d.label} is on track for ${a.due_date} or give the new date and the reason, and to reply within one working day. Use get_order first for the dates. Do not promise anything. Reply with one line: the draft ref.`;
   const r = await runAgent({ tenantId: me.tenant.id, trigger: 'chat', track: dev ? 'development' : 'production', userId: me.user.id, userName: who, userEmail: me.user.email, role: me.membership.role, scope: scopeOf(me.membership), messages: [{ role: 'user', content: brief }] });
-  if (!r.drafts.length) redirect(`/app/${slug}?error=${encodeURIComponent(r.error || 'No chaser was drafted. Try asking the agent directly.')}`);
+  if (!r.drafts.length) redirect(`/app/${slug}?error=${encodeURIComponent(t('noChaser'))}`);
   await sb.from('alerts').update({ status: 'resolved', resolved_at: new Date().toISOString(), resolved_by: me.user.id, resolution: `chased Q-${r.drafts[0].seq}` }).eq('id', a.id);
   revalidatePath(`/app/${slug}`); revalidatePath(`/app/${slug}/queue`);
-  redirect(`/app/${slug}/queue`);
+  redirect(`/app/${slug}/queue?drafted=${r.drafts[0].seq}#q-${r.drafts[0].seq}`);
 }
 
 export async function dismissAlert(form: FormData) {
