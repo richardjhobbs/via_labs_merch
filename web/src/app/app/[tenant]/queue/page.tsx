@@ -5,7 +5,8 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { languageName } from '@/lib/countries';
 import { requireTenant, viewerOf } from '@/lib/tenant';
 import { seesDraft, type Member } from '@/lib/draft-scope';
-import { WaitingPill } from '@/components/waiting-for';
+import { WaitingPill, BehalfNote } from '@/components/waiting-for';
+import { onBehalf } from '@/lib/draft-scope';
 import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { teamMail } from '@/lib/cc-suggest';
 import { seesTeam, tenantSettings } from '@/lib/private-members';
@@ -130,7 +131,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
                 <div className="flex gap-2 flex-wrap items-center">
                   <SubmitButton className="btn primary sm" name="intent" value="approve">{t('approve')}</SubmitButton>
                   <SubmitButton className="btn sm" formAction={rejectDraft}>{t('reject')}</SubmitButton>
-                  <input name="note" className="input sm" placeholder={t('note')} style={{ maxWidth: 320, flex: '1 1 180px' }} />
+                  {onBehalf(d, members, ctx.user.id).length ? <BehalfNote d={d} members={members} me={ctx.user.id} label={t.raw('reasonFor') as string} /> : <input name="note" className="input sm" placeholder={t('note')} style={{ maxWidth: 320, flex: '1 1 180px' }} />}
                 </div>
               </form>
             </div>

@@ -37,3 +37,9 @@ export function waitingFor(d: DraftScopeRow & { status?: string | null; waiting_
     .map((m) => m.user_id);
   return ids.length ? { kind: 'person', ids } : { kind: 'managers' };
 }
+
+// the people a decision is made for when someone else makes it: those it waits for, unless the decider is one of them
+export function onBehalf(d: Parameters<typeof waitingFor>[0], members: Member[], decider: string): string[] {
+  const w = waitingFor(d, members);
+  return w.kind === 'person' && !w.ids.includes(decider) ? w.ids : [];
+}

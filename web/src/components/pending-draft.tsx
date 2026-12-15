@@ -7,7 +7,7 @@ import { approveDraft, rejectDraft } from '@/app/app/[tenant]/queue/actions';
 import { cache } from 'react';
 import { supabaseServer } from '@/lib/supabase/server';
 import type { Member } from '@/lib/draft-scope';
-import { WaitingPill } from '@/components/waiting-for';
+import { WaitingPill, BehalfNote } from '@/components/waiting-for';
 
 // the members the reader may see, once per request, for the label that says whose decision a draft is
 const membersOf = cache(async (tenantId: string) => ((await (await supabaseServer()).from('memberships').select('user_id, display_name, role, scopes').eq('tenant_id', tenantId)).data || []) as Member[]);
@@ -28,7 +28,7 @@ export async function PendingDraftCard({ slug, back, d, labels, tenantId, me }: 
         {en && t && <details className="mt-2"><summary className="btn sm" style={{ listStyle: 'none', display: 'inline-flex' }}>{t('asSent', { language: languageName(d.lang!, locale) })}</summary><div className="mt-1" style={{ whiteSpace: 'pre-wrap' }}>{d.body}</div></details>}
         {d.impact && <div className="muted mt-2">{labels.impact}: {d.impact}</div>}
         <form action={approveDraft} className="flex gap-2 mt-3 flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={d.id} /><input type="hidden" name="back" value={back} />
-          <SubmitButton className="btn primary sm">{labels.approve}</SubmitButton><Link className="btn sm" href={`/app/${slug}/queue`}>{labels.hold}</Link><SubmitButton className="btn sm" formAction={rejectDraft}>{labels.reject}</SubmitButton></form>
+          <BehalfNote d={d} members={members} me={me} label={tq.raw('reasonFor') as string} /><SubmitButton className="btn primary sm">{labels.approve}</SubmitButton><Link className="btn sm" href={`/app/${slug}/queue`}>{labels.hold}</Link><SubmitButton className="btn sm" formAction={rejectDraft}>{labels.reject}</SubmitButton></form>
       </div>
     </div>
   );

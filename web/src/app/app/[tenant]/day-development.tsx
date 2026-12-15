@@ -1,7 +1,8 @@
 // My day on the development track: drafts waiting on the development streams, records awaiting a check,
 // styles with nothing confirmed yet, and the styles that moved most recently.
 import { seesDraft, type Member } from '@/lib/draft-scope';
-import { WaitingPill } from '@/components/waiting-for';
+import { WaitingPill, BehalfNote } from '@/components/waiting-for';
+import { DecidedForYou } from '@/components/decided-for-you';
 import { DraftPreview } from '@/components/draft-preview';
 import { ManagerWaiting } from '@/components/manager-waiting';
 import { SubmitButton } from '@/components/submit-button';
@@ -65,6 +66,7 @@ export async function DevelopmentDay({ slug, tenant, userId, membership, scope, 
       {!!pending.length && <div className="card mt-4" style={{ borderLeft: '3px solid #c9a24a' }}><h2>{t('devPendingTitle')}</h2><p className="muted small mt-1">{t('devPendingSub')}</p>
         {pending.slice(0, 8).map((s) => <div key={s.id} className="small flex items-center gap-2 flex-wrap mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}><Link className="font-medium" href={`${base}/styles/${s.id}`}>{s.code}{s.name ? ` ${s.name}` : ''}</Link><span className="muted">{s.customer?.name}{s.season ? ` · ${s.season}` : ''}</span><span className="pill warn ml-auto">{ts('pendingN', { n: sig.get(s.id)!.pending })}</span></div>)}
       </div>}
+      <DecidedForYou slug={slug} tenantId={tenant.id} me={userId} track="development" tz={tenant.tz} />
       <div className="grid gap-4 mt-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="card">
           <div className="flex items-center gap-2 flex-wrap"><span className="pill agent">{agentName.slice(0, 1)}</span><h2>{t('prepared', { name: agentName, n: prepared.length })}</h2><span className="muted small ml-auto">{lp ? t('preparedAt', { time: new Date(lp).toLocaleTimeString('en-GB', { timeZone: tenant.tz, hour: '2-digit', minute: '2-digit' }) }) : ''}</span></div>
@@ -77,7 +79,7 @@ export async function DevelopmentDay({ slug, tenant, userId, membership, scope, 
                 {d.impact && <div className="muted mt-1">{d.impact}</div>}
                 <DraftPreview d={{ body: d.body, body_en: d.body_en, lang: d.lang, to_addr: d.to_addr, cc: d.cc_addrs as string[] | null, party, contact: (d.contacts as unknown as { name: string } | null)?.name, replyTo: (d.source as unknown as { from_addr: string | null } | null)?.from_addr, files: d.files as unknown as { filename: string }[] }} />
                 <form action={approveDraft} className="flex gap-2 mt-2 flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={d.id} /><input type="hidden" name="back" value={base} />
-                  <SubmitButton className="btn primary sm">{t('approve')}</SubmitButton><Link className="btn sm" href={`${base}/queue`}>{t('hold')}</Link><SubmitButton className="btn sm" formAction={rejectDraft}>{t('reject')}</SubmitButton>{(d.source as unknown as { thread_id: string | null } | null)?.thread_id && <Link className="btn sm" href={`${base}/threads/${(d.source as unknown as { thread_id: string }).thread_id}`}>{t('conversation')}</Link>}</form>
+                  <BehalfNote d={d} members={members} me={userId} label={tq.raw('reasonFor') as string} /><SubmitButton className="btn primary sm">{t('approve')}</SubmitButton><Link className="btn sm" href={`${base}/queue`}>{t('hold')}</Link><SubmitButton className="btn sm" formAction={rejectDraft}>{t('reject')}</SubmitButton>{(d.source as unknown as { thread_id: string | null } | null)?.thread_id && <Link className="btn sm" href={`${base}/threads/${(d.source as unknown as { thread_id: string }).thread_id}`}>{t('conversation')}</Link>}</form>
               </div>); })}
             {prepared.length > 6 && <Link className="btn sm" href={`${base}/queue`}>{t('more', { n: prepared.length - 6 })}</Link>}
           </div>

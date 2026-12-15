@@ -38,3 +38,15 @@ test('waitingFor names the assignee, the managers, or the people whose view it s
   assert.deepEqual(waitingFor({ status: 'queued', stream: 'Production status', party_id: 'c1' }, ms), { kind: 'person', ids: ['p'] });
   assert.deepEqual(waitingFor({ status: 'queued', stream: 'Production status', party_id: 'x' }, ms), { kind: 'managers' });
 });
+
+test('onBehalf: a manager deciding a draft that waits for a merchandiser decides for them', async () => {
+  const { onBehalf } = await import('./draft-scope');
+  const ms = [
+    { user_id: 'p', display_name: 'Priya', role: 'merchandiser' as const, scopes: { parties: ['c1'] } },
+    { user_id: 'b', display_name: 'Bernd', role: 'manager' as const },
+  ];
+  assert.deepEqual(onBehalf({ assignee_user_id: 'p', stream: 'Production status' }, ms, 'b'), ['p']);
+  assert.deepEqual(onBehalf({ assignee_user_id: 'p', stream: 'Production status' }, ms, 'p'), []);
+  assert.deepEqual(onBehalf({ status: 'escalated', stream: 'Production status' }, ms, 'b'), []);
+  assert.deepEqual(onBehalf({ status: 'queued', stream: 'Production status', party_id: 'c1' }, ms, 'b'), ['p']);
+});

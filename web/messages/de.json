@@ -224,6 +224,15 @@
         "lessons": "Vorgeschlagene Lektionen für Ihren Agenten",
         "cm": "Aus Angeboten vorgeschlagene CM-Werte von Fabriken"
       }
+    },
+    "behalf": {
+      "title": "Für Sie entschieden",
+      "sub": "Entwürfe, die auf Sie warteten und die ein Inhaber oder Manager in den letzten sieben Tagen entschieden hat, mit Begründung.",
+      "approvedBy": "Freigegeben von {name}",
+      "rejectedBy": "Abgelehnt von {name}",
+      "someone": "einem Manager",
+      "reason": "Grund",
+      "ledger": "Ledger öffnen"
     }
   },
   "queue": {
@@ -267,7 +276,8 @@
       "docApprover": "Dieser Entwurf enthält eine Rechnung oder Packliste. Nur Inhaber, Leitung oder die als Dokumentenfreigabe benannte Person entscheidet darüber.",
       "docNotWaiting": "Das Dokument in diesem Entwurf wartet nicht mehr auf Freigabe. Öffnen Sie es unter Rechnungen & Packlisten.",
       "failed": "Die Entscheidung konnte nicht gespeichert werden. Versuchen Sie es erneut.",
-      "notYours": "Dieser Entwurf ist nicht an Sie weitergeleitet. Sie können ihn daher weder entscheiden noch seine Empfänger ändern."
+      "notYours": "Dieser Entwurf ist nicht an Sie weitergeleitet. Sie können ihn daher weder entscheiden noch seine Empfänger ändern.",
+      "reasonNeeded": "Dieser Entwurf wartet auf jemand anderen. Geben Sie an, warum Sie an seiner Stelle entscheiden."
     },
     "docPill": "Rechnung oder Packliste: die Dokumentenfreigabe entscheidet",
     "prio": {
@@ -310,7 +320,8 @@
     "editNote": "Dieser Text wird gesendet. Änderungen hier ändern, was hinausgeht; das Englische oben wird nicht angepasst.",
     "waitingFor": "Wartet auf {name}",
     "waitingManagers": "Wartet auf Inhaber und Manager",
-    "aColleague": "eine Kollegin oder einen Kollegen"
+    "aColleague": "eine Kollegin oder einen Kollegen",
+    "reasonFor": "Grund für die Entscheidung anstelle von {name} (Pflicht)"
   },
   "admin": {
     "title": "VIA-Verwaltung",

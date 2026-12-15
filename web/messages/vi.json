@@ -224,6 +224,15 @@
         "lessons": "Bài học đề xuất cho agent của bạn",
         "cm": "CM của nhà máy được đề xuất từ báo giá"
       }
+    },
+    "behalf": {
+      "title": "Đã quyết định thay bạn",
+      "sub": "Các bản nháp chờ bạn mà chủ sở hữu hoặc quản lý đã quyết định trong bảy ngày qua, kèm lý do.",
+      "approvedBy": "{name} đã duyệt",
+      "rejectedBy": "{name} đã từ chối",
+      "someone": "một quản lý",
+      "reason": "Lý do",
+      "ledger": "Mở sổ cái"
     }
   },
   "queue": {
@@ -267,7 +276,8 @@
       "docApprover": "Bản nháp này kèm hóa đơn hoặc phiếu đóng gói. Chỉ chủ sở hữu, quản lý hoặc người được chỉ định duyệt chứng từ mới quyết định được.",
       "docNotWaiting": "Chứng từ trong bản nháp này không còn chờ duyệt. Mở nó trong mục Hóa đơn & packing list.",
       "failed": "Không lưu được quyết định. Hãy thử lại.",
-      "notYours": "Bản nháp này không được chuyển cho bạn, nên bạn không thể quyết định hay đổi người nhận."
+      "notYours": "Bản nháp này không được chuyển cho bạn, nên bạn không thể quyết định hay đổi người nhận.",
+      "reasonNeeded": "Bản nháp này đang chờ người khác. Hãy ghi lý do bạn quyết định thay họ."
     },
     "docPill": "Hóa đơn hoặc phiếu đóng gói: người duyệt chứng từ quyết định",
     "prio": {
@@ -310,7 +320,8 @@
     "editNote": "Đây là nội dung sẽ được gửi. Sửa ở đây sẽ thay đổi nội dung gửi đi; bản tiếng Anh ở trên không được cập nhật.",
     "waitingFor": "Đang chờ {name}",
     "waitingManagers": "Đang chờ chủ sở hữu và quản lý",
-    "aColleague": "một đồng nghiệp"
+    "aColleague": "một đồng nghiệp",
+    "reasonFor": "Lý do quyết định thay {name} (bắt buộc)"
   },
   "admin": {
     "title": "Quản trị VIA",

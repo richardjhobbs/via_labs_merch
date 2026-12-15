@@ -7,7 +7,8 @@ import { chaseAlert, dismissAlert } from './alert-actions';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant, scopeOf, viewerOf } from '@/lib/tenant';
 import { seesDraft, type Member } from '@/lib/draft-scope';
-import { WaitingPill } from '@/components/waiting-for';
+import { WaitingPill, BehalfNote } from '@/components/waiting-for';
+import { DecidedForYou } from '@/components/decided-for-you';
 import { Team } from './team';
 import { approveDraft, rejectDraft } from './queue/actions';
 import { lastPass } from '@/lib/agents/proactive';
@@ -92,6 +93,7 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
           </div>); })}
         {alerts.length > 8 && <div className="muted small mt-2">{t('more', { n: alerts.length - 8 })}</div>}
       </div>}
+      <DecidedForYou slug={slug} tenantId={tenant.id} me={viewer.userId} track="production" tz={tenant.tz} />
       <div className="grid gap-4 mt-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="card">
           <div className="flex items-center gap-2 flex-wrap"><span className="pill agent">{agentName.slice(0, 1)}</span><h2>{t('prepared', { name: agentName, n: queued })}</h2><span className="muted small ml-auto">{lp ? t('preparedAt', { time: new Date(lp).toLocaleTimeString('en-GB', { timeZone: tenant.tz, hour: '2-digit', minute: '2-digit' }) }) : ''}</span></div>
@@ -104,7 +106,7 @@ export default async function MyDay({ params, searchParams }: { params: Promise<
                 {d.impact && <div className="muted mt-1">{d.impact}</div>}
                 <DraftPreview d={{ body: d.body, body_en: d.body_en, lang: d.lang, to_addr: d.to_addr, cc: d.cc_addrs as string[] | null, party, contact: (d.contacts as unknown as { name: string } | null)?.name, replyTo: (d.source as unknown as { from_addr: string | null } | null)?.from_addr, files: d.files as unknown as { filename: string }[] }} />
                 <form action={approveDraft} className="flex gap-2 mt-2 flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={d.id} /><input type="hidden" name="back" value={`/app/${slug}`} />
-                  <SubmitButton className="btn primary sm">{t('approve')}</SubmitButton><Link className="btn sm" href={`/app/${slug}/queue#q-${d.seq}`}>{t('hold')}</Link><SubmitButton className="btn sm" formAction={rejectDraft}>{t('reject')}</SubmitButton>{(d.source as unknown as { thread_id: string | null } | null)?.thread_id && <Link className="btn sm" href={`/app/${slug}/threads/${(d.source as unknown as { thread_id: string }).thread_id}`}>{t('conversation')}</Link>}</form>
+                  <BehalfNote d={d} members={members} me={user.id} label={tq.raw('reasonFor') as string} /><SubmitButton className="btn primary sm">{t('approve')}</SubmitButton><Link className="btn sm" href={`/app/${slug}/queue#q-${d.seq}`}>{t('hold')}</Link><SubmitButton className="btn sm" formAction={rejectDraft}>{t('reject')}</SubmitButton>{(d.source as unknown as { thread_id: string | null } | null)?.thread_id && <Link className="btn sm" href={`/app/${slug}/threads/${(d.source as unknown as { thread_id: string }).thread_id}`}>{t('conversation')}</Link>}</form>
               </div>); })}
             {queued > 6 && <Link className="btn sm" href={`/app/${slug}/queue`}>{t('more', { n: queued - 6 })}</Link>}
           </div>
