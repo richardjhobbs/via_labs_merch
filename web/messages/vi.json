@@ -205,7 +205,25 @@
     "sevWarn": "Cảnh báo",
     "gate1": "Cần người duyệt",
     "gate2": "Agent được gửi",
-    "gateHelp": "Cần người duyệt: không gì được gửi đi cho đến khi có người duyệt. Agent được gửi: agent hoặc bộ phận có thể tự duyệt tin nhắn thường lệ trên luồng này."
+    "gateHelp": "Cần người duyệt: không gì được gửi đi cho đến khi có người duyệt. Agent được gửi: agent hoặc bộ phận có thể tự duyệt tin nhắn thường lệ trên luồng này.",
+    "preview": {
+      "to": "Gửi",
+      "noParty": "Chưa có người nhận",
+      "files": "Tệp ({n}):"
+    },
+    "manager": {
+      "title": "Đang chờ bạn với vai trò chủ sở hữu hoặc quản lý",
+      "intro": "Chỉ chủ sở hữu hoặc quản lý mới quyết định được những việc này. Mỗi nút mở trang nơi bạn quyết định.",
+      "open": "Mở",
+      "items": {
+        "drafts": "Bản nháp chuyển lên chủ sở hữu và quản lý",
+        "quotes": "Báo giá cho khách hàng cần duyệt",
+        "banks": "Tài khoản ngân hàng cần xác nhận",
+        "docs": "Hóa đơn và packing list cần duyệt",
+        "lessons": "Bài học đề xuất cho agent của bạn",
+        "cm": "CM của nhà máy được đề xuất từ báo giá"
+      }
+    }
   },
   "queue": {
     "title": "Hàng chờ duyệt",
@@ -454,7 +472,44 @@
     },
     "sevCrit": "Nghiêm trọng",
     "sevWarn": "Cảnh báo",
-    "fibre": "Xơ"
+    "fibre": "Xơ",
+    "ms": {
+      "fabric": "Vải về",
+      "labdip": "Lab dip",
+      "fit": "Fit",
+      "pp": "Mẫu PP",
+      "cut": "Cắt",
+      "top": "Mẫu TOP",
+      "inline": "QC giữa chuyền",
+      "final": "QC cuối",
+      "exf": "Xuất xưởng",
+      "etd": "ETD",
+      "eta": "ETA"
+    },
+    "samples": {
+      "title": "Mẫu của PO này",
+      "intro": "Mẫu PP, TOP và mẫu giao hàng. Ghi từng yêu cầu, ngày gửi và ngày nhận, cùng quyết định của khách hàng. Mẫu PP hoặc TOP được duyệt sẽ hoàn tất mốc tương ứng.",
+      "none": "PO này chưa có mẫu nào được ghi.",
+      "dates": "Gửi và nhận",
+      "decide": "Ghi quyết định",
+      "decideNote": "Ghi quyết định của khách hàng và bạn nhận được qua đâu. Agent không bao giờ quyết định về mẫu.",
+      "decision": "Quyết định",
+      "pick": "Chọn",
+      "record": "Ghi",
+      "request": "Yêu cầu mẫu",
+      "noMaker": "Chưa đặt",
+      "errRole": "Vai trò của bạn không ghi được mẫu.",
+      "errType": "Chọn loại mẫu.",
+      "errFailed": "Chưa lưu được. Thử lại.",
+      "errGone": "Mẫu đó không còn thuộc PO này.",
+      "errDecision": "Chọn quyết định và người quyết định."
+    },
+    "healthPill": {
+      "etdLate": "ETD +{n} ngày",
+      "late": "Trễ",
+      "risk": "Có rủi ro",
+      "ok": "Đúng kế hoạch"
+    }
   },
   "parties": {
     "title": "Khách hàng & nhà cung cấp",
@@ -638,7 +693,37 @@
       }
     },
     "fillNote": "Đã điền từ cuộc trò chuyện của bạn với trợ lý. Hãy kiểm tra từng ô, bổ sung phần còn thiếu, rồi bấm Lưu. Chưa có gì được thêm cho đến khi bạn lưu.",
-    "fillSame": "{name} đã có trong danh sách của bạn. Hãy kiểm tra để chắc đây không phải cùng một công ty trước khi lưu."
+    "fillSame": "{name} đã có trong danh sách của bạn. Hãy kiểm tra để chắc đây không phải cùng một công ty trước khi lưu.",
+    "contacts": {
+      "title": "Người liên hệ tại công ty này",
+      "intro": "Thư từ mọi địa chỉ ở đây đều được nhận và xếp vào công ty này. Người liên hệ chính nhận các tin nhắn mới không trả lời riêng ai.",
+      "none": "Chưa có người liên hệ. Thêm ít nhất một người để nhận được thư của họ và gửi được bản nháp.",
+      "name": "Tên",
+      "role": "Chức danh",
+      "rolePh": "vd. Merchandiser, QA, Kế toán",
+      "email": "Email",
+      "phone": "WhatsApp / điện thoại",
+      "lang": "Viết bằng",
+      "langParty": "Giống công ty",
+      "track": "Thường trao đổi về",
+      "trackEither": "Cả hai",
+      "primary": "Liên hệ chính",
+      "edit": "Sửa",
+      "save": "Lưu",
+      "makePrimary": "Đặt làm liên hệ chính",
+      "remove": "Xóa",
+      "removeNote": "Xóa một người vẫn giữ các cuộc trao đổi với công ty này. Thư từ địa chỉ của họ không còn được nhận, và bản nháp đang chờ gửi cho họ sẽ không được gửi.",
+      "add": "Thêm người",
+      "addSave": "Thêm",
+      "more": "+{n} người khác",
+      "errRole": "Vai trò của bạn không sửa được người liên hệ.",
+      "errCheck": "Kiểm tra lại địa chỉ email.",
+      "errEmpty": "Nhập tên, email hoặc số điện thoại.",
+      "errSame": "Địa chỉ này đã là người liên hệ ở đây.",
+      "errOther": "Địa chỉ này là người liên hệ của {party}. Một địa chỉ chỉ thuộc một công ty để thư được xếp vào một chỗ.",
+      "errFailed": "Chưa lưu được. Thử lại.",
+      "errGone": "Người liên hệ đó không còn nữa."
+    }
   },
   "connections": {
     "title": "Kết nối",
@@ -766,6 +851,11 @@
       "last": "Lần quét gần nhất {time}: {styles} mã hàng mới, {files} tệp, {samples} yêu cầu mẫu",
       "none": "Chưa đọc. Lần quét đầu tiên chạy trong vòng một giờ.",
       "fields": "Dán khóa API từ Delogue (Personal settings, Integrations)."
+    },
+    "status": {
+      "stage1": "Có sẵn",
+      "request": "Theo yêu cầu",
+      "via": "Mạng VIA"
     }
   },
   "ledger": {
@@ -793,7 +883,22 @@
     "today": "hôm nay",
     "saved": "Đã cập nhật quyền tự chủ và ghi sổ.",
     "style": "Mã hàng",
-    "gatesFor": "Những gì agent được tự gửi: {track}"
+    "gatesFor": "Những gì agent được tự gửi: {track}",
+    "gateWord": {
+      "Logged": "Đã ghi",
+      "AUTO": "Agent thực hiện",
+      "L1": "Đã xếp hàng: cần người duyệt",
+      "L2": "Đã xếp hàng: agent được gửi",
+      "PERSON": "Do người thực hiện",
+      "ADMIN": "Do VIA Labs",
+      "APPROVED": "Đã duyệt",
+      "SENT": "Đã gửi",
+      "SETUP": "Thiết lập",
+      "CONFIRMED": "Đã xác nhận",
+      "REJECTED": "Đã từ chối",
+      "HANDOVER": "Đã bàn giao",
+      "DECIDED": "Do người quyết định"
+    }
   },
   "agents": {
     "title": "Agent",

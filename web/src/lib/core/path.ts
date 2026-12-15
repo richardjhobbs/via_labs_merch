@@ -3,14 +3,14 @@
 // later of plan and (each upstream forecast + the planned gap). An open milestone
 // whose plan has passed cannot happen before today. A day's jitter upstream is
 // absorbed by normal slack; more than that cascades downstream.
-export const MILESTONES = ['fabric', 'labdip', 'fit', 'pp', 'cut', 'inline', 'final', 'exf', 'etd', 'eta'] as const;
+export const MILESTONES = ['fabric', 'labdip', 'fit', 'pp', 'cut', 'top', 'inline', 'final', 'exf', 'etd', 'eta'] as const;
 export type MilestoneKey = (typeof MILESTONES)[number];
-export const LABELS: Record<MilestoneKey, string> = { fabric: 'Fabric in', labdip: 'Lab dip', fit: 'Fit', pp: 'PP sample', cut: 'Cut', inline: 'Inline QC', final: 'Final QC', exf: 'Ex-factory', etd: 'ETD', eta: 'ETA' };
-export const OWNERS: Record<MilestoneKey, string> = { fabric: 'mill', labdip: 'customer', fit: 'customer', pp: 'customer', cut: 'factory', inline: 'qc', final: 'qc', exf: 'factory', etd: 'forwarder', eta: 'forwarder' };
+export const LABELS: Record<MilestoneKey, string> = { fabric: 'Fabric in', labdip: 'Lab dip', fit: 'Fit', pp: 'PP sample', cut: 'Cut', top: 'TOP sample', inline: 'Inline QC', final: 'Final QC', exf: 'Ex-factory', etd: 'ETD', eta: 'ETA' };
+export const OWNERS: Record<MilestoneKey, string> = { fabric: 'mill', labdip: 'customer', fit: 'customer', pp: 'customer', cut: 'factory', top: 'customer', inline: 'qc', final: 'qc', exf: 'factory', etd: 'forwarder', eta: 'forwarder' };
 // planned gaps in days relative to ETD (the demo's GAP); eta = etd + transit
-export const GAP: Record<Exclude<MilestoneKey, 'eta'>, number> = { fabric: -48, labdip: -55, fit: -50, pp: -38, cut: -32, inline: -18, final: -6, exf: -4, etd: 0 };
+export const GAP: Record<Exclude<MilestoneKey, 'eta'>, number> = { fabric: -48, labdip: -55, fit: -50, pp: -38, cut: -32, top: -25, inline: -18, final: -6, exf: -4, etd: 0 };
 export const TRANSIT: Record<string, number> = { CN: 30, VN: 32, BD: 38, IN: 34, PK: 33, TR: 8, PT: 4, KH: 30, LK: 32, MA: 6, GT: 18 };
-const DEPS: Record<MilestoneKey, MilestoneKey[]> = { fabric: [], labdip: [], fit: [], pp: ['fabric', 'labdip', 'fit'], cut: ['pp', 'fabric'], inline: ['cut'], final: ['inline'], exf: ['final'], etd: ['exf'], eta: ['etd'] };
+const DEPS: Record<MilestoneKey, MilestoneKey[]> = { fabric: [], labdip: [], fit: [], pp: ['fabric', 'labdip', 'fit'], cut: ['pp', 'fabric'], top: ['cut'], inline: ['cut'], final: ['inline'], exf: ['final'], etd: ['exf'], eta: ['etd'] };
 
 export type MilestoneRow = { key: MilestoneKey; plan_date: string; expected_date?: string | null; actual_date?: string | null; owner_kind?: string | null };
 export type MilestoneStatus = 'done' | 'late' | 'risk' | 'due' | 'pending';

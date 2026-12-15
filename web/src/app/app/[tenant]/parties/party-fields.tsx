@@ -14,7 +14,7 @@ const CHANNELS: [string, string][] = [['email_gmail', 'Gmail'], ['email_m365', '
 
 export type PartyDefaults = { name?: string | null; kind?: string | null; country?: string | null; city?: string | null; address?: string | null; lang?: string | null; tier?: number | null; channel_pref?: string | null; contact_name?: string | null; contact_email?: string | null; contact_phone?: string | null };
 
-export function PartyFields({ defaults = {}, prefix = '' }: { defaults?: PartyDefaults; prefix?: string }) {
+export function PartyFields({ defaults = {}, prefix = '', noContact = false }: { defaults?: PartyDefaults; prefix?: string; noContact?: boolean }) {
   const t = useTranslations('parties');
   const locale = useLocale();
   const n = (f: string) => prefix + f;
@@ -34,9 +34,11 @@ export function PartyFields({ defaults = {}, prefix = '' }: { defaults?: PartyDe
       <label className="f"><span>{t('address')}</span><input className="input" name={n('address')} maxLength={200} defaultValue={defaults.address || ''} /></label>
       <label className="f"><span>{t('lang')}</span><select className="input" name={n('lang')} defaultValue={defaults.lang || 'en'}>{langs.map((l) => <option key={l} value={l} suppressHydrationWarning>{languageName(l, locale)}</option>)}</select></label>
       <label className="f"><span>{t('channel')}</span><select className="input" name={n('channel_pref')} defaultValue={defaults.channel_pref || ''}><option value="">{t('channelNone')}</option>{channels.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+      {!noContact && <>
       <label className="f"><span>{t('contact')}</span><input className="input" name={n('contact_name')} maxLength={80} defaultValue={defaults.contact_name || ''} /></label>
       <label className="f"><span>{t('email')}</span><input className="input" name={n('contact_email')} type="email" maxLength={120} defaultValue={defaults.contact_email || ''} /></label>
       <label className="f"><span>{t('phone')}</span><input className="input" name={n('contact_phone')} maxLength={30} placeholder="+880…" defaultValue={defaults.contact_phone || ''} /></label>
+      </>}
     </>
   );
 }

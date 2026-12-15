@@ -1,4 +1,5 @@
 // Ledger & autonomy: the signed record and the gate per stream.
+import { gateParts } from '@/lib/gate-words';
 import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
@@ -64,7 +65,7 @@ export default async function Ledger({ params, searchParams }: { params: Promise
                 <td className="small muted" data-l={t('stream')}>{r.stream}</td>
                 <td className="small" data-l={po || st ? t('po') : undefined}>{po ? <Link href={`/app/${slug}/orders/${encodeURIComponent(po)}`}>{po}</Link> : st ? <Link href={`/app/${slug}/styles/${st.id}`}>{st.code}</Link> : ''}</td>
                 <td className="small" style={{ overflowWrap: 'anywhere' }}>{r.what}</td>
-                <td data-l={t('gate')} style={{ whiteSpace: 'nowrap' }}><span className={`pill ${r.gated ? (r.gate?.startsWith('APPROVED') || r.gate?.startsWith('ADMIN') ? 'ok' : r.gate?.startsWith('REJECTED') ? 'crit' : 'warn') : r.gate?.startsWith('AUTO') ? 'agent' : ''}`}>{r.gate}</span></td>
+                <td data-l={t('gate')} style={{ whiteSpace: 'nowrap' }}><span className={`pill ${r.gated ? (r.gate?.startsWith('APPROVED') || r.gate?.startsWith('ADMIN') ? 'ok' : r.gate?.startsWith('REJECTED') ? 'crit' : 'warn') : r.gate?.startsWith('AUTO') ? 'agent' : ''}`}>{(() => { const g = gateParts(r.gate); return g.code ? <>{t(`gateWord.${g.code}`)}{g.rest && <span className="muted"> · {g.rest}</span>}</> : r.gate; })()}</span></td>
               </tr>); })}
           </tbody></table>
         </div>

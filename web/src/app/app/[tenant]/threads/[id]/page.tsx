@@ -1,8 +1,10 @@
 // One conversation: the chain, the agent's "where we are", and any draft waiting on it.
+import { channelLabel } from '@/lib/channel-label';
+import { languageName } from '@/lib/countries';
 import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { requireTenant } from '@/lib/tenant';
 import { trackFor } from '@/lib/tracks';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -16,7 +18,7 @@ import { fileAttachment } from '../attachment-actions';
 export default async function Thread({ params }: { params: Promise<{ tenant: string; id: string }> }) {
   const { tenant: slug, id } = await params;
   const { tenant, membership } = await requireTenant(slug);
-  const t = await getTranslations('threads');
+  const [t, locale] = await Promise.all([getTranslations('threads'), getLocale()]);
   const sb = await supabaseServer();
   const { data: th } = await sb.from('threads').select('id, subject, kind, party_id, order_id, style_id, track, track_unsure, parties(name, kind, lang, channel_pref), orders(po, style, description), styles(id, code, name)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle();
   if (!th) notFound();
@@ -40,7 +42,7 @@ export default async function Thread({ params }: { params: Promise<{ tenant: str
       <h1 className="mt-1">{p?.name} <span className="muted" style={{ fontWeight: 400 }}>· {th.subject || t('conversation')}</span></h1>
       <div className="flex gap-2 mt-2 flex-wrap small">
         {o && <Link className="pill" href={`/app/${slug}/orders/${encodeURIComponent(o.po)}`}>PO {o.po} · {o.style}</Link>}
-        <span className="pill">{th.kind || p?.channel_pref || '—'}</span><span className="pill">{p?.lang}</span>
+        <span className="pill">{channelLabel(th.kind || p?.channel_pref) || '—'}</span>{p?.lang && <span className="pill">{languageName(p.lang, locale)}</span>}
         {(contacts || []).map((c) => <span key={c.name} className="pill" title={c.email || c.phone || ''}>{c.name}{c.role ? ` · ${c.role}` : ''}</span>)}
       </div>
       <div className="grid gap-6 mt-5 lg:grid-cols-[1fr_320px]">

@@ -38,7 +38,7 @@ const num = (v: string) => { const n = Number(String(v || '').replace(/[, ]/g, '
 const party = (p: Raw['seller']): Party => ({ name: str(p.name), address: str(p.address), city: str(p.city), country: str(p.country), contact_name: str(p.contact_name), email: str(p.email), phone: str(p.phone), lang: /^[a-z]{2}$/.test((p.lang || '').trim().toLowerCase()) ? p.lang.trim().toLowerCase() : null });
 // The model names a milestone in its own words now and then ("lab_dip", "PP sample", "final inspection"):
 // map it to a key, and drop anything that is not a production milestone (an in-store date, a payment date).
-const MS_WORDS: [RegExp, MilestoneKey][] = [[/lab ?dip/, 'labdip'], [/fit/, 'fit'], [/\bpp\b|pre ?production/, 'pp'], [/fabric/, 'fabric'], [/\bcut/, 'cut'], [/inline|in line|during production/, 'inline'], [/final|pre ?shipment|\bfri\b/, 'final'], [/ex ?f(actory)?\b|x ?factory|exf/, 'exf'], [/\betd\b|departure|ship(ment)? date/, 'etd'], [/\beta\b|arrival/, 'eta']];
+const MS_WORDS: [RegExp, MilestoneKey][] = [[/lab ?dip/, 'labdip'], [/fit/, 'fit'], [/\bpp\b|pre ?production/, 'pp'], [/fabric/, 'fabric'], [/\btop\b|top of prod/, 'top'], [/\bcut/, 'cut'], [/inline|in line|during production/, 'inline'], [/final|pre ?shipment|\bfri\b/, 'final'], [/ex ?f(actory)?\b|x ?factory|exf/, 'exf'], [/\betd\b|departure|ship(ment)? date/, 'etd'], [/\beta\b|arrival/, 'eta']];
 export function milestoneKey(raw: string): MilestoneKey | null {
   const k = (raw || '').trim().toLowerCase();
   if ((MILESTONES as readonly string[]).includes(k)) return k as MilestoneKey;

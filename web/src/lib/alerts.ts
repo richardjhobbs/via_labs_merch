@@ -59,8 +59,8 @@ export async function runAlerts(sb: Client, tenantId: string) {
       want.push({ kind: 'silence', key: `silence:${o.id}:${m.key}:${isoOf(promised)}`, order_id: o.id, party_id: party.id, message_id: null, milestone: m.key, due_date: isoOf(promised), assignee_user_id: ownerOf.get(o.id) || null, detail: { po: o.po, customer: o.customer?.name || null, party: party.name, owner: m.owner, label: LABELS[m.key as MilestoneKey], days_silent: days } });
     }
   }
-  // development: a sample round due or overdue, not received, nothing heard from its maker for 5 days
-  const { data: rounds } = await sb.from('samples').select('id, style_id, type, round, due_at, maker_party_id, updated_at, styles(code, owner_user_id), parties!samples_maker_party_id_fkey(name)').eq('tenant_id', tenantId).is('received_at', null).is('decision', null).not('maker_party_id', 'is', null).not('due_at', 'is', null);
+  // development: a sample round on a style due or overdue (a PO's own PP and TOP are covered by their milestones), not received, nothing heard from its maker for 5 days
+  const { data: rounds } = await sb.from('samples').select('id, style_id, type, round, due_at, maker_party_id, updated_at, styles(code, owner_user_id), parties!samples_maker_party_id_fkey(name)').eq('tenant_id', tenantId).not('style_id', 'is', null).is('received_at', null).is('decision', null).not('maker_party_id', 'is', null).not('due_at', 'is', null);
   for (const r of rounds || []) {
     const due = dayOf(r.due_at as string);
     if (due - T > AHEAD || T - due > BEHIND) continue;

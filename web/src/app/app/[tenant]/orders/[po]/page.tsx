@@ -7,7 +7,7 @@ import { getTranslations } from 'next-intl/server';
 import { requireTenant } from '@/lib/tenant';
 import { getOrder, exceptionsOf, ordersByPo } from '@/lib/orders';
 import { supabaseServer } from '@/lib/supabase/server';
-import { LABELS, MILESTONES, isoOf } from '@/lib/core/path';
+import { MILESTONES, isoOf } from '@/lib/core/path';
 import { OrderFile } from '@/components/order-file';
 import { MsCell, HealthPill } from '@/components/milestones';
 import { setMilestone, setDestination, confirmPath } from '../actions';
@@ -20,6 +20,7 @@ import type { FactoryProposal } from '@/lib/path-draft';
 import { SplitTable } from '@/components/split-table';
 import { splitOf } from '@/lib/split';
 import { OrderDocs } from '@/components/order-docs';
+import { OrderSamples } from '@/components/order-samples';
 
 export default async function OrderDetail({ params, searchParams }: { params: Promise<{ tenant: string; po: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
   const { tenant: slug, po } = await params; const { saved, error } = await searchParams;
@@ -63,7 +64,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
               {provisional && path && <div className="notice warn mt-3 small">
                 <div className="flex items-center gap-2 flex-wrap"><span className="pill warn">{t('pathProvisional')}</span><span>{t('pathDraftedBy', { agent: path.by })}</span></div>
                 {path.notes.some((n) => n.kind !== 'stated') && <ul className="mt-2 grid gap-1" style={{ paddingLeft: 18 }}>{path.notes.filter((n) => n.kind !== 'stated').map((n, i) => <li key={i} style={{ color: n.kind === 'risk' ? 'var(--crit)' : undefined }}>{n.text}</li>)}</ul>}
-                {path.stated.length > 0 && <p className="mt-2 muted">{t('pathStated', { list: path.stated.map((k) => LABELS[k]).join(', ') })}</p>}
+                {path.stated.length > 0 && <p className="mt-2 muted">{t('pathStated', { list: path.stated.map((k) => t(`ms.${k}`)).join(', ') })}</p>}
                 {!o.factory && <p className="mt-2">{t('pathNoFactory')}</p>}
                 <p className="mt-2">{t('pathReview')}</p>
                 {canConfirm && <form action={confirmPath} className="mt-2"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={o.id} /><SubmitButton className="btn primary sm">{t('pathConfirm')}</SubmitButton></form>}
@@ -72,7 +73,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
             </div>
             <table className="t stack"><thead><tr><th>{t('milestone')}</th><th>{t('owner')}</th><th>{t('plan')}</th><th>{t('forecast')}</th><th>{t('status')}</th><th>{t('reported')}</th>{canEdit && <th>{t('update')}</th>}</tr></thead><tbody>
               {MILESTONES.filter((k) => o.health.p[k]).map((k) => { const m = o.health.p[k]; const row = o.milestones.find((r) => r.key === k)!; return (
-                <tr key={k} id={`ms-${k}`}><td><b>{LABELS[k]}</b> <span className="muted md:hidden">· {own(m.owner)}</span></td><td className="muted hidden md:table-cell">{own(m.owner)}</td><td className="nowrap" data-l={t('plan')}>{dm(isoOf(m.plan))}</td><td className="nowrap" data-l={t('forecast')}><MsCell m={m} />{m.slip > 0 && m.status !== 'done' && <span className="small" style={{ color: 'var(--warn)' }}> +{m.slip}d</span>}</td><td data-l={t('status')}><span className={`pill ${m.status === 'done' ? 'ok' : m.status === 'late' ? 'crit' : m.status === 'risk' ? 'warn' : ''}`}>{t(`msStatus.${m.status}`)}</span></td>
+                <tr key={k} id={`ms-${k}`}><td><b>{t(`ms.${k}`)}</b> <span className="muted md:hidden">· {own(m.owner)}</span></td><td className="muted hidden md:table-cell">{own(m.owner)}</td><td className="nowrap" data-l={t('plan')}>{dm(isoOf(m.plan))}</td><td className="nowrap" data-l={t('forecast')}><MsCell m={m} />{m.slip > 0 && m.status !== 'done' && <span className="small" style={{ color: 'var(--warn)' }}> +{m.slip}d</span>}</td><td data-l={t('status')}><span className={`pill ${m.status === 'done' ? 'ok' : m.status === 'late' ? 'crit' : m.status === 'risk' ? 'warn' : ''}`}>{t(`msStatus.${m.status}`)}</span></td>
                   <td className="small muted" style={{ minWidth: 180 }}>{row.actual_date ? `${t('actual')} ${dm(row.actual_date)}` : row.expected_date ? `${t('expected')} ${dm(row.expected_date)}` : ''}{row.note ? ` · ${row.note}` : ''}</td>
                   {canEdit && <td className="pt-2 md:pt-0"><form action={setMilestone} className="flex gap-1 items-center flex-wrap min-[1600px]:flex-nowrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="order_id" value={o.id} /><input type="hidden" name="key" value={k} />
                     <select name="field" className="input" style={{ width: 'auto', padding: '3px 6px' }} defaultValue={row.actual_date ? 'actual' : 'expected'}>{provisional && <option value="plan">{t('plan')}</option>}<option value="expected">{t('expected')}</option><option value="actual">{t('actual')}</option></select>
@@ -83,6 +84,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
           {ex && <div className="card" style={{ borderColor: 'var(--crit-line)' }}><h2>{t('exception')}</h2><div className="mt-2"><span className={`pill ${ex.sev}`}>{ex.sev === 'crit' ? t('sevCrit') : t('sevWarn')}</span> <b>{ex.title}</b></div>
             <div className="mt-2 small">{ex.chain.map((c, i) => <span key={i}>{i ? <span className="muted"> → </span> : ''}<span style={{ color: c.cls === 'risk' ? 'var(--crit)' : c.cls === 'cost' ? 'var(--warn)' : 'inherit', fontWeight: c.cls === 'root' ? 600 : 400 }}>{c.t}</span></span>)}</div>
             <div className="mt-3 grid gap-2">{ex.opts.map((op, j) => <div key={j} className="small" style={{ padding: '8px 10px', border: '1px solid var(--line2)', borderRadius: 6 }}><b>{op[0]}</b>{j === 0 && <span className="pill agent ml-2">{t('recommended')}</span>}<div className="muted">{op[1]}</div></div>)}</div></div>}
+          <OrderSamples slug={slug} tenantId={tenant.id} orderId={o.id} factoryId={o.factory?.id || null} canWrite={['owner', 'manager', 'merchandiser', 'qc', 'compliance', 'logistics'].includes(membership.role) && membership.id !== 'admin'} />
         </div>
         <div className="grid gap-4 self-start">
           {!o.factory && <FactoryCard slug={slug} tenantId={tenant.id} orderId={o.id} proposal={(o.meta as { factory_proposal?: FactoryProposal } | null)?.factory_proposal || null} canPlace={canConfirm} />}

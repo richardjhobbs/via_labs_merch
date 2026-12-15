@@ -27,11 +27,11 @@ VIA Merch gives a merchandising team (buying office, brand, factory, trading com
 - A person can be limited to certain customers (Settings, Team). None ticked means all customers.
 
 ## The pages
-- My day: what needs you now. The morning brief, alerts, open exceptions and drafts waiting.
+- My day: what needs you now. The morning brief, alerts, open exceptions and drafts waiting. Each waiting draft shows who it goes to, the files with it and the message text. Owners and managers also see a card "Waiting for you as a manager": drafts sent up to them, customer quotes, bank accounts to check, documents to approve, proposed lessons and proposed CM, each linked to where it is decided.
 - Approval queue: what the agents drafted and may not send alone. Approve, edit and approve, or reject. Every decision is on the ledger.
-- Orders and T&A: every PO with its critical path (plan, forecast, status per milestone) and health (red, amber, green). Click anywhere on a row to open the order.
+- Orders and T&A: every PO with its critical path (plan, forecast, status per milestone) and health (red, amber, green). Click anywhere on a row to open the order. The critical path includes the TOP sample after cutting. On the order page, Samples on this PO lists the PP, TOP, shipment and other rounds: request a round from the factory, record when it was sent and received, and record the customer's decision. An approved PP or TOP sample sets that milestone as done.
 - Conversations: messages from connected channels, grouped by thread and linked to a customer or supplier and a PO.
-- Customers and suppliers: the parties, their contacts, country, tier (1 garment factory, 2 fabric mill, 3 fibre or yarn) and bank accounts.
+- Customers and suppliers: the parties, their contacts, country, tier (1 garment factory, 2 fabric mill, 3 fibre or yarn) and bank accounts. A company can have several people: on its page, under "People at this company", add, edit or remove a contact and choose the main contact. Mail from every contact's address is filed under that company; one address belongs to one company only.
 - ESG and compliance: a paid add-on (see below).
 - Ledger and autonomy: the append-only record of every action, and the autonomy level per stream.
 - Agents: what the agents do, their activity, and what each layer may approve.

@@ -205,7 +205,25 @@
     "sevWarn": "警告",
     "gate1": "需人工批准",
     "gate2": "智能体可发送",
-    "gateHelp": "需人工批准：有人批准前不会发出任何内容。智能体可发送：该流程的常规消息可由智能体或部门自行批准。"
+    "gateHelp": "需人工批准：有人批准前不会发出任何内容。智能体可发送：该流程的常规消息可由智能体或部门自行批准。",
+    "preview": {
+      "to": "收件人",
+      "noParty": "未设收件人",
+      "files": "附件（{n}）："
+    },
+    "manager": {
+      "title": "等待您（所有者或主管）处理",
+      "intro": "只有所有者或主管可以决定这些事项。每个按钮都会打开您做决定的页面。",
+      "open": "打开",
+      "items": {
+        "drafts": "上报给所有者和主管的草稿",
+        "quotes": "待批准的客户报价",
+        "banks": "待确认的银行账户",
+        "docs": "待批准的发票与装箱单",
+        "lessons": "为您的智能体建议的经验",
+        "cm": "根据报价建议的工厂 CM"
+      }
+    }
   },
   "queue": {
     "title": "审批队列",
@@ -454,7 +472,44 @@
     },
     "sevCrit": "严重",
     "sevWarn": "警告",
-    "fibre": "纤维"
+    "fibre": "纤维",
+    "ms": {
+      "fabric": "面料到厂",
+      "labdip": "色样",
+      "fit": "试身",
+      "pp": "产前样",
+      "cut": "裁剪",
+      "top": "大货首件样",
+      "inline": "中期 QC",
+      "final": "尾期 QC",
+      "exf": "出厂",
+      "etd": "ETD",
+      "eta": "ETA"
+    },
+    "samples": {
+      "title": "此 PO 的样品",
+      "intro": "产前样、大货首件样和船样。记录每次要求、寄出和收到的日期，以及客户的决定。产前样或大货首件样获批后，对应节点即完成。",
+      "none": "此 PO 尚未记录样品。",
+      "dates": "寄出与收到",
+      "decide": "记录决定",
+      "decideNote": "记录客户的决定以及您是如何收到的。智能体从不对样品做决定。",
+      "decision": "决定",
+      "pick": "请选择",
+      "record": "记录",
+      "request": "要求样品",
+      "noMaker": "未设定",
+      "errRole": "您的角色不能记录样品。",
+      "errType": "请选择样品类型。",
+      "errFailed": "未能保存，请重试。",
+      "errGone": "该样品已不在此 PO 上。",
+      "errDecision": "请选择决定以及决定人。"
+    },
+    "healthPill": {
+      "etdLate": "ETD 晚 {n} 天",
+      "late": "延误",
+      "risk": "有风险",
+      "ok": "按计划"
+    }
   },
   "parties": {
     "title": "客户与供应商",
@@ -638,7 +693,37 @@
       }
     },
     "fillNote": "已根据您与智能体的对话填写。请核对每一项，补充缺少的内容，然后点击保存。在您保存之前不会添加任何记录。",
-    "fillSame": "{name} 已在您的列表中。保存前请确认不是同一家公司。"
+    "fillSame": "{name} 已在您的列表中。保存前请确认不是同一家公司。",
+    "contacts": {
+      "title": "该公司的联系人",
+      "intro": "来自这里每个地址的邮件都会收进来并归到该公司。不回复特定某人的新消息发给主要联系人。",
+      "none": "尚无联系人。请至少添加一位，这样才能收到其邮件并发送草稿。",
+      "name": "姓名",
+      "role": "职位",
+      "rolePh": "如跟单、QA、财务",
+      "email": "邮箱",
+      "phone": "WhatsApp / 电话",
+      "lang": "使用语言",
+      "langParty": "与公司相同",
+      "track": "通常涉及",
+      "trackEither": "两者皆可",
+      "primary": "主要联系人",
+      "edit": "编辑",
+      "save": "保存",
+      "makePrimary": "设为主要联系人",
+      "remove": "删除",
+      "removeNote": "删除某人会保留与该公司的对话。不再接收其地址的邮件，等待中的发给他的草稿也不会发送。",
+      "add": "添加联系人",
+      "addSave": "添加",
+      "more": "另 {n} 位",
+      "errRole": "您的角色不能更改联系人。",
+      "errCheck": "请检查邮箱地址。",
+      "errEmpty": "请填写姓名、邮箱或电话。",
+      "errSame": "该地址已是这里的联系人。",
+      "errOther": "该地址是 {party} 的联系人。一个地址只属于一家公司，邮件才能归到一处。",
+      "errFailed": "未能保存，请重试。",
+      "errGone": "该联系人已不存在。"
+    }
   },
   "connections": {
     "title": "连接",
@@ -766,6 +851,11 @@
       "last": "上次同步 {time}：{styles} 个新款式，{files} 个文件，{samples} 个样品申请",
       "none": "尚未读取。首次同步将在一小时内运行。",
       "fields": "粘贴 Delogue 中的 API 密钥（Personal settings，Integrations）。"
+    },
+    "status": {
+      "stage1": "可用",
+      "request": "按需提供",
+      "via": "VIA 网络"
     }
   },
   "ledger": {
@@ -793,7 +883,22 @@
     "today": "今日",
     "saved": "自主级别已更新并记入台账。",
     "style": "款号",
-    "gatesFor": "智能体可自行发送的内容：{track}"
+    "gatesFor": "智能体可自行发送的内容：{track}",
+    "gateWord": {
+      "Logged": "已记录",
+      "AUTO": "由智能体完成",
+      "L1": "已排队：需人工审批",
+      "L2": "已排队：智能体可发送",
+      "PERSON": "由人员完成",
+      "ADMIN": "由 VIA Labs 完成",
+      "APPROVED": "已批准",
+      "SENT": "已发送",
+      "SETUP": "设置",
+      "CONFIRMED": "已确认",
+      "REJECTED": "已拒绝",
+      "HANDOVER": "已移交",
+      "DECIDED": "由人员决定"
+    }
   },
   "agents": {
     "title": "智能体",

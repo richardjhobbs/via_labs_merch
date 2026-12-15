@@ -205,7 +205,25 @@
     "sevWarn": "Warnung",
     "gate1": "Braucht eine Person",
     "gate2": "Agent darf senden",
-    "gateHelp": "Braucht eine Person: Nichts geht raus, bevor jemand freigibt. Agent darf senden: Der Agent oder ein Desk darf Routinenachrichten in diesem Stream selbst freigeben."
+    "gateHelp": "Braucht eine Person: Nichts geht raus, bevor jemand freigibt. Agent darf senden: Der Agent oder ein Desk darf Routinenachrichten in diesem Stream selbst freigeben.",
+    "preview": {
+      "to": "An",
+      "noParty": "Kein Empfänger festgelegt",
+      "files": "Dateien ({n}):"
+    },
+    "manager": {
+      "title": "Wartet auf Sie als Inhaber oder Manager",
+      "intro": "Nur Inhaber oder Manager können darüber entscheiden. Jede Schaltfläche öffnet die Seite, auf der Sie entscheiden.",
+      "open": "Öffnen",
+      "items": {
+        "drafts": "An Inhaber und Manager weitergeleitete Entwürfe",
+        "quotes": "Kundenangebote zur Freigabe",
+        "banks": "Bankkonten zu bestätigen",
+        "docs": "Rechnungen und Packlisten zur Freigabe",
+        "lessons": "Vorgeschlagene Lektionen für Ihren Agenten",
+        "cm": "Aus Angeboten vorgeschlagene CM-Werte von Fabriken"
+      }
+    }
   },
   "queue": {
     "title": "Freigaben",
@@ -454,7 +472,44 @@
     },
     "sevCrit": "Kritisch",
     "sevWarn": "Warnung",
-    "fibre": "Faser"
+    "fibre": "Faser",
+    "ms": {
+      "fabric": "Stoff da",
+      "labdip": "Lab Dip",
+      "fit": "Passform",
+      "pp": "PP-Muster",
+      "cut": "Zuschnitt",
+      "top": "TOP-Muster",
+      "inline": "Inline-QC",
+      "final": "Final-QC",
+      "exf": "Ab Werk",
+      "etd": "ETD",
+      "eta": "ETA"
+    },
+    "samples": {
+      "title": "Muster zu dieser PO",
+      "intro": "PP-, TOP- und Versandmuster. Erfassen Sie jede Anforderung, wann sie verschickt wurde und ankam, und die Entscheidung des Kunden. Ein freigegebenes PP- oder TOP-Muster schließt seinen Meilenstein ab.",
+      "none": "Zu dieser PO sind noch keine Muster erfasst.",
+      "dates": "Versand und Eingang",
+      "decide": "Entscheidung erfassen",
+      "decideNote": "Erfassen Sie, was der Kunde entschieden hat und wie es Sie erreicht hat. Der Agent entscheidet nie über ein Muster.",
+      "decision": "Entscheidung",
+      "pick": "Auswählen",
+      "record": "Erfassen",
+      "request": "Muster anfordern",
+      "noMaker": "Nicht festgelegt",
+      "errRole": "Ihre Rolle kann keine Muster erfassen.",
+      "errType": "Wählen Sie die Art des Musters.",
+      "errFailed": "Das wurde nicht gespeichert. Versuchen Sie es erneut.",
+      "errGone": "Dieses Muster ist nicht mehr bei dieser PO.",
+      "errDecision": "Wählen Sie die Entscheidung und wer sie getroffen hat."
+    },
+    "healthPill": {
+      "etdLate": "ETD +{n} Tage",
+      "late": "Verspätet",
+      "risk": "Gefährdet",
+      "ok": "Im Plan"
+    }
   },
   "parties": {
     "title": "Kunden & Lieferanten",
@@ -638,7 +693,37 @@
       }
     },
     "fillNote": "Aus Ihrem Chat mit dem Agenten ausgefüllt. Prüfen Sie jedes Feld, ergänzen Sie, was fehlt, und klicken Sie dann auf Speichern. Erst dann wird etwas angelegt.",
-    "fillSame": "{name} steht bereits in Ihrer Liste. Prüfen Sie vor dem Speichern, dass es nicht dasselbe Unternehmen ist."
+    "fillSame": "{name} steht bereits in Ihrer Liste. Prüfen Sie vor dem Speichern, dass es nicht dasselbe Unternehmen ist.",
+    "contacts": {
+      "title": "Personen bei diesem Unternehmen",
+      "intro": "Mails von jeder Adresse hier kommen herein und werden diesem Unternehmen zugeordnet. Der Hauptkontakt erhält neue Nachrichten, die niemandem im Besonderen antworten.",
+      "none": "Noch kein Kontakt. Fügen Sie mindestens einen hinzu, damit Mails von ihm hereinkommen und Entwürfe gesendet werden können.",
+      "name": "Name",
+      "role": "Funktion",
+      "rolePh": "z. B. Merchandiser, QA, Buchhaltung",
+      "email": "E-Mail",
+      "phone": "WhatsApp / Telefon",
+      "lang": "Schreibt auf",
+      "langParty": "Wie das Unternehmen",
+      "track": "Schreibt meist zu",
+      "trackEither": "Beides",
+      "primary": "Hauptkontakt",
+      "edit": "Bearbeiten",
+      "save": "Speichern",
+      "makePrimary": "Zum Hauptkontakt machen",
+      "remove": "Entfernen",
+      "removeNote": "Wer entfernt wird, dessen Unterhaltungen mit diesem Unternehmen bleiben. Mails von seiner Adresse kommen nicht mehr herein, und ein wartender Entwurf an ihn wird nicht gesendet.",
+      "add": "Person hinzufügen",
+      "addSave": "Hinzufügen",
+      "more": "+{n} weitere",
+      "errRole": "Ihre Rolle kann keine Kontakte ändern.",
+      "errCheck": "Prüfen Sie die E-Mail-Adresse.",
+      "errEmpty": "Geben Sie einen Namen, eine E-Mail oder eine Telefonnummer an.",
+      "errSame": "Diese Adresse ist hier schon ein Kontakt.",
+      "errOther": "Diese Adresse ist ein Kontakt bei {party}. Eine Adresse gehört zu einem Unternehmen, damit ihre Mails an einer Stelle landen.",
+      "errFailed": "Das wurde nicht gespeichert. Versuchen Sie es erneut.",
+      "errGone": "Dieser Kontakt ist nicht mehr vorhanden."
+    }
   },
   "connections": {
     "title": "Verbindungen",
@@ -766,6 +851,11 @@
       "last": "Letzter Durchlauf {time}: {styles} neue Styles, {files} Dateien, {samples} Musteranfragen",
       "none": "Noch nicht gelesen. Der erste Durchlauf startet innerhalb einer Stunde.",
       "fields": "Fügen Sie den API-Schlüssel aus Delogue ein (Persönliche Einstellungen, Integrationen)."
+    },
+    "status": {
+      "stage1": "Verfügbar",
+      "request": "Auf Anfrage",
+      "via": "VIA-Netzwerk"
     }
   },
   "ledger": {
@@ -793,7 +883,22 @@
     "today": "heute",
     "saved": "Autonomie aktualisiert und protokolliert.",
     "style": "Style",
-    "gatesFor": "Was der Agent selbst senden darf: {track}"
+    "gatesFor": "Was der Agent selbst senden darf: {track}",
+    "gateWord": {
+      "Logged": "Erfasst",
+      "AUTO": "Vom Agenten erledigt",
+      "L1": "Eingereiht: braucht eine Person",
+      "L2": "Eingereiht: Agent darf senden",
+      "PERSON": "Von einer Person",
+      "ADMIN": "Von VIA Labs",
+      "APPROVED": "Freigegeben",
+      "SENT": "Gesendet",
+      "SETUP": "Einrichtung",
+      "CONFIRMED": "Bestätigt",
+      "REJECTED": "Abgelehnt",
+      "HANDOVER": "Übergeben",
+      "DECIDED": "Von einer Person entschieden"
+    }
   },
   "agents": {
     "title": "Agenten",

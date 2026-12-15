@@ -1,5 +1,7 @@
 // My day on the development track: drafts waiting on the development streams, records awaiting a check,
 // styles with nothing confirmed yet, and the styles that moved most recently.
+import { DraftPreview } from '@/components/draft-preview';
+import { ManagerWaiting } from '@/components/manager-waiting';
 import { SubmitButton } from '@/components/submit-button';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
@@ -14,7 +16,7 @@ export async function DevelopmentDay({ slug, tenant, userId, membership, scope, 
   const [t, ts] = await Promise.all([getTranslations('day'), getTranslations('styles')]);
   const sb = await supabaseServer();
   const [{ data: queuedRows }, { count: approvedToday }, styles, { data: agent }, lp, { data: alertRows }] = await Promise.all([
-    sb.from('drafts').select('id, seq, priority, stream, title, impact, body, lang, gate_level, created_at, party_id, styles(id, code, customer_id), parties(name), source:messages!drafts_source_message_id_fkey(thread_id)').eq('tenant_id', tenant.id).eq('track', 'development').in('status', ['queued', 'escalated']).order('priority').order('seq'),
+    sb.from('drafts').select('id, seq, priority, stream, title, impact, body, lang, gate_level, created_at, party_id, to_addr, styles(id, code, customer_id), parties(name), contacts(name), files:draft_attachments(filename), source:messages!drafts_source_message_id_fkey(thread_id, from_addr, sender_name)').eq('tenant_id', tenant.id).eq('track', 'development').in('status', ['queued', 'escalated']).order('priority').order('seq'),
     sb.from('drafts').select('id', { count: 'exact', head: true }).eq('tenant_id', tenant.id).eq('track', 'development').eq('status', 'sent').gte('decided_at', new Date(new Date().setHours(0, 0, 0, 0)).toISOString()),
     listStyles(tenant.id, { customers: scope }, sb),
     sb.from('agents').select('name').eq('tenant_id', tenant.id).eq('scope_kind', 'tenant').order('track', { ascending: true }).limit(1).maybeSingle(),
@@ -43,6 +45,7 @@ export async function DevelopmentDay({ slug, tenant, userId, membership, scope, 
         <div className="kpi ok"><div className="n">{approvedToday ?? 0}</div><div className="l">{t('approved')}</div></div>
       </div>
       {saved && <div className="notice ok mt-4">{t('decided')}</div>}
+      {manager && membership.id !== 'admin' && <ManagerWaiting slug={slug} tenantId={tenant.id} />}
       {error && <div className="notice crit mt-4">{error}</div>}
       {!!alerts.length && <div className="card mt-4" style={{ borderLeft: '3px solid var(--crit)' }}><h2>{t('alerts.title', { n: alerts.length })}</h2><p className="muted small mt-1">{t('alerts.sub')}</p>
         {alerts.slice(0, 8).map((a) => { const d = (a.detail || {}) as { style?: string; style_id?: string; party?: string; label?: string; days_silent?: number | null; error?: string }; return (
@@ -67,9 +70,8 @@ export async function DevelopmentDay({ slug, tenant, userId, membership, scope, 
               <div key={d.id} className="small" style={{ borderTop: '1px solid var(--line2)', paddingTop: 10 }}>
                 <div className="flex items-center gap-2 flex-wrap"><span className="mono muted">Q-{d.seq}</span><span className={`pill ${d.priority === 1 ? 'crit' : ''}`}>{d.stream}</span><span className="pill agent" title={t('gateHelp')}>{d.gate_level >= 2 ? t('gate2') : t('gate1')}</span>{st && <Link className="pill" href={`${base}/styles/${st.id}`}>{st.code}</Link>}</div>
                 <div className="mt-1 font-medium">{d.title}</div>
-                {party && <div className="muted">→ {party}{d.lang && d.lang !== 'en' ? ` · ${d.lang}` : ''}</div>}
                 {d.impact && <div className="muted mt-1">{d.impact}</div>}
-                <details className="mt-1"><summary className="muted" style={{ cursor: 'pointer' }}>{t('showMessage')}</summary><pre className="mt-1 p-2" style={{ whiteSpace: 'pre-wrap', background: 'var(--paper)', borderRadius: 8, fontFamily: 'inherit' }}>{d.body}</pre></details>
+                <DraftPreview d={{ body: d.body, lang: d.lang, to_addr: d.to_addr, party, contact: (d.contacts as unknown as { name: string } | null)?.name, replyTo: (d.source as unknown as { from_addr: string | null } | null)?.from_addr, files: d.files as unknown as { filename: string }[] }} />
                 <form action={approveDraft} className="flex gap-2 mt-2 flex-wrap"><input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={d.id} /><input type="hidden" name="back" value={base} />
                   <SubmitButton className="btn primary sm">{t('approve')}</SubmitButton><Link className="btn sm" href={`${base}/queue`}>{t('hold')}</Link><SubmitButton className="btn sm" formAction={rejectDraft}>{t('reject')}</SubmitButton>{(d.source as unknown as { thread_id: string | null } | null)?.thread_id && <Link className="btn sm" href={`${base}/threads/${(d.source as unknown as { thread_id: string }).thread_id}`}>{t('conversation')}</Link>}</form>
               </div>); })}

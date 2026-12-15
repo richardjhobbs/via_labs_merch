@@ -205,7 +205,25 @@
     "sevWarn": "Aviso",
     "gate1": "Necesita una persona",
     "gate2": "El agente puede enviar",
-    "gateHelp": "Necesita una persona: no sale nada hasta que alguien lo apruebe. El agente puede enviar: el agente o un equipo puede aprobar por sí mismo los mensajes rutinarios de este flujo."
+    "gateHelp": "Necesita una persona: no sale nada hasta que alguien lo apruebe. El agente puede enviar: el agente o un equipo puede aprobar por sí mismo los mensajes rutinarios de este flujo.",
+    "preview": {
+      "to": "Para",
+      "noParty": "Sin destinatario",
+      "files": "Archivos ({n}):"
+    },
+    "manager": {
+      "title": "Esperando por ti como propietario o responsable",
+      "intro": "Solo un propietario o un responsable puede decidir esto. Cada botón abre la página donde decides.",
+      "open": "Abrir",
+      "items": {
+        "drafts": "Borradores enviados a propietarios y responsables",
+        "quotes": "Cotizaciones al cliente por aprobar",
+        "banks": "Cuentas bancarias por confirmar",
+        "docs": "Facturas y listas de empaque por aprobar",
+        "lessons": "Lecciones propuestas para tu agente",
+        "cm": "CM de fábrica propuestos a partir de cotizaciones"
+      }
+    }
   },
   "queue": {
     "title": "Cola de aprobación",
@@ -454,7 +472,44 @@
     },
     "sevCrit": "Crítico",
     "sevWarn": "Aviso",
-    "fibre": "Fibra"
+    "fibre": "Fibra",
+    "ms": {
+      "fabric": "Tela recibida",
+      "labdip": "Lab dip",
+      "fit": "Fit",
+      "pp": "Muestra PP",
+      "cut": "Corte",
+      "top": "Muestra TOP",
+      "inline": "QC en línea",
+      "final": "QC final",
+      "exf": "Salida de fábrica",
+      "etd": "ETD",
+      "eta": "ETA"
+    },
+    "samples": {
+      "title": "Muestras de esta PO",
+      "intro": "Muestras PP, TOP y de embarque. Registra cada solicitud, cuándo se envió y llegó, y la decisión del cliente. Una muestra PP o TOP aprobada completa su hito.",
+      "none": "Aún no hay muestras registradas en esta PO.",
+      "dates": "Envío y recepción",
+      "decide": "Registrar la decisión",
+      "decideNote": "Registra lo que decidió el cliente y cómo te llegó. El agente nunca decide sobre una muestra.",
+      "decision": "Decisión",
+      "pick": "Elegir",
+      "record": "Registrar",
+      "request": "Solicitar una muestra",
+      "noMaker": "Sin definir",
+      "errRole": "Tu rol no puede registrar muestras.",
+      "errType": "Elige el tipo de muestra.",
+      "errFailed": "No se guardó. Inténtalo de nuevo.",
+      "errGone": "Esa muestra ya no está en esta PO.",
+      "errDecision": "Elige la decisión y quién la tomó."
+    },
+    "healthPill": {
+      "etdLate": "ETD +{n} días",
+      "late": "Retrasado",
+      "risk": "En riesgo",
+      "ok": "Según el plan"
+    }
   },
   "parties": {
     "title": "Clientes y proveedores",
@@ -638,7 +693,37 @@
       }
     },
     "fillNote": "Rellenado a partir de tu chat con el agente. Revisa cada campo, añade lo que falte y pulsa Guardar. No se añade nada hasta que lo hagas.",
-    "fillSame": "{name} ya está en tu lista. Comprueba que no es la misma empresa antes de guardar."
+    "fillSame": "{name} ya está en tu lista. Comprueba que no es la misma empresa antes de guardar.",
+    "contacts": {
+      "title": "Personas de esta empresa",
+      "intro": "El correo de cada dirección de aquí entra y se archiva con esta empresa. El contacto principal recibe los mensajes nuevos que no responden a nadie en concreto.",
+      "none": "Aún no hay contacto. Añade al menos uno para que entre su correo y se puedan enviar borradores.",
+      "name": "Nombre",
+      "role": "Cargo",
+      "rolePh": "p. ej. Merchandiser, QA, Contabilidad",
+      "email": "Correo",
+      "phone": "WhatsApp / teléfono",
+      "lang": "Escribe en",
+      "langParty": "Igual que la empresa",
+      "track": "Suele escribir sobre",
+      "trackEither": "Ambos",
+      "primary": "Contacto principal",
+      "edit": "Editar",
+      "save": "Guardar",
+      "makePrimary": "Hacer contacto principal",
+      "remove": "Quitar",
+      "removeNote": "Quitar a una persona conserva las conversaciones con esta empresa. El correo de su dirección deja de entrar y un borrador pendiente para ella no se enviará.",
+      "add": "Añadir una persona",
+      "addSave": "Añadir",
+      "more": "+{n} más",
+      "errRole": "Tu rol no puede cambiar contactos.",
+      "errCheck": "Revisa la dirección de correo.",
+      "errEmpty": "Indica un nombre, un correo o un teléfono.",
+      "errSame": "Esta dirección ya es un contacto aquí.",
+      "errOther": "Esta dirección es un contacto de {party}. Una dirección pertenece a una sola empresa, para que su correo se archive en un solo lugar.",
+      "errFailed": "No se guardó. Inténtalo de nuevo.",
+      "errGone": "Ese contacto ya no está."
+    }
   },
   "connections": {
     "title": "Conexiones",
@@ -766,6 +851,11 @@
       "last": "Última pasada {time}: {styles} estilos nuevos, {files} archivos, {samples} solicitudes de muestra",
       "none": "Aún no leído. La primera pasada se ejecuta en menos de una hora.",
       "fields": "Pegue la clave API de Delogue (Configuración personal, Integraciones)."
+    },
+    "status": {
+      "stage1": "Disponible",
+      "request": "Bajo solicitud",
+      "via": "Red VIA"
     }
   },
   "ledger": {
@@ -793,7 +883,22 @@
     "today": "hoy",
     "saved": "Autonomía actualizada y registrada.",
     "style": "Estilo",
-    "gatesFor": "Lo que el agente puede enviar por sí mismo: {track}"
+    "gatesFor": "Lo que el agente puede enviar por sí mismo: {track}",
+    "gateWord": {
+      "Logged": "Registrado",
+      "AUTO": "Hecho por el agente",
+      "L1": "En cola: necesita una persona",
+      "L2": "En cola: el agente puede enviar",
+      "PERSON": "Por una persona",
+      "ADMIN": "Por VIA Labs",
+      "APPROVED": "Aprobado",
+      "SENT": "Enviado",
+      "SETUP": "Configuración",
+      "CONFIRMED": "Confirmado",
+      "REJECTED": "Rechazado",
+      "HANDOVER": "Traspasado",
+      "DECIDED": "Decidido por una persona"
+    }
   },
   "agents": {
     "title": "Agentes",

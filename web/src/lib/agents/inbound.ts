@@ -38,7 +38,7 @@ const Parsed = z.object({
   po_numbers: z.array(z.string()).describe('PO numbers mentioned, as written'),
   style_codes: z.array(z.string()).describe('style numbers or codes mentioned, as written (not PO numbers)'),
   party_hint: z.string().nullable().describe('the sender\'s company if stated or implied'),
-  reported_dates: z.array(z.object({ milestone: z.enum(['fabric', 'labdip', 'fit', 'pp', 'cut', 'inline', 'final', 'exf', 'etd', 'eta']), kind: z.enum(['expected', 'actual']), date: z.string().describe('YYYY-MM-DD'), po: z.string().nullable() })).describe('milestone dates the sender states as fact'),
+  reported_dates: z.array(z.object({ milestone: z.enum(['fabric', 'labdip', 'fit', 'pp', 'cut', 'top', 'inline', 'final', 'exf', 'etd', 'eta']), kind: z.enum(['expected', 'actual']), date: z.string().describe('YYYY-MM-DD'), po: z.string().nullable() })).describe('milestone dates the sender states as fact'),
   asks: z.array(z.string()).describe('what the sender wants from us, one line each'),
 });
 

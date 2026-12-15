@@ -205,7 +205,25 @@
     "sevWarn": "Warning",
     "gate1": "Needs a person",
     "gate2": "Agent may send",
-    "gateHelp": "Needs a person: nothing goes out until someone approves it. Agent may send: the agent or a desk may approve routine messages on this stream itself."
+    "gateHelp": "Needs a person: nothing goes out until someone approves it. Agent may send: the agent or a desk may approve routine messages on this stream itself.",
+    "preview": {
+      "to": "To",
+      "noParty": "No recipient set",
+      "files": "Files ({n}):"
+    },
+    "manager": {
+      "title": "Waiting for you as an owner or manager",
+      "intro": "Only an owner or a manager can decide these. Each button opens the page where you decide.",
+      "open": "Open",
+      "items": {
+        "drafts": "Drafts sent up to owners and managers",
+        "quotes": "Quotes to the customer to approve",
+        "banks": "Bank accounts to confirm",
+        "docs": "Invoices and packing lists to approve",
+        "lessons": "Lessons proposed for your agent",
+        "cm": "Factory CM figures proposed from quotes"
+      }
+    }
   },
   "queue": {
     "title": "Approval queue",
@@ -454,7 +472,44 @@
     },
     "sevCrit": "Critical",
     "sevWarn": "Warning",
-    "fibre": "Fibre"
+    "fibre": "Fibre",
+    "ms": {
+      "fabric": "Fabric in",
+      "labdip": "Lab dip",
+      "fit": "Fit",
+      "pp": "PP sample",
+      "cut": "Cut",
+      "top": "TOP sample",
+      "inline": "Inline QC",
+      "final": "Final QC",
+      "exf": "Ex-factory",
+      "etd": "ETD",
+      "eta": "ETA"
+    },
+    "samples": {
+      "title": "Samples on this PO",
+      "intro": "PP, TOP and shipment samples. Record each request, when it was sent and arrived, and the customer's decision. An approved PP or TOP sample completes its milestone.",
+      "none": "No samples recorded on this PO yet.",
+      "dates": "Sent and received",
+      "decide": "Record the decision",
+      "decideNote": "Record what the customer decided and how it reached you. The agent never decides a sample.",
+      "decision": "Decision",
+      "pick": "Choose",
+      "record": "Record",
+      "request": "Request a sample",
+      "noMaker": "Not set",
+      "errRole": "Your role cannot record samples.",
+      "errType": "Choose the kind of sample.",
+      "errFailed": "That did not save. Try again.",
+      "errGone": "That sample is no longer on this PO.",
+      "errDecision": "Choose the decision and who made it."
+    },
+    "healthPill": {
+      "etdLate": "ETD +{n} days",
+      "late": "Late",
+      "risk": "At risk",
+      "ok": "On plan"
+    }
   },
   "parties": {
     "title": "Customers & suppliers",
@@ -638,7 +693,37 @@
       }
     },
     "fillNote": "Filled in from your chat with the agent. Check every field, add what is missing, then press Save. Nothing is added until you do.",
-    "fillSame": "{name} is already on your list. Check it is not the same company before you save."
+    "fillSame": "{name} is already on your list. Check it is not the same company before you save.",
+    "contacts": {
+      "title": "People at this company",
+      "intro": "Mail from every address here comes in and is filed under this company. The main contact gets new messages that answer nobody in particular.",
+      "none": "No contact yet. Add at least one so mail from them comes in and drafts can be sent.",
+      "name": "Name",
+      "role": "Job title",
+      "rolePh": "e.g. Merchandiser, QA, Accounts",
+      "email": "Email",
+      "phone": "WhatsApp / phone",
+      "lang": "Writes in",
+      "langParty": "Same as the company",
+      "track": "Usually writes about",
+      "trackEither": "Either",
+      "primary": "Main contact",
+      "edit": "Edit",
+      "save": "Save",
+      "makePrimary": "Make main contact",
+      "remove": "Remove",
+      "removeNote": "Removing a person keeps the conversations with this company. Mail from their address is no longer let in, and a waiting draft to them will not send.",
+      "add": "Add a person",
+      "addSave": "Add",
+      "more": "+{n} more",
+      "errRole": "Your role cannot change contacts.",
+      "errCheck": "Check the email address.",
+      "errEmpty": "Give a name, an email or a phone number.",
+      "errSame": "This address is already a contact here.",
+      "errOther": "This address is a contact at {party}. One address belongs to one company, so its mail is filed in one place.",
+      "errFailed": "That did not save. Try again.",
+      "errGone": "That contact is no longer here."
+    }
   },
   "connections": {
     "title": "Connections",
@@ -766,6 +851,11 @@
       "last": "Last pass {time}: {styles} new styles, {files} files, {samples} sample requests",
       "none": "Not read yet. The first pass runs within the hour.",
       "fields": "Paste the API key from Delogue (Personal settings, Integrations)."
+    },
+    "status": {
+      "stage1": "Available",
+      "request": "On request",
+      "via": "VIA network"
     }
   },
   "ledger": {
@@ -793,7 +883,22 @@
     "today": "today",
     "saved": "Autonomy updated and logged.",
     "style": "Style",
-    "gatesFor": "What the agent may send on its own: {track}"
+    "gatesFor": "What the agent may send on its own: {track}",
+    "gateWord": {
+      "Logged": "Recorded",
+      "AUTO": "Done by the agent",
+      "L1": "Queued: needs a person",
+      "L2": "Queued: agent may send",
+      "PERSON": "By a person",
+      "ADMIN": "By VIA Labs",
+      "APPROVED": "Approved",
+      "SENT": "Sent",
+      "SETUP": "Set-up",
+      "CONFIRMED": "Confirmed",
+      "REJECTED": "Rejected",
+      "HANDOVER": "Handed over",
+      "DECIDED": "Decided by a person"
+    }
   },
   "agents": {
     "title": "Agents",
