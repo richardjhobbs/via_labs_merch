@@ -77,8 +77,16 @@ because you cannot see something the app checks for you.
    `update merch.change_proposals set merged_sha = '<merge commit sha>' where id = …;`
 6. **Draft the update** for the founder when people will see or use the change (skip it for an invisible
    fix): `insert into merch.announcements (title, body, audience, proposal_id, status, created_by_email) values (…, …, …, <proposal id>, 'draft', 'support-triage');`
-   Title under 70 characters, what people can now do. Body 2 to 5 short sentences in plain English for a
-   merchandiser: what changed, where, what to do. No internals, no company or person names. Audience from the
+   Title under 70 characters, what people can now do. Body in plain English for a merchandiser, no
+   internals, no company or person names, written to the update format (`web/src/lib/helpdesk/update-format.ts`):
+   one or two sentences of summary first (what changed and what it does for them); then, for a larger change,
+   up to four sections, each a headline line followed by up to four `- Headline. One sentence.` points (the words
+   up to the first full stop are the point's headline, and the email shows only those); last, one line on how to
+   start. A small fix is the summary alone. The email shows the summary, images and headlines only, so every
+   headline must make sense on its own. If you can take a screenshot of the change, upload it to the private
+   bucket `merch-media` at `updates/<announcement id>/<12 random lowercase letters or digits>.png` and put
+   `![What it shows](https://merch.getvia.xyz/api/media/update?p=updates%2F<id>%2F<file>)` on its own line after
+   the summary; otherwise the founder adds one in the console. Audience from the
    scope: `global` → `{"kind":"all"}`; `package` → `{"kind":"addon","key":"esg"}`,
    `{"kind":"track","key":"development"}` or `{"kind":"feature","key":"<key>"}`; `client` →
    `{"kind":"tenants","ids":["<the proposal's tenant_id>"]}`. The founder publishes it in `/admin/updates`.

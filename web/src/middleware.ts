@@ -10,7 +10,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 const IDLE_MINUTES = 120;
 const ADMIN_COOKIE_DAYS = 400;
-const PUBLIC = [/^\/$/, /^\/login/, /^\/auth\//, /^\/invite\//, /^\/request-access/, /^\/trust/, /^\/privacy/, /^\/terms/, /^\/api\/(webhooks|jobs|mcp|health|watch)/, /^\/legal/, /^\/fix(\/|$)/, /^\/api\/fix\//, /^\/fix-samples\//, /^\/149e9513-01fa-4fb0-aad4-566afd725d1b\// /* Vercel BotID challenge and proxy (botid/next/config) */];
+const PUBLIC = [/^\/$/, /^\/login/, /^\/auth\//, /^\/invite\//, /^\/request-access/, /^\/trust/, /^\/privacy/, /^\/terms/, /^\/api\/(webhooks|jobs|mcp|health|watch)/, /^\/api\/media\/update$/, /^\/legal/, /^\/fix(\/|$)/, /^\/api\/fix\//, /^\/fix-samples\//, /^\/149e9513-01fa-4fb0-aad4-566afd725d1b\// /* Vercel BotID challenge and proxy (botid/next/config) */];
 
 export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;

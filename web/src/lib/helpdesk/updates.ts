@@ -3,7 +3,8 @@
 import { supabaseAdmin } from '@/lib/supabase/server';
 import type { TenantSettings } from '@/lib/features';
 import { visibility, type Audience } from './updates-rules';
-import { sendMail, brandedHtml } from '@/lib/mail';
+import { sendMail, updateEmailHtml } from '@/lib/mail';
+import { parseUpdate } from './update-format';
 import { LOCALES } from '@/i18n/locales';
 
 export type Update = { id: string; number: number; title: string; body: string; published_at: string; locked: boolean; unread: boolean; audience: Audience['kind'] };
@@ -38,14 +39,13 @@ export async function markRead(tenantId: string, userId: string, ids: string[]) 
 // that would see it as available on request), in the person's language, with a link to the full text.
 export async function emailUpdate(id: string): Promise<number> {
   const sb = supabaseAdmin();
-  const { data: a } = await sb.from('announcements').select('id, title, body, translations, audience, status').eq('id', id).maybeSingle();
+  const { data: a } = await sb.from('announcements').select('id, number, title, body, translations, audience, status, published_at').eq('id', id).maybeSingle();
   if (!a || a.status !== 'published') return 0;
   const [{ data: tenants }, { data: leads }] = await Promise.all([
     sb.from('tenants').select('id, slug, locale, settings'),
     sb.from('memberships').select('tenant_id, user_id, locale').in('role', ['owner', 'manager']),
   ]);
   const base = (process.env.NEXT_PUBLIC_SUPPORT_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://merch.getvia.xyz').replace(/\/$/, '');
-  const tr = (a.translations || {}) as Record<string, { title?: string; body?: string }>;
   let sent = 0;
   // one email per address: a person who is owner or manager of several companies gets it once, from the first
   // company it is for (the link opens that company's updates; the desk lists the same update for the others)
@@ -58,13 +58,22 @@ export async function emailUpdate(id: string): Promise<number> {
       if (!to || !key || done.has(key)) continue;
       done.add(key);
       const l = (LOCALES as readonly string[]).includes(m.locale || '') ? (m.locale as string) : (LOCALES as readonly string[]).includes(t.locale || '') ? t.locale : 'en';
-      const title = tr[l]?.title || a.title, body = tr[l]?.body || a.body;
-      const label = ((await import(`../../../messages/${l}.json`)).default as { help: { readMore: string } }).help.readMore;
-      const url = `${base}/support/${t.slug}/updates`;
-      const ok = await sendMail({ to, subject: `VIA Merch: ${title}`, text: `${body}\n\n${url}`, html: brandedHtml({ title, paragraphs: body.split(/\n\s*\n/).slice(0, 6), cta: { label, url } }) }).then(() => true).catch(() => false);
+      const ok = await sendMail({ to, ...(await composeUpdateEmail(a, l, `${base}/support/${t.slug}/updates`)) }).then(() => true).catch(() => false);
       if (ok) sent++;
     }
   }
   await sb.from('announcements').update({ emailed_at: new Date().toISOString(), emailed_count: sent }).eq('id', id);
   return sent;
+}
+
+type AnnouncementRow = { number: number; title: string; body: string; translations: unknown; published_at: string | null };
+// One person's email for an update, in their language: a short email of headlines, the full text one click away.
+export async function composeUpdateEmail(a: AnnouncementRow, l: string, url: string) {
+  const tr = (a.translations || {}) as Record<string, { title?: string; body?: string }>;
+  const title = tr[l]?.title || a.title, body = tr[l]?.body || a.body;
+  const label = ((await import(`../../../messages/${l}.json`)).default as { help: { readMore: string } }).help.readMore;
+  const update = parseUpdate(body);
+  const date = new Date(a.published_at || Date.now()).toLocaleDateString(l, { day: 'numeric', month: 'short', year: 'numeric' });
+  const text = [title, update.summary, ...update.sections.filter((s) => s.heading || s.items.length).map((s) => [s.heading, ...s.items.map((i) => `- ${i.lead || i.text}`)].filter(Boolean).join('\n')), `${label}: ${url}#u${a.number}`].filter(Boolean).join('\n\n');
+  return { subject: `VIA Merch: ${title}`, text, html: updateEmailHtml({ title, label: `U${a.number} · ${date}`, update, cta: { label, url: `${url}#u${a.number}` } }) };
 }

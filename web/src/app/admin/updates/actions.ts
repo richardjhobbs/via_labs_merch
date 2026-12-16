@@ -3,13 +3,17 @@
 // person's action here; it translates the text into the other interface languages once and stores the result.
 import { revalidatePath } from 'next/cache';
 import { after } from 'next/server';
-import { emailUpdate } from '@/lib/helpdesk/updates';
+import { emailUpdate, composeUpdateEmail } from '@/lib/helpdesk/updates';
+import { sendMail } from '@/lib/mail';
 import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/tenant';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { hasLlm, translate } from '@/lib/llm';
 import { LOCALES } from '@/i18n/locales';
 import { parseAudience } from '@/lib/helpdesk/updates-rules';
+import { protectImages } from '@/lib/helpdesk/update-format';
+import { MEDIA_BUCKET, MEDIA_TYPES } from '@/lib/media';
+import { randomUUID } from 'node:crypto';
 
 const back = (q: string) => redirect(`/admin/updates?${q}`);
 
@@ -42,9 +46,11 @@ export async function publishUpdate(form: FormData) {
   if (hasLlm() || process.env.DEEPSEEK_API_KEY) {
     await Promise.all(LOCALES.filter((l) => l !== 'en').map(async (l) => {
       try {
-        const r = await translate(`${a!.title}\n\n${a!.body}`, l, 'en');
+        // image lines go through as markers, so their addresses come back unchanged
+        const p = protectImages(a!.body);
+        const r = await translate(`${a!.title}\n\n${p.text}`, l, 'en');
         const [first, ...rest] = r.text.split(/\n\s*\n/);
-        if (first && rest.length) translations[l] = { title: first.trim().slice(0, 160), body: rest.join('\n\n').trim() };
+        if (first && rest.length) translations[l] = { title: first.trim().slice(0, 160), body: p.restore(rest.join('\n\n').trim()) };
         cost += r.usage.cost;
       } catch { /* that language falls back to English */ }
     }));
@@ -73,4 +79,43 @@ export async function deleteUpdate(form: FormData) {
   if (error) back(`error=${encodeURIComponent(error.message)}`);
   revalidatePath('/admin/updates');
   back(`saved=${encodeURIComponent('Deleted.')}`);
+}
+
+// A picture for a draft: a screenshot of the feature, shown in the email and on the desk. It is stored in merch-media
+// under updates/<id>/ (served without sign-in by /api/media/update) and written into the text as an image line,
+// either as the lead image (after the summary) or at the end, from where it can be moved under any section.
+export async function addUpdateImage(form: FormData) {
+  await requireAdmin();
+  const id = String(form.get('id') || ''), caption = String(form.get('caption') || '').replace(/[\[\]\n]/g, ' ').trim().slice(0, 140), lead = form.get('place') === 'lead';
+  const f = form.get('file');
+  if (!(f instanceof File) || !f.size) back(`error=${encodeURIComponent('Choose an image first.')}`);
+  const file = f as File, ext = MEDIA_TYPES[file.type];
+  if (!ext) back(`error=${encodeURIComponent('The image must be PNG, JPEG or WebP.')}`);
+  if (file.size > 4 * 1024 * 1024) back(`error=${encodeURIComponent('The image must be 4 MB or smaller.')}`);
+  const sb = supabaseAdmin();
+  const { data: a } = await sb.from('announcements').select('id, body, status').eq('id', id).maybeSingle();
+  if (!a || a.status !== 'draft') back(`error=${encodeURIComponent('Images are added to drafts only.')}`);
+  const path = `updates/${id}/${randomUUID().replace(/-/g, '').slice(0, 12)}.${ext}`;
+  const { error: up } = await sb.storage.from(MEDIA_BUCKET).upload(path, Buffer.from(await file.arrayBuffer()), { contentType: file.type, upsert: false });
+  if (up) back(`error=${encodeURIComponent(up.message)}`);
+  const base = (process.env.NEXT_PUBLIC_APP_URL || 'https://merch.getvia.xyz').replace(/\/$/, '');
+  const line = `![${caption}](${base}/api/media/update?p=${encodeURIComponent(path)})`;
+  const blocks = a!.body.split(/\n\s*\n/);
+  const body = lead ? [blocks[0], line, ...blocks.slice(1)].join('\n\n') : `${a!.body.trimEnd()}\n\n${line}`;
+  if (body.length > 6000) { await sb.storage.from(MEDIA_BUCKET).remove([path]); back(`error=${encodeURIComponent('The text would pass 6000 characters with this image. Shorten it first.')}`); }
+  await sb.from('announcements').update({ body }).eq('id', id).eq('status', 'draft');
+  revalidatePath('/admin/updates');
+  back(`saved=${encodeURIComponent(lead ? 'Image added as the lead image.' : 'Image added at the end. Move its line under the section it belongs to.')}`);
+}
+
+// The email exactly as owners and managers will get it, sent only to the VIA Labs person who asked, before publishing.
+export async function sendTestUpdate(form: FormData) {
+  const m = await requireAdmin();
+  const id = String(form.get('id') || '');
+  const { data: a } = await supabaseAdmin().from('announcements').select('number, title, body, translations, published_at').eq('id', id).maybeSingle();
+  if (!a || !m.user.email) back(`error=${encodeURIComponent('Update not found.')}`);
+  const base = (process.env.NEXT_PUBLIC_SUPPORT_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://merch.getvia.xyz').replace(/\/$/, '');
+  const mail = await composeUpdateEmail(a!, 'en', `${base}/support`);
+  try { await sendMail({ to: m.user.email!, ...mail, subject: `[Test] ${mail.subject}` }); } catch (e) { back(`error=${encodeURIComponent((e as Error).message)}`); }
+  back(`saved=${encodeURIComponent(`Test email sent to ${m.user.email}.`)}`);
 }

@@ -91,8 +91,18 @@ The whole path, reviewed end to end 16 Nov 2026 (runbook: `docs/support-triage.m
   inserts a draft with each PR it opens (`docs/support-triage.md`), and any other session that ships a change
   people will see adds a draft the same way. The console's Updates link shows the number of drafts waiting.
   The founder edits if needed and publishes; nothing is shown or emailed before that.
+- **Format** (founder, 16 Dec 2026: a wall of text is not read; `lib/helpdesk/update-format.ts`, tested): the
+  body stays plain text, so it translates as text, but follows a convention that the desk, the email and the
+  console all read: a summary paragraph, sections that are a headline line followed by `- Headline. Sentence.`
+  points, `![caption](url)` image lines (one before the first section is the lead image), and a closing line.
+  Image lines go through translation as markers, so their addresses never change. Images are uploaded on a draft
+  in the console (`addUpdateImage`) to `merch-media` at `updates/<id>/<file>`, served without sign-in by
+  `/api/media/update` because email has no session; nothing else in that bucket is public.
 - **On publish:** owners and managers of every company the update is theirs for are emailed once, in their
-  language, with a link to the full text (`emailUpdate`, migration 0032; a re-publish does not email again).
+  language (`emailUpdate`, migration 0032; a re-publish does not email again). The email is short by design
+  (`updateEmailHtml`): the summary, the lead image, the first three sections with the headlines of their first
+  three points, the headlines of any further sections, the closing line and one button to the full update on
+  the desk. The console can send a draft's email to the VIA Labs person first (`sendTestUpdate`).
 - **In the workspace:** every member, partners included, has an Updates bell in the rail (unread count, the
   latest five headlines) and a one-line notice above the page for the newest unread headline
   (`components/updates-bell.tsx`). Both link to the full text on the support desk, which marks it read;

@@ -47,7 +47,7 @@ export default async function Desk({ params, searchParams }: { params: Promise<{
 
       {!!updates.length && <>
         <div className="flex items-baseline gap-3 mt-8"><h2 style={{ fontSize: 15 }}>{t('updates')}</h2><Link href={`/support/${slug}/updates`} className="btn sm ml-auto">{t('updatesAll')}</Link></div>
-        <div className="grid gap-2 mt-3">{updates.map((u) => <UpdateCard key={u.id} u={u} locale={locale} short labels={{ isNew: t('new'), onRequest: t('onRequest'), onRequestNote: t('onRequestNote') }} />)}</div>
+        <div className="grid gap-2 mt-3">{updates.map((u) => <UpdateCard key={u.id} u={u} locale={locale} short href={`/support/${slug}/updates`} labels={{ isNew: t('new'), onRequest: t('onRequest'), onRequestNote: t('onRequestNote') }} />)}</div>
       </>}
 
       <h2 className="mt-8" style={{ fontSize: 15 }}>{t('mine')}</h2>
