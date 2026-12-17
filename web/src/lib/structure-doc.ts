@@ -157,10 +157,10 @@ footer{color:var(--muted);font-size:12.5px}
 <section id="layers">
   <div class="num">FIGURE 1</div>
   <h2>Agent layers: one agent people talk to, with layers under it</h2>
-  <p class="lede">Desk and order agents are layers of the company agent, not separate assistants. Production has a per-PO agent with its own memory. Development has no agent per style: the company agent works on the style, fed by single-purpose model passes.</p>
+  <p class="lede">Desk and order agents are layers of the company agent, not separate assistants. Development has no agent per style: the company agent works on the style, fed by single-purpose model passes. Production has a per-PO agent with its own memory.</p>
   <figure>
     <div class="scroll">
-    <svg viewBox="0 0 1120 580" role="img" aria-label="The company agent sits above two branches. On the production branch, desk agents group orders and each open purchase order has an order agent that keeps a cited brief. On the development branch the same company agent works per style, reading the results of four specialist model passes. A person hands a style over to a purchase order.">
+    <svg viewBox="0 0 1120 580" role="img" aria-label="The company agent sits above two branches. On the development branch, on the left, the same company agent works per style, reading the results of four specialist model passes. A person hands a style over to a purchase order. On the production branch, on the right, desk agents group orders and each open purchase order has an order agent that keeps a cited brief.">
       <defs>
         <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
         <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahp"/></marker>
@@ -179,73 +179,73 @@ footer{color:var(--muted);font-size:12.5px}
       <path class="wire" d="M790,74 H830"/>
 
       <!-- branch headings -->
-      <text class="tl" x="60" y="186">PRODUCE · FROM THE PO ON</text>
-      <text class="tl" x="620" y="186">DEVELOP · BEFORE A PO EXISTS</text>
+      <text class="tl" x="60" y="186">DEVELOP · BEFORE A PO EXISTS</text>
+      <text class="tl" x="620" y="186">PRODUCE · FROM THE PO ON</text>
 
       <!-- connectors from company -->
-      <path class="wire" d="M470,128 V158 H280 V198" marker-start="url(#a1)" marker-end="url(#a1)"/>
-      <text class="ts" x="292" y="152">instructions down, escalations up</text>
-      <path class="wire" d="M650,128 V158 H840 V198" marker-end="url(#a1)"/>
-      <text class="ts" x="662" y="152">same agent, development prompt and tools</text>
+      <path class="wire" d="M470,128 V158 H280 V198" marker-end="url(#a1)"/>
+      <text class="ts" x="458" y="152" text-anchor="end">same agent, development prompt and tools</text>
+      <path class="wire" d="M650,128 V158 H840 V198" marker-start="url(#a1)" marker-end="url(#a1)"/>
+      <text class="ts" x="662" y="152">instructions down, escalations up</text>
 
-      <!-- desk -->
+      <!-- development -->
       <rect class="n-m" x="60" y="200" width="440" height="108" rx="8"/>
-      <text class="tl" x="80" y="224">DESK AGENTS · LAYER "DESK"</text>
-      <text class="th" x="80" y="246">One per desk, for a senior merchandiser</text>
-      <text class="t" x="80" y="267">Orders join by rule: customer, supplier, category or list</text>
-      <text class="ts" x="80" y="288">Holds: desk brief, desk lessons, an approval ceiling per stream</text>
+      <text class="tl" x="80" y="224">COMPANY AGENT ON A STYLE</text>
+      <text class="th" x="80" y="246">No agent per style. The style is the anchor</text>
+      <text class="t" x="80" y="267">Reads tech packs, samples, materials, schedule, costing</text>
+      <text class="ts" x="80" y="288">Records dates only. Never a decision, a price or an approval</text>
 
-      <path class="wire" d="M280,308 V358" marker-start="url(#a1)" marker-end="url(#a1)"/>
-      <text class="ts" x="292" y="330">briefs and open decisions up,</text>
-      <text class="ts" x="292" y="345">instructions down</text>
+      <path class="wire" d="M280,358 V310" marker-end="url(#a1)"/>
+      <text class="ts" x="292" y="338">reads their results</text>
 
-      <!-- order -->
-      <rect class="n-m" x="60" y="360" width="440" height="108" rx="8"/>
-      <text class="tl" x="80" y="384">ORDER AGENTS · LAYER "ORDER"</text>
-      <text class="th" x="80" y="406">One per open PO, for its merchandiser</text>
-      <text class="t" x="80" y="427">Claude Haiku 5.5. Rebuilds the order brief after every event</text>
-      <text class="ts" x="80" y="448">A fact with no cited message, ledger row, draft or milestone is dropped</text>
+      <rect class="n-g" x="60" y="360" width="440" height="108" rx="8"/>
+      <text class="tl" x="80" y="382">SPECIALIST PASSES</text>
+      <text class="ts" x="216" y="382">one model call each, fired by a DB trigger</text>
+      <rect class="n-m" x="72" y="396" width="98" height="58" rx="6"/>
+      <text class="t" x="121" y="420" text-anchor="middle" font-weight="600">Read</text>
+      <text class="ts" x="121" y="438" text-anchor="middle">file to fields</text>
+      <rect class="n-m" x="178" y="396" width="98" height="58" rx="6"/>
+      <text class="t" x="227" y="420" text-anchor="middle" font-weight="600">Assess</text>
+      <text class="ts" x="227" y="438" text-anchor="middle">rules + 1 pass</text>
+      <rect class="n-m" x="284" y="396" width="98" height="58" rx="6"/>
+      <text class="t" x="333" y="420" text-anchor="middle" font-weight="600">Develop</text>
+      <text class="ts" x="333" y="438" text-anchor="middle">brief to pack</text>
+      <rect class="n-m" x="390" y="396" width="98" height="58" rx="6"/>
+      <text class="t" x="439" y="420" text-anchor="middle" font-weight="600">Answers</text>
+      <text class="ts" x="439" y="438" text-anchor="middle">from replies</text>
 
       <path class="wire" d="M280,468 V498" marker-end="url(#a1)"/>
       <rect class="n-s" x="60" y="500" width="440" height="56" rx="8"/>
-      <text class="tl" x="80" y="522">AGENT_MEMORY</text>
-      <text class="t" x="80" y="542">Each brief is a new version. Nothing is overwritten.</text>
+      <text class="tl" x="80" y="522">RECORDS · RECORD_FINDINGS</text>
+      <text class="t" x="80" y="542">A reading is unconfirmed until a person confirms it.</text>
 
-      <!-- development -->
+      <!-- desk -->
       <rect class="n-m" x="620" y="200" width="440" height="108" rx="8"/>
-      <text class="tl" x="640" y="224">COMPANY AGENT ON A STYLE</text>
-      <text class="th" x="640" y="246">No agent per style. The style is the anchor</text>
-      <text class="t" x="640" y="267">Reads tech packs, samples, materials, schedule, costing</text>
-      <text class="ts" x="640" y="288">Records dates only. Never a decision, a price or an approval</text>
+      <text class="tl" x="640" y="224">DESK AGENTS · LAYER "DESK"</text>
+      <text class="th" x="640" y="246">One per desk, for a senior merchandiser</text>
+      <text class="t" x="640" y="267">Orders join by rule: customer, supplier, category or list</text>
+      <text class="ts" x="640" y="288">Holds: desk brief, desk lessons, an approval ceiling per stream</text>
 
-      <path class="wire" d="M840,358 V310" marker-end="url(#a1)"/>
-      <text class="ts" x="852" y="338">reads their results</text>
+      <path class="wire" d="M840,308 V358" marker-start="url(#a1)" marker-end="url(#a1)"/>
+      <text class="ts" x="852" y="330">briefs and open decisions up,</text>
+      <text class="ts" x="852" y="345">instructions down</text>
 
-      <rect class="n-g" x="620" y="360" width="440" height="108" rx="8"/>
-      <text class="tl" x="640" y="382">SPECIALIST PASSES</text>
-      <text class="ts" x="776" y="382">one model call each, fired by a DB trigger</text>
-      <rect class="n-m" x="632" y="396" width="98" height="58" rx="6"/>
-      <text class="t" x="681" y="420" text-anchor="middle" font-weight="600">Read</text>
-      <text class="ts" x="681" y="438" text-anchor="middle">file to fields</text>
-      <rect class="n-m" x="738" y="396" width="98" height="58" rx="6"/>
-      <text class="t" x="787" y="420" text-anchor="middle" font-weight="600">Assess</text>
-      <text class="ts" x="787" y="438" text-anchor="middle">rules + 1 pass</text>
-      <rect class="n-m" x="844" y="396" width="98" height="58" rx="6"/>
-      <text class="t" x="893" y="420" text-anchor="middle" font-weight="600">Develop</text>
-      <text class="ts" x="893" y="438" text-anchor="middle">brief to pack</text>
-      <rect class="n-m" x="950" y="396" width="98" height="58" rx="6"/>
-      <text class="t" x="999" y="420" text-anchor="middle" font-weight="600">Answers</text>
-      <text class="ts" x="999" y="438" text-anchor="middle">from replies</text>
+      <!-- order -->
+      <rect class="n-m" x="620" y="360" width="440" height="108" rx="8"/>
+      <text class="tl" x="640" y="384">ORDER AGENTS · LAYER "ORDER"</text>
+      <text class="th" x="640" y="406">One per open PO, for its merchandiser</text>
+      <text class="t" x="640" y="427">Claude Haiku 5.5. Rebuilds the order brief after every event</text>
+      <text class="ts" x="640" y="448">A fact with no cited message, ledger row, draft or milestone is dropped</text>
 
       <path class="wire" d="M840,468 V498" marker-end="url(#a1)"/>
       <rect class="n-s" x="620" y="500" width="440" height="56" rx="8"/>
-      <text class="tl" x="640" y="522">RECORDS · RECORD_FINDINGS</text>
-      <text class="t" x="640" y="542">A reading is unconfirmed until a person confirms it.</text>
+      <text class="tl" x="640" y="522">AGENT_MEMORY</text>
+      <text class="t" x="640" y="542">Each brief is a new version. Nothing is overwritten.</text>
 
       <!-- handover -->
-      <path class="wire h" d="M620,528 H502" marker-end="url(#a2)"/>
-      <text class="ts" x="561" y="518" text-anchor="middle">handover to a PO,</text>
-      <text class="ts" x="561" y="548" text-anchor="middle">by a person</text>
+      <path class="wire h" d="M500,528 H618" marker-end="url(#a2)"/>
+      <text class="ts" x="560" y="518" text-anchor="middle">handover to a PO,</text>
+      <text class="ts" x="560" y="548" text-anchor="middle">by a person</text>
     </svg>
     </div>
     <figcaption>Model names shown are the standard profile; figure 2 shows the China profile. An order joins the desk whose rule matches it, else it reports straight to the company agent. A company can run one agent per track, otherwise the same agent runs both with a different prompt, tool list and gates. Two further agents sit outside the workspace and read none of this: the support desk agent and VIA Labs' own monitor, which sees counts and flags only.</figcaption>
