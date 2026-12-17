@@ -3757,5 +3757,12 @@
         "other": "Other paper"
       }
     }
+  },
+  "structure": {
+    "title": "Agent structure",
+    "password": "Password",
+    "open": "Open",
+    "wrong": "That password is not right.",
+    "tooMany": "Too many attempts today. Try again tomorrow."
   }
 }

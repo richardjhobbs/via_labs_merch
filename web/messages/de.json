@@ -3757,5 +3757,12 @@
         "other": "Anderes Papier"
       }
     }
+  },
+  "structure": {
+    "title": "Agentenstruktur",
+    "password": "Passwort",
+    "open": "Öffnen",
+    "wrong": "Dieses Passwort stimmt nicht.",
+    "tooMany": "Zu viele Versuche heute. Versuchen Sie es morgen erneut."
   }
 }
