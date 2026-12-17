@@ -7,6 +7,7 @@ export const STRUCTURE_DOC = String.raw`<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VIA Merch agent architecture</title>
 <meta name="robots" content="noindex, nofollow">
+<script>try{var t=localStorage.getItem('merch_structure_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -57,6 +58,9 @@ header p{margin:0;color:var(--muted);max-width:72ch}
 nav{display:flex;flex-wrap:wrap;gap:8px}
 nav a{font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--surface);padding:6px 12px;border-radius:6px}
 nav a:hover{border-color:var(--model)}
+nav button{font:inherit;font-size:13px;font-weight:500;color:var(--ink);border:1px solid var(--line);background:var(--surface);padding:6px 12px;border-radius:6px;cursor:pointer;margin-left:auto}
+nav button:hover{border-color:var(--model)}
+nav button:focus-visible{outline:2px solid var(--model);outline-offset:2px}
 nav a:focus-visible{outline:2px solid var(--model);outline-offset:2px}
 section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:14px}
 section h2{font-family:var(--display);font-size:20px;margin:0;font-weight:600;text-wrap:balance}
@@ -146,6 +150,7 @@ footer{color:var(--muted);font-size:12.5px}
   <a href="#inbound">6 Inbound message</a>
   <a href="#tab-flows">7 Tab by tab</a>
   <a href="#limits">8 What the agent cannot do</a>
+  <button type="button" id="theme" aria-label="Switch between day and night view">Night view</button>
 </nav>
 
 <!-- 1 -->
@@ -685,6 +690,20 @@ footer{color:var(--muted);font-size:12.5px}
 <footer>Drawn from the VIA Merch codebase as deployed in December 2026. Model names are the ones configured today.</footer>
 
 </div>
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById('theme'),key='merch_structure_theme';
+  function now(){return root.getAttribute('data-theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}
+  function paint(){btn.textContent=now()==='dark'?'Day view':'Night view'}
+  paint();
+  btn.addEventListener('click',function(){
+    var next=now()==='dark'?'light':'dark';
+    root.setAttribute('data-theme',next);
+    try{localStorage.setItem(key,next)}catch(e){}
+    paint();
+  });
+})();
+</script>
 </body>
 </html>
 `;
