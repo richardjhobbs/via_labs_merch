@@ -1524,6 +1524,7 @@
       "backbone": "Liest Styles, Tech Packs und Stücklisten. Schreibt Musterstatus nach Ihrer Freigabe.",
       "infor": "Liest Bestellungen, Bestand und Fertigungsaufträge. Schreibt Bestelländerungen nach Ihrer Freigabe.",
       "apparelmagic": "Liest Bestellungen, Bestand und Kalkulationen. Schreibt Bestelländerungen nach Ihrer Freigabe.",
+      "dynamics365": "Liest Bestellungen, Lieferanten, Artikel und Bestand. Schreibt Bestelländerungen nach Ihrer Freigabe.",
       "amfori": "Liest BSCI-Audit-Bewertungen und -Termine. Nur lesend.",
       "osh": "Liest Fabriknamen, Adressen und IDs. Nur lesend.",
       "dsv": "Liest Buchungen, Meilensteine und Versanddokumente. Fragt Buchungen nach Ihrer Freigabe an.",
