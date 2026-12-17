@@ -1524,6 +1524,7 @@
       "backbone": "Đọc mã hàng, tech pack và BOM. Ghi trạng thái mẫu sau khi bạn duyệt.",
       "infor": "Đọc PO, tồn kho và lệnh sản xuất. Ghi cập nhật PO sau khi bạn duyệt.",
       "apparelmagic": "Đọc PO, tồn kho và bảng giá thành. Ghi cập nhật PO sau khi bạn duyệt.",
+      "dynamics365": "Đọc PO, nhà cung cấp, mã hàng và tồn kho. Ghi cập nhật PO sau khi bạn duyệt.",
       "amfori": "Đọc xếp hạng và ngày đánh giá BSCI. Chỉ đọc.",
       "osh": "Đọc tên, địa chỉ và mã định danh nhà máy. Chỉ đọc.",
       "dsv": "Đọc booking, các mốc và chứng từ vận chuyển. Yêu cầu booking sau khi bạn duyệt.",

@@ -1524,6 +1524,7 @@
       "backbone": "Reads styles, tech packs and BOMs. Writes sample status after you approve.",
       "infor": "Reads POs, stock and production orders. Writes PO updates after you approve.",
       "apparelmagic": "Reads POs, stock and costings. Writes PO updates after you approve.",
+      "dynamics365": "Reads POs, vendors, items and stock. Writes PO updates after you approve.",
       "amfori": "Reads BSCI audit ratings and dates. Read only.",
       "osh": "Reads factory names, addresses and IDs. Read only.",
       "dsv": "Reads bookings, milestones and shipping documents. Requests bookings after you approve.",

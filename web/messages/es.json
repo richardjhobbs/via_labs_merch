@@ -1524,6 +1524,7 @@
       "backbone": "Lee estilos, fichas técnicas y BOM. Escribe el estado de las muestras después de que usted apruebe.",
       "infor": "Lee PO, existencias y órdenes de producción. Escribe actualizaciones de PO después de que usted apruebe.",
       "apparelmagic": "Lee PO, existencias y costeos. Escribe actualizaciones de PO después de que usted apruebe.",
+      "dynamics365": "Lee PO, proveedores, artículos y existencias. Escribe actualizaciones de PO después de que usted apruebe.",
       "amfori": "Lee las calificaciones y fechas de las auditorías BSCI. Solo lectura.",
       "osh": "Lee nombres, direcciones e identificadores de fábricas. Solo lectura.",
       "dsv": "Lee reservas, hitos y documentos de embarque. Solicita reservas después de que usted apruebe.",
