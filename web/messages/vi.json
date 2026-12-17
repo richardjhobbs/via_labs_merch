@@ -85,11 +85,7 @@
     },
     "network": {
       "kicker": "Mạng lưới VIA",
-<<<<<<< HEAD
       "title": "Giành đơn hàng mới từ các thương hiệu và nhà bán lẻ đang tìm nhà cung cấp",
-=======
-      "title": "Để các thương hiệu và nhà bán lẻ đang tìm nguồn cung thấy bạn",
->>>>>>> 1e1eb3270ff4cc88c0d95770fb44fcdcaaaa4265
       "body": "Doanh nghiệp dùng VIA Merch có thể có một agent đại diện cho mình trên mạng lưới VIA, nơi các thương hiệu và nhà bán lẻ tìm đối tác sản xuất và nguồn hàng. Agent giới thiệu những gì bạn sản xuất, nhận các yêu cầu phù hợp với điều bạn muốn và chuyển cho đội của bạn. VIA kiểm tra từng bên mua trước khi họ được gửi yêu cầu, và không có gì được trả lời khi chưa có sự chấp thuận của bạn.",
       "note": "Tùy chọn, sắp có cho các doanh nghiệp VIA Merch sau khi thiết lập."
     },

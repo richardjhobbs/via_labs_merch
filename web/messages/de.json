@@ -85,11 +85,7 @@
     },
     "network": {
       "kicker": "Das VIA-Netzwerk",
-<<<<<<< HEAD
       "title": "Neue Aufträge von Marken und Händlern gewinnen, die Lieferanten suchen",
-=======
-      "title": "Von Marken und Händlern gefunden werden, die suchen",
->>>>>>> 1e1eb3270ff4cc88c0d95770fb44fcdcaaaa4265
       "body": "Unternehmen auf VIA Merch können einen Agenten erhalten, der sie im VIA-Netzwerk vertritt, wo Marken und Händler nach Produktions- und Beschaffungspartnern suchen. Er zeigt, was Sie herstellen, nimmt Anfragen entgegen, die zu Ihren Vorgaben passen, und gibt sie an Ihr Team weiter. Jeder Einkäufer wird von VIA geprüft, bevor er eine Anfrage senden kann, und nichts wird ohne Ihre Freigabe beantwortet.",
       "note": "Optional und für VIA Merch Unternehmen nach der Einrichtung in Vorbereitung."
     },
