@@ -3757,5 +3757,12 @@
         "other": "Otro documento"
       }
     }
+  },
+  "structure": {
+    "title": "Estructura de agentes",
+    "password": "Contraseña",
+    "open": "Abrir",
+    "wrong": "Esa contraseña no es correcta.",
+    "tooMany": "Demasiados intentos hoy. Vuelva a intentarlo mañana."
   }
 }

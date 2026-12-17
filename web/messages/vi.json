@@ -3757,5 +3757,12 @@
         "other": "Chứng từ khác"
       }
     }
+  },
+  "structure": {
+    "title": "Cấu trúc agent",
+    "password": "Mật khẩu",
+    "open": "Mở",
+    "wrong": "Mật khẩu không đúng.",
+    "tooMany": "Hôm nay đã thử quá nhiều lần. Hãy thử lại vào ngày mai."
   }
 }
