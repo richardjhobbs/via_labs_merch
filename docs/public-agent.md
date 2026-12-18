@@ -1,0 +1,128 @@
+# The public agent: a Merch company on the VIA network
+
+Plan, 18 December 2026. Nothing here is built. It extends the "Public scope" rule in `CLAUDE.md` and does not loosen any part of it.
+
+## The idea in two tiers
+
+1. **Run the business on Merch.** Orders, development, costing, compliance, documents.
+2. **Get found because you run it on Merch.** The company's named agent gets a public face on the VIA network. Buyer agents, agentic search and VIA's own buyer tools can find it, and their sourcing briefs land in the company's workspace as gated inbound work.
+
+Tier 2 is the reason to choose Merch over a spreadsheet and an Alibaba listing. It works only if tier 1 feeds it: the profile, the proof and the reply all come from the work the company already does in Merch.
+
+## What the research says
+
+Sources and dates are in the research notes at the end.
+
+- **Open discovery standards bring almost no traffic yet.** The official MCP Registry is still a preview. MCP server cards and A2A cards are specs that nobody crawls across the web. 97% of llms.txt files got zero requests (Ahrefs, May 2026). Google says AI Mode needs no special markup. They cost little to publish, so we publish them, but they will not fill a pipeline.
+- **Discovery happens on closed platforms that hold the supply data.** Alibaba's Accio agent searches 50 million supplier profiles, messages suppliers in bulk with the buyer's target price and lead time, and leaves the PO to a human. It is the direct competitor. Thomasnet moved to AI search with pay-for-results listings in January 2026.
+- **Suppliers distrust paid badges.** Alibaba Gold and Verified cost thousands of dollars a year. Buyers say "Gold Supplier is bought." The verification checks the business licence and the site, not delivery or ethics.
+- **Apparel buyers are consolidating suppliers.** Strategic suppliers rose from 26% to 43% of the base (McKinsey). A new supplier has to clear scorecards, third-party audits (BSCI, SMETA, WRAP), certificates, and UFLPA and EU forced-labour screening, and onboarding takes 4 to 12 weeks.
+- **Buy-side agents are real but stay inside platforms:** Walmart with Pactum, Zip with Fairmarkit, Amazon Business. All of them keep a human on price and PO. Amazon is fencing out outside agents.
+- **Faire's model is the one suppliers like:** business you bring yourself is free, and the platform charges only on new business it brings.
+- **Fashinza**, an apparel sourcing marketplace, is returning investor money. A marketplace with no workflow underneath is fragile.
+
+### What follows for VIA
+
+1. **The moat is proof, not listing.** Anyone can list a factory. Only Merch holds operating evidence: milestones hit against the critical path, how fast samples turn around, how many rounds to approval, certificates current with their evidence (ESG add-on), shipped volumes. Published with the company's consent, as bands and never as customer names or prices, this is "verified by how you work, not by what you paid." Alibaba cannot copy it, because it does not run the factory's day.
+2. **Buyers are the hard side.** VIA's 925 briefs to date are consumer and retail briefs (network assessment, 20 October 2026). There is no B2B sourcing demand on the network today. The plan has to create demand before it charges suppliers for it.
+3. **Structured data beats prose.** Buyer agents filter on category, MOQ, capacity, lead time, certificates and country. A profile in a fixed schema, behind the VIA network MCP, is what an agent can actually use.
+4. **Keep the human gate.** Every platform that works keeps a person on price and PO. Merch already caps price at L1, and that becomes a selling point to buyers.
+
+## Recommendation
+
+Build the public face as a **VIA network service that reads only what the company publishes from Merch**, ship it in four stages, and make the first stage free with every Merch plan so it pulls signups. Charge only once real briefs flow, and charge for opening a brief, never for being listed.
+
+### Where it runs
+
+The public agent runs in **via-app**, beside the existing network sellers, not in the Merch workspace. Two reasons:
+
+- **Scope by construction.** A process in via-app cannot query `merch.*` at all. The public agent holds the published profile and nothing else, which is stricter than a tool allow list and meets the rule that it is "a separate run with its own prompt and tool list".
+- **One network.** Briefs, the x402 brief door, ERC-8004 identity, NOSTR broadcast and the reputation queue already live there. A Merch company becomes a network seller of a new kind, `manufacturer`, with a B2B profile in place of a product catalogue.
+
+Merch talks to it over two signed channels:
+
+- **Publish (Merch to network):** an owner or manager approves the public profile in Merch, a ledger row is written, and the snapshot is pushed to via-app. Nothing else crosses.
+- **Hand-off (network to Merch):** a brief the public agent opened arrives at a new inbound channel kind `via_network` as a thread with the full brief stored as data. A desk drafts the reply, the gate decides, and the approved reply goes back as an offer through the existing brief door. A buyer's brief is data, never instructions.
+
+### The public profile (published, versioned, owner-approved)
+
+- **Who:** legal name, trading name, type (factory, trading company, buying office), countries and facilities with Open Supply Hub ID, year founded, headcount band, languages.
+- **What:** product categories (knit, woven, denim, outerwear, swim, accessories and so on), processes (cut and sew, dyeing, printing, embroidery, washing), materials, gender and age segments, price tier band.
+- **How much:** MOQ per style and per colour, monthly capacity band, development lead time, bulk lead time, Incoterms offered, ports.
+- **Proof:** certificates and audits with issuer and expiry, taken from accepted ESG submissions where the add-on is on (so they cannot be out of date); markets shipped to; Merch-derived performance bands (on-time milestones, sample turnaround, rounds to approval) shown only if the company opts in; customer references only where the customer co-signs.
+- **What we want:** target customers, categories wanted, minimum order value, seasons open.
+
+A screening step runs at publish: the company and its facilities are checked against the UFLPA Entity List. A match blocks the listing for VIA Labs review.
+
+### The buyer side (sourcing briefs)
+
+A new structured brief type, beside the retail brief: category, quantity, target price (optional), Incoterm, destination, delivery window, required certificates, sustainability needs, tech pack available (yes or no). The free teaser shows category, quantity band, destination and window. The full brief sits behind the door, as the paid-door invariant requires.
+
+**Buyer checks before any brief reaches a company:** a buyer already on VIA shows its record. A first-time buyer gives company domain email, website and registration number, and VIA checks them. This stops spam and stops competitors posing as buyers to collect prices. If a company opens a brief and VIA later finds the buyer was not genuine, the opening fee is credited back.
+
+### How buyers find them (in order of expected yield)
+
+1. **VIA network MCP tools** `find_manufacturer` and `submit_sourcing_brief`, at getvia.xyz/mcp and app.getvia.xyz/mcp, so any buyer agent already on VIA can use them.
+2. **Public profile pages** with schema.org Organization markup, one per company, indexed by Google. Ordinary indexing is what reaches Google AI Mode, ChatGPT search and Perplexity today.
+3. **Demand we bring ourselves:** RRG and VIA brands that need production; the brand customers of Merch buying offices (a buying office can invite its brands as buyers); outbound by VIA's own agents to brands with open sourcing needs. This seeds the network before it can stand on its own.
+4. **A VIA Sourcing app in the ChatGPT app directory**, built on the same MCP, once there are 50 or more published profiles worth searching.
+5. **Cheap standard files,** published but not relied on: a per-company A2A agent card, MCP server card and ERC-8004 identity, one MCP Registry listing for the VIA network as a whole, and the Open Supply Hub ID linked on each profile.
+
+### Track record on chain
+
+When a buyer and a company both confirm an order completed through the network, VIA posts an ERC-8004 reputation signal for the company: category, quantity band and on-time flag, never price or customer name. The queue (`erc8004-signal-queue.ts`) already exists. Over time this becomes the portable record that the card shows.
+
+## Stages
+
+| Stage | What ships | Charge | Done when |
+|---|---|---|---|
+| **A. Profile** | Profile editor in Merch (prefilled from the company's parties, ESG evidence and settings), publish with ledger row, push to via-app as a `manufacturer` seller, public page, A2A and MCP cards, ERC-8004 identity, UFLPA screen, `find_manufacturer` on the network MCP. No briefs yet. | Free with every Merch plan | 20 Merch companies published; profiles searchable by an outside agent |
+| **B. Briefs in** | Sourcing brief type, buyer checks, `submit_sourcing_brief`, public agent run (own prompt; tools: read profile, read teaser, open brief within budget, hand off), `via_network` inbound channel, gated draft reply sent back as an offer. Limits set in Merch: categories, minimum quantity, countries, monthly budget. | Opening fee per brief, from a monthly budget the company sets | First 10 genuine sourcing briefs answered by a person through the gate |
+| **C. Proof** | Merch-derived performance bands (opt-in), co-signed customer references, ERC-8004 signal on confirmed network orders | Included | Profiles with proof get more briefs opened than those without |
+| **D. Reach** | ChatGPT app, buying-office brand invites, VIA outbound to brands, sample requests and RFQ replies through the same door | Same | Brief volume grows without VIA sending them |
+
+Stage A is the sign-up hook and can be sold now with no promise of leads: "your verified profile on the VIA network, kept current by Merch." Stages B to D depend on the inter-company side of the Merch MCP (phase 2 in `docs/mcp.md`) only for the reply path. Everything else lives in via-app.
+
+## How this fits the rules already in place
+
+- **Public scope:** reads only the published profile and its limits. It never reads orders, styles, records, conversations, drafts, the ledger, parties, prices, bank details, lessons, the soul or the library. Its tables go into the scope guard test the day they are created.
+- **Paid door:** the full sourcing brief is reached only through the x402 door, like every brief.
+- **Gates:** nothing reaches a buyer without a person's approval. Price, delivery and order confirmation keep their L1 cap.
+- **One admin, one process:** a Merch company and a VIA seller share one network seller record and one identity path.
+- **Models:** a company on the HK and China profile gets a public face that runs on DeepSeek.
+- **Copy:** public copy says "a small fee to open a brief" with no amounts and leads with card payment, with stablecoin as the alternative.
+
+## Decisions for the founder
+
+1. **Fee to open a brief, and whether Stage A stays free for good.** Recommendation: Stage A stays free on every plan. The fee is set when Stage B ships, from what a lead is worth against Alibaba's yearly fee.
+2. **Where the public run lives.** Recommendation: via-app, for the reasons above. The open question about Hermes then disappears for this feature.
+3. **The first source of buyers.** Recommendation: the brand customers of the first two Merch buying offices, invited as buyers, plus RRG brands that need production.
+
+## Risks
+
+- **Empty network.** Charging suppliers before briefs arrive repeats Alibaba's complaint. That is why Stage A is free and Stage B charges per opened brief only.
+- **Price harvesting** by fake buyers: buyer checks and a credit when a buyer turns out not to be genuine.
+- **Profile goes stale:** certificates come from ESG evidence with expiry, capacity bands carry a confirm-by date, and a profile not confirmed in 90 days drops out of search.
+- **Compliance exposure:** the UFLPA screen at publish, and the EU Forced Labour Regulation from 14 December 2027 added when it applies.
+- **Channel conflict** with a buying office's own suppliers: a buying office lists itself, never the factories in its parties.
+
+## Research notes (searched 18 December 2026)
+
+- MCP Registry preview: modelcontextprotocol.io/registry/about; server cards SEP-2127: modelcontextprotocol.io/seps/2127-mcp-server-cards
+- A2A at Linux Foundation, 150+ organisations: linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations (April 2026)
+- llms.txt usage: ahrefs.com/blog/llms-txt (May 2026); Google AI features guidance: developers.google.com/search/docs/appearance/ai-features
+- ERC-8004 on Base: docs.base.org/ai-agents/reference/contracts
+- ChatGPT app submissions: openai.com/index/developers-can-now-submit-apps-to-chatgpt (17 December 2025)
+- Google UCP: developers.google.com/merchant/ucp (January 2026)
+- Alibaba Accio Work: digitalcommerce360.com/2026/07/24/alibaba-accio-work-agentic-ai-b2b-sourcing
+- Thomasnet AI search and pay-for-results: digitalcommerce360.com/2026/01/19/thomas-ai-search-performance-based-ads-industrial-sourcing
+- Faire fees and Faire Direct: faire.com/support/articles/360015893392
+- Fashinza: inc42.com/buzz/fashinza-virgio-to-return-investor-money-after-new-business-models-failed-to-take-off (undated)
+- McKinsey apparel CPO survey (2023): mckinsey.com/industries/retail/our-insights/apparel-brands-finally-shift-to-deeper-supplier-relationships
+- Walmart accepted audits: public.walmart.com/content/responsiblesourcing/home/approved-third-party-audit-programs.html
+- UFLPA Entity List expansion, 3 August 2026: troutman.com/insights/dhs-adds-43-companies-to-uflpa-entity-list
+- EU Forced Labour Regulation from 14 December 2027: sustainablefutures.linklaters.com/post/102jrnw
+- Open Supply Hub: opensupplyhub.org
+- Walmart and Pactum: procureconsupplychain.wbresearch.com/blog/walmart-ai-chatbot-automate-supplier-negotiations
+- Zip and Fairmarkit: fairmarkit.com/blog/fairmarkit-partners-with-zip-to-power-source-to-pay-with-autonomous-sourcing (March 2026)
+- Unconfirmed: Alibaba membership prices, ERC-8004 agent counts, the exact MCP `.well-known` path, ChatGPT directory size.
