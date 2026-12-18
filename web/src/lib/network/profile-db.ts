@@ -1,8 +1,11 @@
-// The company's public profile on the VIA network (docs/public-agent.md, Stage A): load, prefill, build and push.
-// Server only. The public scope reads nothing but this row: the draft is typed or ticked by an owner or manager,
-// prefilled only from the company's own name and kind and its accepted, in-date company certificates (ESG add-on),
-// and nothing reaches the network until a person presses Publish (a ledger row, in network-actions.ts).
+// The company's public profile on the VIA network (docs/public-agent.md, Stage A): load, prefill, draft, build and push.
+// Server only. The public scope reads nothing but this row: the draft is written by the agent from the company's
+// own profile file or website that an owner or manager hands it (draftFromSources), prefilled from the company's
+// own name and kind and its accepted, in-date company certificates (ESG add-on), and corrected by that person;
+// nothing reaches the network until a person presses Publish (a ledger row, in network-actions.ts).
 import { supabaseAdmin } from '@/lib/supabase/server';
+import { extract, hasLlm, MODEL, recordUsage } from '@/lib/llm';
+import { ReadSchema, READ_SYSTEM, toDraft, mergeDraft, sourceMessage, type Source } from './reading';
 import {
   CERTIFICATIONS, CERT_WORDS, PROFILE_FORMAT, PROFILE_FORMAT_VERSION, ProfileSchema, canonical, sign,
   type MakerProfile, type PublishResult,
@@ -13,7 +16,9 @@ export type NetworkRow = {
   tenant_id: string; draft: Draft; published: MakerProfile | null; version: number;
   status: 'none' | 'listed' | 'review' | 'withdrawn' | 'blocked'; via_slug: string | null; via_url: string | null; via_agent_id: string | null;
   published_at: string | null; published_by_name: string | null; confirmed_at: string | null; last_error: string | null; updated_at: string;
+  read_meta: ReadMeta | null;
 };
+export type ReadMeta = { at: string; by: string; sources: string[]; filled: string[]; unclear: string[] };
 
 const NETWORK = (process.env.VIA_NETWORK_URL || 'https://app.getvia.xyz').replace(/\/$/, '');
 export const networkConfigured = () => !!process.env.MERCH_NETWORK_SECRET;
@@ -80,4 +85,34 @@ export async function pushToNetwork(path: string, payload: Record<string, unknow
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
+}
+
+export type DraftResult = { ok: true; filled: string[]; unclear: string[] } | { ok: false; error: 'model' | 'not_company' | 'read' };
+
+/**
+ * The agent's draft from the company's own material. Reads every source in one model call, lays what they state
+ * over the current draft (mergeDraft) and saves it as the draft with what was read, never publishing. A ledger
+ * row names the sources, not their content.
+ */
+export async function draftFromSources(tenant: { id: string; name: string; kind: string }, sources: Source[], who: { id: string; name: string; channel: string }, note?: string): Promise<DraftResult> {
+  if (!hasLlm()) return { ok: false, error: 'model' };
+  let raw;
+  try {
+    const r = await extract(ReadSchema, READ_SYSTEM, sourceMessage(sources, note), { model: MODEL, maxTokens: 6000 });
+    await recordUsage(tenant.id, { runs: 1, tokensIn: r.usage.tokensIn, tokensOut: r.usage.tokensOut, cost: r.usage.cost }, 'network');
+    raw = r.data;
+  } catch { return { ok: false, error: 'model' }; }
+  if (!raw) return { ok: false, error: 'read' };
+  if (!raw.is_company_material) return { ok: false, error: 'not_company' };
+  const { draft: read, unclear } = toDraft(raw);
+  const row = await loadNetworkRow(tenant.id);
+  const prev = row?.draft && Object.keys(row.draft).length ? row.draft : await prefill(tenant);
+  const { draft, filled } = mergeDraft(prev, read, await esgCertificates(tenant.id));
+  const now = new Date().toISOString();
+  const names = sources.map((s) => (s.kind === 'file' ? s.name : s.url));
+  const meta: ReadMeta = { at: now, by: who.name, sources: names, filled, unclear };
+  const sb = supabaseAdmin();
+  await sb.from('network_profiles').upsert({ tenant_id: tenant.id, draft, read_meta: meta, updated_by: who.id, updated_at: now }, { onConflict: 'tenant_id' });
+  await sb.rpc('ledger_append', { p_tenant: tenant.id, p_channel: who.channel, p_actor: who.name, p_actor_user: who.id, p_counterparty: 'VIA network', p_stream: 'Setup', p_order: null, p_what: `Drafted the company profile for the VIA network from ${names.join(', ').slice(0, 300)} (not published)`, p_gate: 'ADMIN', p_gated: true, p_ref: { network_profile: 'draft' } });
+  return { ok: true, filled, unclear };
 }

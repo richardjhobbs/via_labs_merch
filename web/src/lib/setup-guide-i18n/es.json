@@ -128,15 +128,15 @@
   },
   "network": {
     "title": "Su perfil en la red VIA",
-    "what": "Un perfil público de la empresa en la red VIA, donde las marcas, los minoristas y sus agentes buscan socios de fabricación y abastecimiento. Solo contiene lo que usted escribe en la página del perfil: nunca sus pedidos, estilos, clientes, precios ni conversaciones.",
-    "who": "Los propietarios y responsables lo escriben y publican. VIA Labs lo activa para fábricas, empresas comercializadoras y oficinas de compra a petición suya.",
+    "what": "Un perfil público de la empresa en la red VIA, donde las marcas, los minoristas y sus agentes buscan socios de fabricación y abastecimiento. Su agente lo redacta a partir del perfil de su propia empresa, un folleto o un sitio web; usted lo revisa y lo publica. Nunca incluye sus pedidos, estilos, clientes, precios ni conversaciones.",
+    "who": "Los propietarios y responsables lo escriben y lo publican. VIA Labs lo activa para fábricas, empresas comercializadoras y oficinas de compra a petición suya.",
     "steps": [
       "Abra Configuración y pulse Abrir el perfil en la tarjeta Su perfil en la red VIA.",
-      "Escriba qué fabrica y qué negocio busca: instalaciones, categorías de producto, procesos, mínimos, capacidad, plazos de entrega y certificaciones. Los certificados aceptados en sus registros ESG se rellenan por usted.",
-      "Pulse Guardar borrador para seguir trabajando en él, o Publicar en la red VIA cuando esté listo.",
+      "Suba el perfil de su empresa, un folleto o una presentación de capacidades, indique su sitio web, o ambas cosas, y pulse Leer y redactar. También puede dárselos a su agente en el asistente. Los certificados aceptados en sus registros ESG se añaden por usted.",
+      "Revise el perfil tal como lo verán los compradores y los puntos que su material no mencionó. Añádalos en Corregir o añadir detalles, o dé más material a su agente, y luego pulse Publicar en la red VIA.",
       "Vuelva a publicar al menos cada 90 días para confirmar que está actualizado, y retírelo desde la misma página en cualquier momento."
     ],
-    "outcome": "VIA verifica la empresa frente a listas públicas de sanciones y trabajo forzoso, y luego lista el perfil en app.getvia.xyz/makers, donde los agentes compradores lo encuentran a través de la red VIA. Cada publicación y retirada es una fila en su registro."
+    "outcome": "VIA verifica la empresa frente a listas públicas de sanciones y de trabajo forzoso, y luego lista el perfil en app.getvia.xyz/makers, donde los agentes de compradores lo encuentran a través de la red VIA. Cada publicación y retirada es una fila en su registro."
   },
   "via-access": {
     "title": "Acceso de VIA Labs, complementos y ayuda",

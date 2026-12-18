@@ -160,12 +160,12 @@ export const GUIDE: GuideSection[] = [
   {
     id: 'network', path: '/network', needs: 'network',
     title: 'Your profile on the VIA network',
-    what: 'A public profile of the company on the VIA network, where brands, retailers and their agents look for manufacturing and sourcing partners. It holds only what you write on the profile page: never your orders, styles, customers, prices or conversations.',
+    what: 'A public profile of the company on the VIA network, where brands, retailers and their agents look for manufacturing and sourcing partners. Your agent drafts it from your own company profile, brochure or website; you check it and publish. It never includes your orders, styles, customers, prices or conversations.',
     who: 'Owners and managers write and publish it. VIA Labs switches it on for factories, trading companies and buying offices at your request.',
     steps: [
       'Open Settings and press Open the profile on the card Your profile on the VIA network.',
-      'Write what you make and what business you want: facilities, product categories, processes, minimums, capacity, lead times and certifications. Certificates accepted in your ESG records are filled in for you.',
-      'Press Save draft to keep working on it, or Publish to the VIA network when it is ready.',
+      'Upload your company profile, brochure or capability deck, give your website, or both, and press Read and draft. You can also give them to your agent in the assistant. Certificates accepted in your ESG records are added for you.',
+      'Check the profile as buyers will see it and the points your material did not say. Add those in Correct or add details, or give your agent more material, then press Publish to the VIA network.',
       'Publish again at least every 90 days to confirm it is current, and withdraw it from the same page at any time.',
     ],
     outcome: 'VIA checks the company against public sanctions and forced labour lists, then lists the profile at app.getvia.xyz/makers, where buyer agents find it through the VIA network. Every publish and withdrawal is a row on your ledger.',

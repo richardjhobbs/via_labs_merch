@@ -1254,7 +1254,10 @@
     "attachDevOnly": "{file} looks like a tech pack, spec or brief. Those are filed on the Develop side: switch to Develop and give it to me there.",
     "attachNoDev": "{file} looks like a tech pack, spec or brief. Those are filed on the Develop side, which is not switched on for you. Ask an owner or VIA Labs to switch it on.",
     "placeholderDev": "Ask about a style, a tech pack or a sample, or attach a tech pack or brief",
-    "attachProd": "Attach a PO, proforma, invoice or company profile"
+    "attachProd": "Attach a PO, proforma, invoice or company profile",
+    "attachOwn": "{file} is your own company profile. Drafting your VIA network profile from it...",
+    "attachOwnDone": "Your VIA network profile is drafted from {file}. Check it and publish it on the profile page.",
+    "attachOwnFailed": "{file} could not be read for your VIA network profile. Try uploading it on the profile page."
   },
   "viewas": {
     "label": "View as",
@@ -1454,7 +1457,7 @@
       "controlTitle": "Who is in control",
       "control": "Only the owner sets how the agent works. VIA Labs can do so only while your company has granted us support access. Every change is written to a record that cannot be edited, so you can always see who changed what, and when.",
       "market": "One more source is the same for every company: VIA's market references. These are public figures such as fibre prices, wages and exchange rates, each with its date and source. They never include anything from a company's quotes, costings or materials library.",
-      "network": "A company can also publish a profile of itself on the VIA network, so brands and retailers can find it as a manufacturing or sourcing partner. The profile holds only what an owner or manager writes on the profile page and chooses to publish. It is never filled from orders, styles, customers, prices, conversations or records, and nothing reaches it without a person publishing it."
+      "network": "A company can also publish a profile of itself on the VIA network, so brands and retailers can find it as a manufacturing or sourcing partner. Its agent drafts the profile only from the company's own profile, brochure or website that an owner or manager gives it; that person checks and corrects it, and nothing reaches the network until they publish it. It is never filled from orders, styles, customers, prices, conversations or records."
     }
   },
   "switchboard": {
@@ -3772,8 +3775,8 @@
     "cardSub": "A public profile of your company on the VIA network, where brands, retailers and their agents look for manufacturing and sourcing partners. You write it and choose when to publish it.",
     "open": "Open the profile",
     "back": "Back to Settings",
-    "intro": "Write what you make and what business you want. When you publish, VIA lists your company at app.getvia.xyz/makers, and buyer agents can find it through the VIA network.",
-    "scope": "Only what you write on this page is published. Your orders, styles, customers, prices, conversations and records are never part of it.",
+    "intro": "Give your agent your company profile or your website. It drafts the profile buyers will see and tells you what your material does not say. You check it and publish. When you publish, VIA lists your company at app.getvia.xyz/makers, and buyer agents can find it through the VIA network.",
+    "scope": "Only the profile you publish leaves Merch: what your agent drafted from the material you gave it, as you corrected it. Your orders, styles, customers, prices, conversations and records are never part of it.",
     "readOnly": "Only an owner or manager of the company can change or publish this profile.",
     "check": "Check this",
     "notSaid": "Not stated",
@@ -3790,7 +3793,8 @@
       "listed": "Published. Your profile is listed on the VIA network.",
       "review": "Published. VIA is checking your profile before it is listed; we will tell you when it is.",
       "blocked": "VIA cannot list this company on the network. Contact the support desk if you think this is wrong.",
-      "withdrawn": "Your profile is no longer on the VIA network."
+      "withdrawn": "Your profile is no longer on the VIA network.",
+      "drafted": "Your agent drafted the profile. Check it below, correct anything in Correct or add details, then publish."
     },
     "err": {
       "role": "Only an owner or manager can do this.",
@@ -3798,7 +3802,16 @@
       "kind": "The VIA network lists factories, trading companies and buying offices. Ask VIA Labs if your company type is wrong.",
       "fields": "Some details are missing or not valid:",
       "network": "The VIA network did not answer. Your draft is saved; try publishing again in a few minutes.",
-      "config": "Publishing to the VIA network is not set up yet. Your draft is saved."
+      "config": "Publishing to the VIA network is not set up yet. Your draft is saved.",
+      "nosource": "Give a file or a website address.",
+      "toobig": "A file is over 4 MB.",
+      "filetype": "That file cannot be read. Use a PDF, an image or a spreadsheet.",
+      "site_url": "That website address is not valid.",
+      "site_unreachable": "The website could not be reached. Check the address, or upload your profile file.",
+      "site_empty": "The website had no text your agent could read. Upload your profile file instead.",
+      "read_model": "Your agent is not available just now. Try again in a few minutes.",
+      "read_read": "Your agent could not read that material. Try another file.",
+      "read_not_company": "That material does not describe a company. Give your own company profile or website."
     },
     "status": {
       "title": "Status",
@@ -3965,6 +3978,27 @@
       "fleece": "Fleece",
       "leather": "Leather",
       "technical_performance": "Technical and performance"
+    },
+    "build": {
+      "title": "Let your agent draft it",
+      "titleAgain": "Read more material",
+      "intro": "Upload your company profile, brochure or capability deck, or give your website, or both. Your agent reads them, drafts the profile and lists what they do not say. Files are read once and not kept.",
+      "files": "Company profile, brochure or deck (PDF, image or spreadsheet, up to 3 files of 4 MB)",
+      "url": "Website",
+      "note": "Anything to add (optional)",
+      "notePh": "For example: our minimum is 500 pieces per style, we want more outerwear",
+      "go": "Read and draft",
+      "again": "Read and update the draft",
+      "replaces": "What the new material states replaces the draft; the rest stays.",
+      "chat": "You can also give your website or file to your agent in the assistant.",
+      "last": "Drafted from {sources} on {when} by {who}.",
+      "unclear": "Your material does not say, and buyers will ask:"
+    },
+    "preview": {
+      "title": "Your profile as buyers will see it",
+      "empty": "Nothing drafted yet. Give your agent your profile file or website above.",
+      "missing": "Still needed before you can publish: {fields}. Add them in Correct or add details, or give your agent material that says them.",
+      "edit": "Correct or add details"
     }
   }
 }

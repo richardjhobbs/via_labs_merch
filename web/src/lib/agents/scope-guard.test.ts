@@ -87,8 +87,9 @@ test('market references are read in one file, written only by the console, and f
   assert.match(admin, /requireAdmin\(\)/);
 });
 
-// Public scope (CLAUDE.md "Public scope", docs/public-agent.md): the network profile is built only from what an
-// owner or manager writes on the profile page, plus the company's own accepted certificates from its ESG records.
+// Public scope (CLAUDE.md "Public scope", docs/public-agent.md): the network profile is built only from the
+// company's own profile files and website that an owner or manager hands the agent, what that person corrects on
+// the profile page, and the company's own accepted certificates from its ESG records.
 // Nothing reads orders, styles, records, conversations, drafts, the ledger, parties, prices, lessons or the library.
 test('the VIA network profile reads only its own table, the company row and its own ESG certificates', () => {
   const ALLOWED = new Set(['network_profiles', 'tenants', 'esg_tasks', 'esg_submissions']);

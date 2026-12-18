@@ -7,6 +7,9 @@ import { packRoute } from '@/lib/pack-load';
 import { setupState } from '@/lib/setup-state';
 import { betaZodTool } from '@anthropic-ai/sdk/helpers/beta/zod';
 import { z } from 'zod';
+import { hasFeature, type TenantSettings } from '@/lib/features';
+import { draftFromSources, kindCanPublish } from '@/lib/network/profile-db';
+import { readSite } from '@/lib/network/site-read';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { listOrders, getOrderById, exceptionsOf, resolveOrder } from '@/lib/orders';
 import { rankOrders, suggestOrders } from '@/lib/order-resolve';
@@ -407,10 +410,29 @@ export function toolsFor(ctx: AgentCtx) {
     }),
   });
 
+  // The company's own VIA network profile, drafted from its website (docs/public-agent.md, Stage A). Chat, owner or
+  // manager only. It writes the draft and never publishes: a person checks it on the network page and presses Publish.
+  const draft_network_profile = betaZodTool({
+    name: 'draft_network_profile',
+    description: 'For owners and managers: draft the company\'s own public profile on the VIA network (where brands and retailers look for manufacturers) by reading the company\'s website, plus anything the person told you in chat (minimums, lead times, the business they want). It saves a draft and publishes nothing: the person checks it on the network page and presses Publish. Then call navigate with screen network and tell them, in two lines, what was filled and what their material did not say. For a profile file or brochure, tell them to attach it here with the paperclip or upload it on that page.',
+    inputSchema: z.object({ website: z.string().max(500).describe('the company\'s own website address'), note: z.string().max(1000).optional().describe('facts the person stated in chat for the profile, in their words') }),
+    run: wrap('draft_network_profile', async (a) => {
+      if (!ctx.userId) return { error: 'Only a signed-in person can draft the profile.' };
+      const { data: tn } = await sb.from('tenants').select('settings, kind, name').eq('id', T).single();
+      if (!hasFeature(tn?.settings as TenantSettings, 'network_profile')) return { error: 'The VIA network profile is not switched on for this company; VIA Labs switches it on.' };
+      if (!kindCanPublish(String(tn?.kind))) return { error: 'The VIA network lists factories, trading companies and buying offices only.' };
+      const site = await readSite(a.website);
+      if (site.error) return { error: site.error === 'url' ? 'That is not a valid website address.' : site.error === 'unreachable' ? 'The website could not be reached.' : 'The website had no readable text; ask for the company profile file instead.' };
+      const res = await draftFromSources({ id: T, name: String(tn?.name || ''), kind: String(tn?.kind) }, [{ kind: 'site', url: site.pages[0]?.url || a.website, pages: site.pages, pdfs: site.pdfs }], { id: ctx.userId, name: actorOf(ctx), channel: channelOf(ctx) }, a.note);
+      if (!res.ok) return { error: res.error === 'not_company' ? 'The website does not describe a company.' : 'The website could not be read just now.' };
+      return { drafted: true, published: false, pages_read: site.pages.map((p) => p.url), filled: res.filled, not_in_material: res.unclear, next: 'The person checks the draft on the network page and presses Publish.' };
+    }),
+  });
+
   const navigate = betaZodTool({
     name: 'navigate',
-    description: 'Show a screen to the person so the workspace follows the conversation: day, orders, order (with id = PO), styles, style (with id = style id, development track), parties, queue, ledger (ledger and autonomy), agents, connections, settings, esg (ESG and compliance), documents (invoices and packing lists, when the company has export documents; a person prepares and approves them there, you have no tool that writes one). Call it alongside your answer when the person asks to see or open something. With screen=parties and fill, the Add a customer or supplier form opens filled in with what the person told you in this chat; nothing is saved until they check it and press Save. Put in fill only what they said (country as the ISO two-letter code); leave out what you do not know.',
-    inputSchema: z.object({ screen: z.enum(['day', 'orders', 'order', 'parties', 'queue', 'ledger', 'agents', 'connections', 'esg', 'styles', 'style', 'settings', 'documents']), id: z.string().optional().describe('PO number for screen=order; style id for screen=style'), fill: PartyFillSchema.optional().describe('screen=parties only: the new customer or supplier as the person gave it in chat') }),
+    description: 'Show a screen to the person so the workspace follows the conversation: day, orders, order (with id = PO), styles, style (with id = style id, development track), parties, queue, ledger (ledger and autonomy), agents, connections, settings, esg (ESG and compliance), documents (invoices and packing lists, when the company has export documents; a person prepares and approves them there, you have no tool that writes one), network (the company\'s own profile on the VIA network). Call it alongside your answer when the person asks to see or open something. With screen=parties and fill, the Add a customer or supplier form opens filled in with what the person told you in this chat; nothing is saved until they check it and press Save. Put in fill only what they said (country as the ISO two-letter code); leave out what you do not know.',
+    inputSchema: z.object({ screen: z.enum(['day', 'orders', 'order', 'parties', 'queue', 'ledger', 'agents', 'connections', 'esg', 'styles', 'style', 'settings', 'documents', 'network']), id: z.string().optional().describe('PO number for screen=order; style id for screen=style'), fill: PartyFillSchema.optional().describe('screen=parties only: the new customer or supplier as the person gave it in chat') }),
     run: wrap('navigate', async (a) => { ctx.nav = { screen: a.screen, id: a.id, ...(a.screen === 'parties' && a.fill ? { fill: cleanFill(a.fill) } : {}) }; return { ok: true, ...(a.screen === 'parties' && a.fill ? { opened: 'the Add form, filled in and not saved: the person checks it and presses Save' } : {}) }; }),
   });
 
@@ -580,7 +602,7 @@ export function toolsFor(ctx: AgentCtx) {
     }),
   });
 
-  const all = [get_briefing, search_orders, get_order, get_exceptions, get_party, get_messages, get_ledger, get_gates, queue_draft, request_approval, set_milestone, navigate, get_team, get_order_file, search_mailbox, get_compliance, record_compliance_value, search_knowledge, ...(ctx.trigger === 'chat' && ctx.userId && ctx.role && !['viewer', 'partner'].includes(ctx.role) ? [propose_lesson] : []), ...(ctx.trigger === 'chat' && ctx.userId && ['owner', 'manager'].includes(ctx.role || '') ? [get_setup] : []), ...(ctx.track === 'development' ? [] : [get_desk_brief, get_company_brief]), ...styleTools(ctx, wrap)];
+  const all = [get_briefing, search_orders, get_order, get_exceptions, get_party, get_messages, get_ledger, get_gates, queue_draft, request_approval, set_milestone, navigate, get_team, get_order_file, search_mailbox, get_compliance, record_compliance_value, search_knowledge, ...(ctx.trigger === 'chat' && ctx.userId && ctx.role && !['viewer', 'partner'].includes(ctx.role) ? [propose_lesson] : []), ...(ctx.trigger === 'chat' && ctx.userId && ['owner', 'manager'].includes(ctx.role || '') ? [get_setup, draft_network_profile] : []), ...(ctx.track === 'development' ? [] : [get_desk_brief, get_company_brief]), ...styleTools(ctx, wrap)];
   const forRole = (['owner', 'manager'].includes(ctx.role || '') || ctx.trigger !== 'chat') && !ctx.mask ? all : all.filter((t) => t.name !== 'get_team');
   // inbound runs may capture a reported date (L1 record) and draft; they never approve
   // mailbox search is for a person in chat only, on their own mailbox

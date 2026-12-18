@@ -1254,7 +1254,10 @@
     "attachDevOnly": "{file} parece un tech pack, una especificación o un brief. Se archivan en el lado Develop: cambie a Develop y démelo allí.",
     "attachNoDev": "{file} parece un tech pack, una especificación o un brief. Se archivan en el lado Develop, que no está activado para usted. Pida a un propietario o a VIA Labs que lo active.",
     "placeholderDev": "Pregunta por un estilo, un tech pack o una muestra, o adjunta un tech pack o un brief",
-    "attachProd": "Adjunta una PO, proforma, factura o perfil de empresa"
+    "attachProd": "Adjunta una PO, proforma, factura o perfil de empresa",
+    "attachOwn": "{file} es el perfil de su propia empresa. Redactando su perfil de la red VIA a partir de él...",
+    "attachOwnDone": "Su perfil de la red VIA se ha redactado a partir de {file}. Revíselo y publíquelo en la página de perfil.",
+    "attachOwnFailed": "No se pudo leer {file} para su perfil de la red VIA. Intente subirlo en la página de perfil."
   },
   "viewas": {
     "label": "Ver como",
@@ -1454,7 +1457,7 @@
       "controlTitle": "Quién tiene el control",
       "control": "Solo el Propietario define cómo trabaja el agente. VIA Labs puede hacerlo solo mientras tu empresa nos haya dado acceso de soporte. Cada cambio se escribe en un registro que no se puede editar, así que siempre puedes ver quién cambió qué y cuándo.",
       "market": "Hay una fuente más, igual para todas las empresas: las referencias de mercado de VIA. Son cifras públicas como precios de fibra, salarios y tipos de cambio, cada una con su fecha y su fuente. Nunca incluyen nada de las cotizaciones, los costes o la biblioteca de materiales de una empresa.",
-      "network": "Una empresa también puede publicar un perfil propio en la red VIA, para que las marcas y minoristas puedan encontrarla como socio de fabricación o abastecimiento. El perfil contiene únicamente lo que un propietario o gerente escribe en la página del perfil y elige publicar. Nunca se completa con pedidos, estilos, clientes, precios, conversaciones ni registros, y nada llega a él sin que una persona lo publique."
+      "network": "Una empresa también puede publicar un perfil propio en la red VIA, para que las marcas y los minoristas puedan encontrarla como socio de fabricación o abastecimiento. Su agente redacta el perfil únicamente a partir del perfil, folleto o sitio web de la propia empresa que le entrega un propietario o gerente; esa persona lo revisa y lo corrige, y nada llega a la red hasta que lo publica. Nunca se completa con pedidos, estilos, clientes, precios, conversaciones ni registros."
     }
   },
   "switchboard": {
@@ -3772,8 +3775,8 @@
     "cardSub": "Un perfil público de tu empresa en la red VIA, donde las marcas, minoristas y sus agentes buscan socios de fabricación y abastecimiento. Tú lo escribes y eliges cuándo publicarlo.",
     "open": "Abrir el perfil",
     "back": "Volver a Configuración",
-    "intro": "Escribe qué fabricas y qué negocio quieres. Cuando publiques, VIA incluye tu empresa en app.getvia.xyz/makers y los agentes de compra pueden encontrarla a través de la red VIA.",
-    "scope": "Solo se publica lo que escribes en esta página. Tus pedidos, estilos, clientes, precios, conversaciones y registros nunca forman parte de ella.",
+    "intro": "Dé a su agente el perfil de su empresa o su sitio web. Redacta el perfil que verán los compradores y le indica lo que su material no dice. Usted lo revisa y lo publica. Cuando lo publique, VIA incluirá a su empresa en app.getvia.xyz/makers y los agentes de compradores podrán encontrarla a través de la red VIA.",
+    "scope": "Solo el perfil que usted publique sale de Merch: lo que su agente redactó a partir del material que le dio, tal como usted lo corrigió. Sus pedidos, estilos, clientes, precios, conversaciones y registros nunca forman parte de él.",
     "readOnly": "Solo un propietario o gerente de la empresa puede cambiar o publicar este perfil.",
     "check": "Verificar esto",
     "notSaid": "No indicado",
@@ -3790,7 +3793,8 @@
       "listed": "Publicado. Tu perfil está incluido en la red VIA.",
       "review": "Publicado. VIA está verificando tu perfil antes de incluirlo; te avisaremos cuando lo haga.",
       "blocked": "VIA no puede incluir esta empresa en la red. Contacta con el servicio de soporte si crees que es un error.",
-      "withdrawn": "Tu perfil ya no está en la red VIA."
+      "withdrawn": "Tu perfil ya no está en la red VIA.",
+      "drafted": "Su agente redactó el perfil. Revíselo abajo, corrija lo que haga falta en Corregir o añadir detalles y luego publíquelo."
     },
     "err": {
       "role": "Solo un propietario o gerente puede hacer esto.",
@@ -3798,7 +3802,16 @@
       "kind": "La red VIA incluye fábricas, empresas comercializadoras y oficinas de compra. Pregunta a VIA Labs si el tipo de tu empresa es incorrecto.",
       "fields": "Faltan algunos datos o no son válidos:",
       "network": "La red VIA no respondió. Tu borrador está guardado; intenta publicar de nuevo en unos minutos.",
-      "config": "La publicación en la red VIA aún no está configurada. Tu borrador está guardado."
+      "config": "La publicación en la red VIA aún no está configurada. Tu borrador está guardado.",
+      "nosource": "Indique un archivo o una dirección de sitio web.",
+      "toobig": "Un archivo supera los 4 MB.",
+      "filetype": "Ese archivo no se puede leer. Use un PDF, una imagen o una hoja de cálculo.",
+      "site_url": "Esa dirección de sitio web no es válida.",
+      "site_unreachable": "No se pudo acceder al sitio web. Compruebe la dirección o suba el archivo de su perfil.",
+      "site_empty": "El sitio web no tenía texto que su agente pudiera leer. Suba el archivo de su perfil en su lugar.",
+      "read_model": "Su agente no está disponible en este momento. Inténtelo de nuevo en unos minutos.",
+      "read_read": "Su agente no pudo leer ese material. Pruebe con otro archivo.",
+      "read_not_company": "Ese material no describe una empresa. Indique el perfil de su propia empresa o su sitio web."
     },
     "status": {
       "title": "Estado",
@@ -3965,6 +3978,27 @@
       "fleece": "Polar",
       "leather": "Cuero",
       "technical_performance": "Técnicos y de rendimiento"
+    },
+    "build": {
+      "title": "Deje que su agente lo redacte",
+      "titleAgain": "Leer más material",
+      "intro": "Suba el perfil de su empresa, un folleto o una presentación de capacidades, o indique su sitio web, o ambos. Su agente los lee, redacta el perfil e indica lo que no dicen. Los archivos se leen una vez y no se conservan.",
+      "files": "Perfil de la empresa, folleto o presentación (PDF, imagen u hoja de cálculo, hasta 3 archivos de 4 MB)",
+      "url": "Sitio web",
+      "note": "Algo que añadir (opcional)",
+      "go": "Leer y redactar",
+      "again": "Leer y actualizar el borrador",
+      "replaces": "Lo que indica el nuevo material sustituye al borrador; el resto se mantiene.",
+      "chat": "También puede dar su sitio web o archivo a su agente en el asistente.",
+      "last": "Redactado a partir de {sources} el {when} por {who}.",
+      "unclear": "Su material no dice, y los compradores preguntarán:",
+      "notePh": "Por ejemplo: nuestro mínimo es de 500 piezas por estilo, queremos más prendas de abrigo"
+    },
+    "preview": {
+      "title": "Su perfil tal como lo verán los compradores",
+      "empty": "Aún no hay nada redactado. Dé a su agente el archivo de su perfil o su sitio web arriba.",
+      "missing": "Aún se necesita antes de publicar: {fields}. Añádalos en Corregir o añadir detalles, o dé a su agente material que los indique.",
+      "edit": "Corregir o añadir detalles"
     }
   }
 }

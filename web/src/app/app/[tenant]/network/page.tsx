@@ -1,6 +1,8 @@
 // The company's public profile on the VIA network (docs/public-agent.md, Stage A; CLAUDE.md "Public scope").
-// Owners and managers edit a draft and publish it; the profile then sits at app.getvia.xyz/makers/<slug> and is
-// found by buyer agents through the VIA network MCP. Nothing here reads orders, styles, parties or prices.
+// Owners and managers hand the agent their company profile file or website; the agent drafts the profile, the page
+// shows it as buyers will see it with what the material did not say, and the person corrects and publishes it.
+// The profile then sits at app.getvia.xyz/makers/<slug> and is found by buyer agents through the VIA network MCP.
+// Nothing here reads orders, styles, parties or prices.
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -15,11 +17,12 @@ import { loadNetworkRow, prefill, kindCanPublish, networkConfigured, esgCertific
 import {
   CATEGORIES, PROCESSES, MATERIALS, SEGMENTS, PRICE_TIERS, CAPACITY_BANDS, HEADCOUNT_BANDS, INCOTERMS, CERTIFICATIONS, CERT_NAMES, MAKER_TYPES, STALE_DAYS,
 } from '@/lib/network/maker-profile';
-import { saveNetwork } from './network-actions';
+import { saveNetwork, readForProfile } from './network-actions';
 
 const MARKETS = ['US', 'CA', 'GB', 'DE', 'FR', 'NL', 'BE', 'ES', 'IT', 'SE', 'DK', 'NO', 'PL', 'JP', 'KR', 'CN', 'HK', 'AU', 'NZ', 'AE', 'SA', 'IN', 'SG', 'BR', 'MX'];
-const MSGS = ['saved', 'listed', 'review', 'blocked', 'withdrawn'];
-const ERRS = ['role', 'feature', 'kind', 'fields', 'network', 'config'];
+const MSGS = ['saved', 'listed', 'review', 'blocked', 'withdrawn', 'drafted'];
+const ERRS = ['role', 'feature', 'kind', 'fields', 'network', 'config', 'nosource', 'toobig', 'filetype', 'site_url', 'site_unreachable', 'site_empty', 'read_model', 'read_read', 'read_not_company'];
+const NEEDED = ['about', 'facilities', 'categories'] as const;
 
 export default async function NetworkProfile({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ msg?: string; err?: string; f?: string }> }) {
   const { tenant: slug } = await params;
@@ -49,6 +52,31 @@ export default async function NetworkProfile({ params, searchParams }: { params:
       <input type="checkbox" name={name} value={value} defaultChecked={on} disabled={!canEdit} style={{ marginRight: 6 }} />{label}
     </label>
   );
+  const label = (pre: string, list?: readonly string[]) => (list?.length ? list.map((x) => t(`${pre}.${x}` as never)).join(', ') : '');
+  const hasContent = !!(d.about || d.categories?.length || d.facilities?.length);
+  const missing = NEEDED.filter((k) => (k === 'about' ? !d.about || d.about.length < 20 : !(d[k] as unknown[] | undefined)?.length));
+  const rows: [string, string][] = [
+    [t('field.facilities'), (d.facilities || []).map((x) => [x.name, x.city, countryName(x.country, locale)].filter(Boolean).join(', ')).join(' · ')],
+    [t('field.categories'), label('cat', d.categories)],
+    [t('field.segments'), label('seg', d.segments)],
+    [t('field.processes'), label('proc', d.processes)],
+    [t('field.materials'), label('mat', d.materials)],
+    [t('field.price_tier'), d.price_tier ? t(`tier.${d.price_tier}` as never) : ''],
+    [t('field.moq_style'), d.moq_per_style ? d.moq_per_style.toLocaleString(locale) : ''],
+    [t('field.moq_colour'), d.moq_per_colour ? d.moq_per_colour.toLocaleString(locale) : ''],
+    [t('field.capacity'), d.capacity ? t(`cap.${d.capacity}` as never) : ''],
+    [t('field.dev_days'), d.dev_lead_days ? String(d.dev_lead_days) : ''],
+    [t('field.bulk_days'), d.bulk_lead_days ? String(d.bulk_lead_days) : ''],
+    [t('field.incoterms'), (d.incoterms || []).join(', ')],
+    [t('field.ports'), (d.ports || []).join(', ')],
+    [t('field.markets'), (d.markets || []).map((c) => countryName(c, locale)).join(', ')],
+    [t('field.certifications'), (d.certifications || []).map((c) => `${CERT_NAMES[c.code]}${c.valid_until ? ` (${c.valid_until})` : ''}${c.source === 'esg' ? ` · ${t('certEsg')}` : ''}`).join(', ')],
+    [t('field.headcount'), d.headcount ? t(`head.${d.headcount}` as never) : ''],
+    [t('field.founded_year'), d.founded_year ? String(d.founded_year) : ''],
+    [t('field.website'), d.website || ''],
+    [t('field.languages'), (d.languages || []).map((l) => languageName(l, locale)).join(', ')],
+    [t('field.wants'), [label('cat', d.wants?.categories), d.wants?.min_order_usd ? `${t('field.want_min')}: ${d.wants.min_order_usd.toLocaleString(locale)}` : '', d.wants?.note || ''].filter(Boolean).join('. ')],
+  ];
   const edge = (k: string) => (badFields.has(k) ? { borderColor: 'var(--crit)' } : undefined);
   const Head = ({ k, title, sub }: { k: string; title: string; sub?: string }) => (
     <div><h2 style={{ fontSize: 16 }}>{title}{badFields.has(k) && <span className="pill crit ml-2">{t('check')}</span>}</h2>{sub && <p className="muted small mt-1">{sub}</p>}</div>
@@ -83,6 +111,46 @@ export default async function NetworkProfile({ params, searchParams }: { params:
         <p className="muted small mt-3">{t('status.help', { days: STALE_DAYS })}</p>
       </section>
 
+      {canEdit && (
+        <form action={readForProfile} className="card mt-3" style={{ borderColor: 'var(--accent)' }}>
+          <input type="hidden" name="slug" value={slug} />
+          <h2 style={{ fontSize: 16 }}>{row?.read_meta ? t('build.titleAgain') : t('build.title')}</h2>
+          <p className="muted small mt-1">{t('build.intro')}</p>
+          <div className="grid gap-3 mt-3 sm:grid-cols-2">
+            <label className="f" style={{ margin: 0 }}><span>{t('build.files')}</span><input type="file" name="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.xlsx,.xls,.csv" /></label>
+            <label className="f" style={{ margin: 0 }}><span>{t('build.url')}</span><input className="input" name="url" maxLength={500} placeholder="https://" defaultValue={d.website || ''} /></label>
+          </div>
+          <label className="f mt-3"><span>{t('build.note')}</span><textarea className="input" name="note" rows={2} maxLength={1000} placeholder={t('build.notePh')} /></label>
+          <div className="flex flex-wrap items-center gap-3 mt-2">
+            <SubmitButton className="btn primary">{row?.read_meta ? t('build.again') : t('build.go')}</SubmitButton>
+            <span className="muted small">{row?.read_meta ? t('build.replaces') : t('build.chat')}</span>
+          </div>
+          {row?.read_meta && <p className="small muted mt-3">{t('build.last', { sources: row.read_meta.sources.join(', '), when: when(row.read_meta.at), who: row.read_meta.by })}</p>}
+          {row?.read_meta?.unclear?.length ? <div className="mt-2 small"><b>{t('build.unclear')}</b><ul className="mt-1" style={{ paddingLeft: 18, listStyle: 'disc' }}>{row.read_meta.unclear.map((x, i) => <li key={i}>{x}</li>)}</ul></div> : null}
+        </form>
+      )}
+
+      <section className="card mt-3">
+        <h2 style={{ fontSize: 16 }}>{t('preview.title')}</h2>
+        {!hasContent ? <p className="muted mt-2">{t('preview.empty')}</p> : (
+          <div className="mt-2 grid gap-2 small">
+            <div style={{ fontSize: 15 }}><b>{d.name}</b>{d.trading_name ? <span className="muted"> ({d.trading_name})</span> : null}{d.type ? <span className="pill ml-2">{t(`type.${d.type}` as never)}</span> : null}</div>
+            {d.about && <p style={{ whiteSpace: 'pre-wrap' }}>{d.about}</p>}
+            {rows.filter(([, v]) => v).map(([k, v]) => <div key={k} className="grid gap-2 sm:grid-cols-[200px_1fr]"><span className="muted">{k}</span><span>{v}</span></div>)}
+          </div>
+        )}
+        {hasContent && missing.length > 0 && <div className="notice warn mt-3 small">{t('preview.missing', { fields: missing.map((k) => t(`field.${k}` as never)).join(', ') })}</div>}
+        {canEdit && canPublish && hasContent && (
+          <form action={saveNetwork} className="flex flex-wrap items-center gap-3 mt-3">
+            <input type="hidden" name="slug" value={slug} />
+            <SubmitButton className="btn primary" name="intent" value="publish_saved">{row?.status === 'listed' ? t('republish') : t('publish')}</SubmitButton>
+            <span className="muted small">{t('publishNote')}</span>
+          </form>
+        )}
+      </section>
+
+      <details className="mt-3" open={badFields.size > 0 || (!hasContent && !canEdit)}>
+        <summary className="btn sm" style={{ display: 'inline-flex' }}>{t('preview.edit')}</summary>
       <form action={saveNetwork}>
         <input type="hidden" name="slug" value={slug} />
         <fieldset disabled={!canEdit} style={{ border: 0, padding: 0, margin: 0 }}>
@@ -183,6 +251,7 @@ export default async function NetworkProfile({ params, searchParams }: { params:
         </section>
         </fieldset>
       </form>
+      </details>
 
       {canEdit && row && (row.status === 'listed' || row.status === 'review') && (
         <form action={saveNetwork} className="card mt-3">

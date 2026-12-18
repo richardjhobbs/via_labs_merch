@@ -1254,7 +1254,10 @@
     "attachDevOnly": "{file} có vẻ là tech pack, thông số hoặc brief. Các tệp này được lưu ở phía Develop: hãy chuyển sang Develop và đưa cho tôi ở đó.",
     "attachNoDev": "{file} có vẻ là tech pack, thông số hoặc brief. Các tệp này được lưu ở phía Develop, nhưng phía này chưa bật cho bạn. Hãy nhờ chủ sở hữu hoặc VIA Labs bật lên.",
     "placeholderDev": "Hỏi về mã hàng, tech pack hoặc mẫu, hoặc đính kèm tech pack hay brief",
-    "attachProd": "Đính kèm PO, proforma, hóa đơn hoặc hồ sơ công ty"
+    "attachProd": "Đính kèm PO, proforma, hóa đơn hoặc hồ sơ công ty",
+    "attachOwn": "{file} là hồ sơ công ty của chính quý vị. Đang soạn hồ sơ VIA network của quý vị từ tệp này...",
+    "attachOwnDone": "Hồ sơ VIA network của quý vị đã được soạn từ {file}. Quý vị hãy kiểm tra và đăng lên trang hồ sơ.",
+    "attachOwnFailed": "Không thể đọc {file} để tạo hồ sơ VIA network của quý vị. Quý vị hãy thử tải lên trên trang hồ sơ."
   },
   "viewas": {
     "label": "Xem dưới vai trò",
@@ -1454,7 +1457,7 @@
       "controlTitle": "Ai nắm quyền kiểm soát",
       "control": "Chỉ chủ sở hữu đặt cách agent làm việc. VIA Labs chỉ có thể làm vậy khi công ty của bạn đã cấp cho chúng tôi quyền hỗ trợ. Mọi thay đổi đều được ghi vào một hồ sơ không thể chỉnh sửa, để bạn luôn có thể thấy ai đã thay đổi điều gì, và khi nào.",
       "market": "Còn một nguồn nữa giống nhau cho mọi công ty: tham chiếu thị trường của VIA. Đó là các số liệu công khai như giá xơ, lương và tỷ giá, mỗi số liệu có ngày và nguồn. Chúng không bao giờ chứa bất cứ điều gì từ báo giá, bảng tính giá thành hay thư viện nguyên phụ liệu của công ty nào.",
-      "network": "Một công ty cũng có thể công bố hồ sơ của chính mình trên mạng VIA, để các thương hiệu và nhà bán lẻ có thể tìm thấy công ty đó như một đối tác sản xuất hoặc cung ứng. Hồ sơ chỉ chứa những gì chủ sở hữu hoặc người quản lý viết trên trang hồ sơ và chọn công bố. Hồ sơ không bao giờ được điền từ đơn hàng, mẫu mã, khách hàng, giá cả, cuộc trò chuyện hoặc hồ sơ dữ liệu, và không có gì đến được đó nếu không có người công bố."
+      "network": "Một công ty cũng có thể đăng hồ sơ của chính mình trên mạng lưới VIA để các thương hiệu và nhà bán lẻ có thể tìm thấy công ty như một đối tác sản xuất hoặc cung ứng. Đại lý của công ty chỉ soạn thảo hồ sơ từ chính hồ sơ, tài liệu giới thiệu hoặc trang web của công ty mà chủ sở hữu hoặc người quản lý cung cấp cho đại lý; người đó kiểm tra và chỉnh sửa hồ sơ, và không có nội dung nào được đưa lên mạng lưới cho đến khi họ xuất bản nó. Hồ sơ không bao giờ được điền từ đơn hàng, mẫu mã, khách hàng, giá cả, cuộc trò chuyện hoặc hồ sơ lưu trữ."
     }
   },
   "switchboard": {
@@ -3772,8 +3775,8 @@
     "cardSub": "Hồ sơ công khai của công ty bạn trên mạng lưới VIA, nơi các thương hiệu, nhà bán lẻ và đại lý của họ tìm kiếm đối tác sản xuất và cung ứng. Bạn viết hồ sơ và chọn thời điểm công bố.",
     "open": "Mở hồ sơ",
     "back": "Quay lại Cài đặt",
-    "intro": "Viết những gì bạn sản xuất và loại hình kinh doanh bạn muốn. Khi bạn công bố, VIA sẽ liệt kê công ty bạn tại app.getvia.xyz/makers, và các đại lý mua hàng có thể tìm thấy qua mạng lưới VIA.",
-    "scope": "Chỉ những gì bạn viết trên trang này được công bố. Đơn hàng, kiểu dáng, khách hàng, giá cả, cuộc trò chuyện và hồ sơ của bạn không bao giờ là một phần của hồ sơ này.",
+    "intro": "Hãy cung cấp cho trợ lý của quý vị hồ sơ công ty hoặc trang web của quý vị. Trợ lý sẽ soạn thảo hồ sơ mà người mua sẽ thấy và cho quý vị biết những gì tài liệu của quý vị chưa nêu. Quý vị kiểm tra rồi xuất bản. Khi quý vị xuất bản, VIA sẽ đưa công ty của quý vị vào danh sách tại app.getvia.xyz/makers, và trợ lý của người mua có thể tìm thấy công ty thông qua mạng lưới VIA.",
+    "scope": "Chỉ hồ sơ quý vị xuất bản mới rời khỏi Merch: nội dung trợ lý của quý vị đã soạn từ tài liệu quý vị cung cấp, sau khi quý vị chỉnh sửa. Đơn hàng, mẫu mã, khách hàng, giá cả, cuộc trò chuyện và hồ sơ của quý vị không bao giờ nằm trong đó.",
     "readOnly": "Chỉ chủ sở hữu hoặc quản lý của công ty mới có thể thay đổi hoặc công bố hồ sơ này.",
     "check": "Kiểm tra mục này",
     "notSaid": "Không nêu rõ",
@@ -3790,7 +3793,8 @@
       "listed": "Đã công bố. Hồ sơ của bạn đã được niêm yết trên mạng lưới VIA.",
       "review": "Đã công bố. VIA đang kiểm tra hồ sơ của bạn trước khi niêm yết; chúng tôi sẽ thông báo khi hoàn tất.",
       "blocked": "VIA không thể niêm yết công ty này trên mạng lưới. Hãy liên hệ bộ phận hỗ trợ nếu bạn cho rằng điều này là sai.",
-      "withdrawn": "Hồ sơ của bạn không còn trên mạng lưới VIA."
+      "withdrawn": "Hồ sơ của bạn không còn trên mạng lưới VIA.",
+      "drafted": "Trợ lý của quý vị đã soạn thảo hồ sơ. Hãy kiểm tra bên dưới, chỉnh sửa bất cứ nội dung nào trong Sửa hoặc bổ sung chi tiết, rồi xuất bản."
     },
     "err": {
       "role": "Chỉ chủ sở hữu hoặc quản lý mới có thể thực hiện thao tác này.",
@@ -3798,7 +3802,16 @@
       "kind": "Mạng lưới VIA niêm yết nhà máy, công ty thương mại và văn phòng thu mua. Hãy hỏi VIA Labs nếu loại hình công ty của bạn bị sai.",
       "fields": "Một số thông tin bị thiếu hoặc không hợp lệ:",
       "network": "Mạng lưới VIA không phản hồi. Bản nháp của bạn đã được lưu; hãy thử công bố lại sau vài phút.",
-      "config": "Tính năng công bố lên mạng lưới VIA chưa được thiết lập. Bản nháp của bạn đã được lưu."
+      "config": "Tính năng công bố lên mạng lưới VIA chưa được thiết lập. Bản nháp của bạn đã được lưu.",
+      "nosource": "Hãy cung cấp một tệp hoặc địa chỉ trang web.",
+      "toobig": "Một tệp vượt quá 4 MB.",
+      "filetype": "Không thể đọc tệp đó. Hãy dùng PDF, hình ảnh hoặc bảng tính.",
+      "site_url": "Địa chỉ trang web đó không hợp lệ.",
+      "site_unreachable": "Không thể truy cập trang web. Hãy kiểm tra địa chỉ, hoặc tải lên tệp hồ sơ của quý vị.",
+      "site_empty": "Trang web không có văn bản nào mà trợ lý của quý vị có thể đọc. Hãy tải lên tệp hồ sơ của quý vị thay thế.",
+      "read_model": "Trợ lý của quý vị hiện không khả dụng. Hãy thử lại sau vài phút.",
+      "read_read": "Trợ lý của quý vị không thể đọc tài liệu đó. Hãy thử tệp khác.",
+      "read_not_company": "Tài liệu đó không mô tả một công ty. Hãy cung cấp hồ sơ công ty hoặc trang web của chính quý vị."
     },
     "status": {
       "title": "Trạng thái",
@@ -3965,6 +3978,27 @@
       "fleece": "Vải lông cừu",
       "leather": "Da",
       "technical_performance": "Kỹ thuật và hiệu suất"
+    },
+    "build": {
+      "title": "Để trợ lý của quý vị soạn thảo",
+      "titleAgain": "Đọc thêm tài liệu",
+      "intro": "Tải lên hồ sơ công ty, tài liệu giới thiệu hoặc bộ trình bày năng lực, hoặc cung cấp trang web của quý vị, hoặc cả hai. Trợ lý của quý vị sẽ đọc chúng, soạn thảo hồ sơ và liệt kê những gì chúng chưa nêu. Tệp chỉ được đọc một lần và không được lưu giữ.",
+      "files": "Hồ sơ công ty, tài liệu giới thiệu hoặc bộ trình bày (PDF, hình ảnh hoặc bảng tính, tối đa 3 tệp, mỗi tệp 4 MB)",
+      "url": "Trang web",
+      "note": "Nội dung bổ sung (không bắt buộc)",
+      "notePh": "Ví dụ: số lượng tối thiểu của chúng tôi là 500 chiếc mỗi mẫu, chúng tôi muốn thêm hàng áo khoác",
+      "go": "Đọc và soạn thảo",
+      "again": "Đọc và cập nhật bản nháp",
+      "replaces": "Những gì tài liệu mới nêu sẽ thay thế bản nháp; phần còn lại được giữ nguyên.",
+      "chat": "Quý vị cũng có thể cung cấp trang web hoặc tệp cho trợ lý của mình trong phần trợ lý.",
+      "last": "Được soạn thảo từ {sources} vào {when} bởi {who}.",
+      "unclear": "Tài liệu của quý vị chưa nêu, và người mua sẽ hỏi:"
+    },
+    "preview": {
+      "title": "Hồ sơ của quý vị như người mua sẽ thấy",
+      "empty": "Chưa có nội dung nào được soạn thảo. Hãy cung cấp cho trợ lý của quý vị tệp hồ sơ hoặc trang web ở trên.",
+      "missing": "Vẫn cần trước khi quý vị có thể xuất bản: {fields}. Hãy bổ sung trong Sửa hoặc bổ sung chi tiết, hoặc cung cấp cho trợ lý của quý vị tài liệu có nêu những thông tin đó.",
+      "edit": "Sửa hoặc bổ sung chi tiết"
     }
   }
 }

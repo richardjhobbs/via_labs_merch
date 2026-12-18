@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { askAgent, decideFromAssistant, attachedStatus, sortAttached, type ChatTurn, type AskResult } from '@/app/app/[tenant]/assistant-actions';
+import { draftProfileFromFile } from '@/app/app/[tenant]/network/network-actions';
 import { readDocument } from '@/app/app/[tenant]/parties/actions';
 import { startStyleFromTechPack, prepareUpload, readUploaded } from '@/app/app/[tenant]/styles/actions';
 import type { ChatDraft } from '@/app/app/[tenant]/assistant-actions';
@@ -211,6 +212,16 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, st
       if (f.size <= 4_000_000) {
         const fd = new FormData(); fd.set('tenant', slug); fd.set('file', f); if (hint) fd.set('hint', hint);
         const sorted = await sortAttached(fd).catch(() => null);
+        // our own company profile or brochure: the agent drafts the VIA network profile from it, and a person checks and publishes
+        if (sorted?.is === 'own') {
+          patch(id, { text: say('attachOwn') });
+          const r = await draftProfileFromFile(fd).catch(() => null);
+          if (!r?.ok) return stop(say('attachOwnFailed'));
+          dropTo.current = runSeq.current;
+          stop(say('attachOwnDone'), false, `${base}/network`);
+          router.push(`${base}/network?msg=drafted`);
+          return;
+        }
         if (sorted?.is === 'company') {
           patch(id, { text: say('attachCompany') });
           const read = await readDocument({}, fd);

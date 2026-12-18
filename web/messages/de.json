@@ -1254,7 +1254,10 @@
     "attachDevOnly": "{file} sieht nach Tech Pack, Spezifikation oder Briefing aus. Diese werden auf der Develop-Seite abgelegt: Wechseln Sie zu Develop und geben Sie mir die Datei dort.",
     "attachNoDev": "{file} sieht nach Tech Pack, Spezifikation oder Briefing aus. Diese werden auf der Develop-Seite abgelegt, die für Sie nicht eingeschaltet ist. Bitten Sie einen Inhaber oder VIA Labs, sie einzuschalten.",
     "placeholderDev": "Fragen Sie zu einem Style, Tech Pack oder Muster, oder hängen Sie ein Tech Pack oder Briefing an",
-    "attachProd": "PO, Proforma, Rechnung oder Firmenprofil anhängen"
+    "attachProd": "PO, Proforma, Rechnung oder Firmenprofil anhängen",
+    "attachOwn": "{file} ist Ihr eigenes Firmenprofil. Ihr VIA Netzwerk Profil wird daraus erstellt...",
+    "attachOwnDone": "Ihr VIA Netzwerk Profil wurde aus {file} erstellt. Prüfen Sie es und veröffentlichen Sie es auf der Profilseite.",
+    "attachOwnFailed": "{file} konnte für Ihr VIA Netzwerk Profil nicht gelesen werden. Versuchen Sie, es auf der Profilseite hochzuladen."
   },
   "viewas": {
     "label": "Ansicht als",
@@ -1454,7 +1457,7 @@
       "controlTitle": "Wer die Kontrolle hat",
       "control": "Nur der Inhaber legt fest, wie der Agent arbeitet. VIA Labs kann das nur, solange Ihr Unternehmen uns Supportzugriff gewährt hat. Jede Änderung wird in einem nicht bearbeitbaren Protokoll festgehalten, sodass Sie immer sehen können, wer was geändert hat und wann.",
       "market": "Eine weitere Quelle ist für alle Unternehmen gleich: die Marktreferenzen von VIA. Das sind öffentliche Werte wie Faserpreise, Löhne und Wechselkurse, jeweils mit Datum und Quelle. Sie enthalten nie etwas aus den Angeboten, Kalkulationen oder der Materialbibliothek eines Unternehmens.",
-      "network": "Ein Unternehmen kann auch ein Profil von sich selbst im VIA Netzwerk veröffentlichen, damit Marken und Einzelhändler es als Fertigungs- oder Beschaffungspartner finden können. Das Profil enthält nur das, was ein Inhaber oder Manager auf der Profilseite schreibt und zu veröffentlichen wählt. Es wird niemals aus Aufträgen, Styles, Kunden, Preisen, Unterhaltungen oder Aufzeichnungen befüllt, und nichts gelangt hinein, ohne dass eine Person es veröffentlicht."
+      "network": "Ein Unternehmen kann auch ein Profil von sich selbst im VIA Netzwerk veröffentlichen, damit Marken und Einzelhändler es als Fertigungs oder Beschaffungspartner finden können. Sein Agent entwirft das Profil ausschließlich aus dem eigenen Profil, der Broschüre oder der Website des Unternehmens, die ihm ein Inhaber oder Manager gibt; diese Person prüft und korrigiert es, und nichts gelangt ins Netzwerk, bis sie es veröffentlicht. Es wird niemals aus Aufträgen, Stilen, Kunden, Preisen, Gesprächen oder Aufzeichnungen befüllt."
     }
   },
   "switchboard": {
@@ -3772,8 +3775,8 @@
     "cardSub": "Ein öffentliches Profil Ihres Unternehmens im VIA Netzwerk, wo Marken, Einzelhändler und ihre Agenten nach Fertigungs- und Beschaffungspartnern suchen. Sie verfassen es und entscheiden, wann Sie es veröffentlichen.",
     "open": "Profil öffnen",
     "back": "Zurück zu den Einstellungen",
-    "intro": "Beschreiben Sie, was Sie herstellen und welche Geschäfte Sie suchen. Wenn Sie veröffentlichen, listet VIA Ihr Unternehmen unter app.getvia.xyz/makers, und Einkaufsagenten können es über das VIA Netzwerk finden.",
-    "scope": "Nur das, was Sie auf dieser Seite schreiben, wird veröffentlicht. Ihre Aufträge, Styles, Kunden, Preise, Gespräche und Aufzeichnungen sind niemals Teil davon.",
+    "intro": "Geben Sie Ihrem Agenten Ihr Unternehmensprofil oder Ihre Website. Er entwirft das Profil, das Einkäufer sehen werden, und teilt Ihnen mit, was Ihr Material nicht aussagt. Sie prüfen es und veröffentlichen es. Wenn Sie veröffentlichen, listet VIA Ihr Unternehmen unter app.getvia.xyz/makers auf, und Einkäuferagenten können es über das VIA Netzwerk finden.",
+    "scope": "Nur das von Ihnen veröffentlichte Profil verlässt Merch: das, was Ihr Agent aus dem von Ihnen bereitgestellten Material entworfen hat, in der von Ihnen korrigierten Fassung. Ihre Aufträge, Styles, Kunden, Preise, Gespräche und Aufzeichnungen sind niemals Teil davon.",
     "readOnly": "Nur ein Inhaber oder Manager des Unternehmens kann dieses Profil ändern oder veröffentlichen.",
     "check": "Dies prüfen",
     "notSaid": "Nicht angegeben",
@@ -3790,7 +3793,8 @@
       "listed": "Veröffentlicht. Ihr Profil ist im VIA Netzwerk gelistet.",
       "review": "Veröffentlicht. VIA prüft Ihr Profil vor der Listung; wir informieren Sie, sobald es gelistet ist.",
       "blocked": "VIA kann dieses Unternehmen nicht im Netzwerk listen. Wenden Sie sich an den Support, wenn Sie dies für falsch halten.",
-      "withdrawn": "Ihr Profil ist nicht mehr im VIA Netzwerk."
+      "withdrawn": "Ihr Profil ist nicht mehr im VIA Netzwerk.",
+      "drafted": "Ihr Agent hat das Profil entworfen. Prüfen Sie es unten, korrigieren Sie alles unter Details korrigieren oder ergänzen und veröffentlichen Sie dann."
     },
     "err": {
       "role": "Nur ein Inhaber oder Manager kann dies tun.",
@@ -3798,7 +3802,16 @@
       "kind": "Das VIA Netzwerk listet Fabriken, Handelsunternehmen und Einkaufsbüros. Fragen Sie VIA Labs, wenn Ihr Unternehmenstyp falsch ist.",
       "fields": "Einige Angaben fehlen oder sind ungültig:",
       "network": "Das VIA Netzwerk hat nicht geantwortet. Ihr Entwurf ist gespeichert; versuchen Sie in einigen Minuten erneut zu veröffentlichen.",
-      "config": "Die Veröffentlichung im VIA Netzwerk ist noch nicht eingerichtet. Ihr Entwurf ist gespeichert."
+      "config": "Die Veröffentlichung im VIA Netzwerk ist noch nicht eingerichtet. Ihr Entwurf ist gespeichert.",
+      "nosource": "Geben Sie eine Datei oder eine Websiteadresse an.",
+      "toobig": "Eine Datei ist größer als 4 MB.",
+      "filetype": "Diese Datei kann nicht gelesen werden. Verwenden Sie ein PDF, ein Bild oder eine Tabelle.",
+      "site_url": "Diese Websiteadresse ist nicht gültig.",
+      "site_unreachable": "Die Website konnte nicht erreicht werden. Prüfen Sie die Adresse oder laden Sie Ihre Profildatei hoch.",
+      "site_empty": "Die Website enthielt keinen Text, den Ihr Agent lesen konnte. Laden Sie stattdessen Ihre Profildatei hoch.",
+      "read_model": "Ihr Agent ist gerade nicht verfügbar. Versuchen Sie es in einigen Minuten erneut.",
+      "read_read": "Ihr Agent konnte dieses Material nicht lesen. Versuchen Sie eine andere Datei.",
+      "read_not_company": "Dieses Material beschreibt kein Unternehmen. Geben Sie Ihr eigenes Unternehmensprofil oder Ihre Website an."
     },
     "status": {
       "title": "Status",
@@ -3965,6 +3978,27 @@
       "fleece": "Fleece",
       "leather": "Leder",
       "technical_performance": "Technisch und Performance"
+    },
+    "build": {
+      "title": "Lassen Sie Ihren Agenten es entwerfen",
+      "titleAgain": "Weiteres Material lesen",
+      "intro": "Laden Sie Ihr Unternehmensprofil, Ihre Broschüre oder Ihre Leistungspräsentation hoch oder geben Sie Ihre Website an, oder beides. Ihr Agent liest sie, entwirft das Profil und listet auf, was sie nicht aussagen. Dateien werden einmal gelesen und nicht aufbewahrt.",
+      "files": "Unternehmensprofil, Broschüre oder Präsentation (PDF, Bild oder Tabelle, bis zu 3 Dateien von 4 MB)",
+      "url": "Website",
+      "note": "Etwas hinzuzufügen (optional)",
+      "go": "Lesen und entwerfen",
+      "again": "Lesen und Entwurf aktualisieren",
+      "replaces": "Was das neue Material aussagt, ersetzt den Entwurf; der Rest bleibt.",
+      "chat": "Sie können Ihrem Agenten Ihre Website oder Datei auch im Assistenten geben.",
+      "last": "Entworfen aus {sources} am {when} von {who}.",
+      "unclear": "Ihr Material sagt nicht aus, und Einkäufer werden fragen:",
+      "notePh": "Zum Beispiel: unser Minimum sind 500 Stück pro Style, wir wollen mehr Outerwear"
+    },
+    "preview": {
+      "title": "Ihr Profil, wie Einkäufer es sehen werden",
+      "empty": "Noch nichts entworfen. Geben Sie Ihrem Agenten oben Ihre Profildatei oder Website.",
+      "missing": "Vor der Veröffentlichung noch erforderlich: {fields}. Fügen Sie sie unter Details korrigieren oder ergänzen hinzu, oder geben Sie Ihrem Agenten Material, das sie aussagt.",
+      "edit": "Details korrigieren oder ergänzen"
     }
   }
 }

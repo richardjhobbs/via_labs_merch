@@ -8,7 +8,9 @@ import { documentContent, sortByName, SortSchema, SORT_SYSTEM, type Sorted } fro
 import { decideDraft } from '@/lib/drafts';
 import type { DraftRef } from '@/lib/agents/tools';
 import type { PartyFill } from '@/lib/party-fill';
-import { supabaseServer } from '@/lib/supabase/server';
+import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
+import { hasFeature, type TenantSettings } from '@/lib/features';
+import { kindCanPublish } from '@/lib/network/profile-db';
 import { memberTracks, currentTrack } from '@/lib/tracks';
 import { getOrder } from '@/lib/orders';
 
@@ -88,16 +90,23 @@ export async function sortAttached(form: FormData): Promise<{ is: Sorted; what: 
   // what the person typed with the file is their direction for it, so it is read with the file and the name alone no longer decides
   const hint = String(form.get('hint') || '').trim().slice(0, 600);
   const byName = sortByName(file.name);
-  if (byName && !hint) return { is: byName, what: null };
+  // a file named as a company profile may be our own, which drafts the VIA network profile: look before filing it
+  const { data: tn } = await supabaseAdmin().from('tenants').select('settings, kind').eq('id', tenant.id).single();
+  const mayDraft = ['owner', 'manager'].includes(membership.role) && hasFeature(tn?.settings as TenantSettings, 'network_profile') && kindCanPublish(String(tn?.kind));
+  if (byName && !hint && !(byName === 'company' && mayDraft)) return { is: byName, what: null };
   if (!hasLlm() || file.size > 4_000_000) return { is: byName || 'style', what: null };
   try {
     const content = await documentContent(file);
     if (!content) return { is: byName || 'style', what: null };
-    const said = `File name: ${file.name}\n${hint ? `The merchandiser wrote with the file: "${hint}"` : 'The merchandiser wrote nothing with the file.'}`;
+    const said = `The merchandiser works at ${tenant.name}.\nFile name: ${file.name}\n${hint ? `The merchandiser wrote with the file: "${hint}"` : 'The merchandiser wrote nothing with the file.'}`;
     const input = typeof content === 'string' ? `${said}\n\nThe document:\n${content}` : [{ type: 'text' as const, text: said }, ...content];
     const { data, usage } = await extract(SortSchema, SORT_SYSTEM, input, { maxTokens: 200 });
     await recordUsage(tenant.id, { tokensIn: usage.tokensIn, tokensOut: usage.tokensOut, cost: usage.cost }, 'read');
     if (data?.is === 'unclear' && byName) return { is: byName, what: data.what?.slice(0, 80) || null };
+    // our own profile drafts the VIA network profile, for an owner or manager of a company that has it; else it is a company document
+    if (data?.is === 'own') {
+      return { is: mayDraft ? 'own' : 'company', what: data.what?.slice(0, 80) || null };
+    }
     return { is: data?.is === 'company' ? 'company' : 'style', what: data?.what?.slice(0, 80) || null };
   } catch (e) { console.error('[assistant] sort failed', file.name, e instanceof Error ? e.message : e); return { is: 'style', what: null }; }
 }

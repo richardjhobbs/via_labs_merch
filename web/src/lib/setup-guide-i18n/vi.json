@@ -128,15 +128,15 @@
   },
   "network": {
     "title": "Hồ sơ của bạn trên mạng VIA",
-    "what": "Hồ sơ công khai của công ty trên mạng VIA, nơi thương hiệu, nhà bán lẻ và agent của họ tìm đối tác sản xuất và tìm nguồn. Nó chỉ chứa những gì bạn viết trên trang hồ sơ: không bao giờ đơn hàng, mã hàng, khách hàng, giá cả hoặc cuộc trò chuyện của bạn.",
+    "what": "Hồ sơ công khai của công ty trên mạng VIA, nơi các thương hiệu, nhà bán lẻ và agent của họ tìm đối tác sản xuất và tìm nguồn. Agent của bạn soạn nó từ hồ sơ công ty, tài liệu giới thiệu hoặc trang web của bạn; bạn kiểm tra và xuất bản. Nó không bao giờ bao gồm đơn hàng, mã hàng, khách hàng, giá cả hoặc cuộc trò chuyện của bạn.",
     "who": "Chủ sở hữu và quản lý viết và xuất bản. VIA Labs bật nó cho nhà máy, công ty thương mại và văn phòng thu mua theo yêu cầu của bạn.",
     "steps": [
       "Mở Cài đặt và nhấn Mở hồ sơ trên thẻ Hồ sơ của bạn trên mạng VIA.",
-      "Viết những gì bạn sản xuất và loại hình kinh doanh bạn muốn: cơ sở, danh mục sản phẩm, quy trình, số lượng tối thiểu, công suất, thời gian giao hàng và chứng nhận. Chứng chỉ được chấp nhận trong hồ sơ ESG của bạn được tự động điền.",
-      "Nhấn Lưu bản nháp để tiếp tục làm, hoặc Xuất bản lên mạng VIA khi sẵn sàng.",
+      "Tải lên hồ sơ công ty, tài liệu giới thiệu hoặc bộ năng lực, cung cấp trang web của bạn, hoặc cả hai, và nhấn Đọc và soạn. Bạn cũng có thể đưa chúng cho agent trong trợ lý. Chứng chỉ được chấp nhận trong hồ sơ ESG của bạn được thêm tự động.",
+      "Kiểm tra hồ sơ như người mua sẽ thấy và các điểm tài liệu của bạn chưa nói. Thêm chúng trong Sửa hoặc thêm chi tiết, hoặc đưa thêm tài liệu cho agent, rồi nhấn Xuất bản lên mạng VIA.",
       "Xuất bản lại ít nhất mỗi 90 ngày để xác nhận còn hiệu lực, và rút nó khỏi cùng trang bất cứ lúc nào."
     ],
-    "outcome": "VIA kiểm tra công ty với danh sách trừng phạt công khai và lao động cưỡng bức, sau đó niêm yết hồ sơ tại app.getvia.xyz/makers, nơi agent mua hàng tìm thấy qua mạng VIA. Mỗi lần xuất bản và rút đều là một dòng trên sổ ghi của bạn."
+    "outcome": "VIA kiểm tra công ty với danh sách trừng phạt công khai và lao động cưỡng bức, rồi niêm yết hồ sơ tại app.getvia.xyz/makers, nơi agent của người mua tìm thấy qua mạng VIA. Mỗi lần xuất bản và rút đều là một dòng trên sổ ghi của bạn."
   },
   "via-access": {
     "title": "Quyền truy cập của VIA Labs, tiện ích bổ sung và cách nhận trợ giúp",

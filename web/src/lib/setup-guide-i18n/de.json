@@ -128,15 +128,15 @@
   },
   "network": {
     "title": "Ihr Profil im VIA-Netzwerk",
-    "what": "Ein öffentliches Profil des Unternehmens im VIA-Netzwerk, wo Marken, Händler und ihre Agenten nach Fertigungs- und Beschaffungspartnern suchen. Es enthält nur, was Sie auf der Profilseite schreiben: nie Ihre Aufträge, Styles, Kunden, Preise oder Unterhaltungen.",
+    "what": "Ein öffentliches Profil des Unternehmens im VIA-Netzwerk, wo Marken, Händler und ihre Agenten nach Fertigungs- und Beschaffungspartnern suchen. Ihr Agent entwirft es aus Ihrem eigenen Unternehmensprofil, Ihrer Broschüre oder Website; Sie prüfen und veröffentlichen. Es enthält nie Ihre Aufträge, Styles, Kunden, Preise oder Unterhaltungen.",
     "who": "Inhaber und Leitung schreiben und veröffentlichen es. VIA Labs schaltet es für Fabriken, Handelsunternehmen und Einkaufsbüros auf Ihre Anfrage ein.",
     "steps": [
-      "Öffnen Sie Einstellungen und drücken Sie auf der Karte Ihr Profil im VIA-Netzwerk auf Profil öffnen.",
-      "Schreiben Sie, was Sie herstellen und welches Geschäft Sie suchen: Anlagen, Produktkategorien, Prozesse, Mindestmengen, Kapazität, Lieferzeiten und Zertifizierungen. Zertifikate, die in Ihren ESG-Daten anerkannt sind, werden für Sie eingetragen.",
-      "Drücken Sie Entwurf speichern, um weiterzuarbeiten, oder Veröffentlichen im VIA-Netzwerk, wenn es fertig ist.",
-      "Veröffentlichen Sie mindestens alle 90 Tage erneut, um die Aktualität zu bestätigen, und ziehen Sie es auf derselben Seite jederzeit zurück."
+      "Öffnen Sie Einstellungen und drücken Sie Profil öffnen auf der Karte Ihr Profil im VIA-Netzwerk.",
+      "Laden Sie Ihr Unternehmensprofil, Ihre Broschüre oder Ihre Leistungspräsentation hoch, geben Sie Ihre Website an oder beides, und drücken Sie Lesen und entwerfen. Sie können sie auch Ihrem Agenten im Assistenten geben. Zertifikate, die in Ihren ESG-Unterlagen akzeptiert wurden, werden für Sie ergänzt.",
+      "Prüfen Sie das Profil so, wie Käufer es sehen, und die Punkte, die Ihr Material nicht genannt hat. Ergänzen Sie diese unter Korrigieren oder Details hinzufügen, oder geben Sie Ihrem Agenten mehr Material, und drücken Sie dann Im VIA-Netzwerk veröffentlichen.",
+      "Veröffentlichen Sie mindestens alle 90 Tage erneut, um die Aktualität zu bestätigen, und ziehen Sie es jederzeit auf derselben Seite zurück."
     ],
-    "outcome": "VIA prüft das Unternehmen gegen öffentliche Sanktions- und Zwangsarbeitslisten und listet das Profil dann unter app.getvia.xyz/makers, wo Einkäufer-Agenten es über das VIA-Netzwerk finden. Jede Veröffentlichung und jeder Rückzug ist eine Zeile in Ihrem Protokoll."
+    "outcome": "VIA prüft das Unternehmen gegen öffentliche Sanktions- und Zwangsarbeitslisten und führt das Profil dann unter app.getvia.xyz/makers auf, wo Käuferagenten es über das VIA-Netzwerk finden. Jede Veröffentlichung und jeder Rückzug ist eine Zeile in Ihrem Protokoll."
   },
   "via-access": {
     "title": "VIA Labs Zugang, Zusatzmodule und Hilfe",
