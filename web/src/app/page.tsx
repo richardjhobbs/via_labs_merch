@@ -127,7 +127,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
           <h2>{t('landing.join.title')}</h2>
           <p className="mt-4">{t('landing.join.intro')}</p>
           <ul className="lp-list mt-6">
-            {(['p1', 'p2', 'p3'] as const).map((k) => <li key={k}><p>{t(`landing.join.${k}`)}</p></li>)}
+            {(['p1', 'p2', 'p3'] as const).map((k) => <li key={k}><p style={{ marginTop: 0 }}>{t(`landing.join.${k}`)}</p></li>)}
           </ul>
         </div>
         <div className="lp-form"><JoinNetworkForm /></div>
