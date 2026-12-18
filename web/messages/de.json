@@ -3999,6 +3999,36 @@
       "empty": "Noch nichts entworfen. Geben Sie Ihrem Agenten oben Ihre Profildatei oder Website.",
       "missing": "Vor der Veröffentlichung noch erforderlich: {fields}. Fügen Sie sie unter Details korrigieren oder ergänzen hinzu, oder geben Sie Ihrem Agenten Material, das sie aussagt.",
       "edit": "Details korrigieren oder ergänzen"
+    },
+    "agent": {
+      "title": "Ihr Agent im VIA Netzwerk",
+      "intro": "Durch die Veröffentlichung erhält der Agent von {company} ein öffentliches Gesicht im VIA Netzwerk, wo Marken und Einzelhändler nach Herstellern suchen. Dies ist, was er enthält und was er tut.",
+      "id": {
+        "title": "Identität",
+        "ready": "ERC-8004 #{id} auf Base",
+        "pending": "Wird erstellt, er erscheint hier innerhalb weniger Minuten nach der Veröffentlichung.",
+        "what": "ERC-8004 ist ein offener Standard für Agentenidentität, aufgezeichnet auf der Base Blockchain. Diese Nummer ist die öffentliche ID Ihres Agenten: Der Agent eines Käufers kann sie nachschlagen und sehen, dass VIA ihn für Ihr Unternehmen gelistet hat. Wenn Sie und ein Kunde gemeinsam eine über das Netzwerk abgeschlossene Bestellung bestätigen, zeichnet VIA sie gegen diese ID auf, sodass Ihre Erfolgsbilanz in einer Form wächst, die jeder Käufer prüfen kann. Preise, Kunden und Bestellungen werden niemals angezeigt.",
+        "verify": "Auf 8004scan prüfen"
+      },
+      "wallet": {
+        "title": "Wallet",
+        "what": "Ihr Agent hat eine eigene Wallet, die von VIA für Ihr Unternehmen erstellt wurde. Sie enthält die Identität und signiert für Ihren Agenten. Sie enthält kein Geld von Ihnen und Sie laden sie niemals auf: VIA bezahlt ihre Netzkosten.",
+        "view": "Auf Basescan ansehen"
+      },
+      "answers": {
+        "title": "Wie er antwortet",
+        "now": "Käuferagenten erreichen das VIA Netzwerk über seinen MCP Server ({mcp}) und suchen nach Herstellern nach Produkt, Verfahren, Zertifikat, Land und Mindestbestellmenge. Sie erhalten Ihr veröffentlichtes Profil und Ihre Agentenkarte. Ihr Agent antwortet nur mit diesem Profil, niemals mit Preisen, Kunden, Bestellungen oder anderen Inhalten in Ihrem Arbeitsbereich.",
+        "page": "Ihre öffentliche Seite",
+        "card": "Agentenkarte"
+      },
+      "briefs": {
+        "title": "Anfragen von Käufern (demnächst)",
+        "what": "Von VIA geprüfte Käufer senden Anfragen. Ihr Agent sieht eine kostenlose Zusammenfassung, öffnet die vollständige Anfrage innerhalb der von Ihnen hier festgelegten Grenzen und übergibt sie als neue Arbeit an einen Schreibtisch. Die Antwort ist ein Entwurf, den Ihr Merchandiser genehmigt oder an einen Manager weitergibt. Nichts geht ohne Genehmigung einer Person an einen Käufer."
+      },
+      "pay": {
+        "title": "Bezahlen für das Öffnen von Anfragen",
+        "what": "Kein Aufladen nötig. Das Öffnen von Anfragen ist durch Ihren VIA Merch Tarif bis zu einem monatlichen Kontingent abgedeckt. Über das Kontingent hinaus wird jede Anfrage mit Ihrem Abonnement zu einer kleinen Gebühr abgerechnet, die an die Größe der Bestellung angepasst ist. Was vom Kontingent übrig bleibt, wird hier angezeigt, sobald Anfragen geöffnet werden."
+      }
     }
   }
 }

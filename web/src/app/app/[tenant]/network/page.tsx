@@ -17,6 +17,7 @@ import { loadNetworkRow, prefill, kindCanPublish, networkConfigured, esgCertific
 import {
   CATEGORIES, PROCESSES, MATERIALS, SEGMENTS, PRICE_TIERS, CAPACITY_BANDS, HEADCOUNT_BANDS, INCOTERMS, CERTIFICATIONS, CERT_NAMES, MAKER_TYPES, STALE_DAYS,
 } from '@/lib/network/maker-profile';
+import { loadIdentity } from '@/lib/network/identity';
 import { saveNetwork, readForProfile } from './network-actions';
 
 const MARKETS = ['US', 'CA', 'GB', 'DE', 'FR', 'NL', 'BE', 'ES', 'IT', 'SE', 'DK', 'NO', 'PL', 'JP', 'KR', 'CN', 'HK', 'AU', 'NZ', 'AE', 'SA', 'IN', 'SG', 'BR', 'MX'];
@@ -30,9 +31,9 @@ export default async function NetworkProfile({ params, searchParams }: { params:
   const { tenant, membership, viewingAs } = await requireTenant(slug);
   if (!['owner', 'manager'].includes(membership.role)) notFound();
   const admin = supabaseAdmin();
-  const [{ data: tn }, row, t, locale] = await Promise.all([
+  const [{ data: tn }, [row, ident], t, locale] = await Promise.all([
     admin.from('tenants').select('settings, kind, name').eq('id', tenant.id).single(),
-    loadNetworkRow(tenant.id),
+    loadNetworkRow(tenant.id).then(async (r) => [r, r?.via_slug && ['listed', 'review'].includes(r.status) ? await loadIdentity(r.via_slug) : null] as const),
     getTranslations('network'),
     getLocale(),
   ]);
@@ -104,12 +105,48 @@ export default async function NetworkProfile({ params, searchParams }: { params:
             <div><span className={`pill ${row.status === 'listed' && !stale ? 'ok' : row.status === 'blocked' ? 'crit' : 'warn'}`}>{t(`status.${row.status}` as never)}</span>{stale && row.status === 'listed' && <span className="pill warn ml-2">{t('status.stale', { days: STALE_DAYS })}</span>}</div>
             {row.published_at && <div className="small muted">{t('status.published', { when: when(row.published_at), who: row.published_by_name || '', version: row.version })}</div>}
             {row.via_url && row.status === 'listed' && <div className="small"><a href={row.via_url} target="_blank" rel="noopener">{row.via_url}</a></div>}
-            {row.via_agent_id && <div className="small muted">{t('status.identity', { id: row.via_agent_id })}</div>}
             {row.last_error && <div className="small" style={{ color: 'var(--crit)' }}>{t('status.lastError')}: {row.last_error}</div>}
           </div>
         )}
         <p className="muted small mt-3">{t('status.help', { days: STALE_DAYS })}</p>
       </section>
+
+      {ident && (
+        <section className="card mt-3" id="agent">
+          <h2 style={{ fontSize: 16 }}>{t('agent.title')}</h2>
+          <p className="muted small mt-1">{t('agent.intro', { company: String(tn?.name || tenant.name) })}</p>
+          <div className="deck mt-3">
+            <div className="card">
+              <h3 style={{ fontSize: 14 }}>{t('agent.id.title')}</h3>
+              {ident.state === 'ready' ? <p className="mt-1"><b>{t('agent.id.ready', { id: ident.agentId! })}</b></p> : <p className="mt-1"><span className="pill warn">{t('agent.id.pending')}</span></p>}
+              <p className="small muted mt-2">{t('agent.id.what')}</p>
+              {ident.verifyUrl && <a className="btn sm mt-2" href={ident.verifyUrl} target="_blank" rel="noopener">{t('agent.id.verify')}</a>}
+            </div>
+            <div className="card">
+              <h3 style={{ fontSize: 14 }}>{t('agent.wallet.title')}</h3>
+              {ident.wallet && <p className="mt-1 small" style={{ fontFamily: 'var(--font-mono, monospace)', wordBreak: 'break-all' }}>{ident.wallet}</p>}
+              <p className="small muted mt-2">{t('agent.wallet.what')}</p>
+              {ident.walletUrl && <a className="btn sm mt-2" href={ident.walletUrl} target="_blank" rel="noopener">{t('agent.wallet.view')}</a>}
+            </div>
+            <div className="card">
+              <h3 style={{ fontSize: 14 }}>{t('agent.answers.title')}</h3>
+              <p className="small muted mt-1">{t('agent.answers.now', { mcp: ident.mcpUrl })}</p>
+              <div className="flex flex-wrap gap-2 mt-2">
+                <a className="btn sm" href={ident.pageUrl} target="_blank" rel="noopener">{t('agent.answers.page')}</a>
+                <a className="btn sm" href={ident.cardUrl} target="_blank" rel="noopener">{t('agent.answers.card')}</a>
+              </div>
+            </div>
+            <div className="card">
+              <h3 style={{ fontSize: 14 }}>{t('agent.briefs.title')}</h3>
+              <p className="small muted mt-1">{t('agent.briefs.what')}</p>
+            </div>
+            <div className="card">
+              <h3 style={{ fontSize: 14 }}>{t('agent.pay.title')}</h3>
+              <p className="small muted mt-1">{t('agent.pay.what')}</p>
+            </div>
+          </div>
+        </section>
+      )}
 
       {canEdit && (
         <form action={readForProfile} className="card mt-3" style={{ borderColor: 'var(--accent)' }}>

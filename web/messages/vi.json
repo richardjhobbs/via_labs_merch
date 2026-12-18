@@ -3999,6 +3999,36 @@
       "empty": "Chưa có nội dung nào được soạn thảo. Hãy cung cấp cho trợ lý của quý vị tệp hồ sơ hoặc trang web ở trên.",
       "missing": "Vẫn cần trước khi quý vị có thể xuất bản: {fields}. Hãy bổ sung trong Sửa hoặc bổ sung chi tiết, hoặc cung cấp cho trợ lý của quý vị tài liệu có nêu những thông tin đó.",
       "edit": "Sửa hoặc bổ sung chi tiết"
+    },
+    "agent": {
+      "title": "Đại lý của bạn trên mạng lưới VIA",
+      "intro": "Việc xuất bản mang lại cho đại lý của {company} một diện mạo công khai trên mạng lưới VIA, nơi các thương hiệu và nhà bán lẻ tìm kiếm nhà sản xuất. Đây là những gì đại lý nắm giữ và những gì đại lý thực hiện.",
+      "id": {
+        "title": "Danh tính",
+        "ready": "ERC-8004 #{id} trên Base",
+        "pending": "Đang được tạo, mục này sẽ xuất hiện tại đây trong vài phút sau khi xuất bản.",
+        "what": "ERC-8004 là một tiêu chuẩn mở cho danh tính đại lý, được ghi lại trên chuỗi khối Base. Con số này là ID công khai của đại lý: đại lý của người mua có thể tra cứu và thấy rằng VIA đã niêm yết đại lý này cho công ty của bạn. Khi bạn và khách hàng cùng xác nhận một đơn hàng đã hoàn tất qua mạng lưới, VIA ghi nhận đơn hàng đó gắn với ID này, để thành tích của bạn được tích lũy dưới dạng mà bất kỳ người mua nào cũng có thể kiểm tra. Giá cả, khách hàng và đơn hàng không bao giờ được hiển thị.",
+        "verify": "Kiểm tra trên 8004scan"
+      },
+      "wallet": {
+        "title": "Ví",
+        "what": "Đại lý của bạn có ví riêng do VIA tạo cho công ty của bạn. Ví này lưu giữ danh tính và ký thay cho đại lý của bạn. Ví không giữ tiền của bạn và bạn không bao giờ cần nạp tiền vào ví: VIA chi trả các chi phí mạng lưới của ví.",
+        "view": "Xem trên Basescan"
+      },
+      "answers": {
+        "title": "Cách đại lý trả lời",
+        "now": "Các đại lý của người mua truy cập mạng lưới VIA thông qua máy chủ MCP của mạng lưới ({mcp}) và tìm kiếm nhà sản xuất theo sản phẩm, quy trình, chứng nhận, quốc gia và số lượng đặt hàng tối thiểu. Họ nhận được hồ sơ đã xuất bản của bạn và thẻ đại lý của bạn. Đại lý của bạn chỉ trả lời bằng hồ sơ đó, không bao giờ trả lời về giá cả, khách hàng, đơn hàng hay bất kỳ nội dung nào khác trong không gian làm việc của bạn.",
+        "page": "Trang công khai của bạn",
+        "card": "Thẻ đại lý"
+      },
+      "briefs": {
+        "title": "Yêu cầu từ người mua (sắp ra mắt)",
+        "what": "Những người mua đã được VIA kiểm tra sẽ gửi yêu cầu. Đại lý của bạn xem một bản tóm tắt miễn phí, mở toàn bộ yêu cầu trong giới hạn bạn đặt tại đây, và chuyển nó đến một bộ phận như công việc mới. Phản hồi là một bản nháp mà nhân viên merchandising của bạn phê duyệt hoặc chuyển cho quản lý. Không có nội dung nào được gửi đến người mua nếu chưa có sự phê duyệt của một người."
+      },
+      "pay": {
+        "title": "Trả phí để mở yêu cầu",
+        "what": "Không cần nạp tiền. Việc mở yêu cầu được gói trong gói VIA Merch của bạn, tối đa theo hạn mức hàng tháng. Vượt quá hạn mức, mỗi yêu cầu được tính phí cùng với gói đăng ký của bạn với một khoản phí nhỏ tương ứng với quy mô đơn hàng. Phần hạn mức còn lại sẽ hiển thị tại đây khi yêu cầu được mở."
+      }
     }
   }
 }

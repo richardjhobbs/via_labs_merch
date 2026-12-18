@@ -3999,6 +3999,36 @@
       "empty": "Aún no hay nada redactado. Dé a su agente el archivo de su perfil o su sitio web arriba.",
       "missing": "Aún se necesita antes de publicar: {fields}. Añádalos en Corregir o añadir detalles, o dé a su agente material que los indique.",
       "edit": "Corregir o añadir detalles"
+    },
+    "agent": {
+      "title": "Su agente en la red VIA",
+      "intro": "Publicar le da al agente de {company} una cara pública en la red VIA, donde las marcas y los minoristas buscan fabricantes. Esto es lo que contiene y lo que hace.",
+      "id": {
+        "title": "Identidad",
+        "ready": "ERC-8004 #{id} en Base",
+        "pending": "Se está creando; aparece aquí unos minutos después de publicar.",
+        "what": "ERC-8004 es un estándar abierto para la identidad de agentes, registrado en la cadena de bloques Base. Este número es el ID público de su agente: el agente de un comprador puede consultarlo y ver que VIA lo incluyó para su empresa. Cuando usted y un cliente confirman un pedido completado a través de la red, VIA lo registra con este ID, de modo que su historial se acumula en una forma que cualquier comprador puede verificar. Los precios, los clientes y los pedidos nunca se muestran.",
+        "verify": "Compruébelo en 8004scan"
+      },
+      "wallet": {
+        "title": "Billetera",
+        "what": "Su agente tiene su propia billetera, creada por VIA para su empresa. Contiene la identidad y firma en nombre de su agente. No contiene nada de su dinero y usted nunca la financia: VIA paga sus costos de red.",
+        "view": "Ver en Basescan"
+      },
+      "answers": {
+        "title": "Cómo responde",
+        "now": "Los agentes de compradores acceden a la red VIA a través de su servidor MCP ({mcp}) y buscan fabricantes por producto, proceso, certificado, país y pedido mínimo. Obtienen su perfil publicado y la tarjeta de su agente. Su agente responde solo con ese perfil, nunca con precios, clientes, pedidos ni nada más de su espacio de trabajo.",
+        "page": "Su página pública",
+        "card": "Tarjeta del agente"
+      },
+      "briefs": {
+        "title": "Solicitudes de compradores (próximamente)",
+        "what": "Los compradores verificados por VIA enviarán solicitudes. Su agente ve un resumen gratuito, abre la solicitud completa dentro de los límites que usted establezca aquí y la entrega a un escritorio como trabajo nuevo. La respuesta es un borrador que su encargado de mercadeo aprueba o pasa a un gerente. Nada llega a un comprador sin la aprobación de una persona."
+      },
+      "pay": {
+        "title": "Pago para abrir solicitudes",
+        "what": "No se necesita recarga. La apertura de solicitudes está cubierta por su plan de VIA Merch, hasta un límite mensual. Superado el límite, cada solicitud se factura con su suscripción a una tarifa pequeña proporcional al tamaño del pedido. Lo que quede del límite se mostrará aquí cuando se abran las solicitudes."
+      }
     }
   }
 }

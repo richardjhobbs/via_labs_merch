@@ -3999,6 +3999,36 @@
       "empty": "Nothing drafted yet. Give your agent your profile file or website above.",
       "missing": "Still needed before you can publish: {fields}. Add them in Correct or add details, or give your agent material that says them.",
       "edit": "Correct or add details"
+    },
+    "agent": {
+      "title": "Your agent on the VIA network",
+      "intro": "Publishing gives the agent of {company} a public face on the VIA network, where brands and retailers look for makers. This is what it holds and what it does.",
+      "id": {
+        "title": "Identity",
+        "ready": "ERC-8004 #{id} on Base",
+        "pending": "Being created, it appears here within a few minutes of publishing.",
+        "what": "ERC-8004 is an open standard for agent identity, recorded on the Base blockchain. This number is your agent's public ID: a buyer's agent can look it up and see that VIA listed it for your company. When you and a customer both confirm an order completed through the network, VIA records it against this ID, so your track record builds up in a form any buyer can check. Prices, customers and orders are never shown.",
+        "verify": "Check it on 8004scan"
+      },
+      "wallet": {
+        "title": "Wallet",
+        "what": "Your agent has its own wallet, made by VIA for your company. It holds the identity and signs for your agent. It holds none of your money and you never fund it: VIA pays its network costs.",
+        "view": "View on Basescan"
+      },
+      "answers": {
+        "title": "How it answers",
+        "now": "Buyer agents reach the VIA network through its MCP server ({mcp}) and search for makers by product, process, certificate, country and minimum order. They get your published profile and your agent card. Your agent answers with that profile only, never prices, customers, orders or anything else in your workspace.",
+        "page": "Your public page",
+        "card": "Agent card"
+      },
+      "briefs": {
+        "title": "Briefs from buyers (coming next)",
+        "what": "Buyers checked by VIA will send briefs. Your agent sees a free summary, opens the full brief within the limits you set here, and hands it to a desk as new work. The reply is a draft that your merchandiser approves or passes to a manager. Nothing goes to a buyer without a person's approval."
+      },
+      "pay": {
+        "title": "Paying to open briefs",
+        "what": "No top-up needed. Opening briefs is covered by your VIA Merch plan, up to a monthly allowance. Past the allowance, each brief is billed with your subscription at a small fee scaled to the size of the order. What is left of the allowance will show here when briefs open."
+      }
     }
   }
 }
