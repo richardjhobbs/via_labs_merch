@@ -17,6 +17,7 @@ import { loadNetworkRow, prefill, kindCanPublish, networkConfigured, esgCertific
 import {
   CATEGORIES, PROCESSES, MATERIALS, SEGMENTS, PRICE_TIERS, CAPACITY_BANDS, HEADCOUNT_BANDS, INCOTERMS, CERTIFICATIONS, CERT_NAMES, MAKER_TYPES, STALE_DAYS,
 } from '@/lib/network/maker-profile';
+import { FoldGroup } from '@/components/fold-group';
 import { loadIdentity } from '@/lib/network/identity';
 import { saveNetwork, readForProfile } from './network-actions';
 
@@ -115,36 +116,36 @@ export default async function NetworkProfile({ params, searchParams }: { params:
         <section className="card mt-3" id="agent">
           <h2 style={{ fontSize: 16 }}>{t('agent.title')}</h2>
           <p className="muted small mt-1">{t('agent.intro', { company: String(tn?.name || tenant.name) })}</p>
-          <div className="deck mt-3">
-            <div className="card">
-              <h3 style={{ fontSize: 14 }}>{t('agent.id.title')}</h3>
+          <FoldGroup id="agentinfo" initial="agent-id" className="grid gap-2 mt-3">
+            <div className="card" id="agent-id">
+              <h3>{t('agent.id.title')}</h3>
               {ident.state === 'ready' ? <p className="mt-1"><b>{t('agent.id.ready', { id: ident.agentId! })}</b></p> : <p className="mt-1"><span className="pill warn">{t('agent.id.pending')}</span></p>}
               <p className="small muted mt-2">{t('agent.id.what')}</p>
               {ident.verifyUrl && <a className="btn sm mt-2" href={ident.verifyUrl} target="_blank" rel="noopener">{t('agent.id.verify')}</a>}
             </div>
-            <div className="card">
-              <h3 style={{ fontSize: 14 }}>{t('agent.wallet.title')}</h3>
+            <div className="card" id="agent-wallet">
+              <h3>{t('agent.wallet.title')}</h3>
               {ident.wallet && <p className="mt-1 small" style={{ fontFamily: 'var(--font-mono, monospace)', wordBreak: 'break-all' }}>{ident.wallet}</p>}
               <p className="small muted mt-2">{t('agent.wallet.what')}</p>
               {ident.walletUrl && <a className="btn sm mt-2" href={ident.walletUrl} target="_blank" rel="noopener">{t('agent.wallet.view')}</a>}
             </div>
-            <div className="card">
-              <h3 style={{ fontSize: 14 }}>{t('agent.answers.title')}</h3>
+            <div className="card" id="agent-answers">
+              <h3>{t('agent.answers.title')}</h3>
               <p className="small muted mt-1">{t('agent.answers.now', { mcp: ident.mcpUrl })}</p>
               <div className="flex flex-wrap gap-2 mt-2">
                 <a className="btn sm" href={ident.pageUrl} target="_blank" rel="noopener">{t('agent.answers.page')}</a>
                 <a className="btn sm" href={ident.cardUrl} target="_blank" rel="noopener">{t('agent.answers.card')}</a>
               </div>
             </div>
-            <div className="card">
-              <h3 style={{ fontSize: 14 }}>{t('agent.briefs.title')}</h3>
+            <div className="card" id="agent-briefs">
+              <h3>{t('agent.briefs.title')}</h3>
               <p className="small muted mt-1">{t('agent.briefs.what')}</p>
             </div>
-            <div className="card">
-              <h3 style={{ fontSize: 14 }}>{t('agent.pay.title')}</h3>
+            <div className="card" id="agent-pay">
+              <h3>{t('agent.pay.title')}</h3>
               <p className="small muted mt-1">{t('agent.pay.what')}</p>
             </div>
-          </div>
+          </FoldGroup>
         </section>
       )}
 
