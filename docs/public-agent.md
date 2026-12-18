@@ -58,11 +58,11 @@ A screening step runs at publish: the company and its facilities are checked aga
 
 A new structured brief type, beside the retail brief: category, quantity, target price (optional), Incoterm, destination, delivery window, required certificates, sustainability needs, tech pack available (yes or no). The free teaser shows category, quantity band, destination and window. The full brief sits behind the door, as the paid-door invariant requires.
 
-### x402 validates both sides, priced by the size of the order
+### x402 validates the brief, priced by the size of the order
 
-Founder, 18 December 2026: the point of putting Merch on VIA is that an x402 payment validates the brief and the reply, exactly as it does for retail. A micro fee that fits a $100 pair of jeans means nothing against an order for 5,000 pairs at $20. An introduction worth about $100,000 should cost about $5 to $10. So the door fee scales with the value of the brief.
+Founder, 18 December 2026: the point of putting Merch on VIA is that an x402 payment at the door validates the brief, exactly as it does for retail. A micro fee that fits a $100 pair of jeans means nothing against an order for 5,000 pairs at $20. An introduction worth about $100,000 should cost about $5 to $10. So the door fee scales with the value of the brief.
 
-**Brief value** = quantity x target unit price. If the buyer gives no target price, it picks a value band when it submits, and the full brief must fit that band. The teaser shows the band, so a company's agent knows the fee before it pays.
+**Brief value** = quantity x target unit price, both structured fields in the brief. If the buyer gives no target price, VIA works the value out from the quantity and a VIA reference price for the category (a table VIA keeps, for example knit polos FOB Asia). The buyer never picks the band. The teaser shows the band, so a company's agent knows the fee before it pays.
 
 **The scale** (about 0.005% to 0.015% of brief value, a fixed fee per band so agents and people can budget):
 
@@ -75,15 +75,17 @@ Founder, 18 December 2026: the point of putting Merch on VIA is that an x402 pay
 | $500,000 to $1,000,000 | $50 |
 | Over $1,000,000 | $100 |
 
-**Who pays at the door:**
+**Who pays:** the company pays the band fee to open the full brief, from the monthly budget it sets in Merch, exactly as a retail seller opens a brief today. The buyer sends the brief free. Sending the offer back keeps the existing micro offer fee.
 
-- **The buyer pays the band fee to submit.** This is the validation: a paid brief from an identified wallet is a genuine enquiry. It stops spam and makes it costly for competitors to pose as buyers to collect prices. The existing rule stays alongside it: a buyer already on VIA shows its record, and a first-time buyer supplies company domain email, website and registration number for VIA to check.
-- **The company pays the band fee to open the full brief.** It pays from the monthly budget it sets in Merch, the same as a retail seller opening a brief today.
-- **Sending the offer back** keeps the existing micro offer fee. Opening the brief is what validates the company.
+**Keeping buyers honest.** The buyer pays nothing, so a buyer could inflate a brief to make it look worth opening, and the company would pay a higher fee for a smaller order. Five controls, all on the network side:
 
-**Why both sides pay the same band:** a buyer that inflates the value to attract factories pays more to submit, and one that deflates it reaches fewer of them. The scale corrects itself. If the full brief does not match the band in the teaser (for example a quantity well below the band), the company's opening fee is credited back and the buyer is flagged.
+1. **Value comes from fields, not claims.** The band is worked out from quantity and target price (or VIA's reference price), and the full brief must carry the same figures. A full brief that does not match its teaser band is credited back to the company automatically.
+2. **Buyer standing caps the fee.** Every buyer carries a standing shown in the teaser: *new* (not yet checked), *checked* (VIA has verified the company: domain email, website, registration number, as the existing rule requires) and *proven* (briefs on VIA have led to samples or orders that both sides confirmed). A brief from a new buyer is charged at the lowest band whatever its size. A checked buyer is charged up to the $50,000 to $150,000 band. Only a proven buyer's brief is charged above that. A big brief from an unknown buyer costs a factory $1 to look at.
+3. **Conversion record.** Each brief a company opens ends in no reply, reply, sample or order. VIA keeps each buyer's rate of briefs that led somewhere and posts it as an ERC-8004 buyer reputation signal (`postBuyerReputationSignal` exists in via-app). Inflated or dead briefs move a buyer back down a level.
+4. **"Not genuine" in one click.** A company that finds a brief false marks it in Merch. VIA credits the fee and reviews the buyer; after two upheld reports the buyer can no longer send briefs.
+5. **Company limits.** Each company chooses in Merch which standings and bands it opens (for example proven buyers only, $50,000 and over), next to categories, minimum quantity, countries and the monthly budget.
 
-**Payment:** agents pay by x402 in USDC. A person submitting through a VIA page pays by card like any checkout, with stablecoin as the alternative. Public copy says "a small fee, scaled to the size of the order" and quotes no amounts.
+**Payment:** the company's public agent pays at the door by x402. The company funds its monthly budget by card like any checkout, with stablecoin as the alternative. Public copy says "a small fee, scaled to the size of the order" and quotes no amounts.
 
 **Where it goes in code:** today `lib/app/x402-gate.ts` in via-app takes a flat `FEE_UNLOCK_USDC`. Sourcing briefs need a `feeForBrief(value_band)` beside it, and the paid-door invariant stays unchanged. Retail briefs keep their micro fees.
 
@@ -106,7 +108,7 @@ When a buyer and a company both confirm an order completed through the network, 
 | Stage | What ships | Charge | Done when |
 |---|---|---|---|
 | **A. Profile** | Profile editor in Merch (prefilled from the company's parties, ESG evidence and settings), publish with ledger row, push to via-app as a `manufacturer` seller, public page, A2A and MCP cards, ERC-8004 identity, UFLPA screen, `find_manufacturer` on the network MCP. No briefs yet. | Free with every Merch plan | 20 Merch companies published; profiles searchable by an outside agent |
-| **B. Briefs in** | Sourcing brief type with value band, banded x402 fee on submit and open, `submit_sourcing_brief`, public agent run (own prompt; tools: read profile, read teaser, open brief within budget, hand off), `via_network` inbound channel, gated draft reply sent back as an offer. Limits set in Merch: categories, minimum quantity, countries, bands, monthly budget. | Banded fee: buyer to submit, company to open | First 10 genuine sourcing briefs answered by a person through the gate |
+| **B. Briefs in** | Sourcing brief type with value band, banded x402 fee to open, buyer standing, `submit_sourcing_brief`, public agent run (own prompt; tools: read profile, read teaser, open brief within budget, hand off), `via_network` inbound channel, gated draft reply sent back as an offer. Limits set in Merch: categories, minimum quantity, countries, bands, buyer standing, monthly budget. | Banded fee to open, capped by buyer standing | First 10 genuine sourcing briefs answered by a person through the gate |
 | **C. Proof** | Merch-derived performance bands (opt-in), co-signed customer references, ERC-8004 signal on confirmed network orders | Included | Profiles with proof get more briefs opened than those without |
 | **D. Reach** | ChatGPT app, buying-office brand invites, VIA outbound to brands, sample requests and RFQ replies through the same door | Same | Brief volume grows without VIA sending them |
 
@@ -129,8 +131,8 @@ Stage A is the sign-up hook and can be sold now with no promise of leads: "your 
 
 ## Risks
 
-- **Empty network.** Charging suppliers before briefs arrive repeats Alibaba's complaint. That is why Stage A is free and Stage B charges per brief, scaled to the order and paid by both sides.
-- **Price harvesting** by fake buyers: the buyer pays to submit, and a brief that does not match its band is credited back to the company.
+- **Empty network.** Charging suppliers before briefs arrive repeats Alibaba's complaint. That is why Stage A is free and Stage B charges the company per opened brief, scaled to the order and capped by the buyer's standing.
+- **Price harvesting and inflated briefs** from buyers who pay nothing: buyer standing caps the fee, a brief that does not match its band is credited back, and upheld reports remove the buyer.
 - **Profile goes stale:** certificates come from ESG evidence with expiry, capacity bands carry a confirm-by date, and a profile not confirmed in 90 days drops out of search.
 - **Compliance exposure:** the UFLPA screen at publish, and the EU Forced Labour Regulation from 14 December 2027 added when it applies.
 - **Channel conflict** with a buying office's own suppliers: a buying office lists itself, never the factories in its parties.
