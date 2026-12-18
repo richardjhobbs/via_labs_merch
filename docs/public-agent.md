@@ -75,7 +75,23 @@ Founder, 18 December 2026: the point of putting Merch on VIA is that an x402 pay
 | $500,000 to $1,000,000 | $50 |
 | Over $1,000,000 | $100 |
 
-**Who pays:** the company pays the band fee to open the full brief, from the monthly budget it sets in Merch, exactly as a retail seller opens a brief today. The buyer sends the brief free. Sending the offer back keeps the existing micro offer fee.
+**Who pays:** the maker pays the band fee to open the full brief; the buyer sends the brief free. Sending the offer back keeps the existing micro offer fee. How the maker pays depends on how it joined (next section).
+
+### Two ways onto the network (founder, 18 December 2026)
+
+The overarching objective: any maker can be on the VIA network and answer requests for quotation and enquiries, and Merch is the way to do it at no extra cost.
+
+| | Merch company | Maker registered on VIA directly |
+|---|---|---|
+| Identity | Profile published from Merch, ERC-8004 identity, screened (Stage A, built) | Registers a profile on VIA with the same schema, screening and checks (validation below), same identity |
+| Paying to open a brief | Covered by the Merch subscription: VIA pays the x402 fee for the company's agent from a monthly allowance per plan that VIA monitors (Merch Watch counts briefs opened and spend; the company sees what is left) | Wallet: 1 USDC welcome credit, the same as a consumer or a store gets, then tops up by card, or with stablecoin, to open more |
+| Answering | A desk drafts, a person approves through the gate, in the Merch workspace | Answers on VIA through the seller admin, one person approving |
+
+The allowance, not an unlimited promise, keeps the cost of the free lane known: the buyer-standing cap means most briefs from new and checked buyers cost $1 to $7.50 to open, and VIA sees each company's use against its plan. What happens past the allowance (stop, or charge per brief) is the founder's decision.
+
+The 1 USDC welcome credit opens one brief from a new buyer (always charged at the lowest band). That is the test: a direct maker sees a real brief, then tops up. Validation for a direct maker is the existing first-time check (domain email, website, business registration) plus the same sanctions and forced labour screen; an Open Supply Hub ID counts in its favour. Merch is the upgrade path: a direct maker that answers briefs is the obvious Merch prospect, and the pitch is "briefs included, and a workspace to answer them well".
+
+Built so far: the Merch lane's profile and identity. Not built: briefs, the subscription allowance, and direct maker registration on VIA (reuses store registration, the welcome credit in `lib/app/store-credits.ts` and the profile schema in `lib/app/makers/maker-profile.ts`).
 
 **Keeping buyers honest.** The buyer pays nothing, so a buyer could inflate a brief to make it look worth opening, and the company would pay a higher fee for a smaller order. Five controls, all on the network side:
 
@@ -85,11 +101,11 @@ Founder, 18 December 2026: the point of putting Merch on VIA is that an x402 pay
 4. **"Not genuine" in one click.** A company that finds a brief false marks it in Merch. VIA credits the fee and reviews the buyer; after two upheld reports the buyer can no longer send briefs.
 5. **Company limits.** Each company chooses in Merch which standings and bands it opens (for example proven buyers only, $50,000 and over), next to categories, minimum quantity, countries and the monthly budget.
 
-**Payment:** the company's public agent pays at the door by x402. The company funds its monthly budget by card like any checkout, with stablecoin as the alternative. Public copy says "a small fee, scaled to the size of the order" and quotes no amounts.
+**Payment:** the maker's agent pays at the door by x402. A Merch company's fee is paid by VIA from its plan's allowance; a direct maker funds its wallet by card like any checkout, with stablecoin as the alternative. Public copy says "a small fee, scaled to the size of the order" and quotes no amounts.
 
 **Where it goes in code:** today `lib/app/x402-gate.ts` in via-app takes a flat `FEE_UNLOCK_USDC`. Sourcing briefs need a `feeForBrief(value_band)` beside it, and the paid-door invariant stays unchanged. Retail briefs keep their micro fees.
 
-**Company limits in Merch:** the monthly budget in dollars, and the bands it will open (for example only $50,000 and over), next to categories, minimum quantity and countries.
+**Company limits in Merch:** the share of the plan's allowance it will spend, and the bands it will open (for example only $50,000 and over), next to categories, minimum quantity and countries.
 
 ### How buyers find them (in order of expected yield)
 
