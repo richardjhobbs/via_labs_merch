@@ -15,7 +15,7 @@ export type GuideText = { title: string; what: string; who: string; steps: strin
 export type GuideSection = GuideText & {
   id: string;
   path: string;                                   // the workspace page, after /app/<company>
-  needs?: 'development' | 'esg';                  // shown as "on request" when the company does not have it
+  needs?: 'development' | 'esg' | 'network';      // shown as "on request" when the company does not have it
 };
 
 export const GUIDE: GuideSection[] = [
@@ -156,6 +156,19 @@ export const GUIDE: GuideSection[] = [
       'Revoke a token there whenever it is no longer needed.',
     ],
     outcome: 'That agent reads what the person can read and, if allowed, queues drafts for approval and records the dates and compliance values it reports. It never sends, approves or decides. A token lasts 90 days and every call is logged.',
+  },
+  {
+    id: 'network', path: '/network', needs: 'network',
+    title: 'Your profile on the VIA network',
+    what: 'A public profile of the company on the VIA network, where brands, retailers and their agents look for manufacturing and sourcing partners. It holds only what you write on the profile page: never your orders, styles, customers, prices or conversations.',
+    who: 'Owners and managers write and publish it. VIA Labs switches it on for factories, trading companies and buying offices at your request.',
+    steps: [
+      'Open Settings and press Open the profile on the card Your profile on the VIA network.',
+      'Write what you make and what business you want: facilities, product categories, processes, minimums, capacity, lead times and certifications. Certificates accepted in your ESG records are filled in for you.',
+      'Press Save draft to keep working on it, or Publish to the VIA network when it is ready.',
+      'Publish again at least every 90 days to confirm it is current, and withdraw it from the same page at any time.',
+    ],
+    outcome: 'VIA checks the company against public sanctions and forced labour lists, then lists the profile at app.getvia.xyz/makers, where buyer agents find it through the VIA network. Every publish and withdrawal is a row on your ledger.',
   },
   {
     id: 'via-access', path: '/settings',

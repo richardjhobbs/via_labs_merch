@@ -126,6 +126,18 @@
     ],
     "outcome": "Ese agente lee lo que puede leer la persona y, si se permite, pone en cola borradores para aprobación y registra las fechas y valores de cumplimiento que informa. Nunca envía, aprueba ni decide. Un token dura 90 días y cada llamada queda registrada."
   },
+  "network": {
+    "title": "Su perfil en la red VIA",
+    "what": "Un perfil público de la empresa en la red VIA, donde las marcas, los minoristas y sus agentes buscan socios de fabricación y abastecimiento. Solo contiene lo que usted escribe en la página del perfil: nunca sus pedidos, estilos, clientes, precios ni conversaciones.",
+    "who": "Los propietarios y responsables lo escriben y publican. VIA Labs lo activa para fábricas, empresas comercializadoras y oficinas de compra a petición suya.",
+    "steps": [
+      "Abra Configuración y pulse Abrir el perfil en la tarjeta Su perfil en la red VIA.",
+      "Escriba qué fabrica y qué negocio busca: instalaciones, categorías de producto, procesos, mínimos, capacidad, plazos de entrega y certificaciones. Los certificados aceptados en sus registros ESG se rellenan por usted.",
+      "Pulse Guardar borrador para seguir trabajando en él, o Publicar en la red VIA cuando esté listo.",
+      "Vuelva a publicar al menos cada 90 días para confirmar que está actualizado, y retírelo desde la misma página en cualquier momento."
+    ],
+    "outcome": "VIA verifica la empresa frente a listas públicas de sanciones y trabajo forzoso, y luego lista el perfil en app.getvia.xyz/makers, donde los agentes compradores lo encuentran a través de la red VIA. Cada publicación y retirada es una fila en su registro."
+  },
   "via-access": {
     "title": "Acceso de VIA Labs, complementos y ayuda",
     "what": "El personal de VIA Labs no puede abrir tus pedidos, clientes, conversaciones ni registro salvo que concedas acceso. Los complementos y la línea de desarrollo los activa VIA Labs a petición tuya.",

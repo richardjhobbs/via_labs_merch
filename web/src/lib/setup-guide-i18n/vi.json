@@ -126,6 +126,18 @@
     ],
     "outcome": "Agent đó đọc được những gì người đó đọc được và, nếu được phép, xếp bản nháp vào hàng chờ duyệt và ghi lại các ngày cùng giá trị tuân thủ mà nó báo. Nó không bao giờ gửi, duyệt hay quyết định. Token có hiệu lực 90 ngày và mọi lần gọi đều được ghi lại."
   },
+  "network": {
+    "title": "Hồ sơ của bạn trên mạng VIA",
+    "what": "Hồ sơ công khai của công ty trên mạng VIA, nơi thương hiệu, nhà bán lẻ và agent của họ tìm đối tác sản xuất và tìm nguồn. Nó chỉ chứa những gì bạn viết trên trang hồ sơ: không bao giờ đơn hàng, mã hàng, khách hàng, giá cả hoặc cuộc trò chuyện của bạn.",
+    "who": "Chủ sở hữu và quản lý viết và xuất bản. VIA Labs bật nó cho nhà máy, công ty thương mại và văn phòng thu mua theo yêu cầu của bạn.",
+    "steps": [
+      "Mở Cài đặt và nhấn Mở hồ sơ trên thẻ Hồ sơ của bạn trên mạng VIA.",
+      "Viết những gì bạn sản xuất và loại hình kinh doanh bạn muốn: cơ sở, danh mục sản phẩm, quy trình, số lượng tối thiểu, công suất, thời gian giao hàng và chứng nhận. Chứng chỉ được chấp nhận trong hồ sơ ESG của bạn được tự động điền.",
+      "Nhấn Lưu bản nháp để tiếp tục làm, hoặc Xuất bản lên mạng VIA khi sẵn sàng.",
+      "Xuất bản lại ít nhất mỗi 90 ngày để xác nhận còn hiệu lực, và rút nó khỏi cùng trang bất cứ lúc nào."
+    ],
+    "outcome": "VIA kiểm tra công ty với danh sách trừng phạt công khai và lao động cưỡng bức, sau đó niêm yết hồ sơ tại app.getvia.xyz/makers, nơi agent mua hàng tìm thấy qua mạng VIA. Mỗi lần xuất bản và rút đều là một dòng trên sổ ghi của bạn."
+  },
   "via-access": {
     "title": "Quyền truy cập của VIA Labs, tiện ích bổ sung và cách nhận trợ giúp",
     "what": "Nhân viên VIA Labs không mở được đơn hàng, khách hàng, hội thoại hay sổ ghi của bạn trừ khi bạn cấp quyền. Tiện ích bổ sung và tuyến phát triển do VIA Labs bật theo yêu cầu của bạn.",

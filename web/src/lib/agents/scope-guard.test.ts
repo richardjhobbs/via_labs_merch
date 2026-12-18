@@ -86,3 +86,21 @@ test('market references are read in one file, written only by the console, and f
   assert.deepEqual([...new Set([...admin.matchAll(/\.from\('(\w+)'\)/g)].map((m) => m[1]))], ['market_refs']);
   assert.match(admin, /requireAdmin\(\)/);
 });
+
+// Public scope (CLAUDE.md "Public scope", docs/public-agent.md): the network profile is built only from what an
+// owner or manager writes on the profile page, plus the company's own accepted certificates from its ESG records.
+// Nothing reads orders, styles, records, conversations, drafts, the ledger, parties, prices, lessons or the library.
+test('the VIA network profile reads only its own table, the company row and its own ESG certificates', () => {
+  const ALLOWED = new Set(['network_profiles', 'tenants', 'esg_tasks', 'esg_submissions']);
+  const dirs = ['lib/network', 'app/app/[tenant]/network'];
+  const bad: string[] = [];
+  for (const d of dirs) for (const f of files(join(ROOT, d))) {
+    const src = readFileSync(f, 'utf8');
+    for (const m of src.matchAll(/\.from\('(\w+)'\)/g)) if (!ALLOWED.has(m[1])) bad.push(`${relative(ROOT, f)}: ${m[1]}`);
+    for (const m of src.matchAll(/\.rpc\('(\w+)'/g)) if (m[1] !== 'ledger_append') bad.push(`${relative(ROOT, f)}: rpc ${m[1]}`);
+  }
+  assert.deepEqual(bad, []);
+  const where: string[] = [];
+  for (const f of files(ROOT)) if (readFileSync(f, 'utf8').includes("from('network_profiles')")) where.push(relative(ROOT, f));
+  assert.deepEqual(where.sort(), ['app/app/[tenant]/network/network-actions.ts', 'lib/network/profile-db.ts']);
+});

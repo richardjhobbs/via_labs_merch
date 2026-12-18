@@ -61,7 +61,7 @@ export async function setupState(sb: Client, T: string, opts: { team: boolean })
     own_agents: { live_tokens: (tokens || []).length, tokens_that_may_queue_drafts: (tokens || []).filter((t) => t.writes).length },
     via_labs_access: (grants || []).some((g) => g.status === 'granted' && g.expires_at && (g.expires_at as string) > now) ? 'granted, running' : (grants || []).some((g) => g.status === 'pending') ? 'a request is waiting for your answer' : 'none: VIA Labs cannot open your records',
     // the guide, in English: what each area is for, who may change it, the steps and the page
-    guide: GUIDE.map((g) => ({ area: g.title, available: !g.needs || (g.needs === 'development' ? dev : esg), what_it_is_for: g.what, who: g.who, steps: g.steps, outcome: g.outcome, page: `${base}${g.path}` })),
+    guide: GUIDE.map((g) => ({ area: g.title, available: !g.needs || (g.needs === 'development' ? dev : g.needs === 'network' ? !!s.features?.network_profile : esg), what_it_is_for: g.what, who: g.who, steps: g.steps, outcome: g.outcome, page: `${base}${g.path}` })),
     full_guide_for_people: `/support/${tn?.slug}/setup`,
   };
 }

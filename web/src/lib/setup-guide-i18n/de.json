@@ -126,6 +126,18 @@
     ],
     "outcome": "Dieser Agent liest, was die Person lesen kann, und reiht, wenn erlaubt, Entwürfe zur Freigabe ein und erfasst die gemeldeten Termine und Compliance-Werte. Er sendet nie, gibt nie frei und entscheidet nie. Ein Token gilt 90 Tage, und jeder Aufruf wird protokolliert."
   },
+  "network": {
+    "title": "Ihr Profil im VIA-Netzwerk",
+    "what": "Ein öffentliches Profil des Unternehmens im VIA-Netzwerk, wo Marken, Händler und ihre Agenten nach Fertigungs- und Beschaffungspartnern suchen. Es enthält nur, was Sie auf der Profilseite schreiben: nie Ihre Aufträge, Styles, Kunden, Preise oder Unterhaltungen.",
+    "who": "Inhaber und Leitung schreiben und veröffentlichen es. VIA Labs schaltet es für Fabriken, Handelsunternehmen und Einkaufsbüros auf Ihre Anfrage ein.",
+    "steps": [
+      "Öffnen Sie Einstellungen und drücken Sie auf der Karte Ihr Profil im VIA-Netzwerk auf Profil öffnen.",
+      "Schreiben Sie, was Sie herstellen und welches Geschäft Sie suchen: Anlagen, Produktkategorien, Prozesse, Mindestmengen, Kapazität, Lieferzeiten und Zertifizierungen. Zertifikate, die in Ihren ESG-Daten anerkannt sind, werden für Sie eingetragen.",
+      "Drücken Sie Entwurf speichern, um weiterzuarbeiten, oder Veröffentlichen im VIA-Netzwerk, wenn es fertig ist.",
+      "Veröffentlichen Sie mindestens alle 90 Tage erneut, um die Aktualität zu bestätigen, und ziehen Sie es auf derselben Seite jederzeit zurück."
+    ],
+    "outcome": "VIA prüft das Unternehmen gegen öffentliche Sanktions- und Zwangsarbeitslisten und listet das Profil dann unter app.getvia.xyz/makers, wo Einkäufer-Agenten es über das VIA-Netzwerk finden. Jede Veröffentlichung und jeder Rückzug ist eine Zeile in Ihrem Protokoll."
+  },
   "via-access": {
     "title": "VIA Labs Zugang, Zusatzmodule und Hilfe",
     "what": "Mitarbeiter von VIA Labs können Ihre Aufträge, Kunden, Unterhaltungen oder das Protokoll nicht öffnen, es sei denn, Sie gewähren Zugang. Zusatzmodule und der Entwicklungs-Track werden von VIA Labs auf Ihre Anfrage eingeschaltet.",

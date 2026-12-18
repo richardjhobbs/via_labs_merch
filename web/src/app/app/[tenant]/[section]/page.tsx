@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { hasFeature, type TenantSettings } from '@/lib/features';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { requireTenant } from '@/lib/tenant';
@@ -187,6 +188,12 @@ export default async function Section({ params, searchParams }: { params: Promis
           <p className="muted small">{deskRows.length ? t('settings.names.deskHelp') : t('settings.names.noDesks')} <Link href={`/app/${slug}/agents#desks`}>{t('settings.names.deskLink')}</Link></p>
           <div><SubmitButton className="btn primary">{t('settings.names.save')}</SubmitButton></div>
         </form>
+      </section>}
+
+      {canDecide && hasFeature(tn?.settings as TenantSettings, 'network_profile') && <section id="network" className="card">
+        <h2 style={{ fontSize: 17 }}>{t('network.title')}</h2>
+        <p className="muted small mt-1">{t('network.cardSub')}</p>
+        <Link href={`/app/${slug}/network`} className="btn sm mt-3">{t('network.open')}</Link>
       </section>}
 
       <section id="support" className="card">

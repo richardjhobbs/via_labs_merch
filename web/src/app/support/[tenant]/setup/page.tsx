@@ -17,8 +17,8 @@ export default async function SetupGuide({ params }: { params: Promise<{ tenant:
     sb.from('agents').select('name').eq('tenant_id', me.tenant.id).eq('layer', 'manager').eq('scope_kind', 'tenant').limit(1).maybeSingle(),
     sb.from('tenants').select('settings').eq('id', me.tenant.id).single(),
   ]);
-  const s = (tn?.settings || {}) as { tracks?: { development?: boolean }; addons?: { esg?: boolean } };
-  const has = { development: !!s.tracks?.development, esg: !!s.addons?.esg };
+  const s = (tn?.settings || {}) as { tracks?: { development?: boolean }; addons?: { esg?: boolean }; features?: { network_profile?: boolean } };
+  const has = { development: !!s.tracks?.development, esg: !!s.addons?.esg, network: !!s.features?.network_profile };
   const name = (agent?.name as string) || '';
   const guide = guideFor(locale, name);
   // into the workspace without a second code; the #anchor rides along after the redirect
