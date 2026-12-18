@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { currentUser } from '@/lib/supabase/server';
+import { JoinNetworkForm } from './join-network-form';
 import { RequestAccessForm } from './request-access-form';
 import { LandingAgents } from './landing-agents';
 import { LandingVideo } from './landing-video';
@@ -118,6 +119,18 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
           <p>{t('landing.network.body')}</p>
           <p className="muted small mt-4">{t('landing.network.note')}</p>
         </div>
+      </section>
+
+      <section id="join" className="lp-wrap lp-sec lp-two">
+        <div className="lp-head">
+          <div className="lp-kicker">{t('landing.join.kicker')}</div>
+          <h2>{t('landing.join.title')}</h2>
+          <p className="mt-4">{t('landing.join.intro')}</p>
+          <ul className="lp-list mt-6">
+            {(['p1', 'p2', 'p3'] as const).map((k) => <li key={k}><p>{t(`landing.join.${k}`)}</p></li>)}
+          </ul>
+        </div>
+        <div className="lp-form"><JoinNetworkForm /></div>
       </section>
 
       <section id="about" className="lp-wrap lp-sec lp-two lp-about">

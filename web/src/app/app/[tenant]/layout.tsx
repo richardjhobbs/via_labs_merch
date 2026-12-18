@@ -23,10 +23,11 @@ import { UpdatesBell, UpdateNotice, TicketNotice, type BellItem } from '@/compon
 
 export default async function TenantLayout({ children, params }: { children: React.ReactNode; params: Promise<{ tenant: string }> }) {
   const { tenant: slug } = await params;
-  const { tenant, membership, isAdmin, viewingAs, user } = await requireTenant(slug, { partner: true });
+  const { tenant, membership, isAdmin, viewingAs, user } = await requireTenant(slug, { partner: true, network: true });
   // Speed: every read the shell needs starts at once (one round of queries, not five in a row).
   const canDecide = ['owner', 'manager'].includes(membership.role);
-  const shell = membership.role === 'partner' ? null : supabaseServer().then((sb) => Promise.all([
+  const netOnly = !!tenant.settings?.network_only;
+  const shell = membership.role === 'partner' || netOnly ? null : supabaseServer().then((sb) => Promise.all([
     isAdmin ? sb.from('memberships').select('id, display_name, role').eq('tenant_id', tenant.id).neq('role', 'partner').order('role') : Promise.resolve({ data: null }),
     sb.from('tenants').select('settings').eq('id', tenant.id).single(),
     sb.from('agents').select('name, track').eq('tenant_id', tenant.id).eq('scope_kind', 'tenant').order('created_at'),
@@ -51,22 +52,24 @@ export default async function TenantLayout({ children, params }: { children: Rea
   const notice = <><BuildWatch labels={{ text: t('help.newVersion'), reload: t('help.reload') }} />{mine.slice(0, 2).map((x) => <TicketNotice key={x.id} slug={slug} item={x} labels={N} />)}{fresh ? <UpdateNotice key={fresh.id} slug={slug} item={fresh} href={newsHref} labels={N} /> : null}</>;
   const ck = (await cookies()).get('merch_theme')?.value;
   const theme = ck === 'dark' || ck === 'system' ? ck : 'light';
-  // a partner sees the shared compliance portal only: no workspace navigation and no agent
+  // a partner sees the shared compliance portal only, a network-only company its network page only: no workspace
+  // navigation and no assistant
   const navLabels = { more: t('nav.more'), menu: t('nav.menu'), close: t('assistant.close') };
-  if (membership.role === 'partner') {
+  if (membership.role === 'partner' || netOnly) {
     const account = <>
       <div className="flex items-center gap-2"><Avatar path={membership.avatar_path} name={membership.display_name} initials={membership.initials} /><b>{membership.display_name || 'You'}</b></div>
       <a href={deskLink(`/${slug}`)} target="_blank" rel="noopener" className="block mt-1">{t('nav.help')}</a>
       {bell}
       <div className="flex items-center gap-2 mt-2"><LangSwitch compact up /><form action="/auth/signout" method="post"><SubmitButton className="btn sm">{t('nav.signout')}</SubmitButton></form></div>
     </>;
-    const pitems = [['shared', t('nav.shared')]] as [string, string][];
+    const pitems = (netOnly ? [['network', t('nav.network')]] : [['shared', t('nav.shared')]]) as [string, string][];
+    const psub = netOnly ? t('nav.networkOnly') : t('roles.partner');
     return (
       <div data-theme={theme} className="ws min-h-screen md:grid md:grid-cols-[220px_minmax(0,1fr)]">
-        <MobileNav base={`/app/${slug}`} tenantName={tenant.name} sub={t('roles.partner')} items={pitems} tabs={[]} labels={navLabels} brand={<CompanyLogo path={tenant.logo_path} name={tenant.name} />}>{account}</MobileNav>
+        <MobileNav base={`/app/${slug}`} tenantName={tenant.name} sub={psub} items={pitems} tabs={[]} labels={navLabels} brand={<CompanyLogo path={tenant.logo_path} name={tenant.name} />}>{account}</MobileNav>
         <aside className="rail hidden md:flex flex-col p-3 gap-1 sticky top-0 h-screen overflow-y-auto" style={{ borderRight: '1px solid var(--line)', background: 'var(--surface)' }}>
           <div className="flex items-center gap-2 px-2 py-2 mb-2"><Logo merch adaptive h={44} /></div>
-          <div className="px-2 pb-2 flex items-center gap-2"><CompanyLogo path={tenant.logo_path} name={tenant.name} /><div className="min-w-0"><b className="small">{tenant.name}</b><div className="muted small">{t('roles.partner')}</div></div></div>
+          <div className="px-2 pb-2 flex items-center gap-2"><CompanyLogo path={tenant.logo_path} name={tenant.name} /><div className="min-w-0"><b className="small">{tenant.name}</b><div className="muted small">{psub}</div></div></div>
           <Rail base={`/app/${slug}`} items={pitems} />
           <div className="mt-auto px-2 pt-3 small" style={{ borderTop: '1px solid var(--line2)' }}>{account}</div>
         </aside>

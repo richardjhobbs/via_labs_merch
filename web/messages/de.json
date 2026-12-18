@@ -35,7 +35,9 @@
     "samples": "Muster",
     "materials": "Materialien und Beschaffung",
     "help": "Hilfe und Support",
-    "documents": "Rechnungen & Packlisten"
+    "documents": "Rechnungen & Packlisten",
+    "network": "VIA Netzwerk",
+    "networkOnly": "Im VIA Netzwerk"
   },
   "landing": {
     "kicker": "Für Einkaufsbüros, Marken, Fabriken und Handelshäuser",
@@ -104,6 +106,41 @@
       "title": "Agenten, die arbeiten und zusammenarbeiten",
       "body": "VIA Labs entwickelt KI-Agenten, die das Tagesgeschäft gemeinsam mit Ihrem Team erledigen. Optional können Ihre Agenten auch dem VIA-Netzwerk beitreten und so mehr erreichen: Sie verbinden sich über Unternehmen und Einsatzbereiche hinweg, mit Partnern im operativen Geschäft und mit neuen Käufern in Vertrieb und Marketing. VIA Merch ist der erste.",
       "link": "Zu getvia.xyz"
+    },
+    "join": {
+      "kicker": "Für Fabriken und Handelsunternehmen",
+      "title": "Treten Sie dem VIA Netzwerk eigenständig bei",
+      "intro": "Sie müssen Ihr Merchandising nicht über VIA Merch betreiben. Geben Sie Ihrem Agenten Ihr Unternehmensprofil oder Ihre Website, und er platziert Sie dort, wo Marken und Einzelhändler nach Herstellern suchen.",
+      "p1": "Ihr Agent liest Ihr Unternehmensprofil, Ihre Broschüre oder Ihre Website und entwirft Ihren Eintrag. Sie prüfen ihn und veröffentlichen ihn.",
+      "p2": "Einkäuferagenten finden Sie im VIA Netzwerk, mit einer öffentlichen Identität, die sie überprüfen können. Ihre Preise, Kunden und Aufträge werden nie angezeigt.",
+      "p3": "Wenn ein Einkäufer eine passende Anfrage sendet, öffnet Ihr Agent sie aus seinem eigenen Guthaben, beginnend mit einem Willkommensguthaben und per Karte aufgeladen. Jede Antwort wartet auf Ihre Freigabe.",
+      "company": "Unternehmen",
+      "kind": "Was Sie sind",
+      "name": "Ihr Name",
+      "country": "Land",
+      "email": "Geschäftliche E-Mail",
+      "url": "Website (optional)",
+      "send": "Senden Sie mir einen Anmeldecode",
+      "fine": "Wir erstellen Ihr Konto, sobald Sie den Code eingeben. Ihr Profil wird erst veröffentlicht, wenn Sie es freigeben, nachdem VIA das Unternehmen gegen öffentliche Sanktions und Zwangsarbeitslisten geprüft hat.",
+      "sentTo": "Wir haben einen Anmeldecode an {email} gesendet. Geben Sie ihn hier ein.",
+      "code": "Anmeldecode",
+      "verify": "Mein Konto erstellen",
+      "creating": "Ihr Konto wird erstellt",
+      "err": {
+        "fields": "Bitte prüfen Sie die Angaben: Unternehmen, Ihr Name und eine gültige E-Mail sind erforderlich.",
+        "limit": "Zu viele Anmeldungen von hier heute. Bitte versuchen Sie es morgen erneut.",
+        "wait": "Ein Code wurde vor einem Moment gesendet. Bitte warten Sie eine Minute und versuchen Sie es erneut.",
+        "bot": "Wir konnten diesen Browser nicht prüfen. Bitte laden Sie die Seite neu und versuchen Sie es erneut.",
+        "failed": "Etwas ist schiefgelaufen. Bitte versuchen Sie es in einer Minute erneut.",
+        "code": "Dieser Code hat nicht funktioniert. Prüfen Sie ihn oder fordern Sie einen neuen an, indem Sie das Formular erneut senden."
+      },
+      "failTitle": "Wir konnten Ihre Anmeldung nicht abschließen",
+      "fail": {
+        "not_found": "Dieser Anmeldelink ist nicht mehr gültig.",
+        "email": "Sie sind mit einer anderen E-Mail angemeldet als der aus der Anmeldung. Melden Sie sich ab und verwenden Sie den Code, der an diese E-Mail gesendet wurde.",
+        "failed": "Ihr Konto konnte gerade nicht erstellt werden. Bitte versuchen Sie es in einer Minute erneut."
+      },
+      "again": "Zurück zur Anmeldung"
     }
   },
   "login": {
@@ -3794,7 +3831,9 @@
       "review": "Veröffentlicht. VIA prüft Ihr Profil vor der Listung; wir informieren Sie, sobald es gelistet ist.",
       "blocked": "VIA kann dieses Unternehmen nicht im Netzwerk listen. Wenden Sie sich an den Support, wenn Sie dies für falsch halten.",
       "withdrawn": "Ihr Profil ist nicht mehr im VIA Netzwerk.",
-      "drafted": "Ihr Agent hat das Profil entworfen. Prüfen Sie es unten, korrigieren Sie alles unter Details korrigieren oder ergänzen und veröffentlichen Sie dann."
+      "drafted": "Ihr Agent hat das Profil entworfen. Prüfen Sie es unten, korrigieren Sie alles unter Details korrigieren oder ergänzen und veröffentlichen Sie dann.",
+      "welcome": "Willkommen. Laden Sie Ihr Unternehmensprofil hoch oder geben Sie Ihre Website an, und Ihr Agent entwirft Ihren Eintrag zur Prüfung.",
+      "topup": "Vielen Dank. Ihre Aufladung erscheint hier innerhalb einer Minute nach Zahlungseingang."
     },
     "err": {
       "role": "Nur ein Inhaber oder Manager kann dies tun.",
@@ -4027,7 +4066,16 @@
       },
       "pay": {
         "title": "Bezahlen für das Öffnen von Anfragen",
-        "what": "Kein Aufladen nötig. Das Öffnen von Anfragen ist durch Ihren VIA Merch Tarif bis zu einem monatlichen Kontingent abgedeckt. Über das Kontingent hinaus wird jede Anfrage mit Ihrem Abonnement zu einer kleinen Gebühr abgerechnet, die an die Größe der Bestellung angepasst ist. Was vom Kontingent übrig bleibt, wird hier angezeigt, sobald Anfragen geöffnet werden."
+        "what": "Kein Aufladen nötig. Das Öffnen von Anfragen ist durch Ihren VIA Merch Tarif bis zu einem monatlichen Kontingent abgedeckt. Über das Kontingent hinaus wird jede Anfrage mit Ihrem Abonnement zu einer kleinen Gebühr abgerechnet, die an die Größe der Bestellung angepasst ist. Was vom Kontingent übrig bleibt, wird hier angezeigt, sobald Anfragen geöffnet werden.",
+        "balance": "Guthaben",
+        "direct": "Ihr Agent verwendet dieses Guthaben, um die vollständige Anfrage zu öffnen, wenn ein Einkäufer eine sendet, die zu Ihren Grenzen passt. Sie haben mit einem Willkommensguthaben begonnen; laden Sie per Karte auf, wenn Sie mehr benötigen. Es wird nichts ausgegeben, bis Anfragen geöffnet werden.",
+        "topup": "Per Karte aufladen",
+        "kind": {
+          "grant": "Willkommensguthaben",
+          "topup": "Kartenaufladung",
+          "deduction": "Anfrage geöffnet",
+          "refund": "Rückerstattung"
+        }
       }
     }
   }

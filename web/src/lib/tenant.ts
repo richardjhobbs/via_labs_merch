@@ -6,14 +6,14 @@ import { supabaseServer, supabaseAdmin, requestUser } from './supabase/server';
 import { activeSupportGrant } from './support';
 
 export type Role = 'owner' | 'manager' | 'merchandiser' | 'qc' | 'compliance' | 'logistics' | 'viewer' | 'partner';
-export type Membership = { id: string; tenant_id: string; role: Role; display_name: string | null; initials: string | null; title: string | null; locale: string | null; scopes: { parties?: string[] }; user_id?: string; phone?: string | null; avatar_path?: string | null; tracks: string[]; tenants: { id: string; slug: string; name: string; kind: string; locale: string; tz: string; currency: string; logo_path?: string | null } };
+export type Membership = { id: string; tenant_id: string; role: Role; display_name: string | null; initials: string | null; title: string | null; locale: string | null; scopes: { parties?: string[] }; user_id?: string; phone?: string | null; avatar_path?: string | null; tracks: string[]; tenants: { id: string; slug: string; name: string; kind: string; locale: string; tz: string; currency: string; logo_path?: string | null; settings?: { network_only?: boolean } | null } };
 
 // cache(): layout and page both call this; one lookup per request.
 export const me = cache(async function me() {
   const [sb, user] = await Promise.all([supabaseServer(), requestUser()]);
   if (!user) return null;
   const [{ data: memberships }, { data: admin }] = await Promise.all([
-    sb.from('memberships').select('id, tenant_id, user_id, role, display_name, initials, title, locale, scopes, phone, avatar_path, tracks, tenants(id, slug, name, kind, locale, tz, currency, logo_path)').eq('user_id', user.id),
+    sb.from('memberships').select('id, tenant_id, user_id, role, display_name, initials, title, locale, scopes, phone, avatar_path, tracks, tenants(id, slug, name, kind, locale, tz, currency, logo_path, settings)').eq('user_id', user.id),
     sb.from('platform_admins').select('user_id').eq('user_id', user.id).maybeSingle(),
   ]);
   return { user, memberships: (memberships || []) as unknown as Membership[], isAdmin: !!admin };
@@ -30,14 +30,22 @@ async function viewedMember(slug: string): Promise<Membership | null> {
   const asId = (await cookies()).get(`merch_viewas_${slug}`)?.value;
   if (!asId) return null;
   const sb = await supabaseServer();
-  const { data: row } = await sb.from('memberships').select('id, tenant_id, user_id, role, display_name, initials, title, locale, scopes, phone, avatar_path, tracks, tenants(id, slug, name, kind, locale, tz, currency, logo_path)').eq('id', asId).maybeSingle();
+  const { data: row } = await sb.from('memberships').select('id, tenant_id, user_id, role, display_name, initials, title, locale, scopes, phone, avatar_path, tracks, tenants(id, slug, name, kind, locale, tz, currency, logo_path, settings)').eq('id', asId).maybeSingle();
   const mm = row as unknown as Membership | null;
   return mm && mm.tenants?.slug === slug ? { ...mm, display_name: `${mm.display_name || 'member'} (viewed by VIA Labs)` } : null;
 }
 
 // Partners (people at a customer or supplier, role 'partner') reach only the shared compliance portal:
 // every other page and action sends them there. Pass { partner: true } only from the portal and the layout.
-export async function requireTenant(slug: string, opts: { partner?: boolean } = {}) {
+// A network-only company (lib/network/join.ts) reaches only its network page: pass { network: true } from it,
+// its actions and the layout.
+export async function requireTenant(slug: string, opts: { partner?: boolean; network?: boolean } = {}) {
+  const r = await requireTenantInner(slug, opts);
+  if (r.tenant.settings?.network_only && !opts.network) redirect(`/app/${slug}/network`);
+  return r;
+}
+
+async function requireTenantInner(slug: string, opts: { partner?: boolean }) {
   const m = await requireMe();
   const membership = m.memberships.find((x) => x.tenants.slug === slug);
   if (membership?.role === 'partner' && !opts.partner) redirect(`/app/${slug}/shared`);
@@ -46,7 +54,7 @@ export async function requireTenant(slug: string, opts: { partner?: boolean } = 
   // this keeps the app honest too, and records the first opening on the company's ledger.
   if (m.isAdmin && !membership) {
     const sb = await supabaseServer();
-    const { data: t } = await sb.from('tenants').select('id, slug, name, kind, locale, tz, currency, logo_path').eq('slug', slug).maybeSingle();
+    const { data: t } = await sb.from('tenants').select('id, slug, name, kind, locale, tz, currency, logo_path, settings').eq('slug', slug).maybeSingle();
     if (!t) redirect('/app');
     const grant = await activeSupportGrant(t.id);
     if (!grant) redirect(`/admin/tenants/${t.id}?error=${encodeURIComponent('This company has not granted support access. Request it below; an owner or manager decides.')}`);

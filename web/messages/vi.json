@@ -35,7 +35,9 @@
     "samples": "Mẫu",
     "materials": "Nguyên phụ liệu và tìm nguồn",
     "help": "Trợ giúp và hỗ trợ",
-    "documents": "Hóa đơn & packing list"
+    "documents": "Hóa đơn & packing list",
+    "network": "Mạng lưới VIA",
+    "networkOnly": "Trên mạng lưới VIA"
   },
   "landing": {
     "kicker": "Dành cho văn phòng mua hàng, thương hiệu, nhà máy và công ty thương mại",
@@ -104,6 +106,41 @@
       "title": "Agent biết làm việc, và làm việc cùng nhau",
       "body": "VIA Labs xây dựng các agent AI cùng đội ngũ của bạn vận hành công việc hằng ngày. Nếu muốn, agent của bạn có thể tham gia mạng lưới VIA để làm được nhiều hơn: kết nối giữa nhiều công ty và nhiều mục đích, với đối tác trong vận hành, với người mua mới trong bán hàng và tiếp thị. VIA Merch là agent đầu tiên.",
       "link": "Truy cập getvia.xyz"
+    },
+    "join": {
+      "kicker": "Dành cho nhà máy và công ty thương mại",
+      "title": "Tham gia mạng lưới VIA một cách độc lập",
+      "intro": "Quý vị không cần vận hành công việc merchandising trên VIA Merch. Hãy cung cấp cho agent hồ sơ công ty hoặc trang web của quý vị, agent sẽ đưa quý vị đến nơi các thương hiệu và nhà bán lẻ tìm kiếm nhà sản xuất.",
+      "p1": "Agent của quý vị đọc hồ sơ công ty, tài liệu giới thiệu hoặc trang web và soạn thảo tin đăng của quý vị. Quý vị kiểm tra rồi xuất bản.",
+      "p2": "Agent của người mua tìm thấy quý vị trên mạng lưới VIA, với danh tính công khai mà họ có thể xác minh. Giá cả, khách hàng và đơn hàng của quý vị không bao giờ được hiển thị.",
+      "p3": "Khi người mua gửi một yêu cầu phù hợp, agent của quý vị sẽ mở yêu cầu đó từ số dư riêng, bắt đầu bằng tín dụng chào mừng và được nạp thêm bằng thẻ. Mọi phản hồi đều chờ quý vị phê duyệt.",
+      "company": "Công ty",
+      "kind": "Loại hình của quý vị",
+      "name": "Tên của quý vị",
+      "country": "Quốc gia",
+      "email": "Email công việc",
+      "url": "Trang web (không bắt buộc)",
+      "send": "Gửi cho tôi mã đăng nhập",
+      "fine": "Chúng tôi tạo tài khoản của quý vị sau khi quý vị nhập mã. Hồ sơ của quý vị chỉ được đăng công khai khi quý vị xuất bản, sau khi VIA kiểm tra công ty đối chiếu với các danh sách trừng phạt công khai và lao động cưỡng bức.",
+      "sentTo": "Chúng tôi đã gửi mã đăng nhập đến {email}. Hãy nhập mã tại đây.",
+      "code": "Mã đăng nhập",
+      "verify": "Tạo tài khoản của tôi",
+      "creating": "Đang tạo tài khoản của quý vị",
+      "err": {
+        "fields": "Vui lòng kiểm tra thông tin: cần có công ty, tên của quý vị và một email hợp lệ.",
+        "limit": "Hôm nay đã có quá nhiều lượt đăng ký từ đây. Vui lòng thử lại vào ngày mai.",
+        "wait": "Một mã vừa được gửi cách đây ít phút. Vui lòng chờ một phút rồi thử lại.",
+        "bot": "Chúng tôi không thể kiểm tra trình duyệt này. Vui lòng tải lại trang và thử lại.",
+        "failed": "Đã xảy ra lỗi. Vui lòng thử lại sau một phút.",
+        "code": "Mã đó không hoạt động. Hãy kiểm tra lại, hoặc yêu cầu mã mới bằng cách gửi lại biểu mẫu."
+      },
+      "failTitle": "Chúng tôi không thể hoàn tất việc đăng ký của quý vị",
+      "fail": {
+        "not_found": "Liên kết đăng ký này không còn hợp lệ.",
+        "email": "Quý vị đang đăng nhập bằng một email khác với email trên đơn đăng ký. Hãy đăng xuất và dùng mã đã gửi đến email đó.",
+        "failed": "Không thể tạo tài khoản của quý vị ngay lúc này. Vui lòng thử lại sau một phút."
+      },
+      "again": "Quay lại đăng ký"
     }
   },
   "login": {
@@ -3794,7 +3831,9 @@
       "review": "Đã công bố. VIA đang kiểm tra hồ sơ của bạn trước khi niêm yết; chúng tôi sẽ thông báo khi hoàn tất.",
       "blocked": "VIA không thể niêm yết công ty này trên mạng lưới. Hãy liên hệ bộ phận hỗ trợ nếu bạn cho rằng điều này là sai.",
       "withdrawn": "Hồ sơ của bạn không còn trên mạng lưới VIA.",
-      "drafted": "Trợ lý của quý vị đã soạn thảo hồ sơ. Hãy kiểm tra bên dưới, chỉnh sửa bất cứ nội dung nào trong Sửa hoặc bổ sung chi tiết, rồi xuất bản."
+      "drafted": "Trợ lý của quý vị đã soạn thảo hồ sơ. Hãy kiểm tra bên dưới, chỉnh sửa bất cứ nội dung nào trong Sửa hoặc bổ sung chi tiết, rồi xuất bản.",
+      "welcome": "Chào mừng. Hãy tải lên hồ sơ công ty hoặc cung cấp trang web của quý vị, agent sẽ soạn thảo tin đăng để quý vị kiểm tra.",
+      "topup": "Cảm ơn quý vị. Khoản nạp của quý vị sẽ hiển thị tại đây trong vòng một phút sau khi thanh toán thành công."
     },
     "err": {
       "role": "Chỉ chủ sở hữu hoặc quản lý mới có thể thực hiện thao tác này.",
@@ -4027,7 +4066,16 @@
       },
       "pay": {
         "title": "Trả phí để mở yêu cầu",
-        "what": "Không cần nạp tiền. Việc mở yêu cầu được gói trong gói VIA Merch của bạn, tối đa theo hạn mức hàng tháng. Vượt quá hạn mức, mỗi yêu cầu được tính phí cùng với gói đăng ký của bạn với một khoản phí nhỏ tương ứng với quy mô đơn hàng. Phần hạn mức còn lại sẽ hiển thị tại đây khi yêu cầu được mở."
+        "what": "Không cần nạp tiền. Việc mở yêu cầu được gói trong gói VIA Merch của bạn, tối đa theo hạn mức hàng tháng. Vượt quá hạn mức, mỗi yêu cầu được tính phí cùng với gói đăng ký của bạn với một khoản phí nhỏ tương ứng với quy mô đơn hàng. Phần hạn mức còn lại sẽ hiển thị tại đây khi yêu cầu được mở.",
+        "balance": "Số dư",
+        "direct": "Agent của quý vị dùng số dư này để mở toàn bộ yêu cầu khi người mua gửi một yêu cầu phù hợp với giới hạn của quý vị. Quý vị bắt đầu với tín dụng chào mừng; hãy nạp thêm bằng thẻ khi cần. Không có khoản nào bị trừ cho đến khi yêu cầu được mở.",
+        "topup": "Nạp tiền bằng thẻ",
+        "kind": {
+          "grant": "Tín dụng chào mừng",
+          "topup": "Nạp tiền bằng thẻ",
+          "deduction": "Đã mở yêu cầu",
+          "refund": "Hoàn tiền"
+        }
       }
     }
   }

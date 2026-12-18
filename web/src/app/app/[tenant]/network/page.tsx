@@ -13,7 +13,7 @@ import { SubmitButton } from '@/components/submit-button';
 import { CountrySelect } from '@/components/country-select';
 import { countryName, languageName, LANGUAGES } from '@/lib/countries';
 import { FACILITY_SLOTS } from '@/lib/network/form';
-import { loadNetworkRow, prefill, kindCanPublish, networkConfigured, esgCertificates, type Draft } from '@/lib/network/profile-db';
+import { loadAccount, loadNetworkRow, prefill, kindCanPublish, networkConfigured, esgCertificates, type Draft } from '@/lib/network/profile-db';
 import {
   CATEGORIES, PROCESSES, MATERIALS, SEGMENTS, PRICE_TIERS, CAPACITY_BANDS, HEADCOUNT_BANDS, INCOTERMS, CERTIFICATIONS, CERT_NAMES, MAKER_TYPES, STALE_DAYS,
 } from '@/lib/network/maker-profile';
@@ -22,24 +22,26 @@ import { loadIdentity } from '@/lib/network/identity';
 import { saveNetwork, readForProfile } from './network-actions';
 
 const MARKETS = ['US', 'CA', 'GB', 'DE', 'FR', 'NL', 'BE', 'ES', 'IT', 'SE', 'DK', 'NO', 'PL', 'JP', 'KR', 'CN', 'HK', 'AU', 'NZ', 'AE', 'SA', 'IN', 'SG', 'BR', 'MX'];
-const MSGS = ['saved', 'listed', 'review', 'blocked', 'withdrawn', 'drafted'];
+const MSGS = ['saved', 'listed', 'review', 'blocked', 'withdrawn', 'drafted', 'welcome', 'topup'];
 const ERRS = ['role', 'feature', 'kind', 'fields', 'network', 'config', 'nosource', 'toobig', 'filetype', 'site_url', 'site_unreachable', 'site_empty', 'read_model', 'read_read', 'read_not_company'];
 const NEEDED = ['about', 'facilities', 'categories'] as const;
 
 export default async function NetworkProfile({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ msg?: string; err?: string; f?: string }> }) {
   const { tenant: slug } = await params;
   const { msg, err, f } = await searchParams;
-  const { tenant, membership, viewingAs } = await requireTenant(slug);
+  const { tenant, membership, viewingAs } = await requireTenant(slug, { network: true });
   if (!['owner', 'manager'].includes(membership.role)) notFound();
   const admin = supabaseAdmin();
-  const [{ data: tn }, [row, ident], t, locale] = await Promise.all([
+  const [{ data: tn }, [row, ident, acct], t, locale] = await Promise.all([
     admin.from('tenants').select('settings, kind, name').eq('id', tenant.id).single(),
-    loadNetworkRow(tenant.id).then(async (r) => [r, r?.via_slug && ['listed', 'review'].includes(r.status) ? await loadIdentity(r.via_slug) : null] as const),
+    loadNetworkRow(tenant.id).then(async (r) => { const on = !!r?.via_slug && ['listed', 'review'].includes(r.status); return [r, on ? await loadIdentity(r!.via_slug) : null, on ? await loadAccount(tenant.id, slug) : null] as const; }),
     getTranslations('network'),
     getLocale(),
   ]);
   if (!hasFeature(tn?.settings as TenantSettings, 'network_profile')) notFound();
   const canEdit = !viewingAs && membership.id !== 'admin';
+  const netOnly = !!tenant.settings?.network_only;
+  const direct = acct?.lane === 'direct' || netOnly;
   const canPublish = kindCanPublish(String(tn?.kind));
   const d: Draft = row?.draft && Object.keys(row.draft).length ? row.draft : await prefill({ id: tenant.id, name: String(tn?.name || tenant.name), kind: String(tn?.kind) });
   // certificates on file in ESG stay marked as such, even on a draft saved before they were accepted
@@ -88,7 +90,7 @@ export default async function NetworkProfile({ params, searchParams }: { params:
     <div className="max-w-[960px]">
       <div className="flex flex-wrap items-baseline gap-3">
         <h1>{t('title')}</h1>
-        <Link className="btn sm ml-auto" href={`/app/${slug}/settings`}>{t('back')}</Link>
+        {!netOnly && <Link className="btn sm ml-auto" href={`/app/${slug}/settings`}>{t('back')}</Link>}
       </div>
       <p className="muted mt-2">{t('intro')}</p>
       <p className="muted small mt-1">{t('scope')}</p>
@@ -143,7 +145,12 @@ export default async function NetworkProfile({ params, searchParams }: { params:
             </div>
             <div className="card" id="agent-pay">
               <h3>{t('agent.pay.title')}</h3>
-              <p className="small muted mt-1">{t('agent.pay.what')}</p>
+              {direct ? <>
+                {acct && <p className="mt-1">{t('agent.pay.balance')}: <b>{acct.balance_usdc.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</b></p>}
+                <p className="small muted mt-1">{t('agent.pay.direct')}</p>
+                {acct?.topup_url && canEdit && <a className="btn primary sm mt-2" href={acct.topup_url}>{t('agent.pay.topup')}</a>}
+                {acct?.history.length ? <ul className="small mt-3" style={{ paddingLeft: 18, listStyle: 'disc' }}>{acct.history.map((h, i) => <li key={i}>{when(h.at)} · {t(`agent.pay.kind.${['grant', 'topup', 'deduction', 'refund'].includes(h.type) ? h.type : 'topup'}` as never)} · {h.amount_usdc > 0 ? '+' : ''}{h.amount_usdc.toFixed(2)} USD</li>)}</ul> : null}
+              </> : <p className="small muted mt-1">{t('agent.pay.what')}</p>}
             </div>
           </FoldGroup>
         </section>

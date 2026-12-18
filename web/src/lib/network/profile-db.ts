@@ -9,6 +9,7 @@ import { ReadSchema, READ_SYSTEM, toDraft, mergeDraft, sourceMessage, type Sourc
 import {
   CERTIFICATIONS, CERT_WORDS, PROFILE_FORMAT, PROFILE_FORMAT_VERSION, ProfileSchema, canonical, sign,
   type MakerProfile, type PublishResult,
+  ACCOUNT_PATH,
 } from './maker-profile';
 
 export type Draft = Partial<Omit<MakerProfile, 'format' | 'format_version' | 'confirmed_at'>>;
@@ -85,6 +86,16 @@ export async function pushToNetwork(path: string, payload: Record<string, unknow
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : String(e) };
   }
+}
+
+export type NetworkAccount = { lane: 'merch' | 'direct'; balance_usdc: number; topup_url: string | null; history: { at: string; type: string; amount_usdc: number; description: string | null }[] };
+
+/** The company agent's account on the network: lane, credit balance and, for a direct maker, a top-up link. */
+export async function loadAccount(tenantId: string, slug: string): Promise<NetworkAccount | null> {
+  const r = (await pushToNetwork(ACCOUNT_PATH, { tenant_id: tenantId, merch_slug: slug })) as unknown as { ok: boolean } & Partial<NetworkAccount>;
+  if (!r.ok || typeof r.balance_usdc !== 'number') return null;
+  const url = typeof r.topup_url === 'string' && r.topup_url.startsWith(`${NETWORK}/makers/topup?`) ? r.topup_url : null;
+  return { lane: r.lane === 'direct' ? 'direct' : 'merch', balance_usdc: r.balance_usdc, topup_url: url, history: Array.isArray(r.history) ? r.history.slice(0, 10) : [] };
 }
 
 export type DraftResult = { ok: true; filled: string[]; unclear: string[] } | { ok: false; error: 'model' | 'not_company' | 'read' };

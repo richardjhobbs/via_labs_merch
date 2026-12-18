@@ -20,7 +20,7 @@ export async function saveNetwork(form: FormData) {
   const slug = String(form.get('slug'));
   const intent = String(form.get('intent') || 'save');
   const back = (q: string) => redirect(`/app/${slug}/network?${q}`);
-  const { tenant, membership, user, viewingAs } = await requireTenant(slug);
+  const { tenant, membership, user, viewingAs } = await requireTenant(slug, { network: true });
   if (viewingAs || membership.id === 'admin' || !['owner', 'manager'].includes(membership.role)) back('err=role');
   const admin = supabaseAdmin();
   const { data: tn } = await admin.from('tenants').select('settings, kind').eq('id', tenant.id).single();
@@ -59,7 +59,7 @@ export async function saveNetwork(form: FormData) {
   const built = buildProfile(draft, now);
   if (!built.ok) back(`err=fields&f=${encodeURIComponent(built.fields.join(','))}`);
   const profile = clean((built as Extract<typeof built, { ok: true }>).profile);
-  const res = await pushToNetwork(PUBLISH_PATH, { tenant_id: tenant.id, profile });
+  const res = await pushToNetwork(PUBLISH_PATH, { tenant_id: tenant.id, profile, lane: tenant.settings?.network_only ? 'direct' : 'merch' });
   if (!res.ok) {
     await admin.from('network_profiles').update({ last_error: [res.error, ...(res.issues || [])].filter(Boolean).join('; ').slice(0, 1000), updated_at: now }).eq('tenant_id', tenant.id);
     back(res.error === 'not_configured' ? 'err=config' : 'err=network');
@@ -82,7 +82,7 @@ const MAX_FILE_BYTES = 4 * 1024 * 1024;
 export async function readForProfile(form: FormData) {
   const slug = String(form.get('slug'));
   const back = (q: string) => redirect(`/app/${slug}/network?${q}`);
-  const { tenant, membership, user, viewingAs } = await requireTenant(slug);
+  const { tenant, membership, user, viewingAs } = await requireTenant(slug, { network: true });
   if (viewingAs || membership.id === 'admin' || !['owner', 'manager'].includes(membership.role)) back('err=role');
   const { data: tn } = await supabaseAdmin().from('tenants').select('settings, kind, name').eq('id', tenant.id).single();
   if (!hasFeature(tn?.settings as TenantSettings, 'network_profile')) back('err=feature');
@@ -111,7 +111,7 @@ export async function readForProfile(form: FormData) {
 /** The paperclip in the assistant: the company's own profile file drafts the network profile (sortAttached said "own"). */
 export async function draftProfileFromFile(form: FormData): Promise<{ ok: boolean; filled?: number; unclear?: string[] }> {
   const slug = String(form.get('tenant')), file = form.get('file');
-  const { tenant, membership, user, viewingAs } = await requireTenant(slug);
+  const { tenant, membership, user, viewingAs } = await requireTenant(slug, { network: true });
   if (viewingAs || membership.id === 'admin' || !['owner', 'manager'].includes(membership.role)) return { ok: false };
   const { data: tn } = await supabaseAdmin().from('tenants').select('settings, kind, name').eq('id', tenant.id).single();
   if (!hasFeature(tn?.settings as TenantSettings, 'network_profile') || !kindCanPublish(String(tn?.kind))) return { ok: false };

@@ -133,6 +133,7 @@ export function verify(secret: string, path: string, body: string, ts: string | 
 
 export const PUBLISH_PATH = '/api/via/makers/publish';
 export const WITHDRAW_PATH = '/api/via/makers/withdraw';
+export const ACCOUNT_PATH = '/api/via/makers/account';
 
 // What the network answers to a publish or withdraw.
 export type PublishResult = {

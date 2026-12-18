@@ -21,6 +21,7 @@ export default async function Requests({ searchParams }: { searchParams: Promise
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <b style={{ fontSize: 16 }}>{r.company}</b>
           {r.source === 'fixer' && <span className="pill agent">{t('admin.fixerSource')}</span>}
+          {r.source === 'network' && <span className="pill ok">{t('nav.networkOnly')}</span>}
           <span className="muted small">{r.kind?.replace('_', ' ')}{r.country ? ' · ' + r.country : ''}</span>
           <span className="muted small mono ml-auto">{new Date(r.created_at).toLocaleDateString('en-GB')}</span>
         </div>

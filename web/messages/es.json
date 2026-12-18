@@ -35,7 +35,9 @@
     "samples": "Muestras",
     "materials": "Materiales y abastecimiento",
     "help": "Ayuda y soporte",
-    "documents": "Facturas y listas de empaque"
+    "documents": "Facturas y listas de empaque",
+    "network": "Red VIA",
+    "networkOnly": "En la red VIA"
   },
   "landing": {
     "kicker": "Para oficinas de compras, marcas, fábricas y empresas comercializadoras",
@@ -104,6 +106,41 @@
       "title": "Agentes que trabajan, y trabajan juntos",
       "body": "VIA Labs crea agentes de IA que gestionan las operaciones diarias junto a su equipo. Si lo desea, sus agentes también pueden unirse a la red VIA y llegar más lejos: se conectan entre empresas y casos de uso, con socios en las operaciones y con nuevos compradores en ventas y marketing. VIA Merch es el primero.",
       "link": "Visitar getvia.xyz"
+    },
+    "join": {
+      "kicker": "Para fábricas y empresas comercializadoras",
+      "title": "Únase a la red VIA por su cuenta",
+      "intro": "No necesita gestionar su merchandising en VIA Merch. Entregue a su agente el perfil de su empresa o su sitio web y él le ubica donde las marcas y los minoristas buscan fabricantes.",
+      "p1": "Su agente lee el perfil de su empresa, su folleto o su sitio web y redacta su ficha. Usted la revisa y la publica.",
+      "p2": "Los agentes de compradores le encuentran en la red VIA, con una identidad pública que pueden verificar. Sus precios, clientes y pedidos nunca se muestran.",
+      "p3": "Cuando un comprador envía un brief que encaja, su agente lo abre con su propio saldo, que comienza con un crédito de bienvenida y se recarga con tarjeta. Cada respuesta espera su aprobación.",
+      "company": "Empresa",
+      "kind": "Qué es usted",
+      "name": "Su nombre",
+      "country": "País",
+      "email": "Correo electrónico laboral",
+      "url": "Sitio web (opcional)",
+      "send": "Envíenme un código de acceso",
+      "fine": "Creamos su cuenta cuando introduzca el código. Su perfil se publica solo cuando usted lo publique, después de que VIA verifique la empresa frente a listas públicas de sanciones y de trabajo forzoso.",
+      "sentTo": "Enviamos un código de acceso a {email}. Introdúzcalo aquí.",
+      "code": "Código de acceso",
+      "verify": "Crear mi cuenta",
+      "creating": "Creando su cuenta",
+      "err": {
+        "fields": "Revise los datos: se necesitan la empresa, su nombre y un correo electrónico válido.",
+        "limit": "Demasiados registros desde aquí hoy. Inténtelo de nuevo mañana.",
+        "wait": "Se envió un código hace un momento. Espere un minuto e inténtelo de nuevo.",
+        "bot": "No pudimos verificar este navegador. Recargue la página e inténtelo de nuevo.",
+        "failed": "Algo salió mal. Inténtelo de nuevo en un minuto.",
+        "code": "Ese código no funcionó. Revíselo o solicite uno nuevo enviando el formulario de nuevo."
+      },
+      "failTitle": "No pudimos completar su registro",
+      "fail": {
+        "not_found": "Este enlace de registro ya no es válido.",
+        "email": "Ha iniciado sesión con un correo electrónico distinto del que figura en el registro. Cierre la sesión y use el código enviado a ese correo electrónico.",
+        "failed": "No se pudo crear su cuenta en este momento. Inténtelo de nuevo en un minuto."
+      },
+      "again": "Volver al registro"
     }
   },
   "login": {
@@ -3794,7 +3831,9 @@
       "review": "Publicado. VIA está verificando tu perfil antes de incluirlo; te avisaremos cuando lo haga.",
       "blocked": "VIA no puede incluir esta empresa en la red. Contacta con el servicio de soporte si crees que es un error.",
       "withdrawn": "Tu perfil ya no está en la red VIA.",
-      "drafted": "Su agente redactó el perfil. Revíselo abajo, corrija lo que haga falta en Corregir o añadir detalles y luego publíquelo."
+      "drafted": "Su agente redactó el perfil. Revíselo abajo, corrija lo que haga falta en Corregir o añadir detalles y luego publíquelo.",
+      "welcome": "Bienvenido. Suba el perfil de su empresa o indique su sitio web, y su agente redactará su ficha para que usted la revise.",
+      "topup": "Gracias. Su recarga aparece aquí en un minuto tras completarse el pago."
     },
     "err": {
       "role": "Solo un propietario o gerente puede hacer esto.",
@@ -4027,7 +4066,16 @@
       },
       "pay": {
         "title": "Pago para abrir solicitudes",
-        "what": "No se necesita recarga. La apertura de solicitudes está cubierta por su plan de VIA Merch, hasta un límite mensual. Superado el límite, cada solicitud se factura con su suscripción a una tarifa pequeña proporcional al tamaño del pedido. Lo que quede del límite se mostrará aquí cuando se abran las solicitudes."
+        "what": "No se necesita recarga. La apertura de solicitudes está cubierta por su plan de VIA Merch, hasta un límite mensual. Superado el límite, cada solicitud se factura con su suscripción a una tarifa pequeña proporcional al tamaño del pedido. Lo que quede del límite se mostrará aquí cuando se abran las solicitudes.",
+        "balance": "Saldo",
+        "direct": "Su agente usa este saldo para abrir el brief completo cuando un comprador envía uno que se ajusta a sus límites. Comenzó con un crédito de bienvenida; recargue con tarjeta cuando necesite más. No se gasta nada hasta que se abren los briefs.",
+        "topup": "Recargar con tarjeta",
+        "kind": {
+          "grant": "Crédito de bienvenida",
+          "topup": "Recarga con tarjeta",
+          "deduction": "Brief abierto",
+          "refund": "Reembolso"
+        }
       }
     }
   }
