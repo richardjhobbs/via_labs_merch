@@ -87,11 +87,11 @@ The overarching objective: any maker can be on the VIA network and answer reques
 | Paying to open a brief | Covered by the Merch subscription: VIA pays the x402 fee for the company's agent from a monthly allowance per plan that VIA monitors (Merch Watch counts briefs opened and spend; the company sees what is left) | Wallet: 1 USDC welcome credit, the same as a consumer or a store gets, then tops up by card, or with stablecoin, to open more |
 | Answering | A desk drafts, a person approves through the gate, in the Merch workspace | Answers on VIA through the seller admin, one person approving |
 
-The allowance, not an unlimited promise, keeps the cost of the free lane known: the buyer-standing cap means most briefs from new and checked buyers cost $1 to $7.50 to open, and VIA sees each company's use against its plan. What happens past the allowance (stop, or charge per brief) is the founder's decision.
+The allowance, not an unlimited promise, keeps the cost of the free lane known: the buyer-standing cap means most briefs from new and checked buyers cost $1 to $7.50 to open, and VIA sees each company's use against its plan. Past the allowance, each further brief is charged to the company at its band fee (founder, 18 December 2026), billed with the subscription; the company's own limits (bands, buyer standing, a spending cap) still decide which briefs its agent opens.
 
 The 1 USDC welcome credit opens one brief from a new buyer (always charged at the lowest band). That is the test: a direct maker sees a real brief, then tops up. Validation for a direct maker is the existing first-time check (domain email, website, business registration) plus the same sanctions and forced labour screen; an Open Supply Hub ID counts in its favour. Merch is the upgrade path: a direct maker that answers briefs is the obvious Merch prospect, and the pitch is "briefs included, and a workspace to answer them well".
 
-Built so far: the Merch lane's profile and identity. Not built: briefs, the subscription allowance, and direct maker registration on VIA (reuses store registration, the welcome credit in `lib/app/store-credits.ts` and the profile schema in `lib/app/makers/maker-profile.ts`).
+Built so far: the Merch lane's profile and identity. Not built: briefs, the subscription allowance and charging past it, and direct maker registration on VIA (reuses store registration, the welcome credit in `lib/app/store-credits.ts` and the profile schema in `lib/app/makers/maker-profile.ts`).
 
 **Keeping buyers honest.** The buyer pays nothing, so a buyer could inflate a brief to make it look worth opening, and the company would pay a higher fee for a smaller order. Five controls, all on the network side:
 
