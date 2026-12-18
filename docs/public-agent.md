@@ -77,7 +77,7 @@ Founder, 18 December 2026: the point of putting Merch on VIA is that an x402 pay
 
 **Who pays at the door:**
 
-- **The buyer pays the band fee to submit.** This is the validation: a paid brief from an identified wallet is a genuine enquiry. The same check stops spam and stops competitors posing as buyers to collect prices, so no manual checks are needed.
+- **The buyer pays the band fee to submit.** This is the validation: a paid brief from an identified wallet is a genuine enquiry. It stops spam and makes it costly for competitors to pose as buyers to collect prices. The existing rule stays alongside it: a buyer already on VIA shows its record, and a first-time buyer supplies company domain email, website and registration number for VIA to check.
 - **The company pays the band fee to open the full brief.** It pays from the monthly budget it sets in Merch, the same as a retail seller opening a brief today.
 - **Sending the offer back** keeps the existing micro offer fee. Opening the brief is what validates the company.
 
