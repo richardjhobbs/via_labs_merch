@@ -4,6 +4,9 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { markSeen } from './nav-actions';
 
+// one empty set of flags for shells that pass none: a fresh {} each render would reset the state in a loop
+export const NO_FLAGS: Record<string, number> = Object.freeze({}) as Record<string, number>;
+
 export const navKey = (seg: string) => seg || 'day';
 
 // New entries since the person last opened a tab (merch.nav_flags); opening the tab clears its flag.
@@ -25,7 +28,7 @@ export const Gear = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="
 
 export const Flag = ({ n }: { n?: number }) => (n ? <span className="nav-flag" aria-label={String(n)}>{n > 99 ? '99+' : n}</span> : null);
 
-export function Rail({ base, items, tenantId, flags: initial = {} }: { base: string; items: [string, string][]; tenantId?: string; flags?: Record<string, number> }) {
+export function Rail({ base, items, tenantId, flags: initial = NO_FLAGS }: { base: string; items: [string, string][]; tenantId?: string; flags?: Record<string, number> }) {
   const { flags, active } = useFlags(base, tenantId, items, initial);
   return (
     <nav className="flex flex-col gap-0.5">

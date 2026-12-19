@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Logo } from '@/components/logo';
-import { useFlags, navKey, Flag, Gear } from './rail';
+import { useFlags, navKey, Flag, Gear, NO_FLAGS } from './rail';
 
 const ICONS: Record<string, React.ReactNode> = {
   '': <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>,
@@ -20,7 +20,7 @@ const ICONS: Record<string, React.ReactNode> = {
 };
 const Icon = ({ k }: { k: string }) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICONS[k]}</svg>;
 
-export function MobileNav({ base, tenantName, sub, items, tabs, labels, brand, children, tenantId, flags: initial = {} }: {
+export function MobileNav({ base, tenantName, sub, items, tabs, labels, brand, children, tenantId, flags: initial = NO_FLAGS }: {
   base: string; tenantName: string; sub: string;
   items: [string, string][]; tabs: [string, string][];
   labels: { more: string; menu: string; close: string };
