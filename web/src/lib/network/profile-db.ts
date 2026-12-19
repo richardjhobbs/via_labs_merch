@@ -18,7 +18,10 @@ export type NetworkRow = {
   status: 'none' | 'listed' | 'review' | 'withdrawn' | 'blocked'; via_slug: string | null; via_url: string | null; via_agent_id: string | null;
   published_at: string | null; published_by_name: string | null; confirmed_at: string | null; last_error: string | null; updated_at: string;
   read_meta: ReadMeta | null;
+  approval: Approval; approval_requested_at: string | null; approval_requested_by_name: string | null;
+  approval_decided_at: string | null; approval_decided_by: string | null; approval_note: string | null;
 };
+export type Approval = 'none' | 'requested' | 'approved' | 'declined';
 export type ReadMeta = { at: string; by: string; sources: string[]; filled: string[]; unclear: string[] };
 
 const NETWORK = (process.env.VIA_NETWORK_URL || 'https://app.getvia.xyz').replace(/\/$/, '');
@@ -30,6 +33,31 @@ export const kindCanPublish = (kind: string) => !!KIND_TO_TYPE[kind];
 export async function loadNetworkRow(tenantId: string): Promise<NetworkRow | null> {
   const { data } = await supabaseAdmin().from('network_profiles').select('*').eq('tenant_id', tenantId).maybeSingle();
   return (data as NetworkRow | null) ?? null;
+}
+
+/** A network-only company sends its profile to VIA. Approved stays approved; a declined one may ask again. */
+export async function requestApproval(tenantId: string, byName: string) {
+  const now = new Date().toISOString();
+  const { data } = await supabaseAdmin().from('network_profiles')
+    .update({ approval: 'requested', approval_requested_at: now, approval_requested_by_name: byName, approval_note: null, updated_at: now })
+    .eq('tenant_id', tenantId).in('approval', ['none', 'declined', 'requested']).select('tenant_id');
+  return !!data?.length;
+}
+
+/** VIA Labs decides in the console. Only a profile that is waiting can be decided, once. */
+export async function decideApproval(tenantId: string, decision: 'approved' | 'declined', by: string, note: string | null) {
+  const now = new Date().toISOString();
+  const { data } = await supabaseAdmin().from('network_profiles')
+    .update({ approval: decision, approval_decided_at: now, approval_decided_by: by, approval_note: note, updated_at: now })
+    .eq('tenant_id', tenantId).in('approval', decision === 'approved' ? ['requested', 'declined'] : ['requested', 'approved']).select('tenant_id');
+  return !!data?.length;
+}
+
+/** Profiles waiting for VIA, oldest first, for the console. */
+export async function approvalQueue() {
+  const { data } = await supabaseAdmin().from('network_profiles').select('tenant_id, approval_requested_at, approval_requested_by_name')
+    .eq('approval', 'requested').order('approval_requested_at').limit(100);
+  return (data || []) as { tenant_id: string; approval_requested_at: string; approval_requested_by_name: string | null }[];
 }
 
 /** The company's accepted, in-date certificates from its own ESG records (company obligations only, never a supplier's). */

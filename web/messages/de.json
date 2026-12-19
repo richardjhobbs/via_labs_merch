@@ -117,7 +117,7 @@
       "email": "Geschäftliche E-Mail",
       "url": "Website (optional)",
       "send": "Senden Sie mir einen Anmeldecode",
-      "fine": "Wir erstellen Ihr Konto, sobald Sie den Code eingeben. Ihr Profil wird erst veröffentlicht, wenn Sie es freigeben, nachdem VIA das Unternehmen gegen öffentliche Sanktions und Zwangsarbeitslisten geprüft hat.",
+      "fine": "Wir erstellen Ihr Konto, sobald Sie den Code eingeben. Ihr Profil wird erst veröffentlicht, nachdem VIA es genehmigt hat und Sie es veröffentlichen; VIA prüft das Unternehmen außerdem gegen öffentliche Sanktions und Zwangsarbeitslisten.",
       "sentTo": "Wir haben einen Anmeldecode an {email} gesendet. Geben Sie ihn hier ein.",
       "code": "Anmeldecode",
       "verify": "Mein Konto erstellen",
@@ -3843,7 +3843,9 @@
       "withdrawn": "Ihr Profil ist nicht mehr im VIA Netzwerk.",
       "drafted": "Ihr Agent hat das Profil entworfen. Prüfen Sie es unten, korrigieren Sie alles unter Details korrigieren oder ergänzen und veröffentlichen Sie dann.",
       "welcome": "Willkommen. Laden Sie Ihr Unternehmensprofil hoch oder geben Sie Ihre Website an, und Ihr Agent entwirft Ihren Eintrag zur Prüfung.",
-      "topup": "Vielen Dank. Ihre Aufladung erscheint hier innerhalb einer Minute nach Zahlungseingang."
+      "topup": "Vielen Dank. Ihre Aufladung erscheint hier innerhalb einer Minute nach Zahlungseingang.",
+      "sent_approval": "Zur Genehmigung an VIA gesendet. Wir benachrichtigen Sie per E-Mail, sobald es genehmigt wurde, und danach können Sie veröffentlichen.",
+      "draftedApproval": "Ihr Agent hat das Profil entworfen. Prüfen Sie es unten und korrigieren Sie alles, was angepasst werden muss, und senden Sie es dann zur Genehmigung an VIA."
     },
     "err": {
       "role": "Nur ein Inhaber oder Manager kann dies tun.",
@@ -3860,7 +3862,8 @@
       "site_empty": "Die Website enthielt keinen Text, den Ihr Agent lesen konnte. Laden Sie stattdessen Ihre Profildatei hoch.",
       "read_model": "Ihr Agent ist gerade nicht verfügbar. Versuchen Sie es in einigen Minuten erneut.",
       "read_read": "Ihr Agent konnte dieses Material nicht lesen. Versuchen Sie eine andere Datei.",
-      "read_not_company": "Dieses Material beschreibt kein Unternehmen. Geben Sie Ihr eigenes Unternehmensprofil oder Ihre Website an."
+      "read_not_company": "Dieses Material beschreibt kein Unternehmen. Geben Sie Ihr eigenes Unternehmensprofil oder Ihre Website an.",
+      "approval": "VIA hat dieses Profil noch nicht genehmigt, daher kann es nicht veröffentlicht werden. Ihre Änderungen sind gespeichert. Senden Sie es zuerst zur Genehmigung an VIA."
     },
     "status": {
       "title": "Status",
@@ -4087,6 +4090,23 @@
           "refund": "Rückerstattung"
         }
       }
+    },
+    "approval": {
+      "title": "Genehmigung durch VIA",
+      "pill": {
+        "none": "Noch nicht gesendet",
+        "requested": "Warten auf VIA",
+        "approved": "Genehmigt",
+        "declined": "Nicht genehmigt"
+      },
+      "none": "VIA genehmigt jedes Unternehmen, das dem Netzwerk beitritt, direkt, bevor sein Profil veröffentlicht werden kann. Prüfen Sie das Profil unten, korrigieren Sie, was angepasst werden muss, und senden Sie es dann zur Genehmigung an VIA.",
+      "requested": "Am {when} zur Genehmigung an VIA gesendet. Wir benachrichtigen Sie per E-Mail, sobald es genehmigt wurde. Sie können das Profil in der Zwischenzeit weiter korrigieren: VIA sieht die neueste Version.",
+      "approved": "Am {when} von VIA genehmigt. Sie können Ihr Profil jetzt veröffentlichen.",
+      "declined": "VIA hat dieses Profil nicht genehmigt: {note} Korrigieren Sie es und senden Sie es erneut.",
+      "send": "Zur Genehmigung an VIA senden",
+      "saveSend": "Speichern und zur Genehmigung an VIA senden",
+      "sendNote": "Ihr Profil wird erst veröffentlicht, nachdem VIA es genehmigt hat.",
+      "waitNote": "Warten auf VIA. Die Veröffentlichung wird hier freigeschaltet, sobald VIA Ihr Profil genehmigt."
     }
   }
 }

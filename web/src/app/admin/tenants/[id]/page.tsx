@@ -5,10 +5,12 @@ import { setFeature } from '../../actions';
 import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
-import { inviteMember, resendInvite, loadSampleAction, loadSampleThreadsAction, setMemberScope, requestSupport, endSupport, setAddon, declineAddon, setDevelopmentTrack, setSoul, setLogo } from '../../actions';
+import { decideNetwork, inviteMember, resendInvite, loadSampleAction, loadSampleThreadsAction, setMemberScope, requestSupport, endSupport, setAddon, declineAddon, setDevelopmentTrack, setSoul, setLogo } from '../../actions';
 import { activeSupportGrant, pendingSupportRequest, supportHistory, SUPPORT_HOURS } from '@/lib/support';
 import { InboundSim } from '@/app/app/[tenant]/agents/panels';
 import { SubmitButton } from '@/components/submit-button';
+import { loadNetworkRow } from '@/lib/network/profile-db';
+import { CERT_NAMES } from '@/lib/network/maker-profile';
 
 const ROLES = ['owner', 'manager', 'merchandiser', 'qc', 'compliance', 'logistics', 'viewer'] as const;
 
@@ -32,6 +34,10 @@ export default async function TenantAdmin({ params, searchParams }: { params: Pr
     sb.from('gates').select('stream, level, locked').eq('tenant_id', id).order('stream'),
     grant ? sb.from('ledger').select('id, at, actor, what, gate').eq('tenant_id', id).order('id', { ascending: false }).limit(20) : none,
   ]);
+  // a company that joined the network directly: its profile waits for VIA's approval before it can publish
+  const netOnly = !!(tenant.settings as { network_only?: boolean })?.network_only;
+  const net = netOnly ? await loadNetworkRow(id) : null;
+  const nd = net?.draft || {};
   const when = (s: string | null) => (s ? new Date(s).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '');
   const { data: addonReq } = await sb.from('addon_requests').select('id, note, requested_by_name, requested_at').eq('tenant_id', id).eq('status', 'requested').maybeSingle();
   // the company's own instructions to its agent are its content: read and set here only under a support grant
@@ -43,9 +49,29 @@ export default async function TenantAdmin({ params, searchParams }: { params: Pr
     <div>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2"><h1>{tenant.name}</h1><span className="pill">{tenant.kind.replace('_', ' ')}</span><span className="pill">{tenant.plan}</span><span className="muted small mono">{tenant.slug}</span>{grant && <><form action={loadSampleAction} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><SubmitButton className="btn sm" title="Loads the Meridian sample world: 5 customers, 17 suppliers, 38 POs. Only into an empty company.">Load sample data</SubmitButton></form><form action={loadSampleThreadsAction}><input type="hidden" name="tenant_id" value={id} /><SubmitButton className="btn sm" title="Loads the sample order files: conversations with factories, mills, forwarder, lab and each customer function.">Load sample conversations</SubmitButton></form><Link className="btn sm" href={`/app/${tenant.slug}`}>Open workspace →</Link></>}</div>
       {error && <div className="notice crit mt-3">{error}</div>}
-      {sent && <div className="notice mt-3">{sent === 'support request' ? 'Support access requested. The owners and managers have been emailed.' : sent === 'agent instructions saved' ? 'Agent instructions saved.' : `Invite emailed to ${sent}.`}</div>}
+      {sent && <div className="notice mt-3">{sent === 'support request' ? 'Support access requested. The owners and managers have been emailed.' : sent === 'agent instructions saved' ? 'Agent instructions saved.' : sent.startsWith('profile ') ? `The company profile is ${sent.slice(8)}; the owners and managers have been emailed.` : `Invite emailed to ${sent}.`}</div>}
       <div className="grid gap-6 mt-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="grid gap-5 min-w-0">
+          {netOnly && <div className="card" id="network" style={{ borderColor: net?.approval === 'requested' ? 'var(--warn)' : undefined }}>
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><h2>VIA network profile</h2>
+              <span className={`pill ${net?.approval === 'approved' ? 'ok' : net?.approval === 'declined' ? 'crit' : 'warn'}`}>{net?.approval === 'requested' ? 'waiting for approval' : net?.approval === 'approved' ? 'approved' : net?.approval === 'declined' ? 'not approved' : 'not sent yet'}</span>
+              {net?.status && net.status !== 'none' && <span className="pill">{net.status}</span>}</div>
+            <p className="muted small mt-2">This company joined the network directly. It can publish only after you approve its profile. Publishing then screens it against the sanctions and forced labour lists on app.getvia.xyz.</p>
+            {net?.approval_requested_at && <p className="small mt-2">Sent by {net.approval_requested_by_name || 'the company'} · {when(net.approval_requested_at)}</p>}
+            {net?.approval_decided_at && <p className="small mt-1 muted">Decided by {net.approval_decided_by} · {when(net.approval_decided_at)}{net.approval_note ? ` · ${net.approval_note}` : ''}</p>}
+            {Object.keys(nd).length ? <div className="grid gap-1 small mt-3">
+              <div style={{ fontSize: 15 }}><b>{nd.name}</b>{nd.trading_name ? <span className="muted"> ({nd.trading_name})</span> : null}{nd.type ? <span className="pill ml-2">{String(nd.type).replace('_', ' ')}</span> : null}</div>
+              {nd.about && <p style={{ whiteSpace: 'pre-wrap' }}>{nd.about}</p>}
+              {([['Facilities', (nd.facilities || []).map((f) => [f.name, f.city, f.country].filter(Boolean).join(', ')).join(' · ')], ['Categories', (nd.categories || []).join(', ')], ['Processes', (nd.processes || []).join(', ')], ['Materials', (nd.materials || []).join(', ')], ['Certificates (as stated)', (nd.certifications || []).map((c) => CERT_NAMES[c.code] + (c.valid_until ? ` (${c.valid_until})` : '')).join(', ')], ['Minimums', [nd.moq_per_style && `${nd.moq_per_style} per style`, nd.moq_per_colour && `${nd.moq_per_colour} per colour`].filter(Boolean).join(', ')], ['Website', nd.website || ''], ['Markets', (nd.markets || []).join(', ')], ['Wants', nd.wants?.note || '']] as [string, string][]).filter(([, v]) => v).map(([k, v]) => <div key={k} className="grid gap-2 sm:grid-cols-[170px_1fr]"><span className="muted">{k}</span><span>{v}</span></div>)}
+              {net?.read_meta && <div className="muted mt-1">Drafted by its agent from {net.read_meta.sources.join(', ')} · {when(net.read_meta.at)}</div>}
+            </div> : <p className="muted small mt-3">No profile drafted yet.</p>}
+            {net && ['requested', 'approved', 'declined'].includes(net.approval) && <div className="flex flex-wrap items-end gap-2 mt-4">
+              {net.approval !== 'approved' && <form action={decideNetwork}><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="decision" value="approved" /><SubmitButton className="btn primary sm">Approve</SubmitButton></form>}
+              {net.approval !== 'declined' && <form action={decideNetwork} className="flex flex-wrap items-end gap-2" style={{ flex: '1 1 320px' }}><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="decision" value="declined" />
+                <label className="f" style={{ margin: 0, flex: '1 1 240px' }}><span>Reason the company will see</span><input className="input sm" name="note" maxLength={500} required placeholder="e.g. We could not confirm the factory address. Add your Open Supply Hub ID." /></label>
+                <SubmitButton className="btn sm red">{net.approval === 'approved' ? 'Withdraw approval' : 'Decline'}</SubmitButton></form>}
+            </div>}
+          </div>}
           <div className="card">
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><h2>Merch Watch</h2>{watchSig?.health ? <span className={`pill ${watchSig.health === 'act' ? 'crit' : watchSig.health === 'watch' ? 'warn' : 'ok'}`}>{watchSig.health === 'good' ? 'fine' : watchSig.health}</span> : <span className="pill">not checked</span>}<Link className="btn sm ml-auto" href="/admin/watch">Open Merch Watch</Link></div>
             {watchSig?.summary && <p className="small mt-2">{watchSig.summary}</p>}

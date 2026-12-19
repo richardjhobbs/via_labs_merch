@@ -117,7 +117,7 @@
       "email": "Correo electrónico laboral",
       "url": "Sitio web (opcional)",
       "send": "Envíenme un código de acceso",
-      "fine": "Creamos su cuenta cuando introduzca el código. Su perfil se publica solo cuando usted lo publique, después de que VIA verifique la empresa frente a listas públicas de sanciones y de trabajo forzoso.",
+      "fine": "Creamos su cuenta en cuanto introduzca el código. Su perfil se publica solo después de que VIA lo apruebe y usted lo publique; VIA también verifica la empresa frente a listas públicas de sanciones y de trabajo forzoso.",
       "sentTo": "Enviamos un código de acceso a {email}. Introdúzcalo aquí.",
       "code": "Código de acceso",
       "verify": "Crear mi cuenta",
@@ -3843,7 +3843,9 @@
       "withdrawn": "Tu perfil ya no está en la red VIA.",
       "drafted": "Su agente redactó el perfil. Revíselo abajo, corrija lo que haga falta en Corregir o añadir detalles y luego publíquelo.",
       "welcome": "Bienvenido. Suba el perfil de su empresa o indique su sitio web, y su agente redactará su ficha para que usted la revise.",
-      "topup": "Gracias. Su recarga aparece aquí en un minuto tras completarse el pago."
+      "topup": "Gracias. Su recarga aparece aquí en un minuto tras completarse el pago.",
+      "sent_approval": "Enviado a VIA para su aprobación. Le enviaremos un correo electrónico cuando se apruebe y entonces podrá publicar.",
+      "draftedApproval": "Su agente redactó el perfil. Revíselo a continuación y corrija lo que sea necesario, luego envíelo a VIA para su aprobación."
     },
     "err": {
       "role": "Solo un propietario o gerente puede hacer esto.",
@@ -3860,7 +3862,8 @@
       "site_empty": "El sitio web no tenía texto que su agente pudiera leer. Suba el archivo de su perfil en su lugar.",
       "read_model": "Su agente no está disponible en este momento. Inténtelo de nuevo en unos minutos.",
       "read_read": "Su agente no pudo leer ese material. Pruebe con otro archivo.",
-      "read_not_company": "Ese material no describe una empresa. Indique el perfil de su propia empresa o su sitio web."
+      "read_not_company": "Ese material no describe una empresa. Indique el perfil de su propia empresa o su sitio web.",
+      "approval": "VIA aún no ha aprobado este perfil, por lo que no se puede publicar. Sus cambios están guardados. Envíelo primero a VIA para su aprobación."
     },
     "status": {
       "title": "Estado",
@@ -4087,6 +4090,23 @@
           "refund": "Reembolso"
         }
       }
+    },
+    "approval": {
+      "title": "Aprobación por VIA",
+      "pill": {
+        "none": "Aún no enviado",
+        "requested": "Esperando a VIA",
+        "approved": "Aprobado",
+        "declined": "No aprobado"
+      },
+      "none": "VIA aprueba directamente a cada empresa que se une a la red antes de que se pueda publicar su perfil. Revise el perfil a continuación, corrija lo que sea necesario y luego envíelo a VIA para su aprobación.",
+      "requested": "Enviado a VIA para su aprobación el {when}. Le enviaremos un correo electrónico cuando se apruebe. Mientras tanto, puede seguir corrigiendo el perfil: VIA ve la versión más reciente.",
+      "approved": "Aprobado por VIA el {when}. Ya puede publicar su perfil.",
+      "declined": "VIA no aprobó este perfil: {note} Corríjalo y envíelo de nuevo.",
+      "send": "Enviar a VIA para su aprobación",
+      "saveSend": "Guardar y enviar a VIA para su aprobación",
+      "sendNote": "Su perfil se publica solo después de que VIA lo apruebe.",
+      "waitNote": "Esperando a VIA. La publicación se habilita aquí una vez que VIA apruebe su perfil."
     }
   }
 }

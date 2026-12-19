@@ -64,7 +64,7 @@ export async function finishJoin(requestId: string, user: { id: string; email?: 
     const to = process.env.ADMIN_NOTIFY_EMAIL;
     const site = (process.env.NEXT_PUBLIC_APP_URL || 'https://merch.getvia.xyz').replace(/\/$/, '');
     if (to) await sendMail({ to, subject: `VIA network sign-up: ${req.company}`, text: `${name} <${req.email}>\n${req.kind}${req.country ? ', ' + req.country : ''}${req.url ? '\n' + req.url : ''}\n\nNetwork-only company created: ${site}/admin/tenants/${t.id}`,
-      html: brandedHtml({ title: `Network sign-up: ${req.company}`, paragraphs: [`${name} <${req.email}>`, `${String(req.kind).replace('_', ' ')}${req.country ? ', ' + req.country : ''}${req.url ? ' · ' + req.url : ''}`, 'A network-only company was created. It publishes only after its profile is screened by VIA.'], cta: { label: 'Open the company', url: `${site}/admin/tenants/${t.id}` } }) }).catch(() => {});
+      html: brandedHtml({ title: `Network sign-up: ${req.company}`, paragraphs: [`${name} <${req.email}>`, `${String(req.kind).replace('_', ' ')}${req.country ? ', ' + req.country : ''}${req.url ? ' · ' + req.url : ''}`, 'A network-only company was created. It can publish only after you approve its profile in the console.'], cta: { label: 'Open the company', url: `${site}/admin/tenants/${t.id}` } }) }).catch(() => {});
     return { ok: true, slug };
   } catch (e) {
     console.error('[join] could not create the company:', e instanceof Error ? e.message : e);

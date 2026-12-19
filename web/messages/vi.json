@@ -117,7 +117,7 @@
       "email": "Email công việc",
       "url": "Trang web (không bắt buộc)",
       "send": "Gửi cho tôi mã đăng nhập",
-      "fine": "Chúng tôi tạo tài khoản của quý vị sau khi quý vị nhập mã. Hồ sơ của quý vị chỉ được đăng công khai khi quý vị xuất bản, sau khi VIA kiểm tra công ty đối chiếu với các danh sách trừng phạt công khai và lao động cưỡng bức.",
+      "fine": "Chúng tôi tạo tài khoản của quý vị sau khi quý vị nhập mã. Hồ sơ của quý vị chỉ hiển thị sau khi VIA phê duyệt và quý vị xuất bản; VIA cũng kiểm tra công ty dựa trên các danh sách trừng phạt công khai và danh sách lao động cưỡng bức.",
       "sentTo": "Chúng tôi đã gửi mã đăng nhập đến {email}. Hãy nhập mã tại đây.",
       "code": "Mã đăng nhập",
       "verify": "Tạo tài khoản của tôi",
@@ -3843,7 +3843,9 @@
       "withdrawn": "Hồ sơ của bạn không còn trên mạng lưới VIA.",
       "drafted": "Trợ lý của quý vị đã soạn thảo hồ sơ. Hãy kiểm tra bên dưới, chỉnh sửa bất cứ nội dung nào trong Sửa hoặc bổ sung chi tiết, rồi xuất bản.",
       "welcome": "Chào mừng. Hãy tải lên hồ sơ công ty hoặc cung cấp trang web của quý vị, agent sẽ soạn thảo tin đăng để quý vị kiểm tra.",
-      "topup": "Cảm ơn quý vị. Khoản nạp của quý vị sẽ hiển thị tại đây trong vòng một phút sau khi thanh toán thành công."
+      "topup": "Cảm ơn quý vị. Khoản nạp của quý vị sẽ hiển thị tại đây trong vòng một phút sau khi thanh toán thành công.",
+      "sent_approval": "Đã gửi đến VIA để phê duyệt. Chúng tôi sẽ gửi email cho quý vị khi hồ sơ được phê duyệt, sau đó quý vị có thể xuất bản.",
+      "draftedApproval": "Đại lý của quý vị đã soạn thảo hồ sơ. Hãy kiểm tra bên dưới và chỉnh sửa những gì cần thiết, sau đó gửi đến VIA để phê duyệt."
     },
     "err": {
       "role": "Chỉ chủ sở hữu hoặc quản lý mới có thể thực hiện thao tác này.",
@@ -3860,7 +3862,8 @@
       "site_empty": "Trang web không có văn bản nào mà trợ lý của quý vị có thể đọc. Hãy tải lên tệp hồ sơ của quý vị thay thế.",
       "read_model": "Trợ lý của quý vị hiện không khả dụng. Hãy thử lại sau vài phút.",
       "read_read": "Trợ lý của quý vị không thể đọc tài liệu đó. Hãy thử tệp khác.",
-      "read_not_company": "Tài liệu đó không mô tả một công ty. Hãy cung cấp hồ sơ công ty hoặc trang web của chính quý vị."
+      "read_not_company": "Tài liệu đó không mô tả một công ty. Hãy cung cấp hồ sơ công ty hoặc trang web của chính quý vị.",
+      "approval": "VIA chưa phê duyệt hồ sơ này, vì vậy không thể xuất bản. Các thay đổi của quý vị đã được lưu. Hãy gửi đến VIA để phê duyệt trước."
     },
     "status": {
       "title": "Trạng thái",
@@ -4087,6 +4090,23 @@
           "refund": "Hoàn tiền"
         }
       }
+    },
+    "approval": {
+      "title": "Phê duyệt bởi VIA",
+      "pill": {
+        "none": "Chưa gửi",
+        "requested": "Đang chờ VIA",
+        "approved": "Đã phê duyệt",
+        "declined": "Không được phê duyệt"
+      },
+      "none": "VIA phê duyệt trực tiếp mọi công ty tham gia mạng lưới trước khi hồ sơ của công ty có thể được xuất bản. Hãy kiểm tra hồ sơ bên dưới, chỉnh sửa những gì cần thiết, sau đó gửi đến VIA để phê duyệt.",
+      "requested": "Đã gửi đến VIA để phê duyệt vào {when}. Chúng tôi sẽ gửi email cho quý vị khi hồ sơ được phê duyệt. Trong lúc chờ, quý vị có thể tiếp tục chỉnh sửa hồ sơ: VIA sẽ thấy phiên bản mới nhất.",
+      "approved": "Đã được VIA phê duyệt vào {when}. Quý vị có thể xuất bản hồ sơ ngay bây giờ.",
+      "declined": "VIA không phê duyệt hồ sơ này: {note} Hãy chỉnh sửa và gửi lại.",
+      "send": "Gửi đến VIA để phê duyệt",
+      "saveSend": "Lưu và gửi đến VIA để phê duyệt",
+      "sendNote": "Hồ sơ của quý vị chỉ được công bố sau khi VIA phê duyệt.",
+      "waitNote": "Đang chờ VIA. Chức năng xuất bản sẽ mở tại đây khi VIA phê duyệt hồ sơ của quý vị."
     }
   }
 }

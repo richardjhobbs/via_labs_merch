@@ -10,7 +10,8 @@ import { requireTenant } from '@/lib/tenant';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { hasFeature, type TenantSettings } from '@/lib/features';
 import { parseDraft, clean } from '@/lib/network/form';
-import { buildProfile, pushToNetwork, kindCanPublish, loadNetworkRow, draftFromSources } from '@/lib/network/profile-db';
+import { buildProfile, pushToNetwork, kindCanPublish, loadNetworkRow, draftFromSources, requestApproval } from '@/lib/network/profile-db';
+import { sendMail, brandedHtml } from '@/lib/mail';
 import { readSite } from '@/lib/network/site-read';
 import type { Source } from '@/lib/network/reading';
 import { documentContent } from '@/lib/documents';
@@ -42,6 +43,40 @@ export async function saveNetwork(form: FormData) {
     await ledger('Took the company profile off the VIA network', { network_profile: row?.via_slug || null });
     revalidatePath(`/app/${slug}/network`);
     back('msg=withdrawn');
+  }
+
+  // A company that joined the network directly is approved by VIA before it can publish (founder, 19 Dec 2026).
+  const netOnly = !!tenant.settings?.network_only;
+  if (intent === 'request_approval' || intent === 'request_approval_saved') {
+    if (!netOnly) back('err=role');
+    let d;
+    if (intent === 'request_approval_saved') {
+      const row = await loadNetworkRow(tenant.id);
+      if (!row?.draft || !Object.keys(row.draft).length) back('err=nosource');
+      d = clean(row!.draft);
+    } else {
+      d = clean(parseDraft(form));
+      await admin.from('network_profiles').upsert({ tenant_id: tenant.id, draft: d, updated_by: user.id, updated_at: now }, { onConflict: 'tenant_id' });
+    }
+    const check = buildProfile(d, now);
+    if (!check.ok) back(`err=fields&f=${encodeURIComponent(check.fields.join(','))}`);
+    const row = await loadNetworkRow(tenant.id);
+    if (row?.approval === 'approved') { revalidatePath(`/app/${slug}/network`); back('msg=saved'); }
+    await requestApproval(tenant.id, who);
+    await ledger('Sent the company profile to VIA for approval', { network_profile: 'approval' });
+    const to = process.env.ADMIN_NOTIFY_EMAIL;
+    const site = (process.env.NEXT_PUBLIC_APP_URL || 'https://merch.getvia.xyz').replace(/\/$/, '');
+    if (to) await sendMail({ to, subject: `VIA network profile to approve: ${tenant.name}`, text: `${who} sent the profile of ${tenant.name} for approval.\n\nReview it: ${site}/admin/tenants/${tenant.id}#network`,
+      html: brandedHtml({ title: `Profile to approve: ${tenant.name}`, paragraphs: [`${who} sent the network profile of ${tenant.name} for approval. It cannot be published until you approve it.`], cta: { label: 'Review the profile', url: `${site}/admin/tenants/${tenant.id}#network` } }) }).catch(() => {});
+    revalidatePath(`/app/${slug}/network`);
+    back('msg=sent_approval');
+  }
+  if (netOnly && (intent === 'publish' || intent === 'publish_saved')) {
+    const row = await loadNetworkRow(tenant.id);
+    if (row?.approval !== 'approved') {
+      if (intent === 'publish') await admin.from('network_profiles').upsert({ tenant_id: tenant.id, draft: clean(parseDraft(form)), updated_by: user.id, updated_at: now }, { onConflict: 'tenant_id' });
+      back('err=approval');
+    }
   }
 
   let draft;

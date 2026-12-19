@@ -16,6 +16,7 @@ import { agentNameFree } from '@/lib/agents/naming';
 import { randomUUID } from 'crypto';
 import { cookies } from 'next/headers';
 import { MEDIA_BUCKET, MEDIA_MAX, MEDIA_TYPES } from '@/lib/media';
+import { decideApproval } from '@/lib/network/profile-db';
 
 const Tenant = z.object({ name: z.string().min(2).max(80), slug: z.string().regex(/^[a-z0-9-]{3,40}$/), kind: z.enum(['buying_office', 'brand', 'factory', 'trading', 'retailer']), plan: z.enum(['retainer', 'trial', 'per_user']), locale: z.string().max(5), tz: z.string().max(60), owner_email: z.string().email() });
 const ROLES = ['owner', 'manager', 'merchandiser', 'qc', 'compliance', 'logistics', 'viewer'] as const;
@@ -300,4 +301,30 @@ export async function setConsoleTheme(theme: 'light' | 'dark') {
   if (theme !== 'light' && theme !== 'dark') return;
   (await cookies()).set('merch_theme', theme, { path: '/', sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 60 * 60 * 24 * 365 });
   revalidatePath('/admin', 'layout');
+}
+
+// VIA approval of a network-only company's profile (founder, 19 Dec 2026; migration 0067). Approve opens Publish
+// for the company; Decline needs a reason, which the company sees. Each decision is a ledger row on the company
+// and an email to its owners and managers. The profile itself is never changed here.
+export async function decideNetwork(form: FormData) {
+  const me = await requireAdmin();
+  const tenantId = String(form.get('tenant_id')), decision = form.get('decision') === 'approved' ? 'approved' : 'declined';
+  const note = String(form.get('note') || '').trim().slice(0, 500) || null;
+  const back = (q: string) => redirect(`/admin/tenants/${tenantId}?${q}#network`);
+  if (decision === 'declined' && !note) back('error=' + encodeURIComponent('Give the company a reason to decline.'));
+  if (!(await decideApproval(tenantId, decision, me.user.email || 'VIA Labs', note))) back('error=' + encodeURIComponent('Nothing to decide: the profile is not waiting for approval.'));
+  const sb = supabaseAdmin();
+  await sb.rpc('ledger_append', { p_tenant: tenantId, p_channel: 'Console', p_actor: `VIA admin (${me.user.email})`, p_actor_user: me.user.id, p_counterparty: 'VIA network', p_stream: 'Setup', p_order: null, p_what: decision === 'approved' ? 'VIA approved the company profile for the VIA network; it can be published' : `VIA did not approve the company profile for the VIA network${note ? `: ${note}` : ''}`, p_gate: 'ADMIN', p_gated: true, p_ref: { network_profile: 'approval', decision } });
+  const [{ data: t }, { data: ms }] = await Promise.all([sb.from('tenants').select('name, slug').eq('id', tenantId).single(), sb.from('memberships').select('user_id').eq('tenant_id', tenantId).in('role', ['owner', 'manager'])]);
+  if (t) {
+    const url = `${(process.env.NEXT_PUBLIC_APP_URL || 'https://merch.getvia.xyz').replace(/\/$/, '')}/app/${t.slug}/network`;
+    const subject = decision === 'approved' ? `Your VIA network profile is approved: ${t.name}` : `Your VIA network profile: ${t.name}`;
+    const text = decision === 'approved' ? 'VIA has approved your company profile. You can publish it on the VIA network now.' : `VIA has not approved your company profile yet. ${note} Correct it and send it again.`;
+    for (const m of ms || []) {
+      const email = (await sb.auth.admin.getUserById(m.user_id)).data?.user?.email;
+      if (email) await sendMail({ to: email, subject, text: `${text}\n\n${url}`, html: brandedHtml({ title: subject, paragraphs: [text], cta: { label: decision === 'approved' ? 'Publish your profile' : 'Open your profile', url } }) }).catch(() => {});
+    }
+  }
+  revalidatePath(`/admin/tenants/${tenantId}`); revalidatePath('/admin');
+  back('sent=' + encodeURIComponent(decision === 'approved' ? 'profile approved' : 'profile not approved'));
 }

@@ -22,8 +22,8 @@ import { loadIdentity } from '@/lib/network/identity';
 import { saveNetwork, readForProfile } from './network-actions';
 
 const MARKETS = ['US', 'CA', 'GB', 'DE', 'FR', 'NL', 'BE', 'ES', 'IT', 'SE', 'DK', 'NO', 'PL', 'JP', 'KR', 'CN', 'HK', 'AU', 'NZ', 'AE', 'SA', 'IN', 'SG', 'BR', 'MX'];
-const MSGS = ['saved', 'listed', 'review', 'blocked', 'withdrawn', 'drafted', 'welcome', 'topup'];
-const ERRS = ['role', 'feature', 'kind', 'fields', 'network', 'config', 'nosource', 'toobig', 'filetype', 'site_url', 'site_unreachable', 'site_empty', 'read_model', 'read_read', 'read_not_company'];
+const MSGS = ['saved', 'listed', 'review', 'blocked', 'withdrawn', 'drafted', 'welcome', 'topup', 'sent_approval'];
+const ERRS = ['approval', 'role', 'feature', 'kind', 'fields', 'network', 'config', 'nosource', 'toobig', 'filetype', 'site_url', 'site_unreachable', 'site_empty', 'read_model', 'read_read', 'read_not_company'];
 const NEEDED = ['about', 'facilities', 'categories'] as const;
 
 export default async function NetworkProfile({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ msg?: string; err?: string; f?: string }> }) {
@@ -43,6 +43,9 @@ export default async function NetworkProfile({ params, searchParams }: { params:
   const netOnly = !!tenant.settings?.network_only;
   const direct = acct?.lane === 'direct' || netOnly;
   const canPublish = kindCanPublish(String(tn?.kind));
+  // a company that joined the network directly publishes only once VIA has approved its profile
+  const approval = row?.approval || 'none';
+  const needsApproval = netOnly && approval !== 'approved';
   const d: Draft = row?.draft && Object.keys(row.draft).length ? row.draft : await prefill({ id: tenant.id, name: String(tn?.name || tenant.name), kind: String(tn?.kind) });
   // certificates on file in ESG stay marked as such, even on a draft saved before they were accepted
   const esg = new Map((await esgCertificates(tenant.id)).map((c) => [c.code, c]));
@@ -95,7 +98,7 @@ export default async function NetworkProfile({ params, searchParams }: { params:
       <p className="muted mt-2">{t('intro')}</p>
       <p className="muted small mt-1">{t('scope')}</p>
 
-      {msg && MSGS.includes(msg) && <div className={`notice mt-3 ${msg === 'blocked' ? 'crit' : msg === 'review' ? 'warn' : ''}`}>{t(`msg.${msg}` as never)}</div>}
+      {msg && MSGS.includes(msg) && <div className={`notice mt-3 ${msg === 'blocked' ? 'crit' : msg === 'review' ? 'warn' : ''}`}>{t(`msg.${netOnly && msg === 'drafted' ? 'draftedApproval' : msg}` as never)}</div>}
       {err && ERRS.includes(err) && <div className="notice crit mt-3">{t(`err.${err}` as never)}{err === 'fields' && badFields.size ? ` ${[...badFields].map((k) => t(`field.${['name', 'type', 'about', 'website', 'facilities', 'categories', 'certifications', 'wants', 'languages', 'founded_year'].includes(k) ? k : 'other'}` as never)).join(', ')}` : ''}</div>}
       {!canPublish && <div className="notice warn mt-3">{t('err.kind')}</div>}
       {!networkConfigured() && <div className="notice warn mt-3">{t('err.config')}</div>}
@@ -109,6 +112,15 @@ export default async function NetworkProfile({ params, searchParams }: { params:
             {row.published_at && <div className="small muted">{t('status.published', { when: when(row.published_at), who: row.published_by_name || '', version: row.version })}</div>}
             {row.via_url && row.status === 'listed' && <div className="small"><a href={row.via_url} target="_blank" rel="noopener">{row.via_url}</a></div>}
             {row.last_error && <div className="small" style={{ color: 'var(--crit)' }}>{t('status.lastError')}: {row.last_error}</div>}
+          </div>
+        )}
+        {netOnly && (
+          <div className="mt-3 p-3" style={{ borderRadius: 10, border: `1px solid ${approval === 'approved' ? 'var(--ok-line)' : approval === 'declined' ? 'var(--crit-line)' : 'var(--warn-line)'}`, background: approval === 'approved' ? 'var(--ok-bg)' : approval === 'declined' ? 'var(--crit-bg)' : 'var(--warn-bg)' }}>
+            <div className="flex flex-wrap items-center gap-2"><b>{t('approval.title')}</b><span className={`pill ${approval === 'approved' ? 'ok' : approval === 'declined' ? 'crit' : 'warn'}`}>{t(`approval.pill.${approval}` as never)}</span></div>
+            <p className="small mt-1">{approval === 'requested' ? t('approval.requested', { when: when(row?.approval_requested_at || null) })
+              : approval === 'approved' ? t('approval.approved', { when: when(row?.approval_decided_at || null) })
+              : approval === 'declined' ? t('approval.declined', { note: row?.approval_note || '' })
+              : t('approval.none')}</p>
           </div>
         )}
         <p className="muted small mt-3">{t('status.help', { days: STALE_DAYS })}</p>
@@ -156,6 +168,31 @@ export default async function NetworkProfile({ params, searchParams }: { params:
         </section>
       )}
 
+      <section className="card mt-3">
+        <h2 style={{ fontSize: 16 }}>{t('preview.title')}</h2>
+        {!hasContent ? <p className="muted mt-2">{t('preview.empty')}</p> : (
+          <div className="mt-2 grid gap-2 small">
+            <div style={{ fontSize: 15 }}><b>{d.name}</b>{d.trading_name ? <span className="muted"> ({d.trading_name})</span> : null}{d.type ? <span className="pill ml-2">{t(`type.${d.type}` as never)}</span> : null}</div>
+            {d.about && <p style={{ whiteSpace: 'pre-wrap' }}>{d.about}</p>}
+            {rows.filter(([, v]) => v).map(([k, v]) => <div key={k} className="grid gap-2 sm:grid-cols-[200px_1fr]"><span className="muted">{k}</span><span>{v}</span></div>)}
+          </div>
+        )}
+        {hasContent && missing.length > 0 && <div className="notice warn mt-3 small">{t('preview.missing', { fields: missing.map((k) => t(`field.${k}` as never)).join(', ') })}</div>}
+        {canEdit && canPublish && hasContent && (
+          <form action={saveNetwork} className="flex flex-wrap items-center gap-3 mt-3">
+            <input type="hidden" name="slug" value={slug} />
+            {needsApproval ? <>
+              {approval !== 'requested' && <SubmitButton className="btn primary" name="intent" value="request_approval_saved">{t('approval.send')}</SubmitButton>}
+              <span className="muted small">{approval === 'requested' ? t('approval.waitNote') : t('approval.sendNote')}</span>
+            </> : <>
+              <SubmitButton className="btn primary" name="intent" value="publish_saved">{row?.status === 'listed' ? t('republish') : t('publish')}</SubmitButton>
+              <span className="muted small">{t('publishNote')}</span>
+            </>}
+          </form>
+        )}
+        {hasContent && <a className="btn sm mt-3" href="#edit">{t('preview.edit')}</a>}
+      </section>
+
       {canEdit && (
         <form action={readForProfile} className="card mt-3" style={{ borderColor: 'var(--accent)' }}>
           <input type="hidden" name="slug" value={slug} />
@@ -175,26 +212,7 @@ export default async function NetworkProfile({ params, searchParams }: { params:
         </form>
       )}
 
-      <section className="card mt-3">
-        <h2 style={{ fontSize: 16 }}>{t('preview.title')}</h2>
-        {!hasContent ? <p className="muted mt-2">{t('preview.empty')}</p> : (
-          <div className="mt-2 grid gap-2 small">
-            <div style={{ fontSize: 15 }}><b>{d.name}</b>{d.trading_name ? <span className="muted"> ({d.trading_name})</span> : null}{d.type ? <span className="pill ml-2">{t(`type.${d.type}` as never)}</span> : null}</div>
-            {d.about && <p style={{ whiteSpace: 'pre-wrap' }}>{d.about}</p>}
-            {rows.filter(([, v]) => v).map(([k, v]) => <div key={k} className="grid gap-2 sm:grid-cols-[200px_1fr]"><span className="muted">{k}</span><span>{v}</span></div>)}
-          </div>
-        )}
-        {hasContent && missing.length > 0 && <div className="notice warn mt-3 small">{t('preview.missing', { fields: missing.map((k) => t(`field.${k}` as never)).join(', ') })}</div>}
-        {canEdit && canPublish && hasContent && (
-          <form action={saveNetwork} className="flex flex-wrap items-center gap-3 mt-3">
-            <input type="hidden" name="slug" value={slug} />
-            <SubmitButton className="btn primary" name="intent" value="publish_saved">{row?.status === 'listed' ? t('republish') : t('publish')}</SubmitButton>
-            <span className="muted small">{t('publishNote')}</span>
-          </form>
-        )}
-      </section>
-
-      <details className="mt-3" open={badFields.size > 0 || (!hasContent && !canEdit)}>
+      <details className="mt-3" id="edit" open={badFields.size > 0 || (!hasContent && !canEdit) || (needsApproval && hasContent)}>
         <summary className="btn sm" style={{ display: 'inline-flex' }}>{t('preview.edit')}</summary>
       <form action={saveNetwork}>
         <input type="hidden" name="slug" value={slug} />
@@ -288,10 +306,12 @@ export default async function NetworkProfile({ params, searchParams }: { params:
         </section>
 
         <section className="card mt-3">
-          <p className="small">{t('publishNote')}</p>
+          <p className="small">{needsApproval ? t('approval.sendNote') : t('publishNote')}</p>
           <div className="flex flex-wrap gap-2 mt-3">
             <SubmitButton className="btn" name="intent" value="save">{t('save')}</SubmitButton>
-            {canPublish && <SubmitButton className="btn primary" name="intent" value="publish">{row?.status === 'listed' ? t('republish') : t('publish')}</SubmitButton>}
+            {canPublish && (needsApproval
+              ? (approval !== 'requested' && <SubmitButton className="btn primary" name="intent" value="request_approval">{t('approval.saveSend')}</SubmitButton>)
+              : <SubmitButton className="btn primary" name="intent" value="publish">{row?.status === 'listed' ? t('republish') : t('publish')}</SubmitButton>)}
           </div>
         </section>
         </fieldset>

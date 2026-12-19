@@ -117,7 +117,7 @@
       "email": "Work email",
       "url": "Website (optional)",
       "send": "Send me a sign-in code",
-      "fine": "We create your account once you enter the code. Your profile goes live only when you publish it, after VIA checks the company against public sanctions and forced labour lists.",
+      "fine": "We create your account once you enter the code. Your profile goes live only after VIA approves it and you publish it; VIA also checks the company against public sanctions and forced labour lists.",
       "sentTo": "We sent a sign-in code to {email}. Enter it here.",
       "code": "Sign-in code",
       "verify": "Create my account",
@@ -3843,7 +3843,9 @@
       "withdrawn": "Your profile is no longer on the VIA network.",
       "drafted": "Your agent drafted the profile. Check it below, correct anything in Correct or add details, then publish.",
       "welcome": "Welcome. Upload your company profile or give your website, and your agent drafts your listing for you to check.",
-      "topup": "Thank you. Your top-up shows here within a minute of the payment going through."
+      "topup": "Thank you. Your top-up shows here within a minute of the payment going through.",
+      "sent_approval": "Sent to VIA for approval. We will email you when it is approved, and then you can publish.",
+      "draftedApproval": "Your agent drafted the profile. Check it below and correct anything that needs it, then send it to VIA for approval."
     },
     "err": {
       "role": "Only an owner or manager can do this.",
@@ -3860,7 +3862,8 @@
       "site_empty": "The website had no text your agent could read. Upload your profile file instead.",
       "read_model": "Your agent is not available just now. Try again in a few minutes.",
       "read_read": "Your agent could not read that material. Try another file.",
-      "read_not_company": "That material does not describe a company. Give your own company profile or website."
+      "read_not_company": "That material does not describe a company. Give your own company profile or website.",
+      "approval": "VIA has not approved this profile yet, so it cannot be published. Your changes are saved. Send it to VIA for approval first."
     },
     "status": {
       "title": "Status",
@@ -4087,6 +4090,23 @@
           "refund": "Refund"
         }
       }
+    },
+    "approval": {
+      "title": "Approval by VIA",
+      "pill": {
+        "none": "Not sent yet",
+        "requested": "Waiting for VIA",
+        "approved": "Approved",
+        "declined": "Not approved"
+      },
+      "none": "VIA approves every company that joins the network directly before its profile can be published. Check the profile below, correct what needs it, then send it to VIA for approval.",
+      "requested": "Sent to VIA for approval on {when}. We will email you when it is approved. You can keep correcting the profile in the meantime: VIA sees the latest version.",
+      "approved": "Approved by VIA on {when}. You can publish your profile now.",
+      "declined": "VIA did not approve this profile: {note} Correct it and send it again.",
+      "send": "Send to VIA for approval",
+      "saveSend": "Save and send to VIA for approval",
+      "sendNote": "Your profile is published only after VIA approves it.",
+      "waitNote": "Waiting for VIA. Publishing opens here once VIA approves your profile."
     }
   }
 }
