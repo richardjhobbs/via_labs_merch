@@ -1568,6 +1568,7 @@
       "odoo": "Đọc PO, tồn kho và bảng giá thành. Ghi cập nhật PO sau khi bạn duyệt.",
       "sapb1": "Đọc PO, tồn kho và bảng giá thành. Ghi cập nhật PO sau khi bạn duyệt.",
       "inspectorio": "Đọc kết quả QC inline và QC cuối. Yêu cầu đặt lịch sau khi bạn duyệt.",
+      "qima": "Đặt lịch kiểm hàng và thử nghiệm, đọc báo cáo. Đặt lịch sau khi bạn duyệt.",
       "sedex": "Đọc tình trạng đánh giá và ngày hết hạn. Chỉ đọc.",
       "maersk": "Đọc booking, tàu và ETA. Chỉ theo dõi.",
       "kn": "Đọc booking và chứng từ vận chuyển. Yêu cầu booking sau khi bạn duyệt.",
@@ -1577,7 +1578,6 @@
       "apparelmagic": "Đọc PO, tồn kho và bảng giá thành. Ghi cập nhật PO sau khi bạn duyệt.",
       "dynamics365": "Đọc PO, nhà cung cấp, mã hàng và tồn kho. Ghi cập nhật PO sau khi bạn duyệt.",
       "amfori": "Đọc xếp hạng và ngày đánh giá BSCI. Chỉ đọc.",
-      "osh": "Đọc tên, địa chỉ và mã định danh nhà máy. Chỉ đọc.",
       "dsv": "Đọc booking, các mốc và chứng từ vận chuyển. Yêu cầu booking sau khi bạn duyệt.",
       "flexport": "Đọc booking, các mốc và ETA. Yêu cầu booking sau khi bạn duyệt."
     }

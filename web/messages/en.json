@@ -1568,6 +1568,7 @@
       "odoo": "Reads POs, stock and costings. Writes PO updates after you approve.",
       "sapb1": "Reads POs, stock and costings. Writes PO updates after you approve.",
       "inspectorio": "Reads inline and final QC results. Requests bookings after you approve.",
+      "qima": "Books inspections and lab tests, reads the reports. Books after you approve.",
       "sedex": "Reads audit status and expiry dates. Read only.",
       "maersk": "Reads bookings, vessels and ETAs. Tracking only.",
       "kn": "Reads bookings and shipping documents. Requests bookings after you approve.",
@@ -1577,7 +1578,6 @@
       "apparelmagic": "Reads POs, stock and costings. Writes PO updates after you approve.",
       "dynamics365": "Reads POs, vendors, items and stock. Writes PO updates after you approve.",
       "amfori": "Reads BSCI audit ratings and dates. Read only.",
-      "osh": "Reads factory names, addresses and IDs. Read only.",
       "dsv": "Reads bookings, milestones and shipping documents. Requests bookings after you approve.",
       "flexport": "Reads bookings, milestones and ETAs. Requests bookings after you approve."
     }

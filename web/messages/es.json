@@ -1568,6 +1568,7 @@
       "odoo": "Lee PO, existencias y costeos. Escribe actualizaciones de PO después de que usted apruebe.",
       "sapb1": "Lee PO, existencias y costeos. Escribe actualizaciones de PO después de que usted apruebe.",
       "inspectorio": "Lee los resultados del control de calidad en línea y final. Solicita reservas después de que usted apruebe.",
+      "qima": "Reserva inspecciones y pruebas de laboratorio, lee los informes. Reserva después de que usted apruebe.",
       "sedex": "Lee el estado de las auditorías y sus fechas de caducidad. Solo lectura.",
       "maersk": "Lee reservas, buques y ETA. Solo seguimiento.",
       "kn": "Lee reservas y documentos de embarque. Solicita reservas después de que usted apruebe.",
@@ -1577,7 +1578,6 @@
       "apparelmagic": "Lee PO, existencias y costeos. Escribe actualizaciones de PO después de que usted apruebe.",
       "dynamics365": "Lee PO, proveedores, artículos y existencias. Escribe actualizaciones de PO después de que usted apruebe.",
       "amfori": "Lee las calificaciones y fechas de las auditorías BSCI. Solo lectura.",
-      "osh": "Lee nombres, direcciones e identificadores de fábricas. Solo lectura.",
       "dsv": "Lee reservas, hitos y documentos de embarque. Solicita reservas después de que usted apruebe.",
       "flexport": "Lee reservas, hitos y ETA. Solicita reservas después de que usted apruebe."
     }

@@ -93,7 +93,6 @@ export const CONNECTORS: Connector[] = [
   // ---- compliance
   { id: 'sedex', name: 'Sedex', category: 'compliance', logo: '/brands/sedex.png', status: 'request', auth: 'Sedex API (member access)', use: 'SMETA audit validity per site.', steps: ['Ask Sedex for API access on your membership; VIA maps sites to suppliers.'] },
   { id: 'amfori', name: 'amfori BSCI', category: 'compliance', logo: '/brands/amfori.png', status: 'request', auth: 'Manual upload for now', use: 'Audit validity per site.', steps: ['No public API; upload audit PDFs and VIA reads the dates.'] },
-  { id: 'osh', name: 'Open Supply Hub', category: 'compliance', logo: '/brands/opensupplyhub.png', status: 'request', auth: 'Public API', use: 'Facility IDs for every supplier site.', steps: ['Nothing to provide; VIA matches your suppliers to OS IDs.'] },
 
   // ---- logistics
   { id: 'maersk', name: 'Maersk', category: 'logistics', logo: '/brands/maersk.png', status: 'request', auth: 'Maersk developer key', use: 'Booking status and container tracking on the order.', steps: ['Create a key on developer.maersk.com; paste it here.'] },

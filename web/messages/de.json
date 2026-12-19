@@ -1568,6 +1568,7 @@
       "odoo": "Liest Bestellungen, Bestand und Kalkulationen. Schreibt Bestelländerungen nach Ihrer Freigabe.",
       "sapb1": "Liest Bestellungen, Bestand und Kalkulationen. Schreibt Bestelländerungen nach Ihrer Freigabe.",
       "inspectorio": "Liest Ergebnisse von Zwischen- und Endkontrollen. Fragt Termine nach Ihrer Freigabe an.",
+      "qima": "Bucht Inspektionen und Labortests, liest die Berichte. Bucht nach Ihrer Freigabe.",
       "sedex": "Liest Audit-Status und Ablaufdaten. Nur lesend.",
       "maersk": "Liest Buchungen, Schiffe und ETAs. Nur Sendungsverfolgung.",
       "kn": "Liest Buchungen und Versanddokumente. Fragt Buchungen nach Ihrer Freigabe an.",
@@ -1577,7 +1578,6 @@
       "apparelmagic": "Liest Bestellungen, Bestand und Kalkulationen. Schreibt Bestelländerungen nach Ihrer Freigabe.",
       "dynamics365": "Liest Bestellungen, Lieferanten, Artikel und Bestand. Schreibt Bestelländerungen nach Ihrer Freigabe.",
       "amfori": "Liest BSCI-Audit-Bewertungen und -Termine. Nur lesend.",
-      "osh": "Liest Fabriknamen, Adressen und IDs. Nur lesend.",
       "dsv": "Liest Buchungen, Meilensteine und Versanddokumente. Fragt Buchungen nach Ihrer Freigabe an.",
       "flexport": "Liest Buchungen, Meilensteine und ETAs. Fragt Buchungen nach Ihrer Freigabe an."
     }
