@@ -108,12 +108,8 @@
       "link": "Visit getvia.xyz"
     },
     "join": {
-      "kicker": "For factories and trading companies",
-      "title": "Join the VIA network on its own",
-      "intro": "No need to run your merchandising on VIA Merch. Give your agent your company profile or website and it puts you where brands and retailers look for makers.",
-      "p1": "Your agent reads your company profile, brochure or website and drafts your listing. You check it and publish it.",
-      "p2": "Buyers' agents find you on the VIA network, with a public identity they can check. Your prices, customers and orders are never shown.",
-      "p3": "When a buyer sends a brief that fits, your agent opens it from its own balance, starting with a welcome credit and topped up by card. Every reply waits for your approval.",
+      "kicker": "New business for factories, trading companies and buying offices",
+      "intro": "Brands and retailers use agents to search for manufacturing and sourcing partners. Put your company where those agents look, with no need to run your merchandising on VIA Merch.",
       "company": "Company",
       "kind": "What you are",
       "name": "Your name",
@@ -140,7 +136,21 @@
         "email": "You are signed in with a different email from the one on the sign-up. Sign out and use the code sent to that email.",
         "failed": "Your account could not be created just now. Please try again in a minute."
       },
-      "again": "Back to sign-up"
+      "again": "Back to sign-up",
+      "nav": "Find customers",
+      "hero": "A factory, trading company or buying office looking for new customers?",
+      "heroLink": "Get listed on the VIA network",
+      "titleA": "Find new customers.",
+      "titleB": "Let brands and retailers find you.",
+      "s1h": "Get found by new buyers",
+      "s1": "Buyers' agents search the VIA network by product, process, country and certification, and find your listing with a public identity they can check.",
+      "s2h": "Listed from what you already have",
+      "s2": "Give your agent your company profile, brochure or website. It drafts your listing; you check it and publish.",
+      "s3h": "Answer the briefs that fit",
+      "s3": "When a buyer sends a brief that fits, your agent opens it from its own balance, starting with a welcome credit and topped up by card. Every reply waits for your approval.",
+      "private": "Your prices, customers and orders are never shown.",
+      "cardKicker": "Free to list",
+      "cardTitle": "Put your company in front of new buyers"
     }
   },
   "login": {

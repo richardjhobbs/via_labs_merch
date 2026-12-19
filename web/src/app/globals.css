@@ -389,6 +389,32 @@ html:is([lang=zh], [lang=ja]) .lp h2 { word-break: auto-phrase; }
 .lp-kinds li { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; color: var(--fg2); }
 .lp-form { padding: 24px; border-radius: 16px; background: var(--bg); border: 1px solid var(--line); }
 .lp-form .btn.primary { min-height: 44px; padding: 10px 18px; font-size: 15px; }
+/* Join the network: the new-business pitch for makers, on its own accent band so it never reads as the request form below */
+.lp-join { margin-top: 112px; padding-block: 96px; scroll-margin-top: 68px; background: #0a4a3a; color: #f2f7f4; }
+.lp-join .lp-kicker { color: #9fe3c4; }
+.lp-join h2 { color: #fff; font-size: clamp(32px, 4.4vw, 56px); }
+.lp-join h2 span { color: #9fe3c4; }
+.lp-join-lede { margin-top: 20px; font-size: 18px; line-height: 1.55; color: #d4e6dd; max-width: 56ch; }
+.lp-join-steps { margin-top: 36px; border-top: 1px solid rgba(255,255,255,.18); }
+.lp-join-steps li { display: flex; gap: 20px; padding-block: 18px; border-bottom: 1px solid rgba(255,255,255,.18); }
+.lp-join-steps .mono { color: #9fe3c4; padding-top: 3px; }
+.lp-join-steps b { display: block; font-size: 17px; font-weight: 600; color: #fff; }
+.lp-join-steps p { margin-top: 4px; font-size: 15px; line-height: 1.5; color: #c9ddd3; }
+.lp-join-note { margin-top: 18px; font-size: 13.5px; color: #9fc4b3; }
+.lp-join-card { padding: 28px; border-radius: 16px; background: #fff; color: #1a1a1a; box-shadow: 0 24px 60px rgba(0,0,0,.28);
+  --bg: #ffffff; --paper: #f7f7f5; --surface: #ffffff; --line: #d9ddd9; --line2: #efede8; --fg: #1a1a1a; --fg2: #4a4a4a; --muted: #6f6b63;
+  --accent: #0a4a3a; --accent-soft: #e6ede9; --on-accent: #ffffff; --crit: #b42318; --crit-bg: #fdecea; color-scheme: light; }
+.lp-join-card-hd { margin: -28px -28px 22px; padding: 18px 28px; border-radius: 16px 16px 0 0; background: #e6ede9; border-bottom: 1px solid #c4d6cd; }
+.lp-join-card-hd .mono { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #0a4a3a; }
+.lp-join-card-hd b { display: block; margin-top: 4px; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.lp-join-card .btn.primary { width: 100%; min-height: 48px; font-size: 16px; font-weight: 600; }
+.lp-join + .lp-about { padding-top: 112px; }
+.lp-join-hero { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 28px; padding: 12px 16px; border-radius: 10px; border: 1px solid #c4d6cd; background: #e6ede9; color: #0a4a3a; text-decoration: none; font-size: 14.5px; }
+.lp-join-hero span { color: #1a1a1a; }
+.lp-join-hero b { font-weight: 600; }
+.lp-join-hero b::after { content: " \2192"; }
+.lp-join-hero:hover { border-color: #0a4a3a; }
+@media (max-width: 767px) { .lp-join { margin-top: 72px; padding-block: 64px; } .lp-join-card { padding: 20px; } .lp-join-card-hd { margin: -20px -20px 18px; padding: 16px 20px; } }
 .lp-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; margin-top: 96px; padding-block: 28px; border-top: 1px solid var(--line2); font-size: 13.5px; }
 .lp-foot nav { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .lp-foot a { color: var(--fg2); text-decoration: none; }

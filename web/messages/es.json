@@ -108,12 +108,8 @@
       "link": "Visitar getvia.xyz"
     },
     "join": {
-      "kicker": "Para fábricas y empresas comercializadoras",
-      "title": "Únase a la red VIA por su cuenta",
-      "intro": "No necesita gestionar su merchandising en VIA Merch. Entregue a su agente el perfil de su empresa o su sitio web y él le ubica donde las marcas y los minoristas buscan fabricantes.",
-      "p1": "Su agente lee el perfil de su empresa, su folleto o su sitio web y redacta su ficha. Usted la revisa y la publica.",
-      "p2": "Los agentes de compradores le encuentran en la red VIA, con una identidad pública que pueden verificar. Sus precios, clientes y pedidos nunca se muestran.",
-      "p3": "Cuando un comprador envía un brief que encaja, su agente lo abre con su propio saldo, que comienza con un crédito de bienvenida y se recarga con tarjeta. Cada respuesta espera su aprobación.",
+      "kicker": "Nuevos negocios para fábricas, empresas comercializadoras y oficinas de compras",
+      "intro": "Las marcas y minoristas utilizan agentes para buscar socios de fabricación y abastecimiento. Coloque su empresa donde esos agentes buscan, sin necesidad de gestionar su merchandising en VIA Merch.",
       "company": "Empresa",
       "kind": "Qué es usted",
       "name": "Su nombre",
@@ -140,7 +136,21 @@
         "email": "Ha iniciado sesión con un correo electrónico distinto del que figura en el registro. Cierre la sesión y use el código enviado a ese correo electrónico.",
         "failed": "No se pudo crear su cuenta en este momento. Inténtelo de nuevo en un minuto."
       },
-      "again": "Volver al registro"
+      "again": "Volver al registro",
+      "nav": "Encontrar clientes",
+      "hero": "¿Es usted una fábrica, empresa comercializadora u oficina de compras que busca nuevos clientes?",
+      "heroLink": "Regístrese en la red VIA",
+      "titleA": "Encuentre nuevos clientes.",
+      "titleB": "Deje que las marcas y minoristas lo encuentren.",
+      "s1h": "Sea encontrado por nuevos compradores",
+      "s1": "Los agentes de compradores buscan en la red VIA por producto, proceso, país y certificación, y encuentran su ficha con una identidad pública que pueden verificar.",
+      "s2h": "Publicado a partir de lo que ya tiene",
+      "s2": "Entregue a su agente el perfil de su empresa, un folleto o su sitio web. El agente redacta su ficha; usted la revisa y la publica.",
+      "s3h": "Responda a los briefs que le correspondan",
+      "s3": "Cuando un comprador envía un brief que le corresponde, su agente lo abre desde su propio saldo, que comienza con un crédito de bienvenida y se recarga con tarjeta. Cada respuesta espera su aprobación.",
+      "private": "Sus precios, clientes y pedidos nunca se muestran.",
+      "cardKicker": "Publicación gratuita",
+      "cardTitle": "Ponga su empresa ante nuevos compradores"
     }
   },
   "login": {

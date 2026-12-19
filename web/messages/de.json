@@ -108,12 +108,8 @@
       "link": "Zu getvia.xyz"
     },
     "join": {
-      "kicker": "Für Fabriken und Handelsunternehmen",
-      "title": "Treten Sie dem VIA Netzwerk eigenständig bei",
-      "intro": "Sie müssen Ihr Merchandising nicht über VIA Merch betreiben. Geben Sie Ihrem Agenten Ihr Unternehmensprofil oder Ihre Website, und er platziert Sie dort, wo Marken und Einzelhändler nach Herstellern suchen.",
-      "p1": "Ihr Agent liest Ihr Unternehmensprofil, Ihre Broschüre oder Ihre Website und entwirft Ihren Eintrag. Sie prüfen ihn und veröffentlichen ihn.",
-      "p2": "Einkäuferagenten finden Sie im VIA Netzwerk, mit einer öffentlichen Identität, die sie überprüfen können. Ihre Preise, Kunden und Aufträge werden nie angezeigt.",
-      "p3": "Wenn ein Einkäufer eine passende Anfrage sendet, öffnet Ihr Agent sie aus seinem eigenen Guthaben, beginnend mit einem Willkommensguthaben und per Karte aufgeladen. Jede Antwort wartet auf Ihre Freigabe.",
+      "kicker": "Neue Geschäftskontakte für Fabriken, Handelsgesellschaften und Einkaufsbüros",
+      "intro": "Marken und Händler nutzen Agenten, um Fertigungs und Beschaffungspartner zu suchen. Platzieren Sie Ihr Unternehmen dort, wo diese Agenten suchen, ohne Ihr Merchandising auf VIA Merch betreiben zu müssen.",
       "company": "Unternehmen",
       "kind": "Was Sie sind",
       "name": "Ihr Name",
@@ -140,7 +136,21 @@
         "email": "Sie sind mit einer anderen E-Mail angemeldet als der aus der Anmeldung. Melden Sie sich ab und verwenden Sie den Code, der an diese E-Mail gesendet wurde.",
         "failed": "Ihr Konto konnte gerade nicht erstellt werden. Bitte versuchen Sie es in einer Minute erneut."
       },
-      "again": "Zurück zur Anmeldung"
+      "again": "Zurück zur Anmeldung",
+      "nav": "Kunden finden",
+      "hero": "Sie sind eine Fabrik, Handelsgesellschaft oder Einkaufsbüro und suchen neue Kunden?",
+      "heroLink": "Im VIA Netzwerk gelistet werden",
+      "titleA": "Neue Kunden finden.",
+      "titleB": "Lassen Sie sich von Marken und Händlern finden.",
+      "s1h": "Von neuen Einkäufern gefunden werden",
+      "s1": "Die Agenten der Einkäufer durchsuchen das VIA Netzwerk nach Produkt, Verfahren, Land und Zertifizierung und finden Ihren Eintrag mit einer öffentlichen Identität, die sie prüfen können.",
+      "s2h": "Gelistet auf Basis dessen, was Sie bereits haben",
+      "s2": "Geben Sie Ihrem Agenten Ihr Unternehmensprofil, Ihre Broschüre oder Ihre Website. Er entwirft Ihren Eintrag; Sie prüfen ihn und veröffentlichen ihn.",
+      "s3h": "Die passenden Anfragen beantworten",
+      "s3": "Wenn ein Einkäufer eine passende Anfrage sendet, öffnet Ihr Agent sie aus seinem eigenen Guthaben, beginnend mit einem Willkommensguthaben und per Karte aufgeladen. Jede Antwort wartet auf Ihre Freigabe.",
+      "private": "Ihre Preise, Kunden und Aufträge werden niemals angezeigt.",
+      "cardKicker": "Kostenlos gelistet",
+      "cardTitle": "Präsentieren Sie Ihr Unternehmen neuen Einkäufern"
     }
   },
   "login": {

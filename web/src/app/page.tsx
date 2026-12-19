@@ -34,6 +34,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
         <a href="#works-with">{t('landing.worksWith')}</a>
         <a href="#agents">{t('landing.agents.kicker')}</a>
         <a href="#trust">{t('landing.trust.kicker')}</a>
+        <a href="#join">{t('landing.join.nav')}</a>
       </PublicNav>
 
       <section className="lp-wrap lp-hero">
@@ -45,6 +46,7 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
             <a className="lp-btn primary" href="#request">{t('landing.cta')}</a>
             <a className="lp-btn" href="#video">{t('landing.video.title')}</a>
           </div>
+          <a className="lp-join-hero" href="#join"><span>{t('landing.join.hero')}</span><b>{t('landing.join.heroLink')}</b></a>
         </div>
         <div className="lp-stage" aria-hidden="true">
           <div className="lp-queue">
@@ -121,16 +123,24 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
         </div>
       </section>
 
-      <section id="join" className="lp-wrap lp-sec lp-two">
-        <div className="lp-head">
-          <div className="lp-kicker">{t('landing.join.kicker')}</div>
-          <h2>{t('landing.join.title')}</h2>
-          <p className="mt-4">{t('landing.join.intro')}</p>
-          <ul className="lp-list mt-6">
-            {(['p1', 'p2', 'p3'] as const).map((k) => <li key={k}><p style={{ marginTop: 0 }}>{t(`landing.join.${k}`)}</p></li>)}
-          </ul>
+      <section id="join" className="lp-join">
+        <div className="lp-wrap lp-two">
+          <div>
+            <div className="lp-kicker">{t('landing.join.kicker')}</div>
+            <h2>{t('landing.join.titleA')} <span>{t('landing.join.titleB')}</span></h2>
+            <p className="lp-join-lede">{t('landing.join.intro')}</p>
+            <ol className="lp-join-steps">
+              {(['s1', 's2', 's3'] as const).map((k, i) => (
+                <li key={k}><span className="mono">0{i + 1}</span><div><b>{t(`landing.join.${k}h`)}</b><p>{t(`landing.join.${k}`)}</p></div></li>
+              ))}
+            </ol>
+            <p className="lp-join-note">{t('landing.join.private')}</p>
+          </div>
+          <div className="lp-join-card">
+            <div className="lp-join-card-hd"><span className="mono">{t('landing.join.cardKicker')}</span><b>{t('landing.join.cardTitle')}</b></div>
+            <JoinNetworkForm />
+          </div>
         </div>
-        <div className="lp-form"><JoinNetworkForm /></div>
       </section>
 
       <section id="about" className="lp-wrap lp-sec lp-two lp-about">

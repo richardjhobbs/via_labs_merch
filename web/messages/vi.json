@@ -108,12 +108,8 @@
       "link": "Truy cập getvia.xyz"
     },
     "join": {
-      "kicker": "Dành cho nhà máy và công ty thương mại",
-      "title": "Tham gia mạng lưới VIA một cách độc lập",
-      "intro": "Quý vị không cần vận hành công việc merchandising trên VIA Merch. Hãy cung cấp cho agent hồ sơ công ty hoặc trang web của quý vị, agent sẽ đưa quý vị đến nơi các thương hiệu và nhà bán lẻ tìm kiếm nhà sản xuất.",
-      "p1": "Agent của quý vị đọc hồ sơ công ty, tài liệu giới thiệu hoặc trang web và soạn thảo tin đăng của quý vị. Quý vị kiểm tra rồi xuất bản.",
-      "p2": "Agent của người mua tìm thấy quý vị trên mạng lưới VIA, với danh tính công khai mà họ có thể xác minh. Giá cả, khách hàng và đơn hàng của quý vị không bao giờ được hiển thị.",
-      "p3": "Khi người mua gửi một yêu cầu phù hợp, agent của quý vị sẽ mở yêu cầu đó từ số dư riêng, bắt đầu bằng tín dụng chào mừng và được nạp thêm bằng thẻ. Mọi phản hồi đều chờ quý vị phê duyệt.",
+      "kicker": "Cơ hội kinh doanh mới cho nhà máy, công ty thương mại và văn phòng thu mua",
+      "intro": "Các thương hiệu và nhà bán lẻ sử dụng đại lý để tìm kiếm đối tác sản xuất và cung ứng. Đưa công ty của quý vị đến nơi các đại lý đó tìm kiếm, không cần vận hành nghiệp vụ merchandising trên VIA Merch.",
       "company": "Công ty",
       "kind": "Loại hình của quý vị",
       "name": "Tên của quý vị",
@@ -140,7 +136,21 @@
         "email": "Quý vị đang đăng nhập bằng một email khác với email trên đơn đăng ký. Hãy đăng xuất và dùng mã đã gửi đến email đó.",
         "failed": "Không thể tạo tài khoản của quý vị ngay lúc này. Vui lòng thử lại sau một phút."
       },
-      "again": "Quay lại đăng ký"
+      "again": "Quay lại đăng ký",
+      "nav": "Tìm khách hàng",
+      "hero": "Nhà máy, công ty thương mại hoặc văn phòng thu mua đang tìm khách hàng mới?",
+      "heroLink": "Đăng ký trên mạng lưới VIA",
+      "titleA": "Tìm khách hàng mới.",
+      "titleB": "Để các thương hiệu và nhà bán lẻ tìm thấy quý vị.",
+      "s1h": "Được người mua mới tìm thấy",
+      "s1": "Đại lý của người mua tìm kiếm trên mạng lưới VIA theo sản phẩm, quy trình, quốc gia và chứng nhận, rồi tìm thấy hồ sơ của quý vị với danh tính công khai mà họ có thể kiểm chứng.",
+      "s2h": "Đăng hồ sơ từ những gì quý vị đã có",
+      "s2": "Cung cấp cho đại lý của quý vị hồ sơ công ty, tài liệu giới thiệu hoặc trang web. Hệ thống sẽ soạn hồ sơ đăng ký; quý vị kiểm tra và xuất bản.",
+      "s3h": "Phản hồi các yêu cầu phù hợp",
+      "s3": "Khi người mua gửi yêu cầu phù hợp, đại lý của quý vị sẽ mở yêu cầu đó từ số dư của chính mình, bắt đầu bằng tín dụng chào mừng và được nạp thêm bằng thẻ. Mọi phản hồi đều chờ quý vị phê duyệt.",
+      "private": "Giá cả, khách hàng và đơn hàng của quý vị không bao giờ được hiển thị.",
+      "cardKicker": "Đăng hồ sơ miễn phí",
+      "cardTitle": "Đưa công ty của quý vị đến trước những người mua mới"
     }
   },
   "login": {
