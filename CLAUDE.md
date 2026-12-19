@@ -78,4 +78,4 @@ See `web/.env.example`. Secrets live only in the Vercel project `via-labs-merch-
 
 ## Notion build log
 
-Update after every meaningful deploy: page "Build Log - VIA Merch (Phase 1+)" (id `408dbc7b67f28125bcd0c38ce332029f`) under "Build Logs - All Repos (Index)" (id `3b4dbc7b67f28185b446cf4c84895f47`). Entries are `## Phase N - Title (D Month YYYY)` with **What was built** / **What failed** / **Key learning** / **Key files** / **Verified**, appended at the end before the `*Last updated:*` footer. Phase numbers never reset.
+Update after every meaningful deploy: page "Build Log - VIA Merch (Phase 72+)" (id `430dbc7b67f2816db942f9361dc6c269`); the Phase 1+ page (id `408dbc7b67f28125bcd0c38ce332029f`) rolled over at Phase 71 and is a CLOSED archive. Both sit under "Build Logs - All Repos (Index)" (id `3b4dbc7b67f28185b446cf4c84895f47`). Entries are `## Phase N - Title (D Month YYYY)` with **What was built** / **What failed** / **Key learning** / **Key files** / **Verified**, appended at the end before the `*Last updated:*` footer. Phase numbers never reset. Before writing, check the page footer for a forward link (the chain rolls over near 100K characters).
