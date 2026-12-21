@@ -4139,7 +4139,8 @@
         "notListed": "プロフィールが公開されると開始されます。",
         "switchOn": "最新の状態に保つ",
         "switchOff": "オフにする"
-      }
+      },
+      "basisRange": "各 {min} から {max} 件の PO またはスタイル"
     }
   }
 }

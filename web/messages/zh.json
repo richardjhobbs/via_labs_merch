@@ -4139,7 +4139,8 @@
         "notListed": "您的资料发布后即开始。",
         "switchOn": "保持更新",
         "switchOff": "关闭"
-      }
+      },
+      "basisRange": "各见于 {min} 至 {max} 个采购订单或款式"
     }
   }
 }

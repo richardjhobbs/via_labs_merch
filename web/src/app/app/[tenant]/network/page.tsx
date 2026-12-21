@@ -70,14 +70,14 @@ export default async function NetworkProfile({ params, searchParams }: { params:
   const newHere: SuggestField[] = facts ? newFor(d, facts) : [];
   const days = (n: number) => t('suggest.days', { n });
   const suggested: [SuggestField, string, string][] = !facts ? [] : SUGGEST_FIELDS.flatMap((k): [SuggestField, string, string][] => {
-    const basis = (n: number) => t('suggest.basis', { n });
+    const span = (xs: { n: number }[]) => { const lo = Math.min(...xs.map((x) => x.n)), hi = Math.max(...xs.map((x) => x.n)); return lo === hi ? t('suggest.basis', { n: hi }) : t('suggest.basisRange', { min: lo, max: hi }); };
     switch (k) {
-      case 'categories': return facts.categories.length ? [[k, facts.categories.map((x) => t(`cat.${x.v}` as never)).join(', '), basis(Math.max(...facts.categories.map((x) => x.n)))]] : [];
-      case 'materials': return facts.materials.length ? [[k, facts.materials.map((x) => t(`mat.${x.v}` as never)).join(', '), basis(Math.max(...facts.materials.map((x) => x.n)))]] : [];
-      case 'segments': return facts.segments.length ? [[k, facts.segments.map((x) => t(`seg.${x.v}` as never)).join(', '), basis(Math.max(...facts.segments.map((x) => x.n)))]] : [];
-      case 'markets': return facts.markets.length ? [[k, facts.markets.map((x) => countryName(x.v, locale)).join(', '), basis(Math.max(...facts.markets.map((x) => x.n)))]] : [];
-      case 'incoterms': return facts.incoterms.length ? [[k, facts.incoterms.map((x) => x.v).join(', '), basis(Math.max(...facts.incoterms.map((x) => x.n)))]] : [];
-      case 'ports': return facts.ports.length ? [[k, facts.ports.map((x) => x.v).join(', '), basis(Math.max(...facts.ports.map((x) => x.n)))]] : [];
+      case 'categories': return facts.categories.length ? [[k, facts.categories.map((x) => t(`cat.${x.v}` as never)).join(', '), span(facts.categories)]] : [];
+      case 'materials': return facts.materials.length ? [[k, facts.materials.map((x) => t(`mat.${x.v}` as never)).join(', '), span(facts.materials)]] : [];
+      case 'segments': return facts.segments.length ? [[k, facts.segments.map((x) => t(`seg.${x.v}` as never)).join(', '), span(facts.segments)]] : [];
+      case 'markets': return facts.markets.length ? [[k, facts.markets.map((x) => countryName(x.v, locale)).join(', '), span(facts.markets)]] : [];
+      case 'incoterms': return facts.incoterms.length ? [[k, facts.incoterms.map((x) => x.v).join(', '), span(facts.incoterms)]] : [];
+      case 'ports': return facts.ports.length ? [[k, facts.ports.map((x) => x.v).join(', '), span(facts.ports)]] : [];
       case 'moq_per_style': return facts.moq_per_style ? [[k, facts.moq_per_style.v.toLocaleString(locale), t('suggest.basisMoq', { n: facts.moq_per_style.n })]] : [];
       case 'capacity': return facts.capacity ? [[k, t(`cap.${facts.capacity.v}` as never), t('suggest.basisCap', { n: facts.capacity.months })]] : [];
       case 'bulk_lead_days': return facts.bulk_lead_days ? [[k, days(facts.bulk_lead_days.v), t('suggest.basisMedian', { n: facts.bulk_lead_days.n })]] : [];

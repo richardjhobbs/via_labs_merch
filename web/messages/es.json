@@ -4139,7 +4139,8 @@
         "notListed": "Empieza cuando se publique su perfil.",
         "switchOn": "Mantenerlo actualizado",
         "switchOff": "Desactivar"
-      }
+      },
+      "basisRange": "cada uno en {min} a {max} pedidos de compra o estilos"
     }
   }
 }

@@ -4139,7 +4139,8 @@
         "notListed": "Es beginnt, sobald Ihr Profil veröffentlicht ist.",
         "switchOn": "Aktuell halten",
         "switchOff": "Ausschalten"
-      }
+      },
+      "basisRange": "jeweils aus {min} bis {max} Bestellungen oder Styles"
     }
   }
 }

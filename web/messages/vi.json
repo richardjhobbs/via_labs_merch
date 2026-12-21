@@ -4139,7 +4139,8 @@
         "notListed": "Tính năng bắt đầu khi hồ sơ của quý vị được xuất bản.",
         "switchOn": "Giữ luôn mới",
         "switchOff": "Tắt"
-      }
+      },
+      "basisRange": "mỗi mục từ {min} đến {max} PO hoặc mẫu"
     }
   }
 }

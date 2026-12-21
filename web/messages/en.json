@@ -4139,7 +4139,8 @@
         "notListed": "It starts once your profile is published.",
         "switchOn": "Keep it fresh",
         "switchOff": "Switch off"
-      }
+      },
+      "basisRange": "each on {min} to {max} POs or styles"
     }
   }
 }
