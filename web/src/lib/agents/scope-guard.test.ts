@@ -90,7 +90,9 @@ test('market references are read in one file, written only by the console, and f
 // Public scope (CLAUDE.md "Public scope", docs/public-agent.md): the network profile is built only from the
 // company's own profile files and website that an owner or manager hands the agent, what that person corrects on
 // the profile page, and the company's own accepted certificates from its ESG records.
-// Nothing reads orders, styles, records, conversations, drafts, the ledger, parties, prices, lessons or the library.
+// Nothing reads orders, styles, records, conversations, drafts, the ledger, parties, prices, lessons or the library,
+// with one exception (founder, 21 Dec 2026): merch.network_facts(), aggregates of the company's own work, called from
+// profile-db.ts only and mapped to the profile's codes and bands by lib/network/facts.ts ("Suggested from your work").
 test('the VIA network profile reads only its own table, the company row and its own ESG certificates', () => {
   const ALLOWED = new Set(['network_profiles', 'tenants', 'esg_tasks', 'esg_submissions']);
   const dirs = ['lib/network', 'app/app/[tenant]/network'];
@@ -98,10 +100,16 @@ test('the VIA network profile reads only its own table, the company row and its 
   for (const d of dirs) for (const f of files(join(ROOT, d))) {
     const src = readFileSync(f, 'utf8');
     for (const m of src.matchAll(/\.from\('(\w+)'\)/g)) if (!ALLOWED.has(m[1])) bad.push(`${relative(ROOT, f)}: ${m[1]}`);
-    for (const m of src.matchAll(/\.rpc\('(\w+)'/g)) if (m[1] !== 'ledger_append') bad.push(`${relative(ROOT, f)}: rpc ${m[1]}`);
+    for (const m of src.matchAll(/\.rpc\('(\w+)'/g)) if (m[1] !== 'ledger_append' && !(m[1] === 'network_facts' && relative(ROOT, f) === 'lib/network/profile-db.ts')) bad.push(`${relative(ROOT, f)}: rpc ${m[1]}`);
   }
   assert.deepEqual(bad, []);
   const where: string[] = [];
   for (const f of files(ROOT)) if (readFileSync(f, 'utf8').includes("from('network_profiles')")) where.push(relative(ROOT, f));
   assert.deepEqual(where.sort(), ['app/app/[tenant]/network/network-actions.ts', 'lib/network/profile-db.ts']);
+  const facts: string[] = [];
+  for (const f of files(ROOT)) if (/rpc\('network_facts'/.test(readFileSync(f, 'utf8'))) facts.push(relative(ROOT, f));
+  assert.deepEqual(facts, ['lib/network/profile-db.ts']);
+  // only codes, bands and counts are kept: the stored facts carry no free text but loading ports
+  const pure = readFileSync(join(ROOT, 'lib/network/facts.ts'), 'utf8');
+  assert.doesNotMatch(pure, /supabase|\.from\(|\.rpc\(/);
 });

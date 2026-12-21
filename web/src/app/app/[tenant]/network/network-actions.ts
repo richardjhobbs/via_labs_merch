@@ -10,7 +10,8 @@ import { requireTenant } from '@/lib/tenant';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { hasFeature, type TenantSettings } from '@/lib/features';
 import { parseDraft, clean } from '@/lib/network/form';
-import { buildProfile, pushToNetwork, kindCanPublish, loadNetworkRow, draftFromSources, requestApproval } from '@/lib/network/profile-db';
+import { buildProfile, pushToNetwork, kindCanPublish, loadNetworkRow, draftFromSources, requestApproval, computeFacts, freshFacts, prefill } from '@/lib/network/profile-db';
+import { addToDraft, SUGGEST_FIELDS, type SuggestField } from '@/lib/network/facts';
 import { sendMail, brandedHtml } from '@/lib/mail';
 import { readSite } from '@/lib/network/site-read';
 import type { Source } from '@/lib/network/reading';
@@ -158,4 +159,50 @@ export async function draftProfileFromFile(form: FormData): Promise<{ ok: boolea
   if (!res.ok) return { ok: false };
   revalidatePath(`/app/${slug}/network`);
   return { ok: true, filled: res.filled.length, unclear: res.unclear };
+}
+
+/**
+ * Suggested from your work (lib/network/facts.ts): add the ticked suggestions to the draft, look at the work again,
+ * or switch the 15-day refresh on or off. Owners and managers of a Merch company only (a company that joined the
+ * network directly has no work in Merch to suggest from). Each choice is a ledger row; nothing here publishes.
+ */
+export async function networkSuggestions(form: FormData) {
+  const slug = String(form.get('slug'));
+  const intent = String(form.get('intent') || 'add');
+  const back = (q: string) => redirect(`/app/${slug}/network?${q}`);
+  const { tenant, membership, user, viewingAs } = await requireTenant(slug, { network: true });
+  if (viewingAs || membership.id === 'admin' || !['owner', 'manager'].includes(membership.role)) back('err=role');
+  const admin = supabaseAdmin();
+  const { data: tn } = await admin.from('tenants').select('settings, kind, name').eq('id', tenant.id).single();
+  if (!hasFeature(tn?.settings as TenantSettings, 'network_profile') || (tn?.settings as TenantSettings)?.network_only) back('err=feature');
+  if (!kindCanPublish(String(tn?.kind))) back('err=kind');
+  const who = membership.display_name || user.email || 'member';
+  const now = new Date().toISOString();
+  const ledger = (what: string, ref: Record<string, unknown>) => admin.rpc('ledger_append', { p_tenant: tenant.id, p_channel: 'Workspace', p_actor: who, p_actor_user: user.id, p_counterparty: 'VIA network', p_stream: 'Setup', p_order: null, p_what: what, p_gate: 'ADMIN', p_gated: true, p_ref: ref });
+
+  if (intent === 'recompute') {
+    await computeFacts(tenant.id);
+    revalidatePath(`/app/${slug}/network`);
+    back('msg=looked#suggest');
+  }
+  if (intent === 'auto_on' || intent === 'auto_off') {
+    const on = intent === 'auto_on';
+    await admin.from('network_profiles').upsert({ tenant_id: tenant.id, auto_refresh: on, auto_refresh_by_name: on ? who : null, auto_refresh_at: now, updated_by: user.id, updated_at: now }, { onConflict: 'tenant_id' });
+    await ledger(on ? 'Switched on: keep the VIA network profile fresh from the company\'s work every 15 days' : 'Switched off the 15-day refresh of the VIA network profile', { network_profile: 'auto_refresh', on });
+    revalidatePath(`/app/${slug}/network`);
+    back(`msg=${intent}#suggest`);
+  }
+
+  const row = await loadNetworkRow(tenant.id);
+  const facts = await freshFacts(tenant.id, row);
+  if (!facts) back('err=facts#suggest');
+  const fields = form.getAll('field').map(String).filter((x): x is SuggestField => (SUGGEST_FIELDS as string[]).includes(x));
+  if (!fields.length) back('err=nofield#suggest');
+  const base = row?.draft && Object.keys(row.draft).length ? row.draft : await prefill({ id: tenant.id, name: String(tn?.name || tenant.name), kind: String(tn?.kind) });
+  const { draft, added } = addToDraft(base, facts!, fields);
+  if (!added.length) back('msg=nothing#suggest');
+  await admin.from('network_profiles').upsert({ tenant_id: tenant.id, draft: clean(draft), updated_by: user.id, updated_at: now }, { onConflict: 'tenant_id' });
+  await ledger(`Added suggestions from the company's work to the draft network profile: ${added.join(', ')} (not published)`, { network_profile: 'suggestions', fields: added });
+  revalidatePath(`/app/${slug}/network`);
+  back('msg=suggested#suggest');
 }

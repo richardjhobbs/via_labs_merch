@@ -1504,7 +1504,7 @@
       "controlTitle": "Wer die Kontrolle hat",
       "control": "Nur der Inhaber legt fest, wie der Agent arbeitet. VIA Labs kann das nur, solange Ihr Unternehmen uns Supportzugriff gewährt hat. Jede Änderung wird in einem nicht bearbeitbaren Protokoll festgehalten, sodass Sie immer sehen können, wer was geändert hat und wann.",
       "market": "Eine weitere Quelle ist für alle Unternehmen gleich: die Marktreferenzen von VIA. Das sind öffentliche Werte wie Faserpreise, Löhne und Wechselkurse, jeweils mit Datum und Quelle. Sie enthalten nie etwas aus den Angeboten, Kalkulationen oder der Materialbibliothek eines Unternehmens.",
-      "network": "Ein Unternehmen kann auch ein Profil von sich selbst im VIA Netzwerk veröffentlichen, damit Marken und Einzelhändler es als Fertigungs oder Beschaffungspartner finden können. Sein Agent entwirft das Profil ausschließlich aus dem eigenen Profil, der Broschüre oder der Website des Unternehmens, die ihm ein Inhaber oder Manager gibt; diese Person prüft und korrigiert es, und nichts gelangt ins Netzwerk, bis sie es veröffentlicht. Es wird niemals aus Aufträgen, Stilen, Kunden, Preisen, Gesprächen oder Aufzeichnungen befüllt."
+      "network": "Ein Unternehmen kann auch ein Profil von sich selbst im VIA Netzwerk veröffentlichen, damit Marken und Einzelhändler es als Fertigungs oder Beschaffungspartner finden können. Sein Agent entwirft das Profil aus dem eigenen Profil, der Broschüre oder der Website des Unternehmens, die ihm ein Inhaber oder Manager gibt. VIA Merch kann auch vorschlagen, was das Unternehmen herstellt, seine Materialien, Märkte, Häfen, Bedingungen, typische Auftragsgröße und Lieferzeit, ermittelt aus seinen eigenen Bestellungen und Stilen der letzten 24 Monate als Anzahlen und Spannen, und nur dort, wo mindestens drei Bestellungen oder Stile dies zeigen: niemals ein Kunde, ein Stil oder eine Bestellnummer, ein Preis, ein Gespräch oder eine einzelne Bestellung. Nichts gelangt ins Netzwerk, bis ein Inhaber oder Manager es veröffentlicht oder die 15-tägige Aktualisierung einschaltet, die diese Vorschläge erneut veröffentlicht, während das Unternehmen arbeitet; ein Wert, den sie festlegen oder entfernen, wird nie geändert, und jede Aktualisierung wird im Hauptbuch erfasst."
     }
   },
   "switchboard": {
@@ -3845,7 +3845,12 @@
       "welcome": "Willkommen. Laden Sie Ihr Unternehmensprofil hoch oder geben Sie Ihre Website an, und Ihr Agent entwirft Ihren Eintrag zur Prüfung.",
       "topup": "Vielen Dank. Ihre Aufladung erscheint hier innerhalb einer Minute nach Zahlungseingang.",
       "sent_approval": "Zur Genehmigung an VIA gesendet. Wir benachrichtigen Sie per E-Mail, sobald es genehmigt wurde, und danach können Sie veröffentlichen.",
-      "draftedApproval": "Ihr Agent hat das Profil entworfen. Prüfen Sie es unten und korrigieren Sie alles, was angepasst werden muss, und senden Sie es dann zur Genehmigung an VIA."
+      "draftedApproval": "Ihr Agent hat das Profil entworfen. Prüfen Sie es unten und korrigieren Sie alles, was angepasst werden muss, und senden Sie es dann zur Genehmigung an VIA.",
+      "suggested": "Zu Ihrem Entwurf hinzugefügt. Prüfen Sie ihn in der Vorschau und veröffentlichen Sie, wenn er passt.",
+      "looked": "Ihre Arbeit wurde erneut angesehen.",
+      "nothing": "Ihr Entwurf enthält bereits alles Vorgeschlagene.",
+      "auto_on": "Ihr Profil wird nun automatisch aus Ihrer Arbeit aktuell gehalten.",
+      "auto_off": "Die Aktualisierung ist aus. Ihr Profil ändert sich nur, wenn Sie es veröffentlichen."
     },
     "err": {
       "role": "Nur ein Inhaber oder Manager kann dies tun.",
@@ -3863,7 +3868,9 @@
       "read_model": "Ihr Agent ist gerade nicht verfügbar. Versuchen Sie es in einigen Minuten erneut.",
       "read_read": "Ihr Agent konnte dieses Material nicht lesen. Versuchen Sie eine andere Datei.",
       "read_not_company": "Dieses Material beschreibt kein Unternehmen. Geben Sie Ihr eigenes Unternehmensprofil oder Ihre Website an.",
-      "approval": "VIA hat dieses Profil noch nicht genehmigt, daher kann es nicht veröffentlicht werden. Ihre Änderungen sind gespeichert. Senden Sie es zuerst zur Genehmigung an VIA."
+      "approval": "VIA hat dieses Profil noch nicht genehmigt, daher kann es nicht veröffentlicht werden. Ihre Änderungen sind gespeichert. Senden Sie es zuerst zur Genehmigung an VIA.",
+      "facts": "Ihre Arbeit konnte gerade nicht angesehen werden. Versuchen Sie es in einer Minute erneut.",
+      "nofield": "Markieren Sie mindestens einen Vorschlag zum Hinzufügen."
     },
     "status": {
       "title": "Status",
@@ -4107,6 +4114,32 @@
       "saveSend": "Speichern und zur Genehmigung an VIA senden",
       "sendNote": "Ihr Profil wird erst veröffentlicht, nachdem VIA es genehmigt hat.",
       "waitNote": "Warten auf VIA. Die Veröffentlichung wird hier freigeschaltet, sobald VIA Ihr Profil genehmigt."
+    },
+    "suggest": {
+      "title": "Vorschläge aus Ihrer Arbeit",
+      "intro": "Ermittelt aus Ihren eigenen Bestellungen und Styles der letzten {months} Monate. Nur was mindestens {min} Bestellungen oder Styles zeigen, in den Kategorien und Bändern des Profils selbst. Niemals ein Kunde, ein Style oder eine Bestellnummer, ein Preis oder eine einzelne Bestellung.",
+      "none": "Noch nichts vorzuschlagen. Sobald Ihre Bestellungen und Styles in VIA Merch sind, erscheinen hier Vorschläge.",
+      "basis": "aus {n} Bestellungen oder Styles",
+      "basisMoq": "die kleineren Bestellungen unter {n} Bestellungen, gerundet",
+      "basisCap": "aus {n} Monaten Bestellungen",
+      "basisMedian": "die Mitte von {n} Bestellungen, gerundet",
+      "days": "{n} Tage",
+      "inDraft": "In Ihrem Entwurf",
+      "add": "Die markierten zu meinem Entwurf hinzufügen",
+      "again": "Erneut ansehen",
+      "addNote": "Nichts wird veröffentlicht, bis Sie veröffentlichen.",
+      "looked": "Ihre Arbeit angesehen am {when}: {pos} Bestellungen und {styles} Styles.",
+      "auto": {
+        "title": "Mein Profil alle {days} Tage aktuell halten",
+        "on": "Ein",
+        "off": "Aus",
+        "what": "Alle {days} Tage, während Ihr Unternehmen in VIA Merch arbeitet, aktualisiert VIA Ihr veröffentlichtes Profil aus diesen Vorschlägen und veröffentlicht es erneut, damit Einkäufer es als aktuell sehen. Ein Wert, den Sie festlegen oder entfernen, wird nie geändert, und jede Aktualisierung steht im Protokoll. Wenn keine Arbeit eingeht, wird nichts erneut veröffentlicht und das Profil wird nach {stale} Tagen als veraltet markiert, wie jedes andere.",
+        "since": "Eingeschaltet am {when} von {who}.",
+        "last": "Zuletzt aktualisiert am {when}.",
+        "notListed": "Es beginnt, sobald Ihr Profil veröffentlicht ist.",
+        "switchOn": "Aktuell halten",
+        "switchOff": "Ausschalten"
+      }
     }
   }
 }

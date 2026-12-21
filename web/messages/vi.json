@@ -1504,7 +1504,7 @@
       "controlTitle": "Ai nắm quyền kiểm soát",
       "control": "Chỉ chủ sở hữu đặt cách agent làm việc. VIA Labs chỉ có thể làm vậy khi công ty của bạn đã cấp cho chúng tôi quyền hỗ trợ. Mọi thay đổi đều được ghi vào một hồ sơ không thể chỉnh sửa, để bạn luôn có thể thấy ai đã thay đổi điều gì, và khi nào.",
       "market": "Còn một nguồn nữa giống nhau cho mọi công ty: tham chiếu thị trường của VIA. Đó là các số liệu công khai như giá xơ, lương và tỷ giá, mỗi số liệu có ngày và nguồn. Chúng không bao giờ chứa bất cứ điều gì từ báo giá, bảng tính giá thành hay thư viện nguyên phụ liệu của công ty nào.",
-      "network": "Một công ty cũng có thể đăng hồ sơ của chính mình trên mạng lưới VIA để các thương hiệu và nhà bán lẻ có thể tìm thấy công ty như một đối tác sản xuất hoặc cung ứng. Đại lý của công ty chỉ soạn thảo hồ sơ từ chính hồ sơ, tài liệu giới thiệu hoặc trang web của công ty mà chủ sở hữu hoặc người quản lý cung cấp cho đại lý; người đó kiểm tra và chỉnh sửa hồ sơ, và không có nội dung nào được đưa lên mạng lưới cho đến khi họ xuất bản nó. Hồ sơ không bao giờ được điền từ đơn hàng, mẫu mã, khách hàng, giá cả, cuộc trò chuyện hoặc hồ sơ lưu trữ."
+      "network": "Một công ty cũng có thể công bố hồ sơ của chính mình trên mạng lưới VIA để các thương hiệu và nhà bán lẻ có thể tìm thấy công ty như một đối tác sản xuất hoặc cung ứng. Đại lý của công ty soạn hồ sơ từ hồ sơ, tài liệu giới thiệu hoặc trang web của chính công ty mà chủ sở hữu hoặc người quản lý cung cấp. VIA Merch cũng có thể gợi ý những gì công ty sản xuất, nguyên vật liệu, thị trường, cảng, điều khoản, quy mô đơn hàng điển hình và thời gian giao hàng, được tính toán từ các PO và mẫu mã của chính công ty trong 24 tháng gần nhất dưới dạng số đếm và khoảng, và chỉ khi có ít nhất ba PO hoặc mẫu mã thể hiện điều đó: không bao giờ là khách hàng, mẫu mã hoặc số PO, giá cả, cuộc trò chuyện hay một đơn hàng đơn lẻ. Không có gì được đưa lên mạng lưới cho đến khi chủ sở hữu hoặc người quản lý công bố nó, hoặc bật tính năng làm mới 15 ngày, tính năng này sẽ công bố lại các gợi ý đó trong khi công ty đang hoạt động; một giá trị mà họ đã đặt hoặc đã xóa sẽ không bao giờ bị thay đổi, và mỗi lần làm mới đều được ghi vào sổ cái."
     }
   },
   "switchboard": {
@@ -3845,7 +3845,12 @@
       "welcome": "Chào mừng. Hãy tải lên hồ sơ công ty hoặc cung cấp trang web của quý vị, agent sẽ soạn thảo tin đăng để quý vị kiểm tra.",
       "topup": "Cảm ơn quý vị. Khoản nạp của quý vị sẽ hiển thị tại đây trong vòng một phút sau khi thanh toán thành công.",
       "sent_approval": "Đã gửi đến VIA để phê duyệt. Chúng tôi sẽ gửi email cho quý vị khi hồ sơ được phê duyệt, sau đó quý vị có thể xuất bản.",
-      "draftedApproval": "Đại lý của quý vị đã soạn thảo hồ sơ. Hãy kiểm tra bên dưới và chỉnh sửa những gì cần thiết, sau đó gửi đến VIA để phê duyệt."
+      "draftedApproval": "Đại lý của quý vị đã soạn thảo hồ sơ. Hãy kiểm tra bên dưới và chỉnh sửa những gì cần thiết, sau đó gửi đến VIA để phê duyệt.",
+      "suggested": "Đã thêm vào bản nháp của quý vị. Hãy kiểm tra trong phần xem trước và xuất bản khi đã đúng.",
+      "looked": "Đã xem lại công việc của quý vị.",
+      "nothing": "Bản nháp của quý vị đã có đầy đủ mọi nội dung được đề xuất.",
+      "auto_on": "Hồ sơ của quý vị sẽ được cập nhật liên tục từ công việc của quý vị.",
+      "auto_off": "Tính năng làm mới đã tắt. Hồ sơ của quý vị chỉ thay đổi khi quý vị xuất bản."
     },
     "err": {
       "role": "Chỉ chủ sở hữu hoặc quản lý mới có thể thực hiện thao tác này.",
@@ -3863,7 +3868,9 @@
       "read_model": "Trợ lý của quý vị hiện không khả dụng. Hãy thử lại sau vài phút.",
       "read_read": "Trợ lý của quý vị không thể đọc tài liệu đó. Hãy thử tệp khác.",
       "read_not_company": "Tài liệu đó không mô tả một công ty. Hãy cung cấp hồ sơ công ty hoặc trang web của chính quý vị.",
-      "approval": "VIA chưa phê duyệt hồ sơ này, vì vậy không thể xuất bản. Các thay đổi của quý vị đã được lưu. Hãy gửi đến VIA để phê duyệt trước."
+      "approval": "VIA chưa phê duyệt hồ sơ này, vì vậy không thể xuất bản. Các thay đổi của quý vị đã được lưu. Hãy gửi đến VIA để phê duyệt trước.",
+      "facts": "Không thể xem công việc của quý vị lúc này. Hãy thử lại sau một phút.",
+      "nofield": "Hãy đánh dấu ít nhất một đề xuất để thêm."
     },
     "status": {
       "title": "Trạng thái",
@@ -4107,6 +4114,32 @@
       "saveSend": "Lưu và gửi đến VIA để phê duyệt",
       "sendNote": "Hồ sơ của quý vị chỉ được công bố sau khi VIA phê duyệt.",
       "waitNote": "Đang chờ VIA. Chức năng xuất bản sẽ mở tại đây khi VIA phê duyệt hồ sơ của quý vị."
+    },
+    "suggest": {
+      "title": "Đề xuất từ công việc của quý vị",
+      "intro": "Được tính từ các PO và mẫu của chính quý vị trong {months} tháng gần đây. Chỉ những gì xuất hiện ở ít nhất {min} PO hoặc mẫu, theo đúng các danh mục và khoảng của hồ sơ. Không bao giờ có khách hàng, mẫu hay số PO, giá hay một đơn hàng riêng lẻ.",
+      "none": "Chưa có gì để đề xuất. Khi các PO và mẫu của quý vị có trong VIA Merch, đề xuất sẽ xuất hiện ở đây.",
+      "basis": "từ {n} PO hoặc mẫu",
+      "basisMoq": "các đơn hàng nhỏ hơn trong {n} PO, đã làm tròn",
+      "basisCap": "từ {n} tháng đơn hàng",
+      "basisMedian": "giá trị giữa của {n} PO, đã làm tròn",
+      "days": "{n} ngày",
+      "inDraft": "Trong bản nháp của quý vị",
+      "add": "Thêm những mục đã đánh dấu vào bản nháp của tôi",
+      "again": "Xem lại",
+      "addNote": "Không có gì được xuất bản cho đến khi quý vị xuất bản.",
+      "looked": "Đã xem công việc của quý vị vào {when}: {pos} PO và {styles} mẫu.",
+      "auto": {
+        "title": "Giữ hồ sơ của tôi luôn mới mỗi {days} ngày",
+        "on": "Bật",
+        "off": "Tắt",
+        "what": "Mỗi {days} ngày, trong khi công ty của quý vị làm việc trong VIA Merch, VIA cập nhật hồ sơ đã xuất bản của quý vị từ các đề xuất này và xuất bản lại, để người mua thấy hồ sơ luôn hiện hành. Giá trị quý vị đã đặt hoặc đã xóa không bao giờ bị thay đổi, và mỗi lần làm mới đều được ghi vào sổ. Nếu không có công việc nào mới, không có gì được xuất bản lại và hồ sơ được đánh dấu là lỗi thời sau {stale} ngày, như mọi hồ sơ khác.",
+        "since": "Đã bật vào {when} bởi {who}.",
+        "last": "Lần làm mới gần nhất {when}.",
+        "notListed": "Tính năng bắt đầu khi hồ sơ của quý vị được xuất bản.",
+        "switchOn": "Giữ luôn mới",
+        "switchOff": "Tắt"
+      }
     }
   }
 }

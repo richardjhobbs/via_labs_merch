@@ -6,10 +6,12 @@
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { extract, hasLlm, MODEL, recordUsage } from '@/lib/llm';
 import { ReadSchema, READ_SYSTEM, toDraft, mergeDraft, sourceMessage, type Source } from './reading';
+import { toFacts, refreshProfile, removedFrom, refreshDue, NO_AUTO, REFRESH_DAYS, type Facts, type RawFacts, type AutoValues, type SuggestField } from './facts';
+import { hasFeature, type TenantSettings } from '@/lib/features';
 import {
   CERTIFICATIONS, CERT_WORDS, PROFILE_FORMAT, PROFILE_FORMAT_VERSION, ProfileSchema, canonical, sign,
   type MakerProfile, type PublishResult,
-  ACCOUNT_PATH,
+  ACCOUNT_PATH, PUBLISH_PATH,
 } from './maker-profile';
 
 export type Draft = Partial<Omit<MakerProfile, 'format' | 'format_version' | 'confirmed_at'>>;
@@ -20,6 +22,8 @@ export type NetworkRow = {
   read_meta: ReadMeta | null;
   approval: Approval; approval_requested_at: string | null; approval_requested_by_name: string | null;
   approval_decided_at: string | null; approval_decided_by: string | null; approval_note: string | null;
+  facts: Facts | null; facts_at: string | null; auto_refresh: boolean; auto_refresh_by_name: string | null; auto_refresh_at: string | null;
+  auto_values: AutoValues | null; refreshed_at: string | null; refresh_error: string | null;
 };
 export type Approval = 'none' | 'requested' | 'approved' | 'declined';
 export type ReadMeta = { at: string; by: string; sources: string[]; filled: string[]; unclear: string[] };
@@ -154,4 +158,89 @@ export async function draftFromSources(tenant: { id: string; name: string; kind:
   await sb.from('network_profiles').upsert({ tenant_id: tenant.id, draft, read_meta: meta, updated_by: who.id, updated_at: now }, { onConflict: 'tenant_id' });
   await sb.rpc('ledger_append', { p_tenant: tenant.id, p_channel: who.channel, p_actor: who.name, p_actor_user: who.id, p_counterparty: 'VIA network', p_stream: 'Setup', p_order: null, p_what: `Drafted the company profile for the VIA network from ${names.join(', ').slice(0, 300)} (not published)`, p_gate: 'ADMIN', p_gated: true, p_ref: { network_profile: 'draft' } });
   return { ok: true, filled, unclear };
+}
+
+// ---- Suggested from your work (founder, 21 Dec 2026; lib/network/facts.ts) ----
+// merch.network_facts() is the one call here that looks at the company's work, and it returns aggregates only;
+// toFacts keeps codes and bands above the thresholds. They reach the profile only by a person adding them, or by
+// the refresh an owner or manager switched on (a ledger row), which itself writes a ledger row on every republish.
+
+const FACTS_TTL_MS = 86400e3;
+
+/** Works out the suggestions again and stores them on the profile row. */
+export async function computeFacts(tenantId: string): Promise<Facts | null> {
+  const sb = supabaseAdmin();
+  const { data, error } = await sb.rpc('network_facts', { p_tenant: tenantId });
+  if (error || !data) return null;
+  const facts = toFacts(data as RawFacts);
+  const now = new Date().toISOString();
+  await sb.from('network_profiles').upsert({ tenant_id: tenantId, facts, facts_at: now }, { onConflict: 'tenant_id' });
+  return facts;
+}
+
+/** The stored suggestions, worked out again when older than a day. */
+export async function freshFacts(tenantId: string, row: NetworkRow | null): Promise<Facts | null> {
+  if (row?.facts && row.facts_at && Date.now() - new Date(row.facts_at).getTime() < FACTS_TTL_MS) return row.facts;
+  return (await computeFacts(tenantId)) ?? row?.facts ?? null;
+}
+
+const stripProfile = (p: MakerProfile): Draft => { const { format: _f, format_version: _v, confirmed_at: _c, ...rest } = p; return rest; };
+
+/**
+ * One profile kept fresh: when REFRESH_DAYS have passed and the company has worked since, the suggestions are laid
+ * over the PUBLISHED profile (never the person's unpublished edits) and the draft, and the result is republished.
+ * A value the person set or took out is left as they left it. With no work since, nothing is republished, so a
+ * company that stops working drops out of search after STALE_DAYS as any other would.
+ */
+export async function refreshOne(row: NetworkRow, now = new Date()): Promise<'skipped' | 'refreshed' | 'failed'> {
+  if (!row.published || row.status !== 'listed') return 'skipped';
+  if (row.refreshed_at && now.getTime() - new Date(row.refreshed_at).getTime() < REFRESH_DAYS * 86400e3) return 'skipped';
+  // looked at within the day and nothing new then: wait for tomorrow rather than asking the database every hour
+  if (row.facts_at && now.getTime() - new Date(row.facts_at).getTime() < FACTS_TTL_MS && !refreshDue(row, row.facts?.last_activity || null, now.getTime())) return 'skipped';
+  const facts = await computeFacts(row.tenant_id);
+  if (!facts || !refreshDue(row, facts.last_activity, now.getTime())) return 'skipped';
+  const sb = supabaseAdmin();
+  const at = now.toISOString();
+  const prev = row.auto_values || NO_AUTO;
+  const gone = removedFrom(row.draft || {}, prev);
+  const pub = refreshProfile(stripProfile(row.published), prev, facts, gone);
+  const draft = refreshProfile(row.draft || {}, prev, facts, gone);
+  const built = buildProfile(pub.profile, at);
+  if (!built.ok) {
+    await sb.from('network_profiles').update({ refresh_error: `fields: ${built.fields.join(', ')}`.slice(0, 500), refreshed_at: at }).eq('tenant_id', row.tenant_id);
+    return 'failed';
+  }
+  const profile = JSON.parse(JSON.stringify(built.profile)) as MakerProfile;
+  const res = await pushToNetwork(PUBLISH_PATH, { tenant_id: row.tenant_id, profile, lane: 'merch' });
+  if (!res.ok) {
+    await sb.from('network_profiles').update({ refresh_error: [res.error, ...(res.issues || [])].filter(Boolean).join('; ').slice(0, 500) }).eq('tenant_id', row.tenant_id);
+    return 'failed';
+  }
+  const version = (row.version || 0) + 1;
+  await sb.from('network_profiles').update({
+    published: profile, draft: JSON.parse(JSON.stringify(draft.profile)), auto_values: pub.auto, version, status: res.status || 'listed',
+    via_slug: res.slug || row.via_slug, via_url: res.url || row.via_url, via_agent_id: res.agent_id || row.via_agent_id,
+    confirmed_at: at, refreshed_at: at, refresh_error: null, last_error: null, updated_at: at,
+  }).eq('tenant_id', row.tenant_id);
+  const what = pub.changed.length ? `updated ${pub.changed.join(', ')}` : 'no change, confirmed as current';
+  await sb.rpc('ledger_append', { p_tenant: row.tenant_id, p_channel: 'Workspace', p_actor: `VIA network refresh (switched on by ${row.auto_refresh_by_name || 'an owner or manager'})`, p_actor_user: null, p_counterparty: 'VIA network', p_stream: 'Setup', p_order: null, p_what: `Kept the VIA network profile fresh from the company's work (version ${version}): ${what}`, p_gate: 'ADMIN', p_gated: true, p_ref: { network_profile: res.slug || row.via_slug, version, refresh: pub.changed as SuggestField[] } });
+  return 'refreshed';
+}
+
+/** The hourly pass from the drain (each profile is looked at once a day at most): oldest refresh first, within the time left. */
+export async function refreshPass(deadline: number) {
+  const sb = supabaseAdmin();
+  const { data } = await sb.from('network_profiles').select('*').eq('auto_refresh', true).eq('status', 'listed').order('refreshed_at', { ascending: true, nullsFirst: true }).limit(100);
+  const rows = (data || []) as NetworkRow[];
+  if (!rows.length) return { refreshed: 0, failed: 0 };
+  const { data: ts } = await sb.from('tenants').select('id, settings').in('id', rows.map((r) => r.tenant_id));
+  const ok = new Set((ts || []).filter((t) => { const st = t.settings as TenantSettings | null; return hasFeature(st, 'network_profile') && !st?.network_only; }).map((t) => t.id as string));
+  let refreshed = 0, failed = 0;
+  for (const r of rows) {
+    if (Date.now() > deadline - 12_000) break;
+    if (!ok.has(r.tenant_id)) continue;
+    const out = await refreshOne(r).catch(() => 'failed' as const);
+    if (out === 'refreshed') refreshed++; else if (out === 'failed') failed++;
+  }
+  return { refreshed, failed };
 }

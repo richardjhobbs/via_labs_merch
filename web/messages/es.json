@@ -1504,7 +1504,7 @@
       "controlTitle": "Quién tiene el control",
       "control": "Solo el Propietario define cómo trabaja el agente. VIA Labs puede hacerlo solo mientras tu empresa nos haya dado acceso de soporte. Cada cambio se escribe en un registro que no se puede editar, así que siempre puedes ver quién cambió qué y cuándo.",
       "market": "Hay una fuente más, igual para todas las empresas: las referencias de mercado de VIA. Son cifras públicas como precios de fibra, salarios y tipos de cambio, cada una con su fecha y su fuente. Nunca incluyen nada de las cotizaciones, los costes o la biblioteca de materiales de una empresa.",
-      "network": "Una empresa también puede publicar un perfil propio en la red VIA, para que las marcas y los minoristas puedan encontrarla como socio de fabricación o abastecimiento. Su agente redacta el perfil únicamente a partir del perfil, folleto o sitio web de la propia empresa que le entrega un propietario o gerente; esa persona lo revisa y lo corrige, y nada llega a la red hasta que lo publica. Nunca se completa con pedidos, estilos, clientes, precios, conversaciones ni registros."
+      "network": "Una empresa también puede publicar un perfil propio en la red VIA, para que las marcas y los minoristas puedan encontrarla como socio de fabricación o abastecimiento. Su agente redacta el perfil a partir del perfil, folleto o sitio web de la propia empresa que le entrega un propietario o gerente. VIA Merch también puede sugerir qué fabrica la empresa, sus materiales, mercados, puertos, condiciones, tamaño típico de pedido y plazo de entrega, calculados a partir de sus propios pedidos de compra y estilos de los últimos 24 meses como recuentos y rangos, y solo cuando al menos tres pedidos de compra o estilos lo demuestren: nunca un cliente, un estilo o número de pedido de compra, un precio, una conversación ni un pedido individual. Nada llega a la red hasta que un propietario o gerente lo publica, o activa la actualización de 15 días, que vuelve a publicar esas sugerencias mientras la empresa trabaja; un valor que ellos establecen o eliminan nunca se cambia, y cada actualización queda registrada en el libro mayor."
     }
   },
   "switchboard": {
@@ -3845,7 +3845,12 @@
       "welcome": "Bienvenido. Suba el perfil de su empresa o indique su sitio web, y su agente redactará su ficha para que usted la revise.",
       "topup": "Gracias. Su recarga aparece aquí en un minuto tras completarse el pago.",
       "sent_approval": "Enviado a VIA para su aprobación. Le enviaremos un correo electrónico cuando se apruebe y entonces podrá publicar.",
-      "draftedApproval": "Su agente redactó el perfil. Revíselo a continuación y corrija lo que sea necesario, luego envíelo a VIA para su aprobación."
+      "draftedApproval": "Su agente redactó el perfil. Revíselo a continuación y corrija lo que sea necesario, luego envíelo a VIA para su aprobación.",
+      "suggested": "Añadido a su borrador. Revíselo en la vista previa y publíquelo cuando esté correcto.",
+      "looked": "Se ha revisado su trabajo de nuevo.",
+      "nothing": "Su borrador ya contiene todo lo sugerido.",
+      "auto_on": "Su perfil se mantendrá actualizado a partir de su trabajo.",
+      "auto_off": "La actualización está desactivada. Su perfil solo cambia cuando usted lo publica."
     },
     "err": {
       "role": "Solo un propietario o gerente puede hacer esto.",
@@ -3863,7 +3868,9 @@
       "read_model": "Su agente no está disponible en este momento. Inténtelo de nuevo en unos minutos.",
       "read_read": "Su agente no pudo leer ese material. Pruebe con otro archivo.",
       "read_not_company": "Ese material no describe una empresa. Indique el perfil de su propia empresa o su sitio web.",
-      "approval": "VIA aún no ha aprobado este perfil, por lo que no se puede publicar. Sus cambios están guardados. Envíelo primero a VIA para su aprobación."
+      "approval": "VIA aún no ha aprobado este perfil, por lo que no se puede publicar. Sus cambios están guardados. Envíelo primero a VIA para su aprobación.",
+      "facts": "No se ha podido revisar su trabajo en este momento. Inténtelo de nuevo en un minuto.",
+      "nofield": "Marque al menos una sugerencia para añadir."
     },
     "status": {
       "title": "Estado",
@@ -4107,6 +4114,32 @@
       "saveSend": "Guardar y enviar a VIA para su aprobación",
       "sendNote": "Su perfil se publica solo después de que VIA lo apruebe.",
       "waitNote": "Esperando a VIA. La publicación se habilita aquí una vez que VIA apruebe su perfil."
+    },
+    "suggest": {
+      "title": "Sugerido a partir de su trabajo",
+      "intro": "Calculado a partir de sus propios pedidos de compra y estilos de los últimos {months} meses. Solo lo que muestran al menos {min} pedidos de compra o estilos, en las categorías y rangos propios del perfil. Nunca un cliente, un estilo, un número de pedido de compra, un precio ni un pedido individual.",
+      "none": "Aún no hay nada que sugerir. Cuando sus pedidos de compra y estilos estén en VIA Merch, las sugerencias aparecerán aquí.",
+      "basis": "de {n} pedidos de compra o estilos",
+      "basisMoq": "los pedidos más pequeños entre {n} pedidos de compra, redondeado",
+      "basisCap": "de {n} meses de pedidos",
+      "basisMedian": "la mediana de {n} pedidos de compra, redondeada",
+      "days": "{n} días",
+      "inDraft": "En su borrador",
+      "add": "Añadir los marcados a mi borrador",
+      "again": "Volver a revisar",
+      "addNote": "No se publica nada hasta que usted publique.",
+      "looked": "Se ha revisado su trabajo el {when}: {pos} pedidos de compra y {styles} estilos.",
+      "auto": {
+        "title": "Mantener mi perfil actualizado cada {days} días",
+        "on": "Activado",
+        "off": "Desactivado",
+        "what": "Cada {days} días, mientras su empresa trabaja en VIA Merch, VIA actualiza su perfil publicado a partir de estas sugerencias y lo vuelve a publicar, para que los compradores lo vean al día. Un valor que usted establezca o elimine nunca se cambia, y cada actualización queda registrada en el libro. Si no entra trabajo, no se vuelve a publicar nada y el perfil se marca como desactualizado tras {stale} días, como cualquier otro.",
+        "since": "Activado el {when} por {who}.",
+        "last": "Última actualización el {when}.",
+        "notListed": "Empieza cuando se publique su perfil.",
+        "switchOn": "Mantenerlo actualizado",
+        "switchOff": "Desactivar"
+      }
     }
   }
 }

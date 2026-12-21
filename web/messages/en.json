@@ -1504,7 +1504,7 @@
       "controlTitle": "Who is in control",
       "control": "Only the owner sets how the agent works. VIA Labs can do so only while your company has granted us support access. Every change is written to a record that cannot be edited, so you can always see who changed what, and when.",
       "market": "One more source is the same for every company: VIA's market references. These are public figures such as fibre prices, wages and exchange rates, each with its date and source. They never include anything from a company's quotes, costings or materials library.",
-      "network": "A company can also publish a profile of itself on the VIA network, so brands and retailers can find it as a manufacturing or sourcing partner. Its agent drafts the profile only from the company's own profile, brochure or website that an owner or manager gives it; that person checks and corrects it, and nothing reaches the network until they publish it. It is never filled from orders, styles, customers, prices, conversations or records."
+      "network": "A company can also publish a profile of itself on the VIA network, so brands and retailers can find it as a manufacturing or sourcing partner. Its agent drafts the profile from the company's own profile, brochure or website that an owner or manager gives it. VIA Merch can also suggest what the company makes, its materials, markets, ports, terms, typical order size and lead time, worked out from its own POs and styles of the last 24 months as counts and bands, and only where at least three POs or styles show it: never a customer, a style or PO number, a price, a conversation or a single order. Nothing reaches the network until an owner or manager publishes it, or switches on the 15-day refresh, which republishes those suggestions while the company is working; a value they set or take out is never changed, and each refresh is on the ledger."
     }
   },
   "switchboard": {
@@ -3845,7 +3845,12 @@
       "welcome": "Welcome. Upload your company profile or give your website, and your agent drafts your listing for you to check.",
       "topup": "Thank you. Your top-up shows here within a minute of the payment going through.",
       "sent_approval": "Sent to VIA for approval. We will email you when it is approved, and then you can publish.",
-      "draftedApproval": "Your agent drafted the profile. Check it below and correct anything that needs it, then send it to VIA for approval."
+      "draftedApproval": "Your agent drafted the profile. Check it below and correct anything that needs it, then send it to VIA for approval.",
+      "suggested": "Added to your draft. Check it in the preview and publish when it is right.",
+      "looked": "Looked at your work again.",
+      "nothing": "Your draft already holds everything suggested.",
+      "auto_on": "Your profile will now be kept fresh from your work.",
+      "auto_off": "The refresh is off. Your profile changes only when you publish it."
     },
     "err": {
       "role": "Only an owner or manager can do this.",
@@ -3863,7 +3868,9 @@
       "read_model": "Your agent is not available just now. Try again in a few minutes.",
       "read_read": "Your agent could not read that material. Try another file.",
       "read_not_company": "That material does not describe a company. Give your own company profile or website.",
-      "approval": "VIA has not approved this profile yet, so it cannot be published. Your changes are saved. Send it to VIA for approval first."
+      "approval": "VIA has not approved this profile yet, so it cannot be published. Your changes are saved. Send it to VIA for approval first.",
+      "facts": "Your work could not be looked at just now. Try again in a minute.",
+      "nofield": "Tick at least one suggestion to add."
     },
     "status": {
       "title": "Status",
@@ -4107,6 +4114,32 @@
       "saveSend": "Save and send to VIA for approval",
       "sendNote": "Your profile is published only after VIA approves it.",
       "waitNote": "Waiting for VIA. Publishing opens here once VIA approves your profile."
+    },
+    "suggest": {
+      "title": "Suggested from your work",
+      "intro": "Worked out from your own POs and styles of the last {months} months. Only what at least {min} POs or styles show, in the profile's own categories and bands. Never a customer, a style or PO number, a price or a single order.",
+      "none": "Nothing to suggest yet. Once your POs and styles are in VIA Merch, suggestions appear here.",
+      "basis": "from {n} POs or styles",
+      "basisMoq": "the smaller orders among {n} POs, rounded",
+      "basisCap": "from {n} months of orders",
+      "basisMedian": "the middle of {n} POs, rounded",
+      "days": "{n} days",
+      "inDraft": "In your draft",
+      "add": "Add the ticked ones to my draft",
+      "again": "Look again",
+      "addNote": "Nothing is published until you publish.",
+      "looked": "Looked at your work on {when}: {pos} POs and {styles} styles.",
+      "auto": {
+        "title": "Keep my profile fresh every {days} days",
+        "on": "On",
+        "off": "Off",
+        "what": "Every {days} days, while your company is working in VIA Merch, VIA updates your published profile from these suggestions and publishes it again, so buyers see it as current. A value you set or take out is never changed, and each refresh is on the ledger. If no work comes in, nothing is republished and the profile is marked out of date after {stale} days, as any other.",
+        "since": "Switched on {when} by {who}.",
+        "last": "Last refreshed {when}.",
+        "notListed": "It starts once your profile is published.",
+        "switchOn": "Keep it fresh",
+        "switchOff": "Switch off"
+      }
     }
   }
 }

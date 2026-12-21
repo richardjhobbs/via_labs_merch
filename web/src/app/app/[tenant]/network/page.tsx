@@ -13,18 +13,23 @@ import { SubmitButton } from '@/components/submit-button';
 import { CountrySelect } from '@/components/country-select';
 import { countryName, languageName, LANGUAGES } from '@/lib/countries';
 import { FACILITY_SLOTS } from '@/lib/network/form';
-import { loadAccount, loadNetworkRow, prefill, kindCanPublish, networkConfigured, esgCertificates, type Draft } from '@/lib/network/profile-db';
+import { loadAccount, loadNetworkRow, prefill, kindCanPublish, networkConfigured, esgCertificates, freshFacts, type Draft } from '@/lib/network/profile-db';
+import { newFor, SUGGEST_FIELDS, REFRESH_DAYS, MIN_BASIS, WINDOW_MONTHS, type Facts, type SuggestField } from '@/lib/network/facts';
 import {
   CATEGORIES, PROCESSES, MATERIALS, SEGMENTS, PRICE_TIERS, CAPACITY_BANDS, HEADCOUNT_BANDS, INCOTERMS, CERTIFICATIONS, CERT_NAMES, MAKER_TYPES, STALE_DAYS,
 } from '@/lib/network/maker-profile';
 import { FoldGroup } from '@/components/fold-group';
 import { loadIdentity } from '@/lib/network/identity';
-import { saveNetwork, readForProfile } from './network-actions';
+import { saveNetwork, readForProfile, networkSuggestions } from './network-actions';
 
 const MARKETS = ['US', 'CA', 'GB', 'DE', 'FR', 'NL', 'BE', 'ES', 'IT', 'SE', 'DK', 'NO', 'PL', 'JP', 'KR', 'CN', 'HK', 'AU', 'NZ', 'AE', 'SA', 'IN', 'SG', 'BR', 'MX'];
-const MSGS = ['saved', 'listed', 'review', 'blocked', 'withdrawn', 'drafted', 'welcome', 'topup', 'sent_approval'];
-const ERRS = ['approval', 'role', 'feature', 'kind', 'fields', 'network', 'config', 'nosource', 'toobig', 'filetype', 'site_url', 'site_unreachable', 'site_empty', 'read_model', 'read_read', 'read_not_company'];
+const MSGS = ['saved', 'listed', 'review', 'blocked', 'withdrawn', 'drafted', 'welcome', 'topup', 'sent_approval', 'suggested', 'looked', 'nothing', 'auto_on', 'auto_off'];
+const ERRS = ['approval', 'role', 'feature', 'kind', 'fields', 'network', 'config', 'nosource', 'toobig', 'filetype', 'site_url', 'site_unreachable', 'site_empty', 'read_model', 'read_read', 'read_not_company', 'facts', 'nofield'];
 const NEEDED = ['about', 'facilities', 'categories'] as const;
+const FIELD_LABEL: Record<SuggestField, string> = {
+  categories: 'categories', materials: 'materials', segments: 'segments', markets: 'markets', incoterms: 'incoterms', ports: 'ports',
+  moq_per_style: 'moq_style', capacity: 'capacity', bulk_lead_days: 'bulk_days', dev_lead_days: 'dev_days',
+};
 
 export default async function NetworkProfile({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ msg?: string; err?: string; f?: string }> }) {
   const { tenant: slug } = await params;
@@ -46,6 +51,8 @@ export default async function NetworkProfile({ params, searchParams }: { params:
   // a company that joined the network directly publishes only once VIA has approved its profile
   const approval = row?.approval || 'none';
   const needsApproval = netOnly && approval !== 'approved';
+  // suggestions from the company's own work: Merch companies only (a company that joined directly has no work here)
+  const facts: Facts | null = netOnly ? null : await freshFacts(tenant.id, row);
   const d: Draft = row?.draft && Object.keys(row.draft).length ? row.draft : await prefill({ id: tenant.id, name: String(tn?.name || tenant.name), kind: String(tn?.kind) });
   // certificates on file in ESG stay marked as such, even on a draft saved before they were accepted
   const esg = new Map((await esgCertificates(tenant.id)).map((c) => [c.code, c]));
@@ -60,6 +67,23 @@ export default async function NetworkProfile({ params, searchParams }: { params:
     </label>
   );
   const label = (pre: string, list?: readonly string[]) => (list?.length ? list.map((x) => t(`${pre}.${x}` as never)).join(', ') : '');
+  const newHere: SuggestField[] = facts ? newFor(d, facts) : [];
+  const days = (n: number) => t('suggest.days', { n });
+  const suggested: [SuggestField, string, string][] = !facts ? [] : SUGGEST_FIELDS.flatMap((k): [SuggestField, string, string][] => {
+    const basis = (n: number) => t('suggest.basis', { n });
+    switch (k) {
+      case 'categories': return facts.categories.length ? [[k, facts.categories.map((x) => t(`cat.${x.v}` as never)).join(', '), basis(Math.max(...facts.categories.map((x) => x.n)))]] : [];
+      case 'materials': return facts.materials.length ? [[k, facts.materials.map((x) => t(`mat.${x.v}` as never)).join(', '), basis(Math.max(...facts.materials.map((x) => x.n)))]] : [];
+      case 'segments': return facts.segments.length ? [[k, facts.segments.map((x) => t(`seg.${x.v}` as never)).join(', '), basis(Math.max(...facts.segments.map((x) => x.n)))]] : [];
+      case 'markets': return facts.markets.length ? [[k, facts.markets.map((x) => countryName(x.v, locale)).join(', '), basis(Math.max(...facts.markets.map((x) => x.n)))]] : [];
+      case 'incoterms': return facts.incoterms.length ? [[k, facts.incoterms.map((x) => x.v).join(', '), basis(Math.max(...facts.incoterms.map((x) => x.n)))]] : [];
+      case 'ports': return facts.ports.length ? [[k, facts.ports.map((x) => x.v).join(', '), basis(Math.max(...facts.ports.map((x) => x.n)))]] : [];
+      case 'moq_per_style': return facts.moq_per_style ? [[k, facts.moq_per_style.v.toLocaleString(locale), t('suggest.basisMoq', { n: facts.moq_per_style.n })]] : [];
+      case 'capacity': return facts.capacity ? [[k, t(`cap.${facts.capacity.v}` as never), t('suggest.basisCap', { n: facts.capacity.months })]] : [];
+      case 'bulk_lead_days': return facts.bulk_lead_days ? [[k, days(facts.bulk_lead_days.v), t('suggest.basisMedian', { n: facts.bulk_lead_days.n })]] : [];
+      case 'dev_lead_days': return facts.dev_lead_days ? [[k, days(facts.dev_lead_days.v), t('suggest.basisMedian', { n: facts.dev_lead_days.n })]] : [];
+    }
+  });
   const hasContent = !!(d.about || d.categories?.length || d.facilities?.length);
   const missing = NEEDED.filter((k) => (k === 'about' ? !d.about || d.about.length < 20 : !(d[k] as unknown[] | undefined)?.length));
   const rows: [string, string][] = [
@@ -192,6 +216,53 @@ export default async function NetworkProfile({ params, searchParams }: { params:
         )}
         {hasContent && <a className="btn sm mt-3" href="#edit">{t('preview.edit')}</a>}
       </section>
+
+
+      {!netOnly && canPublish && (
+        <section className="card mt-3" id="suggest" style={{ borderColor: 'var(--accent)' }}>
+          <h2 style={{ fontSize: 16 }}>{t('suggest.title')}</h2>
+          <p className="muted small mt-1">{t('suggest.intro', { months: WINDOW_MONTHS, min: MIN_BASIS })}</p>
+          {!facts || !suggested.length ? <p className="mt-3">{t('suggest.none')}</p> : (
+            <form action={networkSuggestions} className="mt-3">
+              <input type="hidden" name="slug" value={slug} />
+              <div className="grid gap-2">
+                {suggested.map(([k, v, basis]) => {
+                  const fresh = newHere.includes(k);
+                  return (
+                    <label key={k} className="grid gap-2 sm:grid-cols-[24px_180px_1fr] items-start small" style={{ cursor: fresh && canEdit ? 'pointer' : 'default' }}>
+                      <input type="checkbox" name="field" value={k} defaultChecked={fresh} disabled={!fresh || !canEdit} style={{ marginTop: 3 }} />
+                      <span className="muted">{t(`field.${FIELD_LABEL[k]}` as never)}</span>
+                      <span><b>{v}</b> <span className="muted">· {basis}</span>{!fresh && <span className="pill ok ml-2">{t('suggest.inDraft')}</span>}</span>
+                    </label>
+                  );
+                })}
+              </div>
+              {canEdit && (
+                <div className="flex flex-wrap items-center gap-2 mt-3">
+                  {newHere.length > 0 && <SubmitButton className="btn primary sm" name="intent" value="add">{t('suggest.add')}</SubmitButton>}
+                  <SubmitButton className="btn sm" name="intent" value="recompute">{t('suggest.again')}</SubmitButton>
+                  <span className="muted small">{t('suggest.addNote')}</span>
+                </div>
+              )}
+              {row?.facts_at && <p className="muted small mt-2">{t('suggest.looked', { when: when(row.facts_at), pos: facts.pos, styles: facts.styles })}</p>}
+            </form>
+          )}
+          <div className="mt-4 p-3" style={{ borderRadius: 10, border: `1px solid ${row?.auto_refresh ? 'var(--ok-line)' : 'var(--card-line)'}`, background: row?.auto_refresh ? 'var(--ok-bg)' : undefined }}>
+            <div className="flex flex-wrap items-center gap-2"><b>{t('suggest.auto.title', { days: REFRESH_DAYS })}</b><span className={`pill ${row?.auto_refresh ? 'ok' : ''}`}>{row?.auto_refresh ? t('suggest.auto.on') : t('suggest.auto.off')}</span></div>
+            <p className="small mt-1">{t('suggest.auto.what', { days: REFRESH_DAYS, stale: STALE_DAYS })}</p>
+            {row?.auto_refresh && <p className="small muted mt-1">{t('suggest.auto.since', { when: when(row.auto_refresh_at), who: row.auto_refresh_by_name || '' })}{row.refreshed_at ? ` ${t('suggest.auto.last', { when: when(row.refreshed_at) })}` : ''}{row.status !== 'listed' ? ` ${t('suggest.auto.notListed')}` : ''}</p>}
+            {row?.auto_refresh && row.refresh_error && <p className="small mt-1" style={{ color: 'var(--crit)' }}>{t('status.lastError')}: {row.refresh_error}</p>}
+            {canEdit && (
+              <form action={networkSuggestions} className="mt-2">
+                <input type="hidden" name="slug" value={slug} />
+                {row?.auto_refresh
+                  ? <SubmitButton className="btn sm" name="intent" value="auto_off">{t('suggest.auto.switchOff')}</SubmitButton>
+                  : <SubmitButton className="btn primary sm" name="intent" value="auto_on">{t('suggest.auto.switchOn')}</SubmitButton>}
+              </form>
+            )}
+          </div>
+        </section>
+      )}
 
       {canEdit && (
         <form action={readForProfile} className="card mt-3" style={{ borderColor: 'var(--accent)' }}>
