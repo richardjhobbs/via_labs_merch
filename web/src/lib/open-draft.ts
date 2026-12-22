@@ -1,6 +1,7 @@
 // One open reply per conversation (founder, 10 Dec 2026): until a reply of the agent's to a party about one style
 // or PO is sent, every new development updates that same draft. A draft a person started (a pack, a sample
-// review, questions sent from the record page) carries no agent and is never rewritten.
+// review, questions sent from the record page) carries no agent and is never rewritten, and neither is a draft whose
+// text a person has saved (22 Dec 2026).
 import { agentActor } from '@/lib/agents/naming';
 import type { SupabaseClient } from '@supabase/supabase-js';
 
@@ -8,7 +9,7 @@ type Client = SupabaseClient<any, 'merch', any>; // eslint-disable-line @typescr
 export type OpenDraft = { id: string; seq: number; title: string; body: string; body_en: string | null; created_at: string };
 
 export async function openAgentDrafts(sb: Client, tenantId: string, partyId: string, orderId: string | null, styleId: string | null): Promise<OpenDraft[]> {
-  let q = sb.from('drafts').select('id, seq, title, body, body_en, created_at').eq('tenant_id', tenantId).eq('party_id', partyId).in('status', ['queued', 'escalated']).not('agent_id', 'is', null);
+  let q = sb.from('drafts').select('id, seq, title, body, body_en, created_at').eq('tenant_id', tenantId).eq('party_id', partyId).in('status', ['queued', 'escalated']).not('agent_id', 'is', null).not('edited', 'is', true);
   q = orderId ? q.eq('order_id', orderId) : styleId ? q.eq('style_id', styleId).is('order_id', null) : q.is('order_id', null).is('style_id', null);
   const { data } = await q.order('created_at', { ascending: false });
   return (data || []) as OpenDraft[];

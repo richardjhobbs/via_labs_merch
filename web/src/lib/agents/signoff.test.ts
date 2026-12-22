@@ -20,6 +20,13 @@ test('the agent named inside the message is left alone', () => {
   assert.ok(signOff(b, who).startsWith(b));
 });
 import { greet } from './signoff';
+test('a name saved with a title is never greeted by the title alone', () => {
+  assert.equal(greet('Xin chào,\n\nPO 77.', 'Mr. Phuong '), 'Xin chào Mr. Phuong,\n\nPO 77.');
+  assert.equal(greet('Xin chào Mr.,\n\nPO 77.', 'Mr. Phuong'), 'Xin chào Mr. Phuong,\n\nPO 77.');
+  assert.equal(greet('Hello,\n\nThanks.', 'Mr.Phuong'), 'Hello Mr. Phuong,\n\nThanks.');
+  assert.equal(greet('Hello,\n\nThanks.', 'Mr.'), 'Hello,\n\nThanks.');
+});
+
 test('the greeting names the contact', () => {
   assert.equal(greet('Hello,\n\nWe have reviewed the tech pack.', 'Anna Schmidt'), 'Hello Anna,\n\nWe have reviewed the tech pack.');
   assert.equal(greet('Hi Anna,\n\nThanks.', 'Anna Schmidt'), 'Hi Anna,\n\nThanks.');

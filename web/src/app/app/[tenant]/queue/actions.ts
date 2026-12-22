@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { requireTenant, viewerOf } from '@/lib/tenant';
 import { seesDraft } from '@/lib/draft-scope';
-import { decideDraft } from '@/lib/drafts';
+import { decideDraft, saveDraftText } from '@/lib/drafts';
 import { getTranslations } from 'next-intl/server';
 import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { ccAllowed, teamMail } from '@/lib/cc-suggest';
@@ -13,6 +13,15 @@ import { validEmail, regreet } from '@/lib/contact-route';
 // A person approves (optionally after editing) or rejects a draft. Both are signed ledger rows.
 export async function approveDraft(form: FormData) { return decide(form, 'approved'); }
 export async function rejectDraft(form: FormData) { return decide(form, 'rejected'); }
+
+// Keep a correction without deciding: the draft stays in the queue with the new text.
+export async function saveDraft(form: FormData) {
+  const slug = String(form.get('tenant')), id = String(form.get('id'));
+  const me = await requireTenant(slug);
+  const r = await saveDraftText(me, id, String(form.get('body') || ''));
+  revalidatePath(`/app/${slug}/queue`);
+  redirect(`/app/${slug}/queue?${r.ok ? `saved=text` : `error=${encodeURIComponent(r.error || 'failed')}`}#q-${r.seq || ''}`);
+}
 
 async function decide(form: FormData, status: 'approved' | 'rejected') {
   const slug = String(form.get('tenant')), id = String(form.get('id')), body = String(form.get('body') || ''), note = String(form.get('note') || '').trim();

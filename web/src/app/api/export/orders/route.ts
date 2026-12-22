@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
   }
   const tenantId = membership?.tenant_id;
   if (!tenantId) return NextResponse.json({ error: 'admins export from the workspace' }, { status: 403 });
-  const orders = await listOrders(tenantId);
+  const orders = (await listOrders(tenantId)).filter((o) => o.status !== 'cancelled');
   const rows = orders.map((o) => ({ PO: o.po, Customer: o.customer?.name || '', Factory: o.factory?.name || '', Style: o.style || '', Description: o.description || '', Qty: o.qty, FOB: o.fob, Currency: o.currency, Destination: o.destination || '', Health: o.health.state, 'ETD slip (days)': o.health.etdSlip, ...Object.fromEntries(MILESTONES.map((k) => [LABELS[k], o.health.p[k] ? isoOf(o.health.p[k].status === 'done' ? (o.health.p[k].actual as number) : o.health.p[k].f) : ''])), 'In-store': o.instore_date || '', Status: o.status }));
   if (fmt === 'json') return NextResponse.json({ '@context': 'https://getvia.xyz/schema/merch/v1', type: 'merch.orders.v1', generatedAt: new Date().toISOString(), generatedBy: 'VIA Merch', company: membership.tenants.name, count: rows.length, data: rows });
   const ws = XLSX.utils.json_to_sheet(rows);

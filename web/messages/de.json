@@ -299,6 +299,8 @@
     "autonomy": "Autonomie",
     "note": "Grund (optional)",
     "decided": "Heute entschieden",
+    "keep": "Speichern",
+    "keptNote": "Gespeichert. Der Entwurf wartet weiterhin auf Freigabe.",
     "approvedNote": "Freigegeben. Ein Entwurf wird innerhalb von etwa einer Minute über das verbundene Postfach oder den verbundenen Kanal gesendet und erscheint dann unten als gesendet. Ohne Postfach oder Adresse bleibt er freigegeben, bis ein Kanal verbunden ist.",
     "source": "Als Antwort auf",
     "openThread": "Unterhaltung öffnen",
