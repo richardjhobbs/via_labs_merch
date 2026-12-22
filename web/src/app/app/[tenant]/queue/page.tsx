@@ -10,7 +10,7 @@ import { onBehalf, waitingFor } from '@/lib/draft-scope';
 import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { teamMail } from '@/lib/cc-suggest';
 import { seesTeam, tenantSettings } from '@/lib/private-members';
-import { approveDraft, rejectDraft, setRecipients } from './actions';
+import { approveDraft, rejectDraft, saveDraft, setRecipients } from './actions';
 import { ccFor, validEmail, type RouteContact } from '@/lib/contact-route';
 import { trackFor, inboxView } from '@/lib/tracks';
 
@@ -57,7 +57,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
       <h1>{t('title')}</h1>
       <p className="muted mt-1" style={{ maxWidth: '70ch' }}>{t('sub')}</p>
       {q.error && <div className="notice crit mt-4">{q.error}</div>}
-      {q.saved && <div className="notice ok mt-4">{q.saved === 'recipients' ? tr('saved') : t(q.saved === 'rejected' ? 'rejectedNote' : 'approvedNote')}</div>}
+      {q.saved && <div className="notice ok mt-4">{q.saved === 'recipients' ? tr('saved') : t(q.saved === 'rejected' ? 'rejectedNote' : q.saved === 'text' ? 'keptNote' : 'approvedNote')}</div>}
       {q.drafted && <div className="notice ok mt-4"><b>{t('draftedTitle', { ref: `Q-${q.drafted}` })}</b> {t('draftedNote')}</div>}
       {both && <div className="flex gap-2 mt-4 flex-wrap">{(['all', 'development', 'production'] as const).map((v) => <Link key={v} className={`btn sm ${view === v ? 'primary' : ''}`} href={`/app/${slug}/queue${v === 'all' ? '' : `?view=${v}`}`}>{v === 'all' ? t('viewAll') : tl(v)}</Link>)}</div>}
       {((mineCount > 0 && mineCount < drafts.length) || q.mine) && <div className="flex gap-2 mt-4 flex-wrap"><Link className={`btn sm ${q.mine ? '' : 'primary'}`} href={`/app/${slug}/queue`}>{t('all', { n: drafts.length })}</Link><Link className={`btn sm ${q.mine ? 'primary' : ''}`} href={`/app/${slug}/queue?mine=1`}>{t('mine', { n: mineCount })}</Link></div>}
@@ -132,6 +132,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
                 })()}
                 <div className="flex gap-2 flex-wrap items-center">
                   <SubmitButton className="btn primary sm" name="intent" value="approve">{t('approve')}</SubmitButton>
+                  {!docDrafts.has(d.id) && <SubmitButton className="btn sm" formAction={saveDraft}>{t('keep')}</SubmitButton>}
                   <SubmitButton className="btn sm" formAction={rejectDraft}>{t('reject')}</SubmitButton>
                   {onBehalf(d, members, ctx.user.id).length ? <BehalfNote d={d} members={members} me={ctx.user.id} label={t.raw('reasonFor') as string} /> : <input name="note" className="input sm" placeholder={t('note')} style={{ maxWidth: 320, flex: '1 1 180px' }} />}
                 </div>

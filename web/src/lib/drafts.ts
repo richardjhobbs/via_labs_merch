@@ -17,7 +17,7 @@ export async function decideDraft(me: Me, id: string, status: 'approved' | 'reje
   const { tenant, membership, user } = me;
   const te = await getTranslations('queue.err');
   const sb = await supabaseServer();
-  const { data: d } = await sb.from('drafts').select('id, seq, title, body, body_en, lang, stream, status, order_id, party_id, source_message_id, track, style_id, assignee_user_id, waiting_layer, parties(name), orders(customer_id), styles(customer_id)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle();
+  const { data: d } = await sb.from('drafts').select('id, seq, title, body, body_en, lang, stream, status, order_id, party_id, source_message_id, track, style_id, assignee_user_id, waiting_layer, edited, parties(name), orders(customer_id), styles(customer_id)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle();
   if (!d) return { ok: false, error: te('notFound') };
   if (d.status !== 'queued' && d.status !== 'escalated') return { ok: false, error: te('already'), seq: d.seq };
   // a message that carries an invoice or packing list is decided by an owner, a manager or a named approver only
@@ -29,7 +29,7 @@ export async function decideDraft(me: Me, id: string, status: 'approved' | 'reje
   if (!doc && !seesDraft(d, viewerOf(me))) return { ok: false, error: te('notYours'), seq: d.seq };
   if (doc && !(await mayApprove(sb, membership))) return { ok: false, error: te('docApprover'), seq: d.seq };
   if (doc && doc.status !== 'submitted') return { ok: false, error: te('docNotWaiting'), seq: d.seq };
-  const body = (opts.body || '').trim(), note = (opts.note || '').trim();
+  const body = (opts.body || '').replace(/\r\n/g, '\n').trim(), note = (opts.note || '').trim();
   // an owner or manager deciding a draft that waits for someone else does it on their behalf: a reason is required,
   // the ledger names the person, and that person is told (founder, 15 Dec 2026)
   const members = doc ? [] : (((await supabaseAdmin().from('memberships').select('user_id, display_name, role, scopes').eq('tenant_id', tenant.id)).data || []) as Member[]);
@@ -43,7 +43,7 @@ export async function decideDraft(me: Me, id: string, status: 'approved' | 'reje
   const edited = status === 'approved' && !!body && body !== d.body.trim();
   // a person named as approver of documents (the accountant) may hold a role that cannot write drafts: the
   // document's own approval rule was checked above, so its message is written by the server
-  const { data: won, error } = await (doc ? supabaseAdmin() : sb).from('drafts').update({ status, body: edited ? body : d.body, edited, decided_by: user.id, decided_at: new Date().toISOString(), decision_note: note || null, on_behalf_of: behalf.length ? behalf : null }).eq('tenant_id', tenant.id).eq('id', id).in('status', ['queued', 'escalated']).select('id');
+  const { data: won, error } = await (doc ? supabaseAdmin() : sb).from('drafts').update({ status, body: edited ? body : d.body, edited: edited || !!d.edited, decided_by: user.id, decided_at: new Date().toISOString(), decision_note: note || null, on_behalf_of: behalf.length ? behalf : null }).eq('tenant_id', tenant.id).eq('id', id).in('status', ['queued', 'escalated']).select('id');
   if (error) return { ok: false, error: te('failed') };
   if (!won?.length) return { ok: false, error: te('already'), seq: d.seq };
   const hh = new Date().toLocaleTimeString('en-GB', { timeZone: tenant.tz, hour: '2-digit', minute: '2-digit' });
@@ -55,6 +55,30 @@ export async function decideDraft(me: Me, id: string, status: 'approved' | 'reje
   if (status === 'rejected' && note) await queueLesson(supabaseAdmin(), { tenant_id: tenant.id, draft_id: d.id, decision: 'rejected', before: d.body, note });
   await queueBrief(supabaseAdmin(), tenant.id, d.order_id, `draft ${status}`);
   if (behalf.length) await tellBehalf(tenant, behalf, who, status, d.seq, d.title, note);
+  return { ok: true, seq: d.seq };
+}
+
+// A person's correction to a waiting draft, saved without approving or rejecting it. Same people as may decide it;
+// a draft carrying a trade document is changed only at approval, under the document's own rule.
+export async function saveDraftText(me: Me, id: string, text: string): Promise<{ ok: boolean; error?: string; seq?: number }> {
+  const { tenant, membership, user } = me;
+  const te = await getTranslations('queue.err');
+  const sb = await supabaseServer();
+  const { data: d } = await sb.from('drafts').select('id, seq, title, body, stream, status, order_id, party_id, track, style_id, assignee_user_id, parties(name), orders(customer_id), styles(customer_id)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle();
+  if (!d) return { ok: false, error: te('notFound') };
+  if (d.status !== 'queued' && d.status !== 'escalated') return { ok: false, error: te('already'), seq: d.seq };
+  if (membership.role === 'viewer') return { ok: false, error: te('viewer'), seq: d.seq };
+  if (!seesDraft(d, viewerOf(me))) return { ok: false, error: te('notYours'), seq: d.seq };
+  if (await docOfDraft(sb, tenant.id, id)) return { ok: false, error: te('docApprover'), seq: d.seq };
+  // the browser sends CRLF line ends; the stored text has LF
+  const body = text.replace(/\r\n/g, '\n').trim();
+  if (!body || body === d.body.trim()) return { ok: true, seq: d.seq };
+  const { data: won, error } = await sb.from('drafts').update({ body, edited: true }).eq('tenant_id', tenant.id).eq('id', id).in('status', ['queued', 'escalated']).select('id');
+  if (error) return { ok: false, error: te('failed'), seq: d.seq };
+  if (!won?.length) return { ok: false, error: te('already'), seq: d.seq };
+  const who = membership.display_name || user.email || 'member';
+  await sb.rpc('ledger_append', { p_tenant: tenant.id, p_channel: 'Console', p_actor: who, p_actor_user: user.id, p_counterparty: (d.parties as unknown as { name: string } | null)?.name || null, p_stream: d.stream, p_order: d.order_id, p_what: `Edited Q-${d.seq}, still waiting: ${d.title}`, p_gate: 'PERSON', p_gated: true, p_ref: { draft_id: id }, p_track: d.track || 'production', p_style: d.style_id || null });
+  await queueLesson(supabaseAdmin(), { tenant_id: tenant.id, draft_id: d.id, decision: 'edited', before: d.body, after: body });
   return { ok: true, seq: d.seq };
 }
 

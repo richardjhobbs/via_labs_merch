@@ -10,7 +10,8 @@ export default async function Orders({ params, searchParams }: { params: Promise
   const { tenant: slug } = await params; const f = await searchParams;
   const { tenant, membership } = await requireTenant(slug);
   const t = await getTranslations('orders');
-  let all = await listOrders(tenant.id, { customers: scopeOf(membership) });
+  // a cancelled PO (a duplicate, say) stays on file for the ledger but is off the list
+  let all = (await listOrders(tenant.id, { customers: scopeOf(membership) })).filter((o) => o.status !== 'cancelled');
   const customers = [...new Map(all.map((o) => [o.customer?.id, o.customer])).values()].filter(Boolean) as { id: string; name: string }[];
   const factories = [...new Map(all.map((o) => [o.factory?.id, o.factory])).values()].filter(Boolean) as { id: string; name: string }[];
   if (f.customer) all = all.filter((o) => o.customer?.id === f.customer);

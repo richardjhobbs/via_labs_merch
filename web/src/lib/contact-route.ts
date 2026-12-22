@@ -21,9 +21,23 @@ export function ccFor<C extends RouteContact>(cs: C[], stream: string | null | u
   return cs.filter((c) => c.id !== toId && validEmail(c.email) && (c.streams || []).includes(stream));
 }
 
-// Changing who a message is addressed to swaps the first name in its greeting.
+// What a greeting calls a contact: the first name, or for a name saved with a title ("Mr. Phuong") the title with
+// the name, never the title alone (22 Dec 2026: drafts opened "Xin chào Mr.,").
+const TITLE = /^(mr|mrs|ms|mx|miss|mdm|madam|dr|prof|sir|herr|frau|sr|sra|ông|bà)\.?$/iu;
+export function calledBy(name: string | null | undefined): { title: string; first: string; called: string } {
+  const w = (name || '').trim().split(/\s+/).filter(Boolean);
+  // "Mr.Phuong" typed without the space is the same name
+  const joined = w[0]?.match(/^(mr|mrs|ms|mdm|dr)\.(\p{L}.*)$/iu);
+  if (joined) w.splice(0, 1, `${joined[1]}.`, joined[2]);
+  if (!w.length) return { title: '', first: '', called: '' };
+  if (!TITLE.test(w[0])) return { title: '', first: w[0], called: w[0] };
+  if (w.length < 2) return { title: w[0], first: '', called: '' };
+  return { title: w[0], first: w[1], called: w.join(' ') };
+}
+
+// Changing who a message is addressed to swaps the name in its greeting.
 export function regreet(body: string, oldName: string | null | undefined, newName: string | null | undefined): string {
-  const o = (oldName || '').trim().split(/\s+/)[0], n = (newName || '').trim().split(/\s+/)[0];
+  const o = calledBy(oldName).called, n = calledBy(newName).called;
   if (!o || !n || o === n) return body;
   const lines = body.split('\n');
   const i = lines.findIndex((l) => l.trim());

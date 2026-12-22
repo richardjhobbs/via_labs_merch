@@ -299,6 +299,8 @@
     "autonomy": "Autonomy",
     "note": "Reason (optional)",
     "decided": "Decided today",
+    "keep": "Save",
+    "keptNote": "Saved. The draft is still waiting for approval.",
     "approvedNote": "Approved. A draft is sent within about a minute from the connected mailbox or channel, and then shows as sent below. One with no mailbox or address to go from stays approved until a channel is connected.",
     "source": "In reply to",
     "openThread": "Open the conversation",
