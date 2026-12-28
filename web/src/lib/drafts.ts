@@ -1,5 +1,6 @@
 // A person's decision on a draft, shared by the approval queue and the assistant panel.
 import { getTranslations } from 'next-intl/server';
+import { hasLlm, recordUsage, translate } from '@/lib/llm';
 import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { queueBrief } from '@/lib/agents/order-agent';
 import { recordDecision } from '@/lib/agents/desks';
@@ -12,6 +13,16 @@ import { docOfDraft, docDecided } from '@/lib/tradedocs/decide';
 import { mayApprove } from '@/lib/tradedocs/load';
 
 type Me = Awaited<ReturnType<typeof requireTenant>>;
+
+// A draft in another language carries its English beside it, shown to the approver and sent below the message to a
+// supplier. When a person edits the text that is sent, the English is written again from it, so the two never
+// disagree; if that cannot be done now, the old English is dropped, never sent stale.
+async function englishOf(tenantId: string, body: string, was: string | null, lang: string | null): Promise<string | null> {
+  if (!was || !lang || lang === 'en') return was;
+  if (!hasLlm()) return null;
+  try { const r = await translate(body, 'en', lang); await recordUsage(tenantId, r.usage, 'query'); return r.text.trim() && r.text.trim() !== body ? r.text.trim() : null; }
+  catch (e) { console.error('[drafts] english not rewritten:', e instanceof Error ? e.message : e); return null; }
+}
 
 export async function decideDraft(me: Me, id: string, status: 'approved' | 'rejected', opts: { body?: string; note?: string } = {}): Promise<{ ok: boolean; error?: string; seq?: number }> {
   const { tenant, membership, user } = me;
@@ -41,14 +52,15 @@ export async function decideDraft(me: Me, id: string, status: 'approved' | 'reje
   // together cannot send it twice, and a document the cross-check now stops is not sent at all
   if (doc) { const r = await docDecided(tenant, user, who, doc, status, note, partyName); if (!r.ok) return { ok: false, error: r.error, seq: d.seq }; }
   const edited = status === 'approved' && !!body && body !== d.body.trim();
+  const bodyEn = edited ? await englishOf(tenant.id, body, d.body_en, d.lang) : d.body_en;
   // a person named as approver of documents (the accountant) may hold a role that cannot write drafts: the
   // document's own approval rule was checked above, so its message is written by the server
-  const { data: won, error } = await (doc ? supabaseAdmin() : sb).from('drafts').update({ status, body: edited ? body : d.body, edited: edited || !!d.edited, decided_by: user.id, decided_at: new Date().toISOString(), decision_note: note || null, on_behalf_of: behalf.length ? behalf : null }).eq('tenant_id', tenant.id).eq('id', id).in('status', ['queued', 'escalated']).select('id');
+  const { data: won, error } = await (doc ? supabaseAdmin() : sb).from('drafts').update({ status, body: edited ? body : d.body, ...(edited ? { body_en: bodyEn } : {}), edited: edited || !!d.edited, decided_by: user.id, decided_at: new Date().toISOString(), decision_note: note || null, on_behalf_of: behalf.length ? behalf : null }).eq('tenant_id', tenant.id).eq('id', id).in('status', ['queued', 'escalated']).select('id');
   if (error) return { ok: false, error: te('failed') };
   if (!won?.length) return { ok: false, error: te('already'), seq: d.seq };
   const hh = new Date().toLocaleTimeString('en-GB', { timeZone: tenant.tz, hour: '2-digit', minute: '2-digit' });
   await (doc ? supabaseAdmin() : sb).rpc('ledger_append', { p_tenant: tenant.id, p_channel: 'Console', p_actor: who, p_actor_user: user.id, p_counterparty: (d.parties as unknown as { name: string } | null)?.name || null, p_stream: d.stream, p_order: d.order_id, p_what: `${status === 'approved' ? (edited ? 'Edited and approved' : 'Approved') : 'Rejected'} Q-${d.seq}${behalf.length ? ` on behalf of ${forNames}` : ''}: ${d.title}${note ? ` (${behalf.length ? 'reason: ' : ''}${note})` : ''}`, p_gate: `${status.toUpperCase()} ${hh} · ${who}${behalf.length ? ' · ON BEHALF' : ''}`, p_gated: true, p_ref: { draft_id: id }, p_track: d.track || 'production', p_style: d.style_id || null });
-  if (status === 'approved') await recordOutbound(tenant.id, { id: d.id, body: edited ? body : d.body, body_en: d.body_en, lang: d.lang, stream: d.stream, party_id: d.party_id, order_id: d.order_id, source_message_id: d.source_message_id, track: d.track, style_id: d.style_id }, who);
+  if (status === 'approved') await recordOutbound(tenant.id, { id: d.id, body: edited ? body : d.body, body_en: bodyEn, lang: d.lang, stream: d.stream, party_id: d.party_id, order_id: d.order_id, source_message_id: d.source_message_id, track: d.track, style_id: d.style_id }, who);
   await recordDecision(tenant.id, d.id, status, user.id, who);
   // a person's correction is something to learn from: an agent proposes a lesson, a person confirms it
   if (status === 'approved' && edited) await queueLesson(supabaseAdmin(), { tenant_id: tenant.id, draft_id: d.id, decision: 'edited', before: d.body, after: body });
@@ -64,7 +76,7 @@ export async function saveDraftText(me: Me, id: string, text: string): Promise<{
   const { tenant, membership, user } = me;
   const te = await getTranslations('queue.err');
   const sb = await supabaseServer();
-  const { data: d } = await sb.from('drafts').select('id, seq, title, body, stream, status, order_id, party_id, track, style_id, assignee_user_id, parties(name), orders(customer_id), styles(customer_id)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle();
+  const { data: d } = await sb.from('drafts').select('id, seq, title, body, body_en, lang, stream, status, order_id, party_id, track, style_id, assignee_user_id, parties(name), orders(customer_id), styles(customer_id)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle();
   if (!d) return { ok: false, error: te('notFound') };
   if (d.status !== 'queued' && d.status !== 'escalated') return { ok: false, error: te('already'), seq: d.seq };
   if (membership.role === 'viewer') return { ok: false, error: te('viewer'), seq: d.seq };
@@ -73,7 +85,7 @@ export async function saveDraftText(me: Me, id: string, text: string): Promise<{
   // the browser sends CRLF line ends; the stored text has LF
   const body = text.replace(/\r\n/g, '\n').trim();
   if (!body || body === d.body.trim()) return { ok: true, seq: d.seq };
-  const { data: won, error } = await sb.from('drafts').update({ body, edited: true }).eq('tenant_id', tenant.id).eq('id', id).in('status', ['queued', 'escalated']).select('id');
+  const { data: won, error } = await sb.from('drafts').update({ body, body_en: await englishOf(tenant.id, body, d.body_en, d.lang), edited: true }).eq('tenant_id', tenant.id).eq('id', id).in('status', ['queued', 'escalated']).select('id');
   if (error) return { ok: false, error: te('failed'), seq: d.seq };
   if (!won?.length) return { ok: false, error: te('already'), seq: d.seq };
   const who = membership.display_name || user.email || 'member';

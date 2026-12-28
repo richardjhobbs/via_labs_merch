@@ -367,7 +367,7 @@
     },
     "inEnglish": "Mensaje en inglés",
     "asSent": "Revisar la versión en {language}, tal como se enviará",
-    "editNote": "Este es el texto que se envía. Lo que cambie aquí cambia lo que sale; el inglés de arriba no se actualiza.",
+    "editNote": "Este es el texto que se envía. Lo que cambie aquí cambia lo que sale; el inglés se vuelve a escribir a partir de su cambio al guardar o aprobar.",
     "waitingFor": "Esperando a {name}",
     "waitingManagers": "Esperando a propietarios y gerentes",
     "aColleague": "un colega",

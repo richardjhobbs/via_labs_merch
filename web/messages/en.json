@@ -367,7 +367,7 @@
     },
     "inEnglish": "Message in English",
     "asSent": "Review the {language} version, as it will be sent",
-    "editNote": "This is the text that is sent. Edits here change what goes out; the English above is not updated.",
+    "editNote": "This is the text that is sent. Edits here change what goes out; the English is written again from your edit when you save or approve.",
     "waitingFor": "Waiting for {name}",
     "waitingManagers": "Waiting for owners and managers",
     "aColleague": "a colleague",

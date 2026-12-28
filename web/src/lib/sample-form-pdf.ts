@@ -36,8 +36,9 @@ export async function sampleFormPdf(d: FormData): Promise<Buffer> {
     ['Style', `${d.code}${d.name ? `  ${d.name}` : ''}`], ['Customer', d.customer],
     ['Sample', d.sample], ['Season', d.season || ''],
     ['Size', d.size || ''], ['Colourway', d.colourway || ''],
-    ['Made by', d.maker || ''], ['Made to', d.version ? `Tech pack v${d.version}` : ''],
-    ['Date', d.date], ['Dispatch', d.dispatch || ''],
+    // the form goes to the customer: who made the sample is ours to know, never printed
+    ['Made to', d.version ? `Tech pack v${d.version}` : ''], ['Date', d.date],
+    ['Dispatch', d.dispatch || ''], ['', ''],
   ];
   const colW = W / 2;
   for (let i = 0; i < head.length; i += 2) {

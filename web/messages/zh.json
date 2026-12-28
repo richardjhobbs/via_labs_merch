@@ -367,7 +367,7 @@
     },
     "inEnglish": "英文消息",
     "asSent": "查看{language}版本(即实际发送的内容)",
-    "editNote": "这是实际发送的文本。在此修改会改变发出的内容;上方的英文不会随之更新。",
+    "editNote": "这是实际发送的文本。在此修改会改变发出的内容;保存或批准时,英文会根据您的修改重新生成。",
     "waitingFor": "等待 {name}",
     "waitingManagers": "等待所有者和经理",
     "aColleague": "一位同事",

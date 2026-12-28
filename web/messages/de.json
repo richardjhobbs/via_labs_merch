@@ -367,7 +367,7 @@
     },
     "inEnglish": "Nachricht auf Englisch",
     "asSent": "Die Fassung auf {language} prüfen, so wie sie gesendet wird",
-    "editNote": "Dieser Text wird gesendet. Änderungen hier ändern, was hinausgeht; das Englische oben wird nicht angepasst.",
+    "editNote": "Dieser Text wird gesendet. Änderungen hier ändern, was hinausgeht; das Englische wird beim Speichern oder Freigeben aus Ihrer Änderung neu geschrieben.",
     "waitingFor": "Wartet auf {name}",
     "waitingManagers": "Wartet auf Inhaber und Manager",
     "aColleague": "eine Kollegin oder einen Kollegen",

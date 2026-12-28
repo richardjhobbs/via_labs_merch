@@ -11,7 +11,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { open, hasTokenKey } from '@/lib/crypto';
 import { storeAttachments, readableAttachment, type IncomingFile } from './attachments';
 import { ingestInbound } from '@/lib/agents/inbound';
-import { ReauthError, channelToken, knownSenders, newPart, addresses, type Auth, type Channel, type MailConfig, type Reply, type FoundMail, type SearchInput } from './mail';
+import { ReauthError, markReauth, channelToken, knownSenders, newPart, addresses, type Auth, type Channel, type MailConfig, type Reply, type FoundMail, type SearchInput } from './mail';
 export type { Channel } from './mail';
 import { buildMime, type OutFile } from './mime';
 
@@ -177,7 +177,7 @@ export async function syncGmail(sb: Client, ch: Channel, deadline: number) {
     await sb.from('channels').update({ last_sync_at: new Date().toISOString(), error: null, config: { ...cfg, ...(next ? { history_id: next } : {}), ...(ids.length ? { last_pass } : {}) } }).eq('id', ch.id);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    if (e instanceof ReauthError) await sb.from('channels').update({ status: 'reauth', error: msg, last_sync_at: new Date().toISOString() }).eq('id', ch.id);
+    if (e instanceof ReauthError) await markReauth(sb, ch, msg);
     else await sb.from('channels').update({ error: msg.slice(0, 300), last_sync_at: new Date().toISOString() }).eq('id', ch.id);
     throw e;
   }

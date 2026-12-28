@@ -28,8 +28,13 @@ export async function keepOneOpen(sb: Client, tenantId: string, partyId: string,
 // address, or a send still pending): the agent writes no second one on its own (founder, 15 Dec 2026: Q-139 approved,
 // unsent, and Q-196 drafted after it asking the same thing).
 export async function approvedUnsent(sb: Client, tenantId: string, partyId: string, orderId: string | null, styleId: string | null, stream: string): Promise<{ seq: number; title: string } | null> {
-  let q = sb.from('drafts').select('seq, title').eq('tenant_id', tenantId).eq('party_id', partyId).eq('stream', stream).eq('status', 'approved').gte('decided_at', new Date(Date.now() - 30 * 864e5).toISOString());
+  let q = sb.from('drafts').select('id, seq, title').eq('tenant_id', tenantId).eq('party_id', partyId).eq('stream', stream).eq('status', 'approved').gte('decided_at', new Date(Date.now() - 30 * 864e5).toISOString());
   q = orderId ? q.eq('order_id', orderId) : styleId ? q.eq('style_id', styleId).is('order_id', null) : q.is('order_id', null).is('style_id', null);
-  const { data } = await q.order('decided_at', { ascending: false }).limit(1);
-  return (data?.[0] as { seq: number; title: string } | undefined) || null;
+  const { data } = await q.order('decided_at', { ascending: false }).limit(5);
+  if (!data?.length) return null;
+  // one whose send failed for good is not on its way: it must not hold back the next message for 30 days
+  const { data: dead } = await sb.from('messages').select('raw').eq('tenant_id', tenantId).eq('direction', 'out').eq('raw->>send', 'failed').in('raw->>draft_id', data.map((d) => d.id as string));
+  const failed = new Set((dead || []).map((m) => (m.raw as { draft_id?: string } | null)?.draft_id));
+  const held = data.find((d) => !failed.has(d.id as string));
+  return held ? { seq: held.seq as number, title: held.title as string } : null;
 }

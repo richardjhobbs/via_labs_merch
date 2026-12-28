@@ -367,7 +367,7 @@
     },
     "inEnglish": "Tin nhắn bằng tiếng Anh",
     "asSent": "Xem bản {language}, đúng như sẽ được gửi",
-    "editNote": "Đây là nội dung sẽ được gửi. Sửa ở đây sẽ thay đổi nội dung gửi đi; bản tiếng Anh ở trên không được cập nhật.",
+    "editNote": "Đây là nội dung sẽ được gửi. Sửa ở đây sẽ thay đổi nội dung gửi đi; bản tiếng Anh được viết lại từ phần sửa của bạn khi bạn lưu hoặc duyệt.",
     "waitingFor": "Đang chờ {name}",
     "waitingManagers": "Đang chờ chủ sở hữu và quản lý",
     "aColleague": "một đồng nghiệp",

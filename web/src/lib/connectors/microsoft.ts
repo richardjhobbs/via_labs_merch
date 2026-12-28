@@ -6,7 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { hasTokenKey } from '@/lib/crypto';
 import { storeAttachments, readableAttachment, type IncomingFile } from './attachments';
 import { ingestInbound } from '@/lib/agents/inbound';
-import { ReauthError, channelToken, knownSenders, newPart, type Channel, type MailConfig, type Reply, type FoundMail, type SearchInput } from './mail';
+import { ReauthError, markReauth, channelToken, knownSenders, newPart, type Channel, type MailConfig, type Reply, type FoundMail, type SearchInput } from './mail';
 import { safeName, type OutFile } from './mime';
 
 type Client = SupabaseClient<any, 'merch', any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -109,7 +109,8 @@ export async function syncOutlook(sb: Client, ch: Channel, deadline: number) {
     await sb.from('channels').update({ last_sync_at: new Date().toISOString(), error: null, config: { ...cfg, since, at_since: atSince.slice(-50) } }).eq('id', ch.id);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    await sb.from('channels').update(e instanceof ReauthError ? { status: 'reauth', error: msg, last_sync_at: new Date().toISOString() } : { error: msg.slice(0, 300), last_sync_at: new Date().toISOString() }).eq('id', ch.id);
+    if (e instanceof ReauthError) await markReauth(sb, ch, msg);
+    else await sb.from('channels').update({ error: msg.slice(0, 300), last_sync_at: new Date().toISOString() }).eq('id', ch.id);
     throw e;
   }
   return out;
@@ -120,8 +121,7 @@ async function save(sb: Client, ch: Channel, patch: Partial<OutlookConfig>) {
   await sb.from('channels').update({ config: ch.config, last_sync_at: new Date().toISOString(), error: null }).eq('id', ch.id);
 }
 
-// Reply in the same conversation: create the reply draft (Outlook threads and addresses it), put our
-// plain-text body in place of the quoted original, send. The sent message keeps the draft's immutable id.
+// Reply in the same conversation through Graph's reply action.
 // A draft that answers nothing (`fresh`) is a new email through sendMail, which returns no id. Files ride inside
 // the request, so Outlook carries about 3 MB of them until the connection holds Mail.ReadWrite (upload sessions).
 const fileOf = (f: OutFile) => ({ '@odata.type': '#microsoft.graph.fileAttachment', name: safeName(f.filename), contentType: f.mime || 'application/octet-stream', contentBytes: f.data.toString('base64') });
@@ -132,14 +132,15 @@ export async function sendReply(sb: Client, ch: Channel, r: Reply, body: string,
     return { id: '', threadId: '' };
   }
   if (!r.provider_id) throw new Error('no original message to reply to');
-  const d = await graph<{ id: string; conversationId?: string }>(token, `/messages/${r.provider_id}/createReply`, { method: 'POST', body: '{}' });
-  const patch: Record<string, unknown> = { body: { contentType: 'Text', content: body } };
-  if (r.to) patch.toRecipients = [{ emailAddress: { address: r.to } }];
-  if (r.cc?.length) patch.ccRecipients = r.cc.map((address) => ({ emailAddress: { address } }));
-  await graph(token, `/messages/${d.id}`, { method: 'PATCH', body: JSON.stringify(patch) });
-  for (const f of files) await graph(token, `/messages/${d.id}/attachments`, { method: 'POST', body: JSON.stringify(fileOf(f)) });
-  await graph(token, `/messages/${d.id}/send`, { method: 'POST', body: '{}' });
-  return { id: d.id, threadId: d.conversationId || r.thread_id || '' };
+  // The reply action threads and addresses the message itself and needs only Mail.Send (the connection holds
+  // Mail.Read and Mail.Send; createReply and a draft's PATCH need Mail.ReadWrite and were refused). Our text goes
+  // as the body, so the quoted original is left out, as before. Outlook returns no id for the sent message.
+  const message: Record<string, unknown> = { body: { contentType: 'Text', content: body } };
+  if (r.to) message.toRecipients = [{ emailAddress: { address: r.to } }];
+  if (r.cc?.length) message.ccRecipients = r.cc.map((address) => ({ emailAddress: { address } }));
+  if (files.length) message.attachments = files.map(fileOf);
+  await graph(token, `/messages/${r.provider_id}/reply`, { method: 'POST', body: JSON.stringify({ message }) });
+  return { id: '', threadId: r.thread_id || '' };
 }
 
 // ------------------------------------------------------------------ search (older mail, on demand)

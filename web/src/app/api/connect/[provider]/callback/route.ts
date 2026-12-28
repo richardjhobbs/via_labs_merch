@@ -32,9 +32,13 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ prov
     if (!t.refresh_token) return back('gerror=refresh');
     const { account, cursor } = await p.start(t.access_token);
     const sb = supabaseAdmin();
-    const { data: existing } = await sb.from('channels').select('id, config').eq('tenant_id', me.tenant.id).eq('kind', p.kind).ilike('account', account).maybeSingle();
+    const { data: existing } = await sb.from('channels').select('id, config, last_sync_at').eq('tenant_id', me.tenant.id).eq('kind', p.kind).ilike('account', account).maybeSingle();
     const prev = (existing?.config || {}) as MailConfig;
-    const config: MailConfig = { connector: p.connector, filter: prev.filter || 'known', label: prev.label || null, label_id: prev.label_id || null, ...cursor, connected_by: me.membership.display_name || me.user.email || undefined };
+    // signing in again carries on from where reading stopped (up to 30 days back), so mail that arrived while the
+    // mailbox was disconnected is not lost; a first connection still starts from now, never older mail
+    const recent = !!existing?.last_sync_at && Date.now() - new Date(existing.last_sync_at as string).getTime() < 30 * 864e5;
+    const kept = recent ? { ...(prev.history_id ? { history_id: prev.history_id } : {}), ...(prev.since ? { since: prev.since, at_since: prev.at_since || [] } : {}) } : {};
+    const config: MailConfig = { connector: p.connector, filter: prev.filter || 'known', label: prev.label || null, label_id: prev.label_id || null, ...cursor, ...kept, connected_by: me.membership.display_name || me.user.email || undefined };
     const row = { tenant_id: me.tenant.id, kind: p.kind, name: account, account, owner_user_id: me.user.id, status: 'connected', scope: p.kind === 'sheets' ? 'Open picked files only' : p.kind === 'zalo' ? 'Messages to the Official Account; replies after approval' : 'Read new mail from known senders; send after approval', auth_enc: sealAuth({ ...t, refresh_token: t.refresh_token }), config, error: null, last_sync_at: new Date().toISOString() };
     const { error } = existing ? await sb.from('channels').update(row).eq('id', existing.id) : await sb.from('channels').insert(row);
     if (error) throw new Error(error.message);

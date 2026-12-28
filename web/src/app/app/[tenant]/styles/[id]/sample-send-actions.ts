@@ -55,7 +55,7 @@ export async function draftSampleReview(form: FormData) {
 
   let pdf: { path: string; filename: string; bytes: number };
   try {
-    const buf = await sampleFormPdf({ company: me.tenant.name, customer: party!.name, code: s!.code, name: s!.name, season: s!.season || null, sample: label, size: smp!.size, colourway: smp!.colourway, maker: smp!.maker?.name || null, version: against?.version ?? null, date: today, dispatch, rows: rows.map((m) => ({ code: m.pom_code, name: m.pom_name, spec: m.spec, tolm: m.tol_minus, tolp: m.tol_plus, measured: m.measured, unit: m.unit, pass: m.pass, comment: m.comment })), comments, preparedBy: who });
+    const buf = await sampleFormPdf({ company: me.tenant.name, customer: party!.name, code: s!.code, name: s!.name, season: s!.season || null, sample: label, size: smp!.size, colourway: smp!.colourway, maker: null, version: against?.version ?? null, date: today, dispatch, rows: rows.map((m) => ({ code: m.pom_code, name: m.pom_name, spec: m.spec, tolm: m.tol_minus, tolp: m.tol_plus, measured: m.measured, unit: m.unit, pass: m.pass, comment: m.comment })), comments, preparedBy: who });
     const filename = `${s!.code.replace(/[^A-Za-z0-9._-]+/g, '-')}-${smp!.type}${smp!.round > 1 ? `-${smp!.round}` : ''}-sample-review-form.pdf`;
     const key = `${T}/${styleId}/packs/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.pdf`;
     const { error: ue } = await admin.storage.from('merch-development').upload(key, buf, { contentType: 'application/pdf' });
@@ -67,7 +67,7 @@ export async function draftSampleReview(form: FormData) {
   let js: { path: string; filename: string; bytes: number } | null = null;
   if (form.get('json')) {
     try {
-      const buf = jsonBytes(sampleReviewJson({ code: s!.code, name: s!.name, season: s!.season || null, sample: { type: smp!.type, round: smp!.round, size: smp!.size, colourway: smp!.colourway, maker: smp!.maker?.name || null, made_to_version: against?.version ?? null, dispatch }, rows: rows.map((m) => ({ code: m.pom_code, name: m.pom_name, spec: m.spec, tolm: m.tol_minus, tolp: m.tol_plus, measured: m.measured, unit: m.unit, pass: m.pass, comment: m.comment })), comments, preparedBy: who }, { from: me.tenant.name, to: party!.name, generated_at: new Date().toISOString(), files: [{ filename: pdf.filename, role: 'sample_review_pdf' }, ...files.map((f) => ({ filename: f.filename || 'file', role: f.kind }))] }));
+      const buf = jsonBytes(sampleReviewJson({ code: s!.code, name: s!.name, season: s!.season || null, sample: { type: smp!.type, round: smp!.round, size: smp!.size, colourway: smp!.colourway, maker: null, made_to_version: against?.version ?? null, dispatch }, rows: rows.map((m) => ({ code: m.pom_code, name: m.pom_name, spec: m.spec, tolm: m.tol_minus, tolp: m.tol_plus, measured: m.measured, unit: m.unit, pass: m.pass, comment: m.comment })), comments, preparedBy: who }, { from: me.tenant.name, to: party!.name, generated_at: new Date().toISOString(), files: [{ filename: pdf.filename, role: 'sample_review_pdf' }, ...files.map((f) => ({ filename: f.filename || 'file', role: f.kind }))] }));
       const key = `${T}/${styleId}/packs/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.json`;
       const { error: ue } = await admin.storage.from('merch-development').upload(key, buf, { contentType: 'application/json' });
       if (ue) throw new Error(ue.message);

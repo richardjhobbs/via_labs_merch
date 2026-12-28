@@ -2,6 +2,7 @@
 // trimming the quoted chain, and sending approved replies from the mailbox the original came in on.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { seal, open } from '@/lib/crypto';
+import { brandedHtml, sendMail } from '@/lib/mail';
 
 type Client = SupabaseClient<any, 'merch', any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -16,6 +17,26 @@ export const MAIL_KINDS = ['email_gmail', 'email_m365'] as const;
 export const CHANNEL_COLS = 'id, tenant_id, kind, status, account, owner_user_id, auth_enc, config, last_sync_at';
 
 export class ReauthError extends Error {}
+
+// The provider no longer accepts the stored sign-in (revoked, expired or the password changed). The channel is
+// marked, and the person who connected it is told once, when it stops: until they sign in again no mail comes in
+// from it and approved messages wait.
+export async function markReauth(sb: Client, ch: Pick<Channel, 'id' | 'tenant_id' | 'account' | 'owner_user_id'>, why: string) {
+  const { data: flipped } = await sb.from('channels').update({ status: 'reauth', error: why.slice(0, 300), last_sync_at: new Date().toISOString() }).eq('id', ch.id).eq('status', 'connected').select('id');
+  if (!flipped?.length) { await sb.from('channels').update({ status: 'reauth', error: why.slice(0, 300) }).eq('id', ch.id).neq('status', 'off'); return; }
+  try {
+    const [{ data: t }, owner] = await Promise.all([
+      sb.from('tenants').select('name, slug').eq('id', ch.tenant_id).maybeSingle(),
+      ch.owner_user_id ? sb.auth.admin.getUserById(ch.owner_user_id) : Promise.resolve(null),
+    ]);
+    const to = owner?.data?.user?.email;
+    if (!to || !t) return;
+    const url = `${(process.env.NEXT_PUBLIC_APP_URL || 'https://merch.getvia.xyz').replace(/\/$/, '')}/app/${t.slug}/connections`;
+    const lines = [`VIA Merch can no longer read or send from ${ch.account || 'your mailbox'} for ${t.name}: the mail provider asks you to sign in again.`, 'Until you do, new mail from customers and suppliers does not reach VIA Merch from this mailbox, and approved messages wait.', 'Open Connections and connect the mailbox again. Mail that arrived in the meantime is picked up, and waiting messages go out.'];
+    await sendMail({ to, subject: `VIA Merch: connect ${ch.account || 'your mailbox'} again`, text: `${lines.join('\n\n')}\n\n${url}`, html: brandedHtml({ title: 'Your mailbox needs connecting again', paragraphs: lines, cta: { label: 'Open Connections', url } }) });
+    await sb.rpc('ledger_append', { p_tenant: ch.tenant_id, p_channel: 'Email', p_actor: ch.account || 'Mailbox', p_actor_user: null, p_counterparty: null, p_stream: 'Setup', p_order: null, p_what: `${ch.account || 'A mailbox'} needs connecting again; the person who connected it was told by email`, p_gate: 'SETUP', p_gated: false, p_ref: { channel_id: ch.id } });
+  } catch (e) { console.error('[mail] reconnect notice failed:', e instanceof Error ? e.message : e); }
+}
 
 export function sealAuth(t: { refresh_token: string; access_token?: string; expires_in?: number }) {
   return seal({ refresh_token: t.refresh_token, access_token: t.access_token, expires_at: t.expires_in ? Date.now() + (t.expires_in - 60) * 1000 : 0 } satisfies Auth);
