@@ -28,6 +28,12 @@ import { suggestCc, ccFields, ccAllowed, teamMail } from '@/lib/cc-suggest';
 import { styleTools } from './style-tools';
 import { PartyFillSchema, cleanFill, type PartyFill } from '@/lib/party-fill';
 import type { Masker } from '@/lib/private-members-core';
+import { membersPrivate, tenantSettings } from '@/lib/private-members';
+import { seesDraft, type DraftScopeRow } from '@/lib/draft-scope';
+import type { Role } from '@/lib/tenant';
+
+// roles that may write through the agent in chat: everyone but the people who only read
+const WRITERS = ['owner', 'manager', 'merchandiser', 'qc', 'compliance', 'logistics'];
 
 // The critical path's standing for the agent: provisional (drafted on receipt of the PO, awaiting a merchandiser) or confirmed.
 function pathStatus(meta: Record<string, unknown> | null) {
@@ -105,11 +111,11 @@ export function toolsFor(ctx: AgentCtx) {
     inputSchema: z.object({}),
     run: wrap('get_briefing', async () => {
       const [{ data: drafts }, orders] = await Promise.all([
-        sb.from('drafts').select('id, seq, priority, stream, title, impact, gate_level, created_at, orders(po), parties(name), styles(code)').eq('tenant_id', T).eq('track', ctx.track).in('status', ['queued', 'escalated']).order('priority').order('seq').limit(12),
+        sb.from('drafts').select('id, seq, priority, stream, title, impact, gate_level, created_at, assignee_user_id, party_id, orders(po, customer_id), parties(name), styles(code, customer_id)').eq('tenant_id', T).eq('track', ctx.track).in('status', ['queued', 'escalated']).order('priority').order('seq').limit(60),
         listOrders(T, { status: 'open', customers: ctx.scope }, sb),
       ]);
       const ex = exceptionsOf(orders);
-      return { today: isoOf(Math.floor(Date.now() / 864e5)), track: ctx.track, open_drafts: (drafts || []).map((x) => ({ id: x.id, ref: `Q-${x.seq}`, priority: x.priority, stream: x.stream, po: (x.orders as unknown as { po: string } | null)?.po, style: (x.styles as unknown as { code: string } | null)?.code, party: (x.parties as unknown as { name: string } | null)?.name, title: x.title, impact: x.impact, autonomy: `L${x.gate_level}` })), exceptions: ex.slice(0, 6).map((e) => ({ severity: e.sev, po: e.po, title: e.title, exposure_usd: e.exposure })), off_plan_pos: orders.filter((o) => o.health.state === 'red').map((o) => o.po), counts: { open_pos: orders.length, off_plan: orders.filter((o) => o.health.state !== 'green').length } };
+      return { today: isoOf(Math.floor(Date.now() / 864e5)), track: ctx.track, open_drafts: (drafts || []).filter((x) => mine(x as unknown as DraftScopeRow)).slice(0, 12).map((x) => ({ id: x.id, ref: `Q-${x.seq}`, priority: x.priority, stream: x.stream, po: (x.orders as unknown as { po: string } | null)?.po, style: (x.styles as unknown as { code: string } | null)?.code, party: (x.parties as unknown as { name: string } | null)?.name, title: x.title, impact: x.impact, autonomy: `L${x.gate_level}` })), exceptions: ex.slice(0, 6).map((e) => ({ severity: e.sev, po: e.po, title: e.title, exposure_usd: e.exposure })), off_plan_pos: orders.filter((o) => o.health.state === 'red').map((o) => o.po), counts: { open_pos: orders.length, off_plan: orders.filter((o) => o.health.state !== 'green').length } };
     }),
   });
 
@@ -140,6 +146,8 @@ export function toolsFor(ctx: AgentCtx) {
   const OUTSIDE = 'This belongs to a customer outside your scope.';
   // the Conversations page's rule: a row is the person's when its party, its order's customer or its style's customer is theirs
   const inScope = (partyId?: string | null, orderCustomer?: string | null, styleCustomer?: string | null) => !ctx.scope || [partyId, orderCustomer, styleCustomer].some((x) => !!x && ctx.scope!.includes(x));
+  // whose draft it is, by the rule of the approval queue (lib/draft-scope.ts); a run with no person (inbound, schedule) sees all
+  const mine = (d: DraftScopeRow) => !ctx.userId || !ctx.role ? true : seesDraft(d, { role: ctx.role as Role, userId: ctx.userId, scope: ctx.scope || null });
 
   const get_order = betaZodTool({
     name: 'get_order',
@@ -246,6 +254,7 @@ export function toolsFor(ctx: AgentCtx) {
     inputSchema: z.object({ stream: z.enum(STREAMS), po: z.string().optional().describe('PO number or empty'), customer: z.string().optional().describe('customer name or code; needed only when two customers use the same PO number'), style: z.string().optional().describe('style code (development track) or empty'), party: z.string().describe('customer or supplier the message goes to (name or code)'), to: z.string().optional().describe('name or email of one contact at that party, when the message is for a particular person; left out, it goes to the contact who handles this stream, else the main contact (get_party lists each contact with their subjects)'), cc: z.array(z.string()).optional().describe('names or emails to copy: people at that same company and colleagues in our company only. Leave out to copy the people suggested from the message being answered, our last email to them on this PO or style, and those who handle this subject; the result lists who is copied and why, so tell the person. Give [] to copy nobody.'), title: z.string().describe('one-line summary'), body: z.string().describe('the full message in the recipient\'s language'), body_en: z.string().optional().describe('full English translation when body is not English; omit when body is English'), lang: z.string().optional().describe('ISO code of body, e.g. zh'), impact: z.string().optional().describe('why it matters: dates, money, risk'), priority: z.number().int().min(1).max(3).optional().describe('1 urgent, 2 normal, 3 low') }),
     run: wrap('queue_draft', async (a) => {
       const p = await partyByRef(T, a.party);
+      if (!p) return { error: `No customer or supplier on file matches "${a.party}". Use the name or code from get_party; nothing was queued.` };
       if (p && ctx.scope && CUSTOMER_KINDS.includes(p.kind) && !ctx.scope.includes(p.id)) return { error: OUTSIDE };
       // an English body is its own English version; anything else needs a real translation, not a note
       const lang = a.lang || p?.lang || 'en';
@@ -339,11 +348,11 @@ export function toolsFor(ctx: AgentCtx) {
       const m = id.match(/^Q-(\d+)$/i);
       const { data: dr } = m ? await sb.from('drafts').select('*').eq('tenant_id', T).eq('seq', Number(m[1])).maybeSingle() : await sb.from('drafts').select('*').eq('tenant_id', T).eq('id', id).maybeSingle();
       if (!dr) return { error: 'No such draft' };
-      if (ctx.scope) {
-        const [{ data: o }, { data: st }] = await Promise.all([dr.order_id ? sb.from('orders').select('customer_id').eq('id', dr.order_id).maybeSingle() : Promise.resolve({ data: null }), dr.style_id ? sb.from('styles').select('customer_id').eq('id', dr.style_id).maybeSingle() : Promise.resolve({ data: null })]);
-        if (!inScope(dr.party_id, o?.customer_id as string | null, st?.customer_id as string | null)) return { error: OUTSIDE };
-      }
+      const [{ data: o0 }, { data: s0 }] = await Promise.all([dr.order_id ? sb.from('orders').select('customer_id').eq('id', dr.order_id).maybeSingle() : Promise.resolve({ data: null }), dr.style_id ? sb.from('styles').select('customer_id').eq('id', dr.style_id).maybeSingle() : Promise.resolve({ data: null })]);
+      if (ctx.scope && !inScope(dr.party_id, o0?.customer_id as string | null, s0?.customer_id as string | null)) return { error: OUTSIDE };
       if (dr.status !== 'queued') return { sent: false, status: dr.status };
+      // in chat the gate is used for the person asking: it must be a draft they could decide in the queue themselves
+      if (ctx.trigger === 'chat' && (!WRITERS.includes(ctx.role || '') || !mine({ assignee_user_id: dr.assignee_user_id, stream: dr.stream, party_id: dr.party_id, orders: o0, styles: s0 }))) return { sent: false, needs_person: true, ref: `Q-${dr.seq}`, note: 'This draft waits for someone else. It stays in the approval queue for them.' };
       const g = await gateOf(T, (dr.track as Track) || ctx.track, dr.stream);
       if (g.level < 2 || g.locked != null) return { sent: false, needs_person: true, ref: `Q-${dr.seq}`, autonomy: `L${g.level}`, note: 'Waiting in the approval queue for a person.' };
       await sb.from('drafts').update({ status: 'approved', decided_at: new Date().toISOString(), decision_note: `AUTO · L${g.level}` }).eq('id', dr.id);
@@ -406,7 +415,9 @@ export function toolsFor(ctx: AgentCtx) {
     description: 'For owners and managers: how the company is set up right now (the agent\'s name and working instructions, desks and their ceilings, autonomy per stream, team and roles, invitations, connections and their state, customers and suppliers with no contact, lessons, library, working hours, add-ons, VIA Labs access) and the set-up guide: for each area what it is for, who may change it, the steps and the page. Call it for any question about configuring, editing, updating or setting up the workspace, or "how do I...".',
     inputSchema: z.object({}),
     run: wrap('get_setup', async () => {
-      return setupState(sb, T, { team: !ctx.mask });   // wrap() masks the names where the member list is private
+      // with a private member list only the owner is told who is on the account (a masker can be empty when nobody has a name to mask)
+      const priv = membersPrivate(await tenantSettings(T));
+      return setupState(sb, T, { team: priv ? ctx.role === 'owner' : true });
     }),
   });
 
@@ -604,8 +615,11 @@ export function toolsFor(ctx: AgentCtx) {
 
   const all = [get_briefing, search_orders, get_order, get_exceptions, get_party, get_messages, get_ledger, get_gates, queue_draft, request_approval, set_milestone, navigate, get_team, get_order_file, search_mailbox, get_compliance, record_compliance_value, search_knowledge, ...(ctx.trigger === 'chat' && ctx.userId && ctx.role && !['viewer', 'partner'].includes(ctx.role) ? [propose_lesson] : []), ...(ctx.trigger === 'chat' && ctx.userId && ['owner', 'manager'].includes(ctx.role || '') ? [get_setup, draft_network_profile] : []), ...(ctx.track === 'development' ? [] : [get_desk_brief, get_company_brief]), ...styleTools(ctx, wrap)];
   const forRole = (['owner', 'manager'].includes(ctx.role || '') || ctx.trigger !== 'chat') && !ctx.mask ? all : all.filter((t) => t.name !== 'get_team');
+  // a viewer reads: in chat the tools that write or send are left out (MCP has its own WRITE_ROLES in lib/mcp/core.ts)
+  const WRITE_TOOLS = ['queue_draft', 'request_approval', 'set_milestone', 'record_sample_event', 'record_compliance_value', 'draft_network_profile'];
+  const forWriter = ctx.trigger === 'chat' && !WRITERS.includes(ctx.role || '') ? forRole.filter((t) => !WRITE_TOOLS.includes(t.name)) : forRole;
   // inbound runs may capture a reported date (L1 record) and draft; they never approve
   // mailbox search is for a person in chat only, on their own mailbox
-  const forTrigger = ctx.trigger === 'chat' && ctx.userId ? forRole : forRole.filter((t) => t.name !== 'search_mailbox');
+  const forTrigger = ctx.trigger === 'chat' && ctx.userId ? forWriter : forWriter.filter((t) => t.name !== 'search_mailbox');
   return ctx.trigger === 'inbound' ? forTrigger.filter((t) => !['request_approval', 'navigate', 'get_team'].includes(t.name)) : forTrigger;
 }

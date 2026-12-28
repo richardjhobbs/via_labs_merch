@@ -42,7 +42,22 @@ const Parsed = z.object({
   asks: z.array(z.string()).describe('what the sender wants from us, one line each'),
 });
 
-export async function processInbound(messageId: string) {
+// The reply run of a message whose first run failed on the model or ran out of time (review of 28 Dec 2026: the
+// message was already marked read, so nothing tried again and the customer got no reply). Everything before the
+// run is done once; only the run is repeated, from the brief it was given.
+export type InboundRetry = { type: 'inbound_retry'; tenant_id: string; message_id: string; track: Track; customer_id: string | null; party_id: string | null; order_id: string | null; style_id: string | null; other_parties: string[]; brief: string; first_at: string };
+export const RETRY_HOURS = 12;
+
+export async function retryInbound(j: InboundRetry, deadlineAt?: number) {
+  const sb = supabaseAdmin();
+  const r = await runAgent({ tenantId: j.tenant_id, trigger: 'inbound', track: j.track, sourceMessageId: j.message_id, customerId: j.customer_id, deadlineAt, messages: [{ role: 'user', content: j.brief }] });
+  if (r.error && r.errorKind) throw new Error(`inbound retry: ${r.error}`);
+  if (j.party_id) await keepOneOpen(sb, j.tenant_id, j.party_id, j.order_id, j.order_id ? null : j.style_id);
+  for (const pid of j.other_parties || []) await keepOneOpen(sb, j.tenant_id, pid, j.order_id, j.order_id ? null : j.style_id);
+  return { drafts: r.drafts.length, error: r.error };
+}
+
+export async function processInbound(messageId: string, opts: { deadlineAt?: number } = {}) {
   const sb = supabaseAdmin();
   const { data: m } = await sb.from('messages').select('*').eq('id', messageId).single();
   if (!m || m.processed_at) return { skipped: true };
@@ -210,9 +225,12 @@ Extracted: PO ${po || 'none matched'}; reported dates ${JSON.stringify(parsed?.r
   // one message, one reply: when the agent answers now, the draft job that runs as other files are read stands down
   if (!reviewing && filed.length) await sb.from('messages').update({ auto_draft_at: new Date().toISOString() }).eq('id', messageId).is('auto_draft_at', null);
   if (reviewing) return { messageId, partyId, orderId, styleId, track, stream, drafts: [], summary: `${reviewing} file${reviewing === 1 ? '' : 's'} being read; the reply is drafted once assessed`, error: undefined };
-  const r = await runAgent({ tenantId: T, trigger: 'inbound', track, sourceMessageId: messageId, customerId, messages: [{ role: 'user', content: brief }] });
+  const r = await runAgent({ tenantId: T, trigger: 'inbound', track, sourceMessageId: messageId, customerId, deadlineAt: opts.deadlineAt, messages: [{ role: 'user', content: brief }] });
+  const otherIds = [...new Set((otherDr || []).map((d) => d.party_id as string).filter(Boolean))];
+  // the model did not answer (key, credit, busy, down) or the job ran out of time: the run is tried again by the drain
+  if (r.error && r.errorKind) await sb.rpc('q_send', { p_queue: 'merch_agent_runs', p_msg: { type: 'inbound_retry', tenant_id: T, message_id: messageId, track, customer_id: customerId, party_id: partyId, order_id: orderId, style_id: styleId, other_parties: otherIds, brief, first_at: new Date().toISOString() } satisfies InboundRetry });
   if (partyId) await keepOneOpen(sb, T, partyId, orderId, orderId ? null : styleId);
-  for (const pid of new Set((otherDr || []).map((d) => d.party_id as string).filter(Boolean))) await keepOneOpen(sb, T, pid, orderId, orderId ? null : styleId);
+  for (const pid of otherIds) await keepOneOpen(sb, T, pid, orderId, orderId ? null : styleId);
   if (track !== 'development') await queueBrief(sb, T, orderId, 'message');
   return { messageId, partyId, orderId, styleId, track, stream, drafts: r.drafts, summary: r.text, error: r.error };
 }

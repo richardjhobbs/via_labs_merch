@@ -17,10 +17,11 @@ export async function lastPass(tenantId: string) {
   return data?.value || null;
 }
 
-export async function runProactive(tenantId: string, opts: { force?: boolean } = {}) {
+export async function runProactive(tenantId: string, opts: { force?: boolean; deadlineAt?: number } = {}) {
   const sb = supabaseAdmin();
   const { data: mgr } = await sb.from('agents').select('status').eq('tenant_id', tenantId).eq('layer', 'manager').eq('track', 'production').limit(1).maybeSingle();
-  if (mgr?.status === 'paused') return { skipped: 'paused' as const };
+  // a paused company still takes its turn, or it would stay the one that has waited longest and hold up every other company
+  if (mgr?.status === 'paused') { const at = new Date().toISOString(); await sb.from('app_config').upsert({ key: PASS_KEY(tenantId), value: at, updated_at: at }); return { skipped: 'paused' as const }; }
   const last = await lastPass(tenantId);
   if (!opts.force && last && Date.now() - Date.parse(last) < 60 * 60_000) return { skipped: 'recent' as const };
   const passAt = new Date().toISOString();
@@ -70,14 +71,16 @@ export async function runProactive(tenantId: string, opts: { force?: boolean } =
   for (const m of (mem || []) as (BriefRow & { order_id: string })[]) if (!latest.has(m.order_id)) latest.set(m.order_id, m);
   const moved = new Set((msgs || []).map((m) => m.order_id as string));
   const fresh = items.filter((i) => !seen.keys?.includes(keyOf(i)) || moved.has(i.id) || (!!seen.at && (latest.get(i.id)?.created_at || '') > seen.at));
-  await sb.from('app_config').upsert({ key: SEEN_KEY(tenantId), value: JSON.stringify({ at: passAt, keys: items.map(keyOf) }), updated_at: passAt });
-  if (!fresh.length) return { queued: 0, items: items.length, skipped: 'nothing changed' as const };
+  // marked as seen only once the run has drafted for them: a failed or stopped run leaves them for the next pass
+  const markSeen = () => sb.from('app_config').upsert({ key: SEEN_KEY(tenantId), value: JSON.stringify({ at: passAt, keys: items.map(keyOf) }), updated_at: passAt });
+  if (!fresh.length) { await markSeen(); return { queued: 0, items: items.length, skipped: 'nothing changed' as const }; }
 
   const brief = `Scheduled pass. Nobody is waiting on this conversation. For each item below, queue exactly one draft with queue_draft: stream "Production status", to the party named, in the party's own language with an English rendering in body_en, priority 1 for a critical exception and 2 otherwise. A recovery request asks for written confirmation of the new dates, a plan to recover the ETD, and a reply deadline two working days out; a chaser asks for confirmation that the milestone is on track by its plan date. Short, firm, specific dates and PO numbers. Use get_order first when you need the dates. When all drafts are queued, reply with one line per draft: PO, ref, to whom.
 
 Items:
 ${fresh.slice(0, MAX_ITEMS).map((i, n) => { const b = briefForAgent(latest.get(i.id) || null); return `${n + 1}. PO ${i.po} — ${i.kind}: ${i.detail} → ${i.party}${b ? `\n   Order agent's brief (v${b.version}): ${b.status} Next: ${b.next_action?.what || 'none'}. Waiting on: ${b.open_asks.map((a) => `${a.owed_by}: ${a.what}`).join('; ') || 'nothing'}. Last contact: ${b.last_contact.map((c) => `${c.party} ${c.date}`).join(', ') || 'none'}.` : ''}`; }).join('\n')}\n\nThe order agent's brief is the current record of each order: write from it, and call get_order or get_messages only if the brief lacks something the message needs.`;
-  const r = await runAgent({ tenantId, trigger: 'schedule', messages: [{ role: 'user', content: brief }] });
+  const r = await runAgent({ tenantId, trigger: 'schedule', deadlineAt: opts.deadlineAt, messages: [{ role: 'user', content: brief }] });
+  if (!r.error) await markSeen();
   return { queued: r.drafts.length, items: fresh.length, error: r.error };
 }
 

@@ -23,12 +23,14 @@ export type ModelErrorKind = 'key' | 'busy' | 'down';
 export function modelErrorKind(e: unknown): ModelErrorKind | undefined {
   const raw = e instanceof Error ? e.message : String(e);
   const status = (e as { status?: number })?.status;
-  if (status === 401 || status === 403 || isKeyError(raw)) return 'key';
+  if (status === 401 || status === 403 || isKeyError(raw) || isCreditError(raw)) return 'key';
   if (status === 429 || /rate_limit/.test(raw)) return 'busy';
   if (status === 529 || (status && status >= 500) || /overloaded|api_error/.test(raw)) return 'down';
   return undefined;
 }
 export const isKeyError = (raw: string | null | undefined) => /authentication_error|invalid x-api-key|permission_error/.test(raw || '');
+// The account has run out of credit (a 400 from Anthropic, seen 18 Dec 2026): nothing answers until it is topped up, the same as a dead key.
+export const isCreditError = (raw: string | null | undefined) => /credit balance is too low/i.test(raw || '');
 
 export function costOf(model: string, tokensIn: number, tokensOut: number) {
   const [i, o] = PRICE[model] || [2, 10];

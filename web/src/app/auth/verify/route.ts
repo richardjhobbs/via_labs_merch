@@ -9,6 +9,6 @@ export async function POST(req: NextRequest) {
   const sb = await supabaseServer();
   const { data, error } = await sb.auth.verifyOtp({ email: email.trim().toLowerCase(), token: token.trim(), type: 'email' });
   if (error || !data.session) return NextResponse.json({ ok: false, error: error?.message || 'invalid' }, { status: 401 });
-  const dest = next && next.startsWith('/') ? next : '/app';
+  const dest = next && /^\/(?![\/\\])/.test(next) ? next : '/app';
   return NextResponse.json({ ok: true, next: dest });
 }

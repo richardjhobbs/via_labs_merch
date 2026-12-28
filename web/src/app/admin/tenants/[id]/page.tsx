@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/tenant';
 import { CompanyLogo } from '@/components/avatar';
 import Link from 'next/link';
 import { FEATURES } from '@/lib/features';
@@ -15,6 +16,7 @@ import { CERT_NAMES } from '@/lib/network/maker-profile';
 const ROLES = ['owner', 'manager', 'merchandiser', 'qc', 'compliance', 'logistics', 'viewer'] as const;
 
 export default async function TenantAdmin({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ error?: string; sent?: string }> }) {
+  await requireAdmin();   // the layout checks too, but a page can be asked for without its layout
   const { id } = await params; const { error, sent } = await searchParams;
   const t = await getTranslations();
   const sb = supabaseAdmin();

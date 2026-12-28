@@ -8,7 +8,9 @@ export type SimResult = { ok: boolean; summary?: string; drafts?: number; partyI
 
 // Run the inbound pipeline on a pasted message, synchronously, so the person sees the result now.
 export async function simulateInbound(slug: string, f: { from: string; partyId: string; channel: string; subject: string; text: string }): Promise<SimResult> {
-  const { tenant } = await requireTenant(slug);
+  const { tenant, membership } = await requireTenant(slug);
+  // it files a message and runs the agent under the service role, so only people who run the desk may try it
+  if (!['owner', 'manager', 'merchandiser'].includes(membership.role)) return { ok: false, error: 'Owners, managers and merchandisers only.' };
   if (!hasLlm()) return { ok: false, error: 'ANTHROPIC_API_KEY is not set in the Vercel project.' };
   if (!f.text.trim()) return { ok: false, error: 'Message is empty' };
   try {

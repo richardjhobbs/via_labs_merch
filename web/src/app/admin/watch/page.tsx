@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/tenant';
 // Merch Watch (founder, 13 Dec 2026; lib/watch): how the service is running for each company, from counts only.
 // Companies to act on first, then to watch, then fine. VIA Labs only; members never see this.
 import Link from 'next/link';
@@ -16,6 +17,7 @@ const day = (s: string) => new Date(s).toLocaleString('en-GB', { day: 'numeric',
 const age = (s: string) => { const h = Math.round((Date.now() - Date.parse(s)) / 3600_000); return h < 24 ? `${h} h` : `${Math.round(h / 24)} d`; };
 
 export default async function Watch({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
+  await requireAdmin();   // the layout checks too, but a page can be asked for without its layout
   const { saved, error } = await searchParams;
   const sb = supabaseAdmin();
   const since = new Date(Date.now() - 7 * 86400_000).toISOString();

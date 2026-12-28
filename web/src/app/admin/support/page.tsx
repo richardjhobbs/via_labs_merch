@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/tenant';
 // VIA Labs console: the support desk across companies. Change proposals first (they wait for a decision),
 // then tickets that need a person, then the rest.
 import Link from 'next/link';
@@ -25,6 +26,7 @@ const stage = (p: Proposal) => {
 };
 
 export default async function SupportDesk({ searchParams }: { searchParams: Promise<{ saved?: string; all?: string; error?: string }> }) {
+  await requireAdmin();   // the layout checks too, but a page can be asked for without its layout
   const { saved, all, error } = await searchParams;
   const sb = supabaseAdmin();
   const [{ data: pr }, { data: tk }, link] = await Promise.all([

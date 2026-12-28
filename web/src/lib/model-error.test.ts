@@ -9,6 +9,9 @@ test('a rejected key is a key error', () => {
   assert.equal(modelErrorKind(err('invalid x-api-key')), 'key');
   assert.ok(isKeyError('invalid x-api-key')); assert.ok(!isKeyError(null));
 });
+test('an account out of credit reads as the key failing', () => {
+  assert.equal(modelErrorKind(err('400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}}', 400)), 'key');
+});
 test('busy and down are told apart', () => {
   assert.equal(modelErrorKind(err('rate_limit_error', 429)), 'busy');
   assert.equal(modelErrorKind(err('overloaded_error', 529)), 'down');

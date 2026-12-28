@@ -21,18 +21,20 @@ export async function lastEsgPass(tenantId: string) {
 }
 
 // The company that has waited longest for its pass, among those with the add-on.
-export async function nextEsgTenant() {
+// `ok` lets the caller pass over a company that may not run now (outside its hours, over its cap), so it does not hold up the rest.
+export async function nextEsgTenant(ok?: (tenantId: string) => Promise<boolean>) {
   const sb = supabaseAdmin();
   const { data: tenants } = await sb.from('tenants').select('id, settings');
-  let pick: string | null = null, oldest = -1;
+  const due: { id: string; age: number }[] = [];
   for (const t of (tenants || []).filter((x) => esgEnabled(x.settings))) {
     const lp = await lastEsgPass(t.id); const age = lp ? Date.now() - Date.parse(lp) : Number.MAX_SAFE_INTEGER;
-    if (age > 60 * 60_000 && age > oldest) { pick = t.id; oldest = age; }
+    if (age > 60 * 60_000) due.push({ id: t.id as string, age });
   }
-  return pick;
+  for (const d of due.sort((a, b) => b.age - a.age)) if (!ok || await ok(d.id)) return d.id;
+  return null;
 }
 
-export async function runEsgPass(tenantId: string, opts: { force?: boolean } = {}) {
+export async function runEsgPass(tenantId: string, opts: { force?: boolean; deadlineAt?: number } = {}) {
   const sb = supabaseAdmin();
   const last = await lastEsgPass(tenantId);
   if (!opts.force && last && Date.now() - Date.parse(last) < 60 * 60_000) return { skipped: 'recent' as const };
@@ -102,7 +104,7 @@ export async function runEsgPass(tenantId: string, opts: { force?: boolean } = {
 
 Items:
 ${due.map((t, n) => `${n + 1}. ${nameOf(t.supplier_party_id!)}: ${t.code ? `${t.code} ` : ''}${t.title} for ${t.po ? `PO ${t.po}` : t.trigger === 'expiry' ? 'renewal of the certificate or licence' : t.period}${t.unit ? ` (unit ${t.unit})` : ''}; our report is due ${t.due}${t.days_left < 0 ? ' and is overdue' : ''}. Programme: ${t.programme}.`).join('\n')}`;
-      const r = await runAgent({ tenantId, trigger: 'schedule', messages: [{ role: 'user', content: brief }] });
+      const r = await runAgent({ tenantId, trigger: 'schedule', deadlineAt: opts.deadlineAt, messages: [{ role: 'user', content: brief }] });
       if (r.drafts.length) {
         await sb.from('esg_tasks').update({ supplier_asked_at: new Date().toISOString() }).in('id', due.map((t) => t.id));
         asked = r.drafts.length;

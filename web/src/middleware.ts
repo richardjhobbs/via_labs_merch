@@ -55,7 +55,7 @@ export async function middleware(req: NextRequest) {
     if (row?.ended_at) { await sb.auth.signOut({ scope: 'local' }); return redirectToLogin(req, path, 'ended'); }
     if (row && now - new Date(row.last_seen_at).getTime() > IDLE_MINUTES * 60_000) {
       await sb.from('sessions').update({ ended_at: new Date().toISOString(), ended_reason: 'idle' }).eq('session_id', sid);
-      await sb.auth.signOut({ scope: 'global' });
+      await sb.auth.signOut({ scope: 'local' });   // this session only: the desk host and other devices have their own
       return redirectToLogin(req, path, 'idle');
     }
     // touch at most once a minute to keep writes low
@@ -74,7 +74,7 @@ function sessionIdOf(jwt?: string) {
 function redirectToLogin(req: NextRequest, next: string, reason?: string) {
   const url = req.nextUrl.clone();
   url.pathname = '/login'; url.search = '';
-  url.searchParams.set('next', next);
+  url.searchParams.set('next', next + (req.nextUrl.search || ''));
   if (reason) url.searchParams.set('reason', reason);
   return NextResponse.redirect(url);
 }

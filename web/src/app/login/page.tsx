@@ -8,7 +8,8 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const { next = '/app', reason, email = '', code = '' } = await searchParams;
   // From the sign-in email's button: the code is prefilled, never submitted on its own.
   const prefill = /^[0-9]{6,10}$/.test(code) && /@/.test(email) ? { email: email.trim().toLowerCase(), code } : undefined;
-  if (await currentUser()) redirect(next.startsWith('/') ? next : '/app');
+  const safeNext = /^\/(?![\/\\])/.test(next) ? next : '/app';   // a path on this site only: //host would leave it
+  if (await currentUser()) redirect(safeNext);
   const t = await getTranslations('login');
   return (
     <main className="lp lp-login min-h-screen">

@@ -23,12 +23,24 @@ const partyFrom = (form: FormData, prefix = '') => Party.safeParse(Object.fromEn
 const row = (d: PartyInput) => ({ kind: d.kind, name: d.name, country: d.country?.toUpperCase() || null, city: d.city || null, lang: d.lang || 'en', tier: d.tier ? Number(d.tier) : null, channel_pref: d.channel_pref || null });
 const contactName = (d: PartyInput) => d.contact_name || d.contact_email || d.contact_phone || '';
 
+// One address belongs to one customer or supplier: a second party with it would split that person's mail.
+async function emailTaken(sb: Awaited<ReturnType<typeof supabaseServer>>, tenantId: string, email: string | null | undefined, partyId?: string): Promise<string | null> {
+  if (!email) return null;
+  const { data } = await sb.from('contacts').select('party_id, parties(name)').eq('tenant_id', tenantId).ilike('email', email.replace(/[%_\\]/g, '\\$&'));
+  const other = (data || []).find((c) => c.party_id !== partyId);
+  if (!other) return null;
+  const t = await getTranslations('parties.contacts');
+  return t('errOther', { party: (other.parties as unknown as { name: string } | null)?.name || '' });
+}
+
 export async function addParty(form: FormData) {
   const slug = String(form.get('tenant'));
   const { tenant, membership, user } = await requireTenant(slug);
   const p = partyFrom(form);
   if (!p.success || membership.role === 'viewer') redirect(`/app/${slug}/parties?error=${encodeURIComponent('Check the form')}`);
   const d = p.data, sb = await supabaseServer();
+  const taken = await emailTaken(sb, tenant.id, d.contact_email);
+  if (taken) redirect(`/app/${slug}/parties?error=${encodeURIComponent(taken)}`);
   const { data: party, error } = await sb.from('parties').insert({ tenant_id: tenant.id, ...row(d), short: d.name.split(/\s+/)[0], meta: { source: 'manual', ...(d.address ? { address: d.address } : {}) } }).select('id').single();
   if (error || !party) redirect(`/app/${slug}/parties?error=${encodeURIComponent(error?.message || 'failed')}`);
   if (contactName(d)) await sb.from('contacts').insert({ tenant_id: tenant.id, party_id: party.id, name: contactName(d), email: d.contact_email || null, phone: d.contact_phone || null, lang: d.lang || null, is_primary: true });
@@ -47,6 +59,8 @@ export async function updateParty(form: FormData) {
   const d = p.data, sb = await supabaseServer();
   const { data: old } = await sb.from('parties').select('kind, name, short, country, city, lang, tier, channel_pref, meta, contacts(id, name, email, phone, is_primary)').eq('id', id).eq('tenant_id', tenant.id).maybeSingle();
   if (!old) redirect(`/app/${slug}/parties`);
+  const taken = await emailTaken(sb, tenant.id, d.contact_email, id);
+  if (taken) redirect(`${back}?error=${encodeURIComponent(taken)}`);
   const next = row(d), oldRow = old as unknown as Record<string, unknown>;
   const changed: string[] = Object.entries(next).filter(([k, v]) => (oldRow[k] ?? null) !== v).map(([k]) => k);
   const meta = { ...((old.meta as Record<string, unknown>) || {}) };
@@ -160,7 +174,9 @@ export async function saveDocument(_prev: ReadState, form: FormData): Promise<Re
     const closures = prefix === 's_' ? docClosures : [], products = prefix === 's_' ? docProducts : '';
     const { data, error } = await sb.from('parties').insert({ tenant_id: tenant.id, ...row(d), short: d.name.split(/\s+/)[0], meta: { source: 'document', file, ...(d.address ? { address: d.address } : {}), ...(closures.length ? { closures } : {}), ...(products ? { products } : {}) } }).select('id, country').single();
     if (error || !data) return 'bad';
-    if (contactName(d)) await sb.from('contacts').insert({ tenant_id: tenant.id, party_id: data.id, name: contactName(d), email: d.contact_email || null, phone: d.contact_phone || null, lang: d.lang || null, is_primary: true });
+    // an address already on file at another company stays there: the contact is saved without it
+    const mailFree = !(await emailTaken(sb, tenant.id, d.contact_email, data.id));
+    if (contactName(d)) await sb.from('contacts').insert({ tenant_id: tenant.id, party_id: data.id, name: contactName(d), email: (mailFree && d.contact_email) || null, phone: d.contact_phone || null, lang: d.lang || null, is_primary: true });
     await log(d.name, `Added ${d.kind.replace('_', ' ')} ${d.name} from ${file}`, null);
     return data;
   };

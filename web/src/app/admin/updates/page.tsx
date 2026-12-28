@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/tenant';
 // VIA Labs console: updates for the support desk. Write a draft, choose who it is for, publish. A published
 // update is fixed; to change it, take it back to draft (people stop seeing it), edit, and publish again. A draft or
 // withdrawn update that should never go out is deleted.
@@ -14,6 +15,7 @@ export const maxDuration = 60;
 type Row = { id: string; number: number; title: string; body: string; audience: Audience; status: string; translations: Record<string, unknown>; published_at: string | null; published_by_email: string | null; emailed_count: number | null; created_by_email: string | null; proposal_id: string | null; change_proposals: { number: number } | null };
 
 export default async function Updates({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
+  await requireAdmin();   // the layout checks too, but a page can be asked for without its layout
   const { saved, error } = await searchParams;
   const sb = supabaseAdmin();
   const [{ data: rows }, { data: tenants }] = await Promise.all([

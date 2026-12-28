@@ -54,7 +54,7 @@ export async function addSample(form: FormData) {
 export async function updateSampleEvents(form: FormData) {
   const slug = String(form.get('tenant')), styleId = String(form.get('style')), id = String(form.get('id'));
   const { me, sb, path } = await guard(slug, styleId);
-  const { data: before } = await sb.from('samples').select('id, type, round, due_at, sent_at, courier, awb, received_at, maker_party_id').eq('tenant_id', me.tenant.id).eq('id', id).maybeSingle();
+  const { data: before } = await sb.from('samples').select('id, type, round, due_at, sent_at, courier, awb, received_at, maker_party_id').eq('tenant_id', me.tenant.id).eq('style_id', styleId).eq('id', id).maybeSingle();
   if (!before) back(path, { error: 'not found' });
   const patch = { due_at: date(form.get('due_at')), sent_at: date(form.get('sent_at')), courier: clean(form.get('courier'), 60), awb: clean(form.get('awb'), 80), received_at: date(form.get('received_at')), maker_party_id: uuid(form.get('maker_party_id')), note: clean(form.get('note'), 500) };
   const { error } = await sb.from('samples').update(patch).eq('id', id);
@@ -70,7 +70,7 @@ export async function reviewSample(form: FormData) {
   const slug = String(form.get('tenant')), styleId = String(form.get('style')), id = String(form.get('id'));
   const { me, sb, s, path } = await guard(slug, styleId);
   const dest = `${path}/samples/${id}`;
-  const { data: smp } = await sb.from('samples').select('id, type, round, size, decision').eq('tenant_id', me.tenant.id).eq('id', id).maybeSingle();
+  const { data: smp } = await sb.from('samples').select('id, type, round, size, decision').eq('tenant_id', me.tenant.id).eq('style_id', styleId).eq('id', id).maybeSingle();
   if (!smp) back(path, { error: 'not found' });
   // measurements: one row per POM in the form (m_<i>_name, _code, _spec, _tolm, _tolp, _measured, _unit)
   const n = Number(form.get('m_count')) || 0;
@@ -79,7 +79,7 @@ export async function reviewSample(form: FormData) {
   for (let i = 0; i < n; i++) {
     const name = clean(form.get(`m_${i}_name`), 120); if (!name) continue;
     const spec = num(String(form.get(`m_${i}_spec`) || '')), tolm = num(String(form.get(`m_${i}_tolm`) || '')), tolp = num(String(form.get(`m_${i}_tolp`) || '')), measured = num(String(form.get(`m_${i}_measured`) || ''));
-    const pass = spec != null && measured != null ? measured >= spec - (tolm ?? 0) && measured <= spec + (tolp ?? 0) : null;
+    const pass = spec != null && measured != null ? measured >= spec - Math.abs(tolm ?? 0) - 1e-9 && measured <= spec + Math.abs(tolp ?? 0) + 1e-9 : null;
     if (pass === false) fails++;
     rows.push({ tenant_id: me.tenant.id, sample_id: id, pom_code: clean(form.get(`m_${i}_code`), 20), pom_name: name, size: smp.size, spec, tol_minus: tolm, tol_plus: tolp, measured, unit: clean(form.get(`m_${i}_unit`), 8), pass, comment: clean(form.get(`m_${i}_comment`), 300) });
   }

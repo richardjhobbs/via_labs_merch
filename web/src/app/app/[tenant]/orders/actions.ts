@@ -6,7 +6,7 @@ import * as XLSX from 'xlsx';
 import { COLS, H, num, toIso } from '@/lib/import-parse';
 import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { pickedFile } from '@/lib/connectors/drive';
-import { requireTenant } from '@/lib/tenant';
+import { requireTenant, scopeOf } from '@/lib/tenant';
 import { LABELS, MILESTONES, type MilestoneKey } from '@/lib/core/path';
 import { draftPath, redraftPath, type FactoryProposal } from '@/lib/path-draft';
 import type { PathMeta } from '@/lib/core/provisional-path';
@@ -18,15 +18,20 @@ export async function setMilestone(form: FormData) {
   const slug = String(form.get('tenant')), orderId = String(form.get('order_id')), key = String(form.get('key')) as MilestoneKey, field = String(form.get('field')), date = String(form.get('date') || '');
   const { tenant, membership, user } = await requireTenant(slug);
   const sb = await supabaseServer();
-  const { data: o } = await sb.from('orders').select('po').eq('id', orderId).eq('tenant_id', tenant.id).maybeSingle();
+  const { data: o } = await sb.from('orders').select('po, customer_id').eq('id', orderId).eq('tenant_id', tenant.id).maybeSingle();
+  const scope = scopeOf(membership);
+  // viewers report nothing, and a person kept to some customers reports only on theirs
+  if (membership.role === 'viewer' || (o && scope && !scope.includes(o.customer_id as string))) redirect(`/app/${slug}/orders`);
   if (!o || !MILESTONES.includes(key) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) redirect(`/app/${slug}/orders`);
   // a plan date can be changed only while the agent's path is provisional, as part of the merchandiser's review
   const { data: om } = await sb.from('orders').select('meta').eq('id', orderId).maybeSingle();
   const provisional = (om?.meta as { path?: PathMeta } | null)?.path?.status === 'provisional';
   if (field === 'plan' && !provisional) redirect(`/app/${slug}/orders/${orderId}`);
   const patch = field === 'actual' ? { actual_date: date } : field === 'plan' ? { plan_date: date } : { expected_date: date, actual_date: null };
-  const { error } = await sb.from('milestones').update({ ...patch, updated_by: user.id }).eq('order_id', orderId).eq('key', key);
+  const { data: done, error } = await sb.from('milestones').update({ ...patch, updated_by: user.id }).eq('order_id', orderId).eq('key', key).select('id');
   if (error) redirect(`/app/${slug}/orders/${orderId}?error=${encodeURIComponent(error.message)}`);
+  // nothing changed (no such milestone, or not this person's to change): no ledger row for a change that did not happen
+  if (!done?.length) redirect(`/app/${slug}/orders/${orderId}`);
   await sb.rpc('ledger_append', { p_tenant: tenant.id, p_channel: 'Console', p_actor: membership.display_name || user.email, p_actor_user: user.id, p_counterparty: null, p_stream: 'Production status', p_order: orderId, p_what: `${LABELS[key]} ${field} date set to ${date}`, p_gate: 'Logged', p_gated: false, p_ref: { key, field, date } });
   await queueBrief(supabaseAdmin(), tenant.id, orderId, 'milestone');
   revalidatePath(`/app/${slug}/orders`);

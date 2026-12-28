@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/tenant';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
@@ -8,6 +9,7 @@ import { SubmitButton } from '@/components/submit-button';
 // One card per request: who asked, what they wrote, then the actions. No table: the message and the
 // buttons need room, and the list is short. Open requests first, then provisioned and declined.
 export default async function Requests({ searchParams }: { searchParams: Promise<{ saved?: string; error?: string }> }) {
+  await requireAdmin();   // the layout checks too, but a page can be asked for without its layout
   const t = await getTranslations();
   const { saved, error } = await searchParams;
   const { data } = await supabaseAdmin().from('access_requests').select('*, tenants(id, name), fixer_runs!access_requests_fixer_run_id_fkey(id, expires_at, status)').order('created_at', { ascending: false }).limit(200);

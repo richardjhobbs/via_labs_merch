@@ -67,7 +67,9 @@ export function styleTools(ctx: AgentCtx, wrap: <I, O>(name: string, fn: (i: I) 
       const awaiting_check = wait && wp ? { record_id: wait.id, kind: wait.kind, filename: wait.filename, received: wait.created_at, status: wp.proposed_from ? 'PROPOSED by VIA from the customer\'s brief: every value the brief did not give is our suggestion, not the customer\'s; a person has not confirmed it' : 'read from the document by the model; a person has not confirmed it, so it is not the agreed spec yet', proposed_from_brief: !!wp.proposed_from, label: wp.version_label, date: wp.date, customer: wp.customer, season: wp.season, fabric: wp.fabric_summary, sizes: wp.sizes, colourways: wp.colourways, bom: wp.bom, poms: wp.poms, construction: wp.construction, labelling: wp.labelling, packaging: wp.packaging, testing: wp.testing, notes: wp.notes, assessment: wait.assessment } : null;
       // what this customer's other confirmed tech packs state: the only source the agent may cite an earlier style from
       const customer_precedent = await customerPrecedent(sb, T, s.id, wait?.id || '00000000-0000-0000-0000-000000000000');
-      const c = b.costing?.parsed || null;
+      // a costing file's figures and the customer's target price follow the costing rule: chat, owner, manager or merchandiser, never inbound or MCP
+      const mayCost = ctx.trigger === 'chat' && !!ctx.userId && COSTING_ROLES.includes(ctx.role || '');
+      const c = mayCost ? b.costing?.parsed || null : null;
       const customer_rules = await customerRules(sb, T, s.customer, ctx.scope);
       // the materials of the newest reading against the library, for the roles that read the library, in chat only: no prices here
       const libBom = ctx.trigger === 'chat' && ctx.userId && COSTING_ROLES.includes(ctx.role || '') ? (wait && wp ? wp.bom : tp?.bom) || [] : [];

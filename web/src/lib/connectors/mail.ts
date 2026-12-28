@@ -34,7 +34,10 @@ export async function channelToken(sb: Client, ch: Channel, refresh: (rt: string
   return t.access_token;
 }
 
-const FREE_MAIL = new Set(['gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.co.uk', 'hotmail.com', 'outlook.com', 'live.com', 'msn.com', 'icloud.com', 'me.com', 'aol.com', 'proton.me', 'protonmail.com', 'qq.com', '163.com', '126.com', 'sina.com', 'yeah.net', 'foxmail.com', 'aliyun.com', 'naver.com', 'yandex.com', 'gmx.de', 'web.de', 'mail.ru', 'rediffmail.com']);
+const FREE_MAIL = new Set(['gmail.com', 'googlemail.com', 'yahoo.com', 'yahoo.co.uk', 'hotmail.com', 'outlook.com', 'live.com', 'msn.com', 'icloud.com', 'me.com', 'aol.com', 'proton.me', 'protonmail.com', 'qq.com', '163.com', '126.com', 'sina.com', 'yeah.net', 'foxmail.com', 'aliyun.com', 'naver.com', 'yandex.com', 'gmx.de', 'web.de', 'mail.ru', 'rediffmail.com',
+  'yahoo.com.hk', 'yahoo.com.tw', 'yahoo.com.cn', 'yahoo.com.sg', 'yahoo.com.vn', 'yahoo.co.jp', 'yahoo.co.in', 'yahoo.co.id', 'yahoo.fr', 'yahoo.de', 'yahoo.es', 'yahoo.it', 'yahoo.ca', 'yahoo.com.au', 'yahoo.com.br', 'ymail.com', 'rocketmail.com',
+  'hotmail.co.uk', 'hotmail.fr', 'hotmail.de', 'hotmail.es', 'hotmail.it', 'hotmail.com.hk', 'outlook.co.uk', 'outlook.fr', 'outlook.de', 'outlook.es', 'outlook.jp', 'live.cn', 'live.co.uk', 'live.hk', 'windowslive.com', 'mac.com', 'pm.me', 'tutanota.com', 'fastmail.com', 'zoho.com', 'gmx.com', 'gmx.net', 't-online.de',
+  'vip.qq.com', 'vip.163.com', 'vip.126.com', '139.com', '189.cn', 'sohu.com', 'sina.cn', 'vip.sina.com', 'tom.com', '21cn.com', 'hanmail.net', 'daum.net', 'kakao.com', 'nate.com', 'yandex.ru', 'bk.ru', 'inbox.ru', 'list.ru', 'netvigator.com', 'singnet.com.sg', 'btinternet.com']);
 
 
 // Contact emails and company domains (free-mail domains excluded) for the company, or for one party.

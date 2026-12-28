@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/tenant';
 import Link from 'next/link';
 import { approvalQueue } from '@/lib/network/profile-db';
 import { getTranslations } from 'next-intl/server';
@@ -10,6 +11,7 @@ const KINDS = ['buying_office', 'brand', 'factory', 'trading', 'retailer'];
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
 
 export default async function AdminHome({ searchParams }: { searchParams: Promise<{ error?: string; from?: string }> }) {
+  await requireAdmin();   // the layout checks too, but a page can be asked for without its layout
   const t = await getTranslations();
   const { error, from } = await searchParams;
   const sb = supabaseAdmin();

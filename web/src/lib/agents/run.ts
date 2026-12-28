@@ -21,10 +21,13 @@ export type RunInput = {
   messages: Anthropic.Beta.BetaMessageParam[];
   sourceMessageId?: string | null;
   extraSystem?: string;
+  deadlineAt?: number;               // epoch ms: a job with a hard limit stops the run here, so it ends as an error it can retry, never as a killed function
   customerId?: string | null;        // the customer this run is about, when the caller knows it (an order page, an inbound message): its confirmed lessons come along
 };
 
 export type RunResult = { text: string; calls: AgentCtx['calls']; drafts: DraftRef[]; nav: AgentCtx['nav']; runId: string | null; usage: { tokensIn: number; tokensOut: number; cost: number }; error?: string; errorKind?: ModelErrorKind };
+
+export const OUT_OF_TIME = 'Stopped at the time limit of the job before finishing.';
 
 export async function runAgent(input: RunInput): Promise<RunResult> {
   const sb = supabaseAdmin();
@@ -97,6 +100,8 @@ ${track === 'development' ? '' : `- You are the merchandising manager agent. Eve
   const client = anthropic();
   let tokensIn = 0, tokensOut = 0, text = '', error: string | undefined, errorKind: ModelErrorKind | undefined;
   const u = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };
+  const stop = new AbortController();
+  const timer = input.deadlineAt ? setTimeout(() => stop.abort(), Math.max(1_000, input.deadlineAt - Date.now())) : null;
   try {
     const runner = client.beta.messages.toolRunner({
       // Testing phase: Sonnet or Haiku only (no server-side fallback, which could route to Opus).
@@ -110,7 +115,7 @@ ${track === 'development' ? '' : `- You are the merchandising manager agent. Eve
       max_iterations: 10,
       // cache the conversation as it grows, not only the system prompt: each tool step re-reads the history at a tenth of the price
       cache_control: { type: 'ephemeral' },
-    });
+    }, input.deadlineAt ? { signal: stop.signal } : undefined);
     let last: Anthropic.Beta.BetaMessage | null = null;
     for await (const message of runner) {
       last = message;
@@ -122,9 +127,9 @@ ${track === 'development' ? '' : `- You are the merchandising manager agent. Eve
     if (last?.stop_reason === 'max_tokens') error = 'Cut off at the output limit before finishing.';
     text = (last?.content || []).filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text').map((b) => b.text).join('\n').trim();
   } catch (e) {
-    error = e instanceof Error ? e.message : String(e);
-    errorKind = modelErrorKind(e);
-  }
+    error = stop.signal.aborted ? OUT_OF_TIME : e instanceof Error ? e.message : String(e);
+    errorKind = stop.signal.aborted ? 'busy' : modelErrorKind(e);
+  } finally { if (timer) clearTimeout(timer); }
   const model = ALLOWED.includes(agent?.model || '') ? agent!.model : MODEL;
   const cost = costOfUsage(model, u);
   const { data: run } = await sb.from('agent_runs').insert({ tenant_id: tenant.id, agent_id: ctx.agentId, user_id: ctx.userId, trigger: input.trigger, model, input: { track, messages: input.messages.slice(-2), cache: { read: u.cacheRead, write: u.cacheWrite, uncached: u.input } }, tools_called: ctx.calls, output: text || null, tokens_in: tokensIn, tokens_out: tokensOut, cost_usd: cost, ms: Date.now() - t0, error: error || null }).select('id').single();

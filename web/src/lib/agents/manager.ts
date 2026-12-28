@@ -126,7 +126,7 @@ const localDate = (tz: string) => new Date().toLocaleDateString('en-CA', { timeZ
 
 // The company whose morning brief is due: written once per company working day from 05:00 company time, so it is
 // ready before 07:00 for people up to two hours ahead; each person gets it at 07:00 their own time (deliverBriefs).
-export async function dueMorningBrief(sb: Client) {
+export async function dueMorningBrief(sb: Client, ok?: (tenantId: string) => Promise<boolean>) {
   const { data: tenants } = await sb.from('tenants').select('id, tz, settings');
   for (const t of tenants || []) {
     if (localHour(t.tz) < 5 || !isWorkingDay(new Date(), hoursOf(t.tz, t.settings))) continue;
@@ -134,7 +134,8 @@ export async function dueMorningBrief(sb: Client) {
     const { data: last } = await sb.from('agent_memory').select('created_at').eq('agent_id', mira.id).order('version', { ascending: false }).limit(1).maybeSingle();
     if (last && new Date(last.created_at).toLocaleDateString('en-CA', { timeZone: t.tz || 'UTC' }) === localDate(t.tz)) continue;
     const { count } = await sb.from('orders').select('id', { count: 'exact', head: true }).eq('tenant_id', t.id).eq('status', 'open');
-    if (count) return t.id as string;
+    // a company over its cap is passed over, so the next company still gets its brief
+    if (count && (!ok || await ok(t.id as string))) return t.id as string;
   }
   return null;
 }
