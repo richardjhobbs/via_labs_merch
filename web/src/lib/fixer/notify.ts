@@ -25,5 +25,5 @@ export async function notifyLead(l: { company: string; name: string; email: stri
   const to = process.env.ADMIN_NOTIFY_EMAIL; if (!to) return;
   const adminUrl = `${APP()}/admin/requests`;
   const lines = [`${l.name} <${l.email}>`, `${l.role}${l.country ? ', ' + l.country : ''}${l.consent ? ' · wants to see VIA Merch on their desk' : ''}`, `${l.stats.pos} POs, ${l.stats.factories} factories, ${l.stats.flags} flags${l.stats.languages.length ? ', languages ' + l.stats.languages.join(', ') : ''}`];
-  await sendMail({ to, subject: `VIA Merch WIP fixer lead: ${l.company}`, text: `${lines.join('\n')}\n\nAdmin: ${adminUrl}`, html: brandedHtml({ title: `WIP fixer lead: ${l.company}`, paragraphs: lines, cta: { label: 'Open access requests', url: adminUrl } }) }).catch(() => {});
+  await sendMail({ to, subject: `VIA Merch WIP fixer lead: ${l.company}`, text: `${lines.join('\n')}\n\nAdmin: ${adminUrl}`, html: brandedHtml({ title: `WIP fixer lead: ${l.company}`, paragraphs: lines, cta: { label: 'Open access requests', url: adminUrl } }) }).catch((e) => console.error('[fixer] alert to VIA not sent:', e instanceof Error ? e.message : e));
 }
