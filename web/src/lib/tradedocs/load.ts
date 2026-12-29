@@ -101,12 +101,16 @@ export async function orderFor(sb: Client, tenantId: string, id: string | null):
   };
 }
 
-// The newest costing a person has confirmed on the style: the quote the invoice price is held against.
+// The price the invoice is held against: the newest quote to the customer that an owner or manager approved
+// (cost_sheets kind customer_quote). A costing file on the style is not it: that may be the factory's own price,
+// and an invoice to the customer never matches that. Only the quoted price, currency and term are read, never a
+// cost or margin, and by the service role where given, since the people who write documents do not read sheets.
 export async function quoteFor(sb: Client, tenantId: string, styleId: string | null): Promise<QuoteFacts | null> {
   if (!styleId) return null;
-  const { data } = await sb.from('records').select('parsed, version').eq('tenant_id', tenantId).eq('style_id', styleId).eq('kind', 'costing').not('confirmed_at', 'is', null).order('confirmed_at', { ascending: false }).limit(1).maybeSingle();
-  const p = data?.parsed as { price?: number | null; currency?: string | null; incoterm?: string | null } | null;
-  return p && p.price != null ? { price: Number(p.price), currency: p.currency || null, incoterm: p.incoterm || null, version: data?.version ?? null } : null;
+  const { data } = await sb.from('cost_sheets').select('price:totals->price, currency, incoterm, version').eq('tenant_id', tenantId).eq('style_id', styleId).eq('kind', 'customer_quote').eq('status', 'approved').order('version', { ascending: false }).limit(1).maybeSingle();
+  const q = data as { price: number | string | null; currency: string | null; incoterm: string | null; version: number | null } | null;
+  const price = q?.price == null ? NaN : Number(q.price);
+  return q && Number.isFinite(price) ? { price, currency: q.currency || null, incoterm: q.incoterm || null, version: q.version ?? null } : null;
 }
 
 // The cross-check of a document as it stands, against what is on file now.
@@ -114,7 +118,7 @@ export async function checksFor(sb: Client, d: Pick<DocRow, 'tenant_id' | 'kind'
   const o = await orderFor(sb, d.tenant_id, d.order_id);
   const styleId = d.style_id || o?.style_id || null;
   const [quote, style, own, others] = await Promise.all([
-    d.direction === 'customer' ? quoteFor(sb, d.tenant_id, styleId) : Promise.resolve(null),
+    d.direction === 'customer' ? quoteFor(admin || sb, d.tenant_id, styleId) : Promise.resolve(null),
     styleId ? sb.from('styles').select('code').eq('tenant_id', d.tenant_id).eq('id', styleId).maybeSingle().then((r) => r.data) : Promise.resolve(null),
     // the company's own saved payment text, read by its owners and managers only: the service role compares, nobody is shown it
     admin ? admin.from('trade_settings').select('bank').eq('tenant_id', d.tenant_id).maybeSingle().then((r) => r.data) : Promise.resolve(undefined),

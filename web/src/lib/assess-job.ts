@@ -82,11 +82,18 @@ export async function assessRecordJob(recordId: string) {
   // (an open finding the customer's reply was matched to counts as acted on: its proposed answer awaits a person)
   const { data: kept } = await admin.from('record_findings').select('code, ref, detail').eq('tenant_id', r.tenant_id).eq('record_id', r.id).or('status.neq.open,proposed_answer.not.is.null');
   await admin.from('record_findings').delete().eq('tenant_id', r.tenant_id).eq('record_id', r.id).eq('status', 'open').is('proposed_answer', null);
+  // the model pass takes a while, and the record may have been filed on another style meanwhile (a placeholder
+  // matched to a style on file): the points belong to the style the record is on now, never the dropped one
+  const { data: cur } = await admin.from('records').select('style_id').eq('id', r.id).maybeSingle();
+  const styleNow = (cur?.style_id as string | null) ?? r.style_id;
   const fresh = [...rules, ...fromModel].filter((f) => !(kept || []).some((k) => (f.source === 'rule' ? k.code === f.code && (k.ref || '') === (f.ref || '') : similarity(k.detail, f.detail) >= 0.6)));
   if (fresh.length) {
-    const { error: insErr } = await admin.from('record_findings').insert(fresh.map((f) => ({ tenant_id: r.tenant_id, record_id: r.id, style_id: r.style_id, source: f.source, code: f.code, area: f.area, severity: f.severity, ref: f.ref, detail: f.detail, question: f.question })));
+    const { error: insErr } = await admin.from('record_findings').insert(fresh.map((f) => ({ tenant_id: r.tenant_id, record_id: r.id, style_id: styleNow, source: f.source, code: f.code, area: f.area, severity: f.severity, ref: f.ref, detail: f.detail, question: f.question })));
     if (insErr) { console.error('[assess] insert failed', insErr.message); return; }
   }
+  // and once more after writing, for a move that happened between the look and the insert
+  const { data: after } = await admin.from('records').select('style_id').eq('id', r.id).maybeSingle();
+  if (after?.style_id) await admin.from('record_findings').update({ style_id: after.style_id }).eq('tenant_id', r.tenant_id).eq('record_id', r.id).neq('style_id', after.style_id);
   const n = findingCounts(fresh);
   await admin.from('records').update({ assessment: { at: new Date().toISOString(), rules: rules.length, model: model ? fromModel.length : null, model_name: model, ...(error ? { error: error.slice(0, 300) } : {}) } }).eq('id', r.id);
   await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: await agentActor(admin, r.tenant_id), p_actor_user: null, p_counterparty: null, p_stream: 'Tech packs and specs', p_order: null, p_what: `${r.kind.replace('_', ' ')} assessed: ${r.filename} (${n.blocker} blocking, ${n.query} to ask, ${n.note} noted)${model ? '' : ', rule check only'}`, p_gate: 'AUTO · assess', p_gated: false, p_ref: { record_id: r.id, model }, p_track: 'development', p_style: r.style_id });

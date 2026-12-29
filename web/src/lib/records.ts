@@ -280,6 +280,8 @@ export async function adoptStyleFromTechPack(tenantId: string, styleId: string |
   // two files of one message that carry the same code are one style: the later reading joins the first
   if (clash && meta.file_on_match) {
     await admin.from('records').update({ style_id: clash }).eq('id', recordId).eq('tenant_id', tenantId);
+    // its points go with it: none may stay on the placeholder that is dropped next
+    await admin.from('record_findings').update({ style_id: clash }).eq('tenant_id', tenantId).eq('record_id', recordId);
     await admin.from('styles').update({ status: 'dropped', meta: { ...meta, provisional: false, merged_into: clash, matched: 'same style code' } }).eq('id', styleId).eq('tenant_id', tenantId);
     await admin.rpc('ledger_append', { p_tenant: tenantId, p_channel: 'Console', p_actor: await agentActor(admin, tenantId), p_actor_user: null, p_counterparty: tp.customer, p_stream: 'Tech packs and specs', p_order: null, p_what: `A second file names style ${code}: filed on that style instead of opening another`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: recordId, style_id: clash, placeholder: styleId }, p_track: 'development', p_style: clash });
     return { joined: clash, code };
@@ -343,7 +345,7 @@ export async function readRecordJob(recordId: string) {
       if (!data) return fail('empty');
       const parsed = normalizeCosting(data);
       await admin.from('records').update({ parsed, lang: parsed.lang || null, title: parsed.version_label ? `${r.filename} (${parsed.version_label})` : r.filename, read_status: 'done' }).eq('id', r.id);
-      await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: await agentActor(admin, r.tenant_id), p_actor_user: null, p_counterparty: null, p_stream: 'Costing and quotes', p_order: null, p_what: `costing read: ${r.filename} (${parsed.lines.length} cost lines${parsed.price != null ? `, ${parsed.currency || ''} ${parsed.price} per piece${parsed.incoterm ? ` ${parsed.incoterm}` : ''}` : ''}), awaiting a check`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: r.id, model: usage.model }, p_track: 'development', p_style: r.style_id });
+      await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: await agentActor(admin, r.tenant_id), p_actor_user: null, p_counterparty: null, p_stream: 'Costing and quotes', p_order: null, p_what: `costing read: ${r.filename} (${parsed.lines.length} cost lines${parsed.price != null ? ', a price per piece' : ''}), awaiting a check`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: r.id, model: usage.model }, p_track: 'development', p_style: r.style_id });
       return;
     }
     if (r.kind === 'measurement_sheet') {
@@ -364,6 +366,7 @@ export async function readRecordJob(recordId: string) {
     const home = await existingStyleFor(r.tenant_id, r.style_id, parsed);
     await admin.from('records').update({ parsed, kind, lang: parsed.lang || null, title: parsed.version_label ? `${r.filename} (${parsed.version_label})` : r.filename, read_status: 'done', ...(home ? { style_id: home.id } : {}) }).eq('id', r.id);
     if (home) {
+      await admin.from('record_findings').update({ style_id: home.id }).eq('tenant_id', r.tenant_id).eq('record_id', r.id);
       const { data: ph } = await admin.from('styles').select('meta').eq('id', r.style_id).maybeSingle();
       await admin.from('styles').update({ status: 'dropped', meta: { ...((ph?.meta as Record<string, unknown>) || {}), provisional: false, merged_into: home.id, matched: home.why } }).eq('id', r.style_id).eq('tenant_id', r.tenant_id);
       await admin.rpc('ledger_append', { p_tenant: r.tenant_id, p_channel: 'Console', p_actor: await agentActor(admin, r.tenant_id), p_actor_user: null, p_counterparty: null, p_stream: 'Tech packs and specs', p_order: null, p_what: `${r.filename} names style ${parsed.style_code}, matched to style ${home.code} on file (${home.why}): filed there for a check instead of opening a second style`, p_gate: 'AUTO · read', p_gated: false, p_ref: { record_id: r.id, style_id: home.id, placeholder: r.style_id }, p_track: 'development', p_style: home.id });
