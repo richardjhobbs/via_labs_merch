@@ -1386,7 +1386,21 @@
     "unsureLong": "Der Agent konnte nicht erkennen, ob dies Entwicklung oder Produktion ist.",
     "keepOn": "Bei {track} lassen",
     "reading": "Wird gelesen",
-    "moveNotAllowed": "Sie können ein Gespräch nur in einen Bereich verschieben, in dem Sie arbeiten."
+    "moveNotAllowed": "Sie können ein Gespräch nur in einen Bereich verschieben, in dem Sie arbeiten.",
+    "held": {
+      "title": "Dateien aus Gmail hinzufügen",
+      "why": "{sender} hat diese mit der Nachricht gesendet: {names}. Google gibt Anhänge über seine Verbindung für KI-Agenten nicht an VIA Merch weiter. Öffnen Sie die Nachricht in Gmail, speichern Sie die Dateien und wählen Sie sie hier aus.",
+      "waiting": "Die Nachricht wird gelesen und die Antwort entworfen, sobald die Dateien hinzugefügt sind. Nach 4 Stunden wird sie ohne sie gelesen.",
+      "late": "Diese Nachricht wurde bereits ohne diese Dateien gelesen. Legen Sie jede hinzugefügte Datei unten bei ihrem Style ab.",
+      "openInGmail": "In Gmail öffnen",
+      "add": "Gespeicherte Dateien auswählen",
+      "adding": "Wird hinzugefügt…",
+      "goOn": "Ohne die Dateien fortfahren",
+      "added": "Dateien hinzugefügt. Die Nachricht wird mit ihnen gelesen.",
+      "addedLate": "Dateien hinzugefügt. Legen Sie jede unten bei ihrem Style ab.",
+      "someBad": "Einige Dateien wurden hinzugefügt, andere nicht: nur PDF-, Tabellen-, Bild- oder 3D-Dateien bis 20 MB.",
+      "fileBad": "Nicht hinzugefügt: nur PDF-, Tabellen-, Bild- oder 3D-Dateien bis 20 MB."
+    }
   },
   "settings": {
     "support": "VIA-Support-Zugang",

@@ -1386,7 +1386,21 @@
     "unsureLong": "The agent could not tell whether this is development or production.",
     "keepOn": "Keep on {track}",
     "reading": "Being read",
-    "moveNotAllowed": "You can move a conversation only to a track you work on."
+    "moveNotAllowed": "You can move a conversation only to a track you work on.",
+    "held": {
+      "title": "Files to add from Gmail",
+      "why": "{sender} sent these with the message: {names}. Google does not pass attachments to VIA Merch through its connection for AI agents. Open the message in Gmail, save the files, then choose them here.",
+      "waiting": "The message is read and the reply drafted as soon as the files are added. After 4 hours it is read without them.",
+      "late": "This message has already been read without these files. Once added, file each one on its style below.",
+      "openInGmail": "Open in Gmail",
+      "add": "Choose the saved files",
+      "adding": "Adding…",
+      "goOn": "Carry on without the files",
+      "added": "Files added. The message is being read with them.",
+      "addedLate": "Files added. File each one on its style below.",
+      "someBad": "Some files were added, others were not: only PDF, spreadsheet, image or 3D files up to 20 MB.",
+      "fileBad": "Not added: only PDF, spreadsheet, image or 3D files up to 20 MB."
+    }
   },
   "settings": {
     "support": "VIA support access",

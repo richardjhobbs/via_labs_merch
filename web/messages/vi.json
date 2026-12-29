@@ -1386,7 +1386,21 @@
     "unsureLong": "Trợ lý không xác định được đây là phát triển hay sản xuất.",
     "keepOn": "Giữ ở {track}",
     "reading": "Đang đọc",
-    "moveNotAllowed": "Bạn chỉ có thể chuyển cuộc trao đổi sang mảng bạn phụ trách."
+    "moveNotAllowed": "Bạn chỉ có thể chuyển cuộc trao đổi sang mảng bạn phụ trách.",
+    "held": {
+      "title": "Tệp cần thêm từ Gmail",
+      "why": "{sender} đã gửi kèm thư các tệp này: {names}. Google không chuyển tệp đính kèm cho VIA Merch qua kết nối dành cho tác nhân AI. Hãy mở thư trong Gmail, lưu các tệp, rồi chọn chúng tại đây.",
+      "waiting": "Thư sẽ được đọc và thư trả lời được soạn ngay khi thêm tệp. Sau 4 giờ, thư sẽ được đọc mà không có tệp.",
+      "late": "Thư này đã được đọc mà không có các tệp này. Sau khi thêm, hãy xếp từng tệp vào mã hàng của nó ở bên dưới.",
+      "openInGmail": "Mở trong Gmail",
+      "add": "Chọn các tệp đã lưu",
+      "adding": "Đang thêm…",
+      "goOn": "Tiếp tục mà không có tệp",
+      "added": "Đã thêm tệp. Thư đang được đọc cùng với tệp.",
+      "addedLate": "Đã thêm tệp. Hãy xếp từng tệp vào mã hàng của nó ở bên dưới.",
+      "someBad": "Một số tệp đã được thêm, số khác thì không: chỉ nhận tệp PDF, bảng tính, hình ảnh hoặc 3D tối đa 20 MB.",
+      "fileBad": "Chưa thêm: chỉ nhận tệp PDF, bảng tính, hình ảnh hoặc 3D tối đa 20 MB."
+    }
   },
   "settings": {
     "support": "Quyền hỗ trợ của VIA",

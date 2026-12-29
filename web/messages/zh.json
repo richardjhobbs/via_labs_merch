@@ -1386,7 +1386,21 @@
     "unsureLong": "代理无法判断这是开发还是生产。",
     "keepOn": "保留在{track}",
     "reading": "正在读取",
-    "moveNotAllowed": "您只能把对话移到自己负责的业务线。"
+    "moveNotAllowed": "您只能把对话移到自己负责的业务线。",
+    "held": {
+      "title": "需从 Gmail 添加的文件",
+      "why": "{sender} 随邮件发送了这些文件：{names}。Google 不会通过其面向 AI 代理的连接把附件交给 VIA Merch。请在 Gmail 中打开该邮件，保存文件，然后在此处选择。",
+      "waiting": "文件添加后，系统会立即阅读邮件并起草回复。4 小时后将在没有文件的情况下阅读。",
+      "late": "该邮件已在没有这些文件的情况下阅读。添加后，请在下方将每个文件归入对应款式。",
+      "openInGmail": "在 Gmail 中打开",
+      "add": "选择已保存的文件",
+      "adding": "正在添加…",
+      "goOn": "不带文件继续",
+      "added": "文件已添加。正在连同文件阅读邮件。",
+      "addedLate": "文件已添加。请在下方将每个文件归入对应款式。",
+      "someBad": "部分文件已添加，其余未添加：仅限 20 MB 以内的 PDF、表格、图片或 3D 文件。",
+      "fileBad": "未添加：仅限 20 MB 以内的 PDF、表格、图片或 3D 文件。"
+    }
   },
   "settings": {
     "support": "VIA 支持访问",

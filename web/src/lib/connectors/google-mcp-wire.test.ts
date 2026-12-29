@@ -46,3 +46,11 @@ test('only mail that arrived since the cursor counts, oldest first, and our own 
   assert.equal(skipReason({ id: 'a', sender: 'x@other.com' }, 'me@co.com', false), 'unknown_sender');
   assert.equal(skipReason({ id: 'a', sender: 'buyer@brand.com', labelIds: ['INBOX'] }, 'me@co.com', true), null);
 });
+
+test('a document holds a message back, an image alone does not', async () => {
+  const { worthWaiting } = await import('./google-mcp-wire');
+  assert.equal(worthWaiting(['SS27-014 tech pack.pdf', 'image001.png']), true);
+  assert.equal(worthWaiting(['measurements.XLSX']), true);
+  assert.equal(worthWaiting(['image001.png', 'logo.jpg']), false);
+  assert.equal(worthWaiting([]), false);
+});

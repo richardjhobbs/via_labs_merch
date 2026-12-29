@@ -6,14 +6,17 @@
 // What differs from REST, by Google's design:
 // - No history cursor: a pass is one search by date, and stored message ids stop repeats. Each tool call is
 //   billed or counted against 5,000 a day for the whole VIA project, so a mailbox is polled every few minutes.
-// - No tool returns an attachment's bytes. File names are kept on the message; the files are not stored.
+// - No tool returns an attachment's bytes. File names are kept on the message. When a document came with it,
+//   the message waits (raw.files_wait) and the mailbox owner is asked to save the files from Gmail and add them
+//   on the conversation; it is read with them, or without them after HOLD_HOURS (releaseHeld).
 // - Sending to people outside the mailbox owner's organisation can come back as a question for the owner
 //   (ApprovalNeeded). outbound.ts keeps the message and the approval queue shows the owner Google's question.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ingestInbound } from '@/lib/agents/inbound';
 import { ReauthError, markReauth, knownSenders, newPart, type Channel, type MailConfig, type Reply, type FoundMail, type SearchInput } from './mail';
 import type { OutFile } from './mime';
-import { GMAIL_MCP, ApprovalNeeded, mcpHeaders, callBody, readBody, resultOf, pollQuery, arrivedSince, skipReason, displayName, whenOf, type Confirm, type MMsg, type MThread } from './google-mcp-wire';
+import { GMAIL_MCP, ApprovalNeeded, mcpHeaders, callBody, readBody, resultOf, pollQuery, arrivedSince, skipReason, displayName, whenOf, worthWaiting, HOLD_HOURS, type Confirm, type MMsg, type MThread } from './google-mcp-wire';
+import { brandedHtml, sendMail } from '@/lib/mail';
 
 type Client = SupabaseClient<any, 'merch', any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Token = () => Promise<string>;
@@ -83,13 +86,15 @@ export async function syncGmailMcp(sb: Client, ch: Channel, deadline: number, to
       const m = await mcp<MMsg>(t, 'get_message', { messageId: meta.id, messageFormat: 'PLAIN_TEXT' });
       const files = (m.attachments || []).filter((a) => a.filename).map((a) => ({ name: a.filename as string, mime: a.mimeType || '' }));
       const text = newPart(m.plaintextBody || '');
+      const hold = worthWaiting(files.map((a) => a.name));
       try {
         const messageId = await ingestInbound({ tenantId: ch.tenant_id, channelKind: 'email_gmail', channelId: ch.id, from, senderName: displayName(m) || displayName(meta), partyId: match.party_id, subject: m.subject || null,
           text: text || (files.length ? `(no text; attachments: ${files.map((a) => a.name).join(', ')})` : '(empty message)'), externalId: meta.id,
           // Google's MCP gives no Message-ID header and no attachment bytes: a reply is threaded by thread_id,
-          // and the files are named here but not held (files_held: false)
-          raw: { gmail: { id: meta.id, thread_id: m.threadId || meta.threadId || null, message_id: null, references: null, reply_to: null, to: (m.toRecipients || []).join(', '), cc: (m.ccRecipients || []).join(', '), date: m.date || null, via: 'mcp' }, attachments: files, ...(files.length ? { files_held: false } : {}) } }, { enqueue: false });
-        await sb.rpc('q_send', { p_queue: 'merch_inbound', p_msg: { message_id: messageId, tenant_id: ch.tenant_id } });
+          // and the files are named here but not held (files_held: false; files_wait while a person is asked for them)
+          raw: { gmail: { id: meta.id, thread_id: m.threadId || meta.threadId || null, message_id: null, references: null, reply_to: null, to: (m.toRecipients || []).join(', '), cc: (m.ccRecipients || []).join(', '), date: m.date || null, via: 'mcp', view_url: m.viewUrl || null }, attachments: files, ...(files.length ? { files_held: false } : {}), ...(hold ? { files_wait: '1' } : {}) } }, { enqueue: false });
+        if (hold) await askForFiles(sb, ch, messageId, displayName(m) || from, files.map((a) => a.name));
+        else await sb.rpc('q_send', { p_queue: 'merch_inbound', p_msg: { message_id: messageId, tenant_id: ch.tenant_id } });
         out.ingested++;
       } catch (e) { if (!/duplicate key/i.test(e instanceof Error ? e.message : '')) throw e; }
       reached = Math.max(reached, whenOf(meta));
@@ -103,6 +108,36 @@ export async function syncGmailMcp(sb: Client, ch: Channel, deadline: number, to
     throw e instanceof ApprovalNeeded ? new Error(msg) : e;
   }
   return out;
+}
+
+// The files could not be fetched: the owner of the mailbox is told at once what to do, with the conversation
+// to do it on. One email per message.
+async function askForFiles(sb: Client, ch: Channel, messageId: string, sender: string, names: string[]) {
+  try {
+    const [{ data: t }, { data: msg }, owner] = await Promise.all([sb.from('tenants').select('name, slug').eq('id', ch.tenant_id).maybeSingle(), sb.from('messages').select('thread_id').eq('id', messageId).maybeSingle(), ch.owner_user_id ? sb.auth.admin.getUserById(ch.owner_user_id) : Promise.resolve(null)]);
+    const to = owner?.data?.user?.email;
+    if (!to || !t || !msg?.thread_id) return;
+    const url = `${(process.env.NEXT_PUBLIC_APP_URL || 'https://merch.getvia.xyz').replace(/\/$/, '')}/app/${t.slug}/threads/${msg.thread_id}`;
+    const lines = [`${sender} sent ${names.length === 1 ? 'a file' : `${names.length} files`} to ${ch.account || 'your mailbox'}: ${names.join(', ').slice(0, 300)}.`, 'Google does not pass attachments to VIA Merch through its connection for AI agents. Open the message in Gmail, save the files, and add them on the conversation in VIA Merch.', `The message is read and the reply drafted as soon as the files are added. After ${HOLD_HOURS} hours it is read without them.`];
+    await sendMail({ to, subject: `VIA Merch: add the files ${sender} sent`, text: `${lines.join('\n\n')}\n\n${url}`, html: brandedHtml({ title: 'Files to add from Gmail', paragraphs: lines, cta: { label: 'Open the conversation', url } }) });
+  } catch (e) { console.error('[gmail mcp] files notice failed:', e instanceof Error ? e.message : e); }
+}
+
+// Hand a waiting message to the inbound pipeline: when a person added its files or chose to go on without
+// them (threads/held-actions.ts), or here when the wait has run out. Claimed once.
+export async function releaseHeld(sb: Client, tenantId: string, messageId: string) {
+  const { data: m } = await sb.from('messages').select('id, raw').eq('tenant_id', tenantId).eq('id', messageId).is('processed_at', null).eq('raw->>files_wait', '1').maybeSingle();
+  if (!m) return false;
+  const { data: won } = await sb.from('messages').update({ raw: { ...(m.raw as Record<string, unknown>), files_wait: undefined } }).eq('id', m.id).eq('raw->>files_wait', '1').select('id');
+  if (!won?.length) return false;
+  await sb.rpc('q_send', { p_queue: 'merch_inbound', p_msg: { message_id: m.id, tenant_id: tenantId } });
+  return true;
+}
+export async function releaseOverdue(sb: Client) {
+  const { data } = await sb.from('messages').select('id, tenant_id').eq('direction', 'in').is('processed_at', null).eq('raw->>files_wait', '1').lt('created_at', new Date(Date.now() - HOLD_HOURS * 3_600_000).toISOString()).limit(50);
+  let n = 0;
+  for (const m of data || []) if (await releaseHeld(sb, m.tenant_id as string, m.id as string)) n++;
+  return n;
 }
 
 // ------------------------------------------------------------------ outbound

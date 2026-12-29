@@ -59,7 +59,7 @@ export function resultOf<T>(p: Rpc): T {
 // ------------------------------------------------------------------ reading
 
 export type MMeta = { id?: string; mimeType?: string; filename?: string };
-export type MMsg = { id: string; threadId?: string; sender?: string; toRecipients?: string[]; ccRecipients?: string[]; date?: string; internalDate?: string; labelIds?: string[]; subject?: string; plaintextBody?: string; attachments?: MMeta[]; addressDisplayNames?: { emailAddress?: string; displayName?: string }[] };
+export type MMsg = { id: string; threadId?: string; viewUrl?: string; sender?: string; toRecipients?: string[]; ccRecipients?: string[]; date?: string; internalDate?: string; labelIds?: string[]; subject?: string; plaintextBody?: string; attachments?: MMeta[]; addressDisplayNames?: { emailAddress?: string; displayName?: string }[] };
 export type MThread = { id: string; messages?: MMsg[]; messageCount?: number };
 
 export const whenOf = (m: MMsg) => Number(m.internalDate) || Date.parse(m.date || '') || 0;
@@ -79,4 +79,11 @@ export function arrivedSince(msgs: MMsg[], since: number) {
   return msgs.filter((m) => m.id && whenOf(m) > since - 600_000).sort((a, b) => whenOf(a) - whenOf(b));
 }
 export const skipReason = (m: MMsg, own: string, known: boolean) => ((m.labelIds || []).some((l) => NOT_INBOUND.includes(l)) ? 'sent_or_spam' : (m.sender || '').toLowerCase() === own.toLowerCase() ? 'own_address' : !known ? 'unknown_sender' : null);
+// Google's MCP hands over file names only. A document (PDF, spreadsheet, 3D file) is worth waiting for: the
+// message is kept back until a person adds the files or the wait runs out. An image alone is usually a
+// signature or a logo, and the name is all there is to go on, so it never holds a message back.
+const DOCUMENT = /\.(pdf|xlsx?|xlsm|csv|glb|gltf|usdz|obj|fbx|zprj|zpac|bw|bwg)$/i;
+export const worthWaiting = (names: string[]) => names.some((n) => DOCUMENT.test(n));
+export const HOLD_HOURS = 4;
+
 export const displayName = (m: MMsg) => m.addressDisplayNames?.find((a) => (a.emailAddress || '').toLowerCase() === (m.sender || '').toLowerCase())?.displayName || null;

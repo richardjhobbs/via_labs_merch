@@ -1386,7 +1386,21 @@
     "unsureLong": "El agente no pudo saber si esto es desarrollo o producción.",
     "keepOn": "Mantener en {track}",
     "reading": "Leyéndose",
-    "moveNotAllowed": "Solo puedes mover una conversación a un ámbito en el que trabajas."
+    "moveNotAllowed": "Solo puedes mover una conversación a un ámbito en el que trabajas.",
+    "held": {
+      "title": "Archivos para añadir desde Gmail",
+      "why": "{sender} envió estos con el mensaje: {names}. Google no entrega los adjuntos a VIA Merch a través de su conexión para agentes de IA. Abra el mensaje en Gmail, guarde los archivos y elíjalos aquí.",
+      "waiting": "El mensaje se lee y la respuesta se redacta en cuanto se añaden los archivos. Pasadas 4 horas se lee sin ellos.",
+      "late": "Este mensaje ya se leyó sin estos archivos. Una vez añadidos, archive cada uno en su estilo más abajo.",
+      "openInGmail": "Abrir en Gmail",
+      "add": "Elegir los archivos guardados",
+      "adding": "Añadiendo…",
+      "goOn": "Continuar sin los archivos",
+      "added": "Archivos añadidos. El mensaje se está leyendo con ellos.",
+      "addedLate": "Archivos añadidos. Archive cada uno en su estilo más abajo.",
+      "someBad": "Algunos archivos se añadieron y otros no: solo PDF, hojas de cálculo, imágenes o archivos 3D de hasta 20 MB.",
+      "fileBad": "No añadido: solo PDF, hojas de cálculo, imágenes o archivos 3D de hasta 20 MB."
+    }
   },
   "settings": {
     "support": "Acceso de soporte de VIA",
