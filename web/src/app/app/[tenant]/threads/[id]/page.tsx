@@ -15,6 +15,7 @@ import { refreshThreadSummary } from '../actions';
 import { PendingDraftCard } from '@/components/pending-draft';
 import { moveThread } from '../../styles/actions';
 import { fileAttachment } from '../attachment-actions';
+import { HeldFiles } from '@/components/held-files';
 
 export default async function Thread({ params }: { params: Promise<{ tenant: string; id: string }> }) {
   const { tenant: slug, id } = await params;
@@ -24,14 +25,22 @@ export default async function Thread({ params }: { params: Promise<{ tenant: str
   const { data: th } = await sb.from('threads').select('id, subject, kind, party_id, order_id, style_id, track, track_unsure, parties(name, kind, lang, channel_pref), orders(po, style, description), styles(id, code, name)').eq('tenant_id', tenant.id).eq('id', id).maybeSingle();
   if (!th) notFound();
   const [{ data: msgs }, { data: drafts }, sum, { data: contacts }, { data: atts }, { data: stylesList }] = await Promise.all([
-    sb.from('messages').select('id, direction, sender_name, lang, text, text_en, stream, received_at, sent_at, contacts(role)').eq('thread_id', id).order('received_at'),
+    sb.from('messages').select('id, direction, sender_name, lang, text, text_en, stream, received_at, sent_at, processed_at, raw, contacts(role)').eq('thread_id', id).order('received_at'),
     sb.from('drafts').select('id, seq, title, body, body_en, lang, stream, gate_level, impact, priority, status, waiting_layer, source_message_id, party_id, order_id, assignee_user_id, orders(customer_id), styles(customer_id)').eq('tenant_id', tenant.id).in('status', ['queued', 'escalated']).eq('party_id', th.party_id || '00000000-0000-0000-0000-000000000000'),
     threadSummary(tenant.id, id),
     th.party_id ? sb.from('contacts').select('name, role, email, phone').eq('party_id', th.party_id) : Promise.resolve({ data: [] as { name: string; role: string | null; email: string | null; phone: string | null }[] }),
     sb.from('attachments').select('id, message_id, filename, mime, bytes, record_id, records(style_id)').eq('tenant_id', tenant.id).in('message_id', (await sb.from('messages').select('id').eq('thread_id', id)).data?.map((x) => x.id) || ['00000000-0000-0000-0000-000000000000']),
     sb.from('styles').select('id, code, name, season').eq('tenant_id', tenant.id).neq('status', 'dropped').order('updated_at', { ascending: false }).limit(100),
   ]);
+  const p0 = th.parties as unknown as { name: string } | null;
   const canFile = membership.role !== 'viewer' && membership.id !== 'admin';
+  // files Google's MCP connection named but did not pass on, not yet added by a person (components/held-files.tsx)
+  type HeldRaw = { files_held?: boolean; files_wait?: string; attachments?: { name?: string }[]; gmail?: { view_url?: string | null } };
+  const held = canFile && membership.role !== 'partner' ? (msgs || []).flatMap((m) => {
+    const r = (m.raw || {}) as HeldRaw;
+    const names = r.files_held === false ? (r.attachments || []).map((a) => String(a.name || '')).filter((n) => n && !(atts || []).some((a) => a.message_id === m.id && a.filename === n)) : [];
+    return m.direction === 'in' && names.length ? [{ id: m.id as string, names, waiting: r.files_wait === '1' && !m.processed_at, viewUrl: r.gmail?.view_url || null, sender: m.sender_name || p0?.name || '' }] : [];
+  }) : [];
   const canMove = canFile && (await trackFor(sb, slug, tenant.id, membership)).tracks.length > 1;
   const p = th.parties as unknown as { name: string; kind: string; lang: string; channel_pref: string | null } | null, o = th.orders as unknown as { po: string; style: string; description: string } | null;
   // drafts that answer a message in this chain, or were raised for this party on this PO
@@ -49,6 +58,7 @@ export default async function Thread({ params }: { params: Promise<{ tenant: str
       <div className="grid gap-6 mt-5 lg:grid-cols-[1fr_320px]">
         <div className="card"><Chain messages={(msgs || []).map((m) => ({ id: m.id, direction: m.direction as 'in' | 'out', sender_name: m.sender_name, role: (m.contacts as unknown as { role: string } | null)?.role || null, lang: m.lang, text: m.text, text_en: m.text_en, stream: m.stream, received_at: m.received_at, sent_at: m.sent_at }))} tz={tenant.tz} labels={{ original: t('original'), awaiting: t('awaitingChannel'), us: t('us') }} />
           {open.map((d) => <div key={d.id} className="grid mt-3"><PendingDraftCard slug={slug} back={`/app/${slug}/threads/${id}`} d={d} labels={labels} tenantId={tenant.id} me={viewer.userId} /></div>)}
+          {held.map((h) => <HeldFiles key={h.id} tenant={slug} messageId={h.id} names={h.names} waiting={h.waiting} viewUrl={h.viewUrl} sender={h.sender} />)}
           {!!atts?.length && <div className="mt-4 pt-3" style={{ borderTop: '1px solid var(--line2)' }}><div className="small font-medium">{t('attachments')}</div>
             {atts.map((a) => { const rec = a.records as unknown as { style_id: string | null } | null; return (
               <div key={a.id} className="small flex items-center gap-2 flex-wrap mt-2"><a href={`/api/attachments/file?id=${a.id}`} target="_blank" rel="noopener">{a.filename}</a><span className="muted">{a.bytes ? `${(a.bytes / 1048576).toFixed(1)} MB` : ''}</span>

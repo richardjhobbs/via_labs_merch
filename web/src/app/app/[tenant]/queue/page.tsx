@@ -10,7 +10,9 @@ import { onBehalf, waitingFor } from '@/lib/draft-scope';
 import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { teamMail } from '@/lib/cc-suggest';
 import { seesTeam, tenantSettings } from '@/lib/private-members';
-import { approveDraft, rejectDraft, saveDraft, setRecipients } from './actions';
+import { approveDraft, rejectDraft, saveDraft, setRecipients, answerGoogle } from './actions';
+import { agentConfigured } from '@/lib/connectors/google';
+import type { GoogleAsk } from '@/lib/connectors/outbound';
 import { ccFor, validEmail, type RouteContact } from '@/lib/contact-route';
 import { trackFor, inboxView } from '@/lib/tracks';
 
@@ -52,15 +54,30 @@ export default async function Queue({ params, searchParams }: { params: Promise<
   const mineCount = drafts.filter(isMine).length;
   const shown = (q.mine ? drafts.filter(isMine) : drafts).sort((a, b) => Number(String(b.seq) === q.drafted) - Number(String(a.seq) === q.drafted) || Number(isMine(b)) - Number(isMine(a)));
   const P = ['', 'crit', 'warn', ''];
+  // approved messages Google's MCP server wants the owner of the mailbox to allow: shown to that owner only
+  const asks = agentConfigured() ? await googleAsks(tenant.id, ctx.user.id) : [];
+  const tg = await getTranslations('queue.google');
   return (
     <div className="max-w-5xl">
       <h1>{t('title')}</h1>
       <p className="muted mt-1" style={{ maxWidth: '70ch' }}>{t('sub')}</p>
       {q.error && <div className="notice crit mt-4">{q.error}</div>}
-      {q.saved && <div className="notice ok mt-4">{q.saved === 'recipients' ? tr('saved') : t(q.saved === 'rejected' ? 'rejectedNote' : q.saved === 'text' ? 'keptNote' : 'approvedNote')}</div>}
+      {q.saved && <div className="notice ok mt-4">{q.saved === 'gallowed' ? tg('allowed') : q.saved === 'gdenied' ? tg('denied') : q.saved === 'recipients' ? tr('saved') : t(q.saved === 'rejected' ? 'rejectedNote' : q.saved === 'text' ? 'keptNote' : 'approvedNote')}</div>}
       {q.drafted && <div className="notice ok mt-4"><b>{t('draftedTitle', { ref: `Q-${q.drafted}` })}</b> {t('draftedNote')}</div>}
       {both && <div className="flex gap-2 mt-4 flex-wrap">{(['all', 'development', 'production'] as const).map((v) => <Link key={v} className={`btn sm ${view === v ? 'primary' : ''}`} href={`/app/${slug}/queue${v === 'all' ? '' : `?view=${v}`}`}>{v === 'all' ? t('viewAll') : tl(v)}</Link>)}</div>}
       {((mineCount > 0 && mineCount < drafts.length) || q.mine) && <div className="flex gap-2 mt-4 flex-wrap"><Link className={`btn sm ${q.mine ? '' : 'primary'}`} href={`/app/${slug}/queue`}>{t('all', { n: drafts.length })}</Link><Link className={`btn sm ${q.mine ? 'primary' : ''}`} href={`/app/${slug}/queue?mine=1`}>{t('mine', { n: mineCount })}</Link></div>}
+      {asks.length > 0 && <div className="card mt-6" style={{ borderColor: 'var(--warn)' }}>
+        <h2>{tg('title')}</h2>
+        <p className="small muted mt-1" style={{ maxWidth: '75ch' }}>{tg('sub')}</p>
+        <div className="grid gap-3 mt-3">{asks.map((a) => (
+          <form key={a.id} action={answerGoogle} className="grid gap-2" style={{ borderTop: '1px solid var(--card-line)', paddingTop: 12 }}>
+            <input type="hidden" name="tenant" value={slug} /><input type="hidden" name="id" value={a.id} />
+            <div className="small"><b>{a.from}</b> → {a.to}{a.subject ? ` · ${a.subject}` : ''}</div>
+            <div className="small"><b>{a.ask.question}</b></div>
+            {a.ask.preview && <div className="small muted" style={{ whiteSpace: 'pre-wrap' }}>{a.ask.preview}</div>}
+            <div className="flex gap-2 flex-wrap">{a.ask.choices.map((c) => <SubmitButton key={c.id} name="choice" value={c.id} className={`btn sm ${c.id === 'ALLOW_ONCE' ? 'primary' : ''}`}>{c.label}</SubmitButton>)}</div>
+          </form>))}</div>
+      </div>}
       <div className="grid gap-4 mt-6">
         {!shown.length && <div className="card muted">{t('empty')}</div>}
         {shown.map((d) => {
@@ -151,4 +168,15 @@ export default async function Queue({ params, searchParams }: { params: Promise<
       )}
     </div>
   );
+}
+
+async function googleAsks(tenantId: string, userId: string) {
+  const admin = supabaseAdmin();
+  const { data: boxes } = await admin.from('channels').select('id, account').eq('tenant_id', tenantId).eq('owner_user_id', userId).eq('kind', 'email_gmail');
+  if (!boxes?.length) return [];
+  const { data } = await admin.from('messages').select('id, channel_id, raw').eq('tenant_id', tenantId).eq('direction', 'out').is('sent_at', null).eq('raw->>google_wait', '1').in('channel_id', boxes.map((b) => b.id)).order('created_at').limit(20);
+  return (data || []).flatMap((m) => {
+    const raw = (m.raw || {}) as { google?: GoogleAsk; reply?: { to?: string; subject?: string | null } };
+    return raw.google?.choices?.length ? [{ id: m.id as string, from: boxes.find((b) => b.id === m.channel_id)?.account || '', to: raw.reply?.to || '', subject: raw.reply?.subject || '', ask: raw.google }] : [];
+  });
 }

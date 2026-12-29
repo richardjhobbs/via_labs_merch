@@ -13,6 +13,8 @@ import { driveConfigured } from '@/lib/connectors/drive';
 import { saveMailbox, disconnectMailbox, createForwardAddress, saveWhatsApp, saveDelogue } from './actions';
 import { zaloConfigured } from '@/lib/connectors/zalo';
 import { forwardConfigured } from '@/lib/connectors/forward';
+import { filterChunks } from '@/lib/connectors/forward-rules';
+import { senderList } from '@/lib/connectors/mail';
 import { CopyButton } from '@/components/copy-button';
 
 type Ch = { id: string; kind: string; name: string; status: string; account: string | null; owner_user_id: string | null; last_sync_at: string | null; error: string | null; config: { connector?: string; filter?: string; label?: string | null; connected_by?: string } };
@@ -36,6 +38,10 @@ export default async function Connections({ params, searchParams }: { params: Pr
   const drives = channels.filter((c) => c.config?.connector === 'gdrive' && c.status !== 'off');
   const dv = sp.gp === 'drive';
   const myForward = channels.find((c) => c.kind === 'email_inbound' && c.status === 'connected' && c.owner_user_id === user.id);
+  // the mailbox's own forwarding rule (docs/google-workspace.md): the filter text is the customers and suppliers on file
+  const fwTerms = myForward ? (await senderList(sb, tenant.id)).terms : [];
+  const fwFilters = filterChunks(fwTerms);
+  const fwCfg = (myForward?.config || {}) as { auto_at?: string; gmail_confirm?: { code: string; account: string } };
   const canEdit = (c: Ch) => membership.id !== 'admin' && (c.owner_user_id === user.id || ['owner', 'manager'].includes(membership.role));
   const canConnect = membership.id !== 'admin' && membership.role !== 'viewer';
   // mail connectors with a working runtime: catalogue id -> channel kind, OAuth route, strings namespace
@@ -110,6 +116,27 @@ export default async function Connections({ params, searchParams }: { params: Pr
                     </div>
                   </div>}
                   <p className="muted small mt-2">{t('forward.note')}</p>
+                  {myForward && <div className="mt-3 p-2 small" style={{ border: '1px solid var(--card-line)', borderRadius: 8 }}>
+                    <div className="font-medium">{t('forward.auto.title')}</div>
+                    <p className="muted mt-1">{t('forward.auto.why')}</p>
+                    <div className="mt-1"><span className={`pill ${fwCfg.auto_at ? 'ok' : ''}`}>{fwCfg.auto_at ? t('forward.auto.on', { time: when(fwCfg.auto_at) }) : t('forward.auto.off')}</span></div>
+                    {!fwFilters.length ? <p className="notice small mt-2">{t('forward.auto.noSenders')}</p> : <>
+                      <div className="font-medium mt-3">Gmail</div>
+                      <ol className="mt-1" style={{ paddingLeft: 18, listStyle: 'decimal' }}>
+                        <li>{t('forward.auto.g1')}</li>
+                        <li className="mt-1">{t('forward.auto.g2')}
+                          <div className="flex items-center gap-2 flex-wrap mt-1">{fwCfg.gmail_confirm ? <><span>{t('forward.auto.code', { account: fwCfg.gmail_confirm.account })}</span><span className="mono font-medium">{fwCfg.gmail_confirm.code}</span><CopyButton text={fwCfg.gmail_confirm.code} label={t('forward.copy')} done={t('forward.copied')} /></> : <><span className="muted">{t('forward.auto.noCode')}</span><a className="btn sm" href={`/app/${slug}/connections`}>{t('forward.auto.check')}</a></>}</div>
+                        </li>
+                        <li className="mt-1">{t('forward.auto.g3')}{fwFilters.length > 1 && <> {t('forward.auto.many')}</>}
+                          {fwFilters.map((f, i) => <div key={i} className="flex items-start gap-2 mt-1"><span className="mono" style={{ wordBreak: 'break-all', maxHeight: 72, overflow: 'auto', flex: '1 1 0' }}>{f}</span><CopyButton text={f} label={t('forward.copy')} done={t('forward.copied')} /></div>)}
+                        </li>
+                      </ol>
+                      <div className="font-medium mt-3">Outlook</div>
+                      <p className="mt-1">{t('forward.auto.o1')}</p>
+                      <div className="flex items-start gap-2 mt-1"><span className="mono" style={{ wordBreak: 'break-all', maxHeight: 72, overflow: 'auto', flex: '1 1 0' }}>{fwTerms.join('; ')}</span><CopyButton text={fwTerms.join('; ')} label={t('forward.copy')} done={t('forward.copied')} /></div>
+                      <p className="muted mt-2">{t('forward.auto.later')}</p>
+                    </>}
+                  </div>}
                   {canConnect && !myForward && (forwardConfigured() ? <form action={createForwardAddress}><input type="hidden" name="tenant" value={slug} /><SubmitButton className="btn sm primary mt-2">{t('forward.create')}</SubmitButton></form> : <><SubmitButton className="btn sm mt-2" disabled>{t('forward.create')}</SubmitButton><p className="muted small mt-1">{t('forward.notReady')}</p></>)}
                 </>}
                 {c.id === 'delogue' && <>

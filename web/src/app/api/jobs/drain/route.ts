@@ -6,9 +6,10 @@ import { supabaseAdmin } from '@/lib/supabase/server';
 import { processInbound, retryInbound, RETRY_HOURS, type InboundRetry } from '@/lib/agents/inbound';
 import { runProactive, lastPass } from '@/lib/agents/proactive';
 import { hasLlm } from '@/lib/llm';
-import { googleConfigured, syncGmail } from '@/lib/connectors/google';
+import { googleConfigured, syncGmail, mailDue } from '@/lib/connectors/google';
 import { microsoftConfigured, syncOutlook } from '@/lib/connectors/microsoft';
 import { sendPending } from '@/lib/connectors/outbound';
+import { releaseOverdue } from '@/lib/connectors/google-mcp';
 import { CHANNEL_COLS, type Channel } from '@/lib/connectors/mail';
 import { syncDelogue } from '@/lib/connectors/delogue';
 import { purgeArchived } from '@/lib/party-lifecycle';
@@ -77,8 +78,9 @@ export async function POST(req: NextRequest) {
   const kinds = [...(googleConfigured() ? ['email_gmail'] : []), ...(microsoftConfigured() ? ['email_m365'] : [])];
   if (kinds.length) {
     const until = t0 + 12_000;
-    const { data: boxes } = await sb.from('channels').select(CHANNEL_COLS).in('kind', kinds).eq('status', 'connected').or(`last_sync_at.is.null,last_sync_at.lt.${new Date(Date.now() - 50_000).toISOString()}`).order('last_sync_at', { ascending: true, nullsFirst: true }).limit(5);
-    for (const ch of (boxes || []) as Channel[]) {
+    const { data: boxes } = await sb.from('channels').select(CHANNEL_COLS).in('kind', kinds).eq('status', 'connected').or(`last_sync_at.is.null,last_sync_at.lt.${new Date(Date.now() - 50_000).toISOString()}`).order('last_sync_at', { ascending: true, nullsFirst: true }).limit(15);
+    // a mailbox on Google's MCP is read every few minutes (each call is counted), the others every minute
+    for (const ch of ((boxes || []) as Channel[]).filter(mailDue).slice(0, 5)) {
       if (Date.now() > until - 3000) break;
       try { done.mail_in += (ch.kind === 'email_m365' ? await syncOutlook(sb, ch, until) : await syncGmail(sb, ch, until)).ingested; } catch (e) { done.failed++; errors.push(`${ch.kind} ${ch.account}: ${e instanceof Error ? e.message : String(e)}`); }
     }
@@ -189,6 +191,8 @@ export async function POST(req: NextRequest) {
   if (await hourly('network', 53, 15_000)) { try { const r = await refreshPass(t0 + BUDGET_MS); if (r.refreshed) done.network_refreshed = r.refreshed; if (r.failed) done.network_refresh_failed = r.failed; } catch (e) { done.failed++; errors.push(`network refresh: ${e instanceof Error ? e.message : String(e)}`); } }
   // once an hour: a file whose reading never finished (the function died mid-read) is marked failed after 30 minutes,
   // so the record page says so and the reply that waits for it is no longer held
+  // messages waiting for files Google's MCP did not pass on are read without them once the wait has run out
+  if (await hourly('held', 37, 3_000)) { try { const n = await releaseOverdue(sb); if (n) done.held_released = n; } catch (e) { done.failed++; errors.push(`held: ${e instanceof Error ? e.message : String(e)}`); } }
   if (await hourly('reads', 13, 3_000)) { try { const { data: stale } = await sb.from('records').update({ read_status: 'failed' }).eq('read_status', 'pending').lt('created_at', new Date(Date.now() - 30 * 60_000).toISOString()).select('id'); if (stale?.length) done.reads_failed = stale.length; } catch (e) { done.failed++; errors.push(`reads: ${e instanceof Error ? e.message : String(e)}`); } }
   const { data: depth } = await sb.rpc('queue_depth');
   return NextResponse.json({ ok: true, at: new Date().toISOString(), ms: Date.now() - t0, done, errors: errors.slice(0, 3), llm: hasLlm(), depth });

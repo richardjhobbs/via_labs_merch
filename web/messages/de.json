@@ -372,7 +372,14 @@
     "waitingManagers": "Wartet auf Inhaber und Manager",
     "aColleague": "eine Kollegin oder einen Kollegen",
     "reasonFor": "Grund für die Entscheidung anstelle von {name} (Pflicht)",
-    "forYouAnd": "Für Sie und {name}"
+    "forYouAnd": "Für Sie und {name}",
+    "google": {
+      "title": "Google bittet Sie um Bestätigung",
+      "sub": "Diese freigegebenen Nachrichten gehen von Ihrem Gmail über Googles eigene Verbindung für KI-Agenten hinaus. Google bittet Sie als Inhaber des Postfachs, sie zu erlauben. Die Schaltflächen sind Googles Auswahl: Mit einer „Immer“-Auswahl fragt Google für diesen Empfänger oder für das Senden nicht mehr nach.",
+      "allowed": "An Google übergeben. Die Nachricht geht innerhalb einer Minute hinaus.",
+      "denied": "Nicht gesendet. Die Nachricht wurde bei Googles Bestätigung gestoppt.",
+      "errGone": "Diese Nachricht wartet nicht mehr auf eine Antwort."
+    }
   },
   "admin": {
     "title": "VIA-Verwaltung",
@@ -896,11 +903,27 @@
       "none": "Noch nichts weitergeleitet",
       "renew": "Neue Adresse",
       "off": "Ausschalten",
-      "note": "Speichern Sie sie als Kontakt auf Ihrem Telefon. Angenommen wird nur Mail von Ihrer eigenen Anmelde-E-Mail oder Ihrem verbundenen Postfach; alles andere wird ignoriert. Eine neue Adresse ersetzt diese.",
+      "note": "Speichern Sie sie als Kontakt auf Ihrem Telefon. Angenommen werden nur Mails von Ihrer eigenen Anmelde-E-Mail oder Ihrem verbundenen Postfach, oder von einem hinterlegten Kunden oder Lieferanten, wenn Ihr Postfach sie über die Regel unten weiterleitet; alles andere wird ignoriert. Eine neue Adresse ersetzt diese.",
       "create": "Meine Weiterleitungsadresse erstellen",
       "notReady": "Die Weiterleitung ist noch nicht freigeschaltet. VIA Labs schließt die Mail-Einrichtung ab.",
       "errors": {
         "notReady": "Die Weiterleitung ist noch nicht freigeschaltet. VIA Labs schließt die Mail-Einrichtung ab."
+      },
+      "auto": {
+        "title": "Lassen Sie Ihr Postfach die Mails von Kunden und Lieferanten selbst hierher senden",
+        "why": "Einmal einrichten. Mails der hinterlegten Kunden und Lieferanten kommen dann vollständig hier an, mit ihren Anhängen, und niemand muss eine Datei speichern oder hochladen. Ihre übrigen Mails verlassen Ihr Postfach nie.",
+        "on": "Aktiv: Die letzte Nachricht kam von selbst an {time}",
+        "off": "Noch nichts ist von selbst angekommen",
+        "noSenders": "Legen Sie zuerst die Kontakte Ihrer Kunden und Lieferanten an: Der Filter wird aus ihren E-Mail-Adressen erstellt.",
+        "g1": "Öffnen Sie in Gmail die Einstellungen, dann Weiterleitung und POP/IMAP, und klicken Sie auf Weiterleitungsadresse hinzufügen. Fügen Sie Ihre Weiterleitungsadresse von oben ein.",
+        "g2": "Gmail sendet einen Bestätigungscode an diese Adresse. Er erscheint hier innerhalb einer Minute. Geben Sie ihn in Gmail ein.",
+        "code": "Code für {account}:",
+        "noCode": "Es ist noch kein Code angekommen.",
+        "check": "Nach dem Code sehen",
+        "g3": "Fügen Sie den Text unten in das Suchfeld von Gmail ein, öffnen Sie die Suchoptionen und klicken Sie auf Filter erstellen. Wählen Sie Weiterleiten an und Ihre Weiterleitungsadresse.",
+        "many": "Ihre Liste ist lang, erstellen Sie daher für jeden Text einen eigenen Filter.",
+        "o1": "Öffnen Sie in Outlook Einstellungen, E-Mail, Regeln und fügen Sie eine Regel hinzu: Wenn die Absenderadresse einen der folgenden Namen enthält, die Nachricht an Ihre Weiterleitungsadresse umleiten.",
+        "later": "Wenn Sie einen Kunden oder Lieferanten hinzufügen, kopieren Sie den Text erneut und ersetzen Sie den alten."
       }
     },
     "guide": {
@@ -1379,7 +1402,21 @@
     "unsureLong": "Der Agent konnte nicht erkennen, ob dies Entwicklung oder Produktion ist.",
     "keepOn": "Bei {track} lassen",
     "reading": "Wird gelesen",
-    "moveNotAllowed": "Sie können ein Gespräch nur in einen Bereich verschieben, in dem Sie arbeiten."
+    "moveNotAllowed": "Sie können ein Gespräch nur in einen Bereich verschieben, in dem Sie arbeiten.",
+    "held": {
+      "title": "Dateien aus Gmail hinzufügen",
+      "why": "{sender} hat diese mit der Nachricht gesendet: {names}. Google gibt Anhänge über seine Verbindung für KI-Agenten nicht an VIA Merch weiter. Öffnen Sie die Nachricht in Gmail, speichern Sie die Dateien und wählen Sie sie hier aus.",
+      "waiting": "Die Nachricht wird gelesen und die Antwort entworfen, sobald die Dateien hinzugefügt sind. Nach 4 Stunden wird sie ohne sie gelesen.",
+      "late": "Diese Nachricht wurde bereits ohne diese Dateien gelesen. Legen Sie jede hinzugefügte Datei unten bei ihrem Style ab.",
+      "openInGmail": "In Gmail öffnen",
+      "add": "Gespeicherte Dateien auswählen",
+      "adding": "Wird hinzugefügt…",
+      "goOn": "Ohne die Dateien fortfahren",
+      "added": "Dateien hinzugefügt. Die Nachricht wird mit ihnen gelesen.",
+      "addedLate": "Dateien hinzugefügt. Legen Sie jede unten bei ihrem Style ab.",
+      "someBad": "Einige Dateien wurden hinzugefügt, andere nicht: nur PDF-, Tabellen-, Bild- oder 3D-Dateien bis 20 MB.",
+      "fileBad": "Nicht hinzugefügt: nur PDF-, Tabellen-, Bild- oder 3D-Dateien bis 20 MB."
+    }
   },
   "settings": {
     "support": "VIA-Support-Zugang",

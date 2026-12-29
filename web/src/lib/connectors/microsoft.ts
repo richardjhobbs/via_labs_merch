@@ -6,6 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { hasTokenKey } from '@/lib/crypto';
 import { storeAttachments, readableAttachment, type IncomingFile } from './attachments';
 import { ingestInbound } from '@/lib/agents/inbound';
+import { adoptRead } from './mail-twin';
 import { ReauthError, markReauth, channelToken, knownSenders, newPart, type Channel, type MailConfig, type Reply, type FoundMail, type SearchInput } from './mail';
 import { safeName, type OutFile } from './mime';
 
@@ -92,6 +93,8 @@ export async function syncOutlook(sb: Client, ch: Channel, deadline: number) {
       const attRows = m.hasAttachments ? ((await graph<{ value: { id: string; name: string; contentType: string; size: number; '@odata.type'?: string }[] }>(token, `/messages/${m.id}/attachments?$select=id,name,contentType,size`).catch(() => ({ value: [] }))).value || []) : [];
       const attachments = attRows.map((a) => ({ name: a.name, mime: a.contentType, bytes: a.size }));
       try {
+        // already here by the mailbox's forwarding rule: that copy takes the ids, nothing is stored twice
+        if (await adoptRead(sb, ch.tenant_id, from, { subject: m.subject || null, mid: m.internetMessageId || null, text }, 'm365', { id: m.id, conversation_id: m.conversationId })) { out.skipped++; mark(m); continue; }
         const messageId = await ingestInbound({ tenantId: ch.tenant_id, channelKind: 'email_m365', channelId: ch.id, from, senderName: m.from?.emailAddress?.name || null, partyId: match.party_id, subject: m.subject || null, text: text || (attachments.length ? `(no text; attachments: ${attachments.map((a) => a.name).join(', ')})` : '(empty message)'), externalId: m.id,
           raw: { m365: { id: m.id, conversation_id: m.conversationId || null, message_id: m.internetMessageId || null, reply_to: addr(m.replyTo?.[0]) || null, to: (full.toRecipients || []).map(addr).join(', '), cc: ((full as { ccRecipients?: Addr[] }).ccRecipients || []).map(addr).join(', '), date: m.receivedDateTime }, attachments } }, { enqueue: false });
         // readable attachments (tech packs, sheets, photos) are stored against the message before it is processed
@@ -131,7 +134,13 @@ export async function sendReply(sb: Client, ch: Channel, r: Reply, body: string,
     await graph(token, '/sendMail', { method: 'POST', body: JSON.stringify({ message: { subject: r.subject || '(no subject)', body: { contentType: 'Text', content: body }, toRecipients: [{ emailAddress: { address: r.to } }], ...(r.cc?.length ? { ccRecipients: r.cc.map((address) => ({ emailAddress: { address } })) } : {}), ...(files.length ? { attachments: files.map(fileOf) } : {}) }, saveToSentItems: true }) });
     return { id: '', threadId: '' };
   }
-  if (!r.provider_id) throw new Error('no original message to reply to');
+  // a message that came in by the mailbox's own forwarding rule has no Graph id: the answer goes as mail with
+  // "Re:" and the same subject, which the recipient's mail program sets under the original
+  if (!r.provider_id) {
+    const subject = r.subject ? (/^re:/i.test(r.subject) ? r.subject : `Re: ${r.subject}`) : 'Re:';
+    await graph(token, '/sendMail', { method: 'POST', body: JSON.stringify({ message: { subject, body: { contentType: 'Text', content: body }, toRecipients: [{ emailAddress: { address: r.to } }], ...(r.cc?.length ? { ccRecipients: r.cc.map((address) => ({ emailAddress: { address } })) } : {}), ...(files.length ? { attachments: files.map(fileOf) } : {}) }, saveToSentItems: true }) });
+    return { id: '', threadId: '' };
+  }
   // The reply action threads and addresses the message itself and needs only Mail.Send (the connection holds
   // Mail.Read and Mail.Send; createReply and a draft's PATCH need Mail.ReadWrite and were refused). Our text goes
   // as the body, so the quoted original is left out, as before. Outlook returns no id for the sent message.

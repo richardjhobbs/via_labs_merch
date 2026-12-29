@@ -9,6 +9,7 @@ import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { ccAllowed, teamMail } from '@/lib/cc-suggest';
 import { seesTeam, tenantSettings } from '@/lib/private-members';
 import { validEmail, regreet } from '@/lib/contact-route';
+import type { GoogleAsk } from '@/lib/connectors/outbound';
 
 // A person approves (optionally after editing) or rejects a draft. Both are signed ledger rows.
 export async function approveDraft(form: FormData) { return decide(form, 'approved'); }
@@ -76,4 +77,26 @@ export async function setRecipients(form: FormData) {
   await sb.rpc('ledger_append', { p_tenant: me.tenant.id, p_channel: 'Draft', p_actor: me.membership.display_name || me.user.email || 'member', p_actor_user: me.user.id, p_counterparty: p?.name || null, p_stream: d!.stream, p_order: d!.order_id || null, p_what: `Draft Q-${d!.seq}: ${toC ? `to ${toC.name || toIn}` : 'recipients'}${ccOk.length ? `, copy to ${ccOk.length}` : ', no copies'}`, p_gate: 'PERSON', p_gated: true, p_ref: { draft_id: id }, p_track: d!.track, p_style: d!.style_id || null });
   revalidatePath(`/app/${slug}/queue`); revalidatePath(`/app/${slug}`);
   back('saved=recipients');
+}
+
+// Google's MCP server asked the owner of a mailbox to allow an approved message (lib/connectors/outbound.ts).
+// Only that owner answers, with one of the choices Google offered; the answer goes back to Google on the next
+// pass with Google's own state. Not allowing it stops the message here. Each answer is a ledger row.
+export async function answerGoogle(form: FormData) {
+  const slug = String(form.get('tenant')), id = String(form.get('id')), choice = String(form.get('choice') || '');
+  const me = await requireTenant(slug);
+  const t = await getTranslations('queue.google');
+  const back = (q: string): never => { revalidatePath(`/app/${slug}/queue`); redirect(`/app/${slug}/queue?${q}`); };
+  const admin = supabaseAdmin();
+  const { data: m } = await admin.from('messages').select('id, tenant_id, channel_id, stream, order_id, raw').eq('tenant_id', me.tenant.id).eq('id', id).eq('direction', 'out').is('sent_at', null).eq('raw->>google_wait', '1').maybeSingle();
+  const raw = (m?.raw || {}) as { google?: GoogleAsk; reply?: { to?: string }; draft_id?: string };
+  const { data: ch } = m?.channel_id ? await admin.from('channels').select('id, account, owner_user_id').eq('tenant_id', me.tenant.id).eq('id', m.channel_id).maybeSingle() : { data: null };
+  const picked = raw.google?.choices.find((c) => c.id === choice);
+  if (!m || !ch || ch.owner_user_id !== me.user.id || me.membership.id === 'admin' || !picked) return back('error=' + encodeURIComponent(t('errGone')));
+  const allow = !/^DENY/.test(picked.id);
+  const next = allow ? { ...raw, google: { ...raw.google!, answer: picked.id }, google_wait: undefined } : { ...raw, google: undefined, google_wait: undefined, send: 'failed', send_error: 'not allowed at Google\'s confirmation by the owner of the mailbox' };
+  const { data: won } = await admin.from('messages').update({ raw: next }).eq('id', m.id).is('sent_at', null).eq('raw->>google_wait', '1').select('id');
+  if (!won?.length) return back('error=' + encodeURIComponent(t('errGone')));
+  await admin.rpc('ledger_append', { p_tenant: me.tenant.id, p_channel: 'Email', p_actor: me.membership.display_name || me.user.email || 'member', p_actor_user: me.user.id, p_counterparty: raw.reply?.to || null, p_stream: m.stream, p_order: m.order_id, p_what: allow ? `Allowed at Google's confirmation for ${ch.account}: ${picked.label}` : `Send stopped: not allowed at Google's confirmation for ${ch.account}`, p_gate: allow ? 'PERSON' : 'NOT SENT', p_gated: true, p_ref: { message_id: m.id, draft_id: raw.draft_id || null } });
+  return back(`saved=${allow ? 'gallowed' : 'gdenied'}`);
 }
