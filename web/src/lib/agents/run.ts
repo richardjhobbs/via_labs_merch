@@ -98,6 +98,13 @@ ${track === 'development' ? '' : `- You are the merchandising manager agent. Eve
     { type: 'text', text: `Today is ${today} (${tenant.tz}).${input.userName ? ` You are talking with ${input.userName}${input.role ? ` (${input.role})` : ''}${input.userLang ? `, whose interface language is ${LANG_NAMES[input.userLang] || input.userLang}` : ''}.${input.scope ? ` They handle these customers only: ${(parties || []).filter((p) => input.scope!.includes((p as unknown as { id?: string }).id || '')).map((p) => p.name).join(', ') || 'see tools'}; the tools are already limited to them.` : ['owner', 'manager'].includes(input.role || '') && !ctx.mask ? ' They manage the whole team: use get_team for team questions.' : ''}${ctx.mask ? ' This company keeps its member list private: never name, list or count other members; call anyone else on the team "a colleague".' : ''}` : ''}${desk ? `\n${input.userName || 'This person'} runs the desk "${desk.name}": its orders' agents report to that desk, and the desk reports to you.${myDesk ? ` Lessons the team confirmed for that desk only (they do not apply to other desks' orders):\n${myDesk.rules.map((r) => `- ${r}`).join('\n')}` : ''}` : ''}${focusRules ? `\nThis work is for ${focusRules.customer}. Lessons the team confirmed for ${focusRules.customer} only (never apply or mention them in work for another customer):\n${focusRules.rules.map((r) => `- ${r}`).join('\n')}` : ''}${input.extraSystem ? `\n${input.extraSystem}` : ''}` },
   ];
 
+  // what the record check on a draft may count as read (fact-check.ts): today's date and who is asking, then what
+  // the run was given (the conversation, an incoming message, a person's own words), then every tool result. The
+  // rules above are not a source: their examples are not facts. Not for MCP or partners, whose sources are not ours.
+  if (input.trigger === 'chat' || input.trigger === 'inbound' || input.trigger === 'schedule') {
+    ctx.evidence = [system[1].text, ...input.messages.map((m) => `${m.role === 'user' ? 'GIVEN TO THE AGENT' : 'THE AGENT EARLIER'}: ${typeof m.content === 'string' ? m.content : JSON.stringify(m.content)}`)];
+  }
+
   const client = anthropic();
   let tokensIn = 0, tokensOut = 0, text = '', error: string | undefined, errorKind: ModelErrorKind | undefined;
   const u = { input: 0, cacheRead: 0, cacheWrite: 0, output: 0 };

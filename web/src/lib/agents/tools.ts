@@ -42,6 +42,11 @@ function pathStatus(meta: Record<string, unknown> | null) {
   return { status: p.status, drafted_by: p.by, confirmed_by: p.confirmed_by || null, closures: p.closures || [], points: (p.notes || []).filter((n) => n.kind !== 'stated').map((n) => n.text) };
 }
 
+import { checkDraftFacts, flagText, refusalText, UNCHECKED } from './fact-check';
+
+// a tool whose result is our own answer to the agent, not something read from the record
+const NOT_EVIDENCE = ['queue_draft', 'request_approval', 'navigate', 'propose_lesson'];
+
 export type AgentCtx = {
   tenantId: string; agentId: string | null; agentName: string;
   track: Track;                    // development or production: streams, gates and drafts follow it
@@ -50,6 +55,8 @@ export type AgentCtx = {
   role: string | null; scope: string[] | null;   // customers this person handles; null = all
   sourceMessageId?: string | null;
   calls: { name: string; input: unknown; ok: boolean; ms: number }[];
+  evidence?: string[];             // what this run was given and has read: the record check on a draft reads it (fact-check.ts)
+  factRefusals?: number;           // times queue_draft sent a draft back for stating what the run has not read
   drafts: DraftRef[];              // drafts created in this run
   nav: { screen: string; id?: string; fill?: PartyFill } | null;  // last navigate call, for the assistant panel
   desk?: { id: string; name: string } | null;   // the desk the person in chat runs, if any
@@ -101,7 +108,7 @@ export function toolsFor(ctx: AgentCtx) {
   };
   const wrap = <I, O>(name: string, fn: (i: I) => Promise<O>) => async (i: I) => {
     const t0 = Date.now();
-    try { const r = await fn(i); ctx.calls.push({ name, input: i, ok: true, ms: Date.now() - t0 }); const out = JSON.stringify(r); return ctx.mask ? ctx.mask(out) : out; }
+    try { const r = await fn(i); ctx.calls.push({ name, input: i, ok: true, ms: Date.now() - t0 }); const out = JSON.stringify(r); if (ctx.evidence && !NOT_EVIDENCE.includes(name)) ctx.evidence.push(`${name}(${JSON.stringify(i ?? {})}) returned: ${out}`); return ctx.mask ? ctx.mask(out) : out; }
     catch (e) { ctx.calls.push({ name, input: i, ok: false, ms: Date.now() - t0 }); return JSON.stringify({ error: e instanceof Error ? e.message : String(e) }); }
   };
 
@@ -256,6 +263,19 @@ export function toolsFor(ctx: AgentCtx) {
       const p = await partyByRef(T, a.party);
       if (!p) return { error: `No customer or supplier on file matches "${a.party}". Use the name or code from get_party; nothing was queued.` };
       if (p && ctx.scope && CUSTOMER_KINDS.includes(p.kind) && !ctx.scope.includes(p.id)) return { error: OUTSIDE };
+      // the record check: a draft states only what this run was given or has read. Twice it goes back to the agent;
+      // after that it is queued with the statements named for the person who approves it. Never for a member's own
+      // agent over MCP, whose sources are not ours to see.
+      let flag: string | null = null;
+      if (ctx.evidence) {
+        const fc = await checkDraftFacts(T, ctx.evidence, a.body_en || a.body);
+        if (!fc.ran) flag = UNCHECKED;
+        else if (fc.unsupported.length) {
+          if ((ctx.factRefusals || 0) < 2) { ctx.factRefusals = (ctx.factRefusals || 0) + 1; return { error: refusalText(fc.unsupported) }; }
+          flag = flagText(fc.unsupported);
+        }
+      }
+      if (flag) a = { ...a, impact: `${flag}${a.impact ? ` ${a.impact}` : ''}`.slice(0, 1200) };
       // an English body is its own English version; anything else needs a real translation, not a note
       const lang = a.lang || p?.lang || 'en';
       // signed by the person it goes out for, never by the agent: the person who asked, or for a reply nobody is in
