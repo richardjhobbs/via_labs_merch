@@ -15,7 +15,7 @@ The six things it reports on: a way to fetch attachment files through the MCP; a
 storage and delete-on-disconnect rules or of the two dates; the free allowance and prices; a history or push
 tool for Gmail; the scopes the Gmail MCP accepts; a new version of the addendum.
 
-## Attachments: save and add (built, with the MCP connector, not live)
+## Attachments: save and add (the fallback; built, with the MCP connector, not live)
 
 Google's Gmail MCP names a message's files and never hands them over. On a mailbox connected through the MCP:
 
@@ -41,14 +41,9 @@ correspondence is its record, so we do not accept deleting it. The reading below
 
 1. Now, until Google moves or 1 Feb: nothing is deleted and nothing changes. The watch tells us if the rule
    softens.
-2. Take mail in by a route that is not Google's API (recommended, not built). Each member already has a
-   forwarding address (`fw-<token>@in.getvia.xyz`, Resend). A Gmail filter that forwards mail from the
-   company's customers and suppliers to it delivers the full message and every attachment by ordinary mail.
-   Nothing arrives through a Google API or MCP, so neither the storage rules, the attachment gap nor the
-   per-request charges apply to it, and the same works for Outlook and any other mail system. To build:
-   accept mail at a forwarding address when the original sender is a known contact (today only the member's
-   own address is accepted), store its attachments (today only their names are kept), show Gmail's
-   forwarding confirmation code to the member, and a Connections card that walks through the filter.
+2. Take mail in by a route that is not Google's API (built 29 Dec 2026, see "Forwarding by the mailbox's own
+   rule" below). Nothing arrives through a Google API or MCP, so neither the storage rules, the attachment gap
+   nor the per-request charges apply to it, and the same works for Outlook and any other mail system.
 3. Keep the Gmail connection for what only it can do: sending approved replies from the person's own
    mailbox in the right conversation, and `search_mailbox`, whose results are never stored. What we store of
    a sent message is our own draft, written in Merch.
@@ -57,4 +52,35 @@ correspondence is its record, so we do not accept deleting it. The reading below
    came through Google for that mailbox after 30 days. Ledger rows, confirmed records, approved drafts and
    files a person added stay: they are the company's own work. Not built; the founder decides before it is.
 
-Open for the founder: go ahead with step 2; the 30 days in step 4.
+Open for the founder: the 30 days in step 4.
+
+## Forwarding by the mailbox's own rule (built, not live, untested against live mail)
+
+The main path for files. Each member sets it up once on Connections, card "Forwarding address":
+
+1. In Gmail: Settings, Forwarding and POP/IMAP, Add a forwarding address, paste the member's
+   `fw-<token>@in.getvia.xyz`. Google mails a confirmation code to that address; the webhook reads it
+   (`gmailConfirm`, only when the mailbox that asked is the member's own) and the card shows it.
+2. The card gives the filter text (`filterChunks`: `from:(...)` over the company's customer and supplier
+   domains and addresses, split when long). The member creates a Gmail filter with it and ticks Forward it to.
+   For Outlook the card gives the same names for a redirect rule. Other mail never leaves the mailbox.
+
+What then happens (`api/webhooks/resend-inbound`): mail to a live forwarding address whose From is a customer or
+supplier on file (`senderList`, the test a connected mailbox applies) is taken in as that party's message, with
+its files stored like any attachment, on the member's connected mailbox as channel so the approved reply goes
+out from it. A reply has the original's Message-ID but no Gmail thread id until the same message is also read
+from the mailbox; through Google's MCP, which sends no headers, such a reply goes as "Re:" mail.
+
+One message, stored once (`lib/connectors/mail-twin.ts`): reading from the mailbox stays on as the net for a
+sender the filter does not cover yet. The two copies are matched by Message-ID, else subject and opening text.
+The copy read from the mailbox second only gives the stored message its ids (`adoptRead`); the forwarded copy
+arriving second gives the stored message the files it lacks and releases it if it was waiting. While forwarding
+works (a message in the last 30 days), the "add the files" email waits one pass, and goes only if the files did
+not come. Two copies arriving in the same second can both be stored; the one-open-reply rule keeps it to one draft.
+
+A forward by hand to the same address now keeps its files too.
+
+Trust: the forwarding address is a secret of the member. Anyone who learned it and forged a customer's From
+line could put a message into that customer's conversation; nothing goes out without the gate, and the member
+can replace the address on the card. Resend holds every mail it receives for the account, which is why the
+route is a filter over known senders and never "forward everything".

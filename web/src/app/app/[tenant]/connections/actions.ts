@@ -64,7 +64,7 @@ export async function createForwardAddress(form: FormData) {
   const who = me.membership.display_name || me.user.email || 'member';
   const { error } = await sb.from('channels').insert({ tenant_id: me.tenant.id, kind: 'email_inbound', name: account, account, owner_user_id: me.user.id, status: 'connected', scope: 'Messages the member forwards from chat apps', config: { connector: 'forward', connected_by: who } });
   if (error) return back(slug, `gerror=failed&gmsg=${encodeURIComponent(error.message.slice(0, 160))}`);
-  await sb.rpc('ledger_append', { p_tenant: me.tenant.id, p_channel: 'Console', p_actor: who, p_actor_user: me.user.id, p_counterparty: null, p_stream: 'Setup', p_order: null, p_what: `Created a forwarding address for chat messages (accepts mail only from ${who}'s own addresses)`, p_gate: 'SETUP', p_gated: true, p_ref: {} });
+  await sb.rpc('ledger_append', { p_tenant: me.tenant.id, p_channel: 'Console', p_actor: who, p_actor_user: me.user.id, p_counterparty: null, p_stream: 'Setup', p_order: null, p_what: `Created a forwarding address (accepts mail from ${who}'s own addresses, and mail their mailbox forwards from customers and suppliers on file)`, p_gate: 'SETUP', p_gated: true, p_ref: {} });
   back(slug, 'gsaved=1');
 }
 

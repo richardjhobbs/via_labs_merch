@@ -903,11 +903,27 @@
       "none": "Aún no se ha reenviado nada",
       "renew": "Nueva dirección",
       "off": "Desactivar",
-      "note": "Guárdela como contacto en su teléfono. Solo se acepta correo de su propio correo de acceso o de su buzón conectado; lo demás se ignora. Una dirección nueva sustituye a esta.",
+      "note": "Guárdela como contacto en su teléfono. Solo se acepta correo de su propio correo de inicio de sesión o buzón conectado, o de un cliente o proveedor registrado cuando su buzón lo reenvía con la regla de abajo; todo lo demás se ignora. Una dirección nueva sustituye a esta.",
       "create": "Crear mi dirección de reenvío",
       "notReady": "El reenvío aún no está activado. VIA Labs está completando la configuración del correo.",
       "errors": {
         "notReady": "El reenvío aún no está activado. VIA Labs está completando la configuración del correo."
+      },
+      "auto": {
+        "title": "Haga que su buzón envíe aquí por sí solo el correo de clientes y proveedores",
+        "why": "Se configura una vez. El correo de los clientes y proveedores registrados llega aquí completo, con sus adjuntos, y nadie tiene que guardar ni subir un archivo. El resto de su correo nunca sale de su buzón.",
+        "on": "Funciona: el último mensaje llegó por sí solo {time}",
+        "off": "Todavía no ha llegado nada por sí solo",
+        "noSenders": "Añada primero los contactos de sus clientes y proveedores: el filtro se crea a partir de sus direcciones de correo.",
+        "g1": "En Gmail, abra Configuración, luego Reenvío y correo POP/IMAP, y pulse Añadir una dirección de reenvío. Pegue su dirección de reenvío de arriba.",
+        "g2": "Gmail envía un código de confirmación a esa dirección. Aparece aquí en menos de un minuto. Escríbalo en Gmail.",
+        "code": "Código para {account}:",
+        "noCode": "Todavía no ha llegado ningún código.",
+        "check": "Comprobar el código",
+        "g3": "En el cuadro de búsqueda de Gmail, pegue el texto de abajo, abra las opciones de búsqueda y pulse Crear filtro. Marque Reenviar a y elija su dirección de reenvío.",
+        "many": "Su lista es larga, así que cree un filtro para cada texto.",
+        "o1": "En Outlook, abra Configuración, Correo, Reglas y añada una regla: cuando la dirección del remitente incluya alguno de los nombres de abajo, redirigir el mensaje a su dirección de reenvío.",
+        "later": "Cuando añada un cliente o proveedor, copie el texto de nuevo y sustituya el anterior."
       }
     },
     "guide": {

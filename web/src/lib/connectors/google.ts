@@ -11,6 +11,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { open, hasTokenKey } from '@/lib/crypto';
 import { storeAttachments, readableAttachment, type IncomingFile } from './attachments';
 import { ingestInbound } from '@/lib/agents/inbound';
+import { adoptRead } from './mail-twin';
 import { ReauthError, markReauth, channelToken, knownSenders, newPart, addresses, type Auth, type Channel, type MailConfig, type Reply, type FoundMail, type SearchInput } from './mail';
 export type { Channel } from './mail';
 import { buildMime, type OutFile } from './mime';
@@ -177,6 +178,8 @@ export async function syncGmail(sb: Client, ch: Channel, deadline: number) {
       const subject = hdr(p, 'Subject') || null;
       const attachments = attachmentsOf(p);
       try {
+        // already here by the mailbox's forwarding rule: that copy takes the ids, nothing is stored twice
+        if (await adoptRead(sb, ch.tenant_id, from, { subject, mid: hdr(p, 'Message-ID') || hdr(p, 'Message-Id') || null, text }, 'gmail', { id: m.id, thread_id: m.threadId })) { out.skipped++; lastDone = hid; continue; }
         const messageId = await ingestInbound({ tenantId: ch.tenant_id, channelKind: 'email_gmail', channelId: ch.id, from, senderName: nameOf(hdr(p, 'From')), partyId: match.party_id, subject, text: text || (attachments.length ? `(no text; attachments: ${attachments.map((a) => a.name).join(', ')})` : '(empty message)'), externalId: m.id,
           raw: { gmail: { id: m.id, thread_id: m.threadId, message_id: hdr(p, 'Message-ID') || hdr(p, 'Message-Id'), references: hdr(p, 'References'), reply_to: addrOf(hdr(p, 'Reply-To')) || null, to: hdr(p, 'To'), cc: hdr(p, 'Cc'), date: hdr(p, 'Date') }, attachments: attachments.map(({ name, mime, bytes }) => ({ name, mime, bytes })) } }, { enqueue: false });
         // readable attachments (tech packs, sheets, photos) are stored against the message before it is processed

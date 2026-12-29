@@ -903,11 +903,27 @@
       "none": "Nothing forwarded yet",
       "renew": "New address",
       "off": "Turn off",
-      "note": "Save it as a contact on your phone. Only mail from your own sign-in email or connected mailbox is accepted; anything else sent to it is ignored. A new address replaces this one.",
+      "note": "Save it as a contact on your phone. Mail is accepted only from your own sign-in email or connected mailbox, or from a customer or supplier on file when your mailbox forwards it by the rule below; anything else sent to it is ignored. A new address replaces this one.",
       "create": "Create my forwarding address",
       "notReady": "Forwarding is not switched on yet. VIA Labs is completing the mail setup.",
       "errors": {
         "notReady": "Forwarding is not switched on yet. VIA Labs is completing the mail setup."
+      },
+      "auto": {
+        "title": "Have your mailbox send customers' and suppliers' mail here by itself",
+        "why": "Set this up once. Mail from the customers and suppliers on file then arrives here whole, with its attachments, and nobody has to save or upload a file. Your other mail never leaves your mailbox.",
+        "on": "Working: the last message arrived by itself {time}",
+        "off": "Nothing has arrived by itself yet",
+        "noSenders": "Add the contacts of your customers and suppliers first: the filter is made from their email addresses.",
+        "g1": "In Gmail, open Settings, then Forwarding and POP/IMAP, and press Add a forwarding address. Paste your forwarding address from above.",
+        "g2": "Gmail sends a confirmation code to that address. It appears here within a minute. Type it into Gmail.",
+        "code": "Code for {account}:",
+        "noCode": "No code has arrived yet.",
+        "check": "Check for the code",
+        "g3": "In Gmail's search box, paste the text below, open the search options and press Create filter. Tick Forward it to and choose your forwarding address.",
+        "many": "Your list is long, so make one filter for each text.",
+        "o1": "In Outlook, open Settings, Mail, Rules and add a rule: when the sender's address includes any of the names below, redirect the message to your forwarding address.",
+        "later": "When you add a customer or supplier, copy the text again and replace the old one."
       }
     },
     "guide": {

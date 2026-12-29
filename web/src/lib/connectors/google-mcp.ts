@@ -17,6 +17,7 @@ import { ReauthError, markReauth, knownSenders, newPart, type Channel, type Mail
 import type { OutFile } from './mime';
 import { GMAIL_MCP, ApprovalNeeded, mcpHeaders, callBody, readBody, resultOf, pollQuery, arrivedSince, skipReason, displayName, whenOf, worthWaiting, HOLD_HOURS, type Confirm, type MMsg, type MThread } from './google-mcp-wire';
 import { brandedHtml, sendMail } from '@/lib/mail';
+import { adoptRead } from './mail-twin';
 
 type Client = SupabaseClient<any, 'merch', any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Token = () => Promise<string>;
@@ -72,8 +73,15 @@ export async function syncGmailMcp(sb: Client, ch: Channel, deadline: number, to
     found.sort((a, b) => whenOf(a) - whenOf(b));
 
     const known = await knownSenders(sb, ch.tenant_id);
+    // is this person's mailbox forwarding by its own rule (a message came that way in the last 30 days)?
+    const { data: fw } = ch.owner_user_id ? await sb.from('channels').select('config').eq('tenant_id', ch.tenant_id).eq('owner_user_id', ch.owner_user_id).eq('kind', 'email_inbound').eq('status', 'connected').limit(1).maybeSingle() : { data: null };
+    const autoAt = Date.parse(String((fw?.config as { auto_at?: string } | null)?.auto_at || ''));
+    const forwards = Number.isFinite(autoAt) && Date.now() - autoAt < 30 * 86_400_000;
+    await askLate(sb, ch);
     const { data: seen } = found.length ? await sb.from('messages').select('external_id').eq('channel_id', ch.id).in('external_id', found.map((x) => x.id)) : { data: [] };
-    const done = new Set((seen || []).map((s) => s.external_id));
+    // a message that first came in by the mailbox's forwarding rule carries its Gmail id in raw.gmail.id (adoptRead)
+    const { data: adopted } = found.length ? await sb.from('messages').select('gid:raw->gmail->>id').eq('tenant_id', ch.tenant_id).in('raw->gmail->>id', found.map((x) => x.id)) : { data: [] };
+    const done = new Set([...(seen || []).map((s) => s.external_id), ...((adopted || []) as unknown as { gid: string | null }[]).map((s) => s.gid)]);
     const reasons: Record<string, number> = {};   // counts only: skipped mail leaves no address or subject behind
     let reached = since;
     for (const meta of found) {
@@ -88,12 +96,16 @@ export async function syncGmailMcp(sb: Client, ch: Channel, deadline: number, to
       const text = newPart(m.plaintextBody || '');
       const hold = worthWaiting(files.map((a) => a.name));
       try {
+        // already here by the mailbox's forwarding rule, files included: that copy takes the ids, nothing is stored twice
+        if (await adoptRead(sb, ch.tenant_id, from, { subject: m.subject || null, mid: null, text }, 'gmail', { id: meta.id, thread_id: m.threadId || meta.threadId })) { out.skipped++; reached = Math.max(reached, whenOf(meta)); continue; }
         const messageId = await ingestInbound({ tenantId: ch.tenant_id, channelKind: 'email_gmail', channelId: ch.id, from, senderName: displayName(m) || displayName(meta), partyId: match.party_id, subject: m.subject || null,
           text: text || (files.length ? `(no text; attachments: ${files.map((a) => a.name).join(', ')})` : '(empty message)'), externalId: meta.id,
           // Google's MCP gives no Message-ID header and no attachment bytes: a reply is threaded by thread_id,
           // and the files are named here but not held (files_held: false; files_wait while a person is asked for them)
-          raw: { gmail: { id: meta.id, thread_id: m.threadId || meta.threadId || null, message_id: null, references: null, reply_to: null, to: (m.toRecipients || []).join(', '), cc: (m.ccRecipients || []).join(', '), date: m.date || null, via: 'mcp', view_url: m.viewUrl || null }, attachments: files, ...(files.length ? { files_held: false } : {}), ...(hold ? { files_wait: '1' } : {}) } }, { enqueue: false });
-        if (hold) await askForFiles(sb, ch, messageId, displayName(m) || from, files.map((a) => a.name));
+          raw: { gmail: { id: meta.id, thread_id: m.threadId || meta.threadId || null, message_id: null, references: null, reply_to: null, to: (m.toRecipients || []).join(', '), cc: (m.ccRecipients || []).join(', '), date: m.date || null, via: 'mcp', view_url: m.viewUrl || null }, attachments: files, ...(files.length ? { files_held: false } : {}), ...(hold ? { files_wait: '1', ...(forwards ? { files_ask: 'later' } : {}) } : {}) } }, { enqueue: false });
+        // with the mailbox's forwarding rule working, the files are about to arrive by themselves: the owner is
+        // asked only if they have not come by the next pass (askLate)
+        if (hold && !forwards) await askForFiles(sb, ch, messageId, displayName(m) || from, files.map((a) => a.name));
         else await sb.rpc('q_send', { p_queue: 'merch_inbound', p_msg: { message_id: messageId, tenant_id: ch.tenant_id } });
         out.ingested++;
       } catch (e) { if (!/duplicate key/i.test(e instanceof Error ? e.message : '')) throw e; }
@@ -121,6 +133,17 @@ async function askForFiles(sb: Client, ch: Channel, messageId: string, sender: s
     const lines = [`${sender} sent ${names.length === 1 ? 'a file' : `${names.length} files`} to ${ch.account || 'your mailbox'}: ${names.join(', ').slice(0, 300)}.`, 'Google does not pass attachments to VIA Merch through its connection for AI agents. Open the message in Gmail, save the files, and add them on the conversation in VIA Merch.', `The message is read and the reply drafted as soon as the files are added. After ${HOLD_HOURS} hours it is read without them.`];
     await sendMail({ to, subject: `VIA Merch: add the files ${sender} sent`, text: `${lines.join('\n\n')}\n\n${url}`, html: brandedHtml({ title: 'Files to add from Gmail', paragraphs: lines, cta: { label: 'Open the conversation', url } }) });
   } catch (e) { console.error('[gmail mcp] files notice failed:', e instanceof Error ? e.message : e); }
+}
+
+// A message that waited for its files to come by the forwarding rule and still has none after three minutes:
+// the rule did not cover this sender, so the owner is asked after all.
+async function askLate(sb: Client, ch: Channel) {
+  const { data } = await sb.from('messages').select('id, raw, sender_name, from_addr').eq('channel_id', ch.id).is('processed_at', null).eq('raw->>files_wait', '1').eq('raw->>files_ask', 'later').lt('created_at', new Date(Date.now() - 180_000).toISOString()).limit(5);
+  for (const m of data || []) {
+    const raw = (m.raw || {}) as { attachments?: { name?: string }[] } & Record<string, unknown>;
+    const { data: won } = await sb.from('messages').update({ raw: { ...raw, files_ask: undefined } }).eq('id', m.id).eq('raw->>files_ask', 'later').select('id');
+    if (won?.length) await askForFiles(sb, ch, m.id as string, (m.sender_name as string) || (m.from_addr as string) || 'A sender', (raw.attachments || []).map((a) => String(a.name || '')).filter(Boolean));
+  }
 }
 
 // Hand a waiting message to the inbound pipeline: when a person added its files or chose to go on without

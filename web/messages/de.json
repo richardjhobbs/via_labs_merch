@@ -903,11 +903,27 @@
       "none": "Noch nichts weitergeleitet",
       "renew": "Neue Adresse",
       "off": "Ausschalten",
-      "note": "Speichern Sie sie als Kontakt auf Ihrem Telefon. Angenommen wird nur Mail von Ihrer eigenen Anmelde-E-Mail oder Ihrem verbundenen Postfach; alles andere wird ignoriert. Eine neue Adresse ersetzt diese.",
+      "note": "Speichern Sie sie als Kontakt auf Ihrem Telefon. Angenommen werden nur Mails von Ihrer eigenen Anmelde-E-Mail oder Ihrem verbundenen Postfach, oder von einem hinterlegten Kunden oder Lieferanten, wenn Ihr Postfach sie über die Regel unten weiterleitet; alles andere wird ignoriert. Eine neue Adresse ersetzt diese.",
       "create": "Meine Weiterleitungsadresse erstellen",
       "notReady": "Die Weiterleitung ist noch nicht freigeschaltet. VIA Labs schließt die Mail-Einrichtung ab.",
       "errors": {
         "notReady": "Die Weiterleitung ist noch nicht freigeschaltet. VIA Labs schließt die Mail-Einrichtung ab."
+      },
+      "auto": {
+        "title": "Lassen Sie Ihr Postfach die Mails von Kunden und Lieferanten selbst hierher senden",
+        "why": "Einmal einrichten. Mails der hinterlegten Kunden und Lieferanten kommen dann vollständig hier an, mit ihren Anhängen, und niemand muss eine Datei speichern oder hochladen. Ihre übrigen Mails verlassen Ihr Postfach nie.",
+        "on": "Aktiv: Die letzte Nachricht kam von selbst an {time}",
+        "off": "Noch nichts ist von selbst angekommen",
+        "noSenders": "Legen Sie zuerst die Kontakte Ihrer Kunden und Lieferanten an: Der Filter wird aus ihren E-Mail-Adressen erstellt.",
+        "g1": "Öffnen Sie in Gmail die Einstellungen, dann Weiterleitung und POP/IMAP, und klicken Sie auf Weiterleitungsadresse hinzufügen. Fügen Sie Ihre Weiterleitungsadresse von oben ein.",
+        "g2": "Gmail sendet einen Bestätigungscode an diese Adresse. Er erscheint hier innerhalb einer Minute. Geben Sie ihn in Gmail ein.",
+        "code": "Code für {account}:",
+        "noCode": "Es ist noch kein Code angekommen.",
+        "check": "Nach dem Code sehen",
+        "g3": "Fügen Sie den Text unten in das Suchfeld von Gmail ein, öffnen Sie die Suchoptionen und klicken Sie auf Filter erstellen. Wählen Sie Weiterleiten an und Ihre Weiterleitungsadresse.",
+        "many": "Ihre Liste ist lang, erstellen Sie daher für jeden Text einen eigenen Filter.",
+        "o1": "Öffnen Sie in Outlook Einstellungen, E-Mail, Regeln und fügen Sie eine Regel hinzu: Wenn die Absenderadresse einen der folgenden Namen enthält, die Nachricht an Ihre Weiterleitungsadresse umleiten.",
+        "later": "Wenn Sie einen Kunden oder Lieferanten hinzufügen, kopieren Sie den Text erneut und ersetzen Sie den alten."
       }
     },
     "guide": {

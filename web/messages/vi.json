@@ -903,11 +903,27 @@
       "none": "Chưa chuyển tiếp gì",
       "renew": "Địa chỉ mới",
       "off": "Tắt",
-      "note": "Hãy lưu địa chỉ này thành một liên hệ trên điện thoại. Chỉ nhận thư từ email đăng nhập của bạn hoặc hộp thư đã kết nối; thư khác gửi tới sẽ bị bỏ qua. Địa chỉ mới sẽ thay thế địa chỉ này.",
+      "note": "Hãy lưu nó thành một liên hệ trên điện thoại. Chỉ nhận thư từ email đăng nhập hoặc hộp thư đã kết nối của chính bạn, hoặc từ khách hàng hay nhà cung cấp đã lưu khi hộp thư của bạn chuyển tiếp theo quy tắc bên dưới; mọi thư khác đều bị bỏ qua. Địa chỉ mới sẽ thay thế địa chỉ này.",
       "create": "Tạo địa chỉ chuyển tiếp của tôi",
       "notReady": "Chức năng chuyển tiếp chưa được bật. VIA Labs đang hoàn tất thiết lập thư.",
       "errors": {
         "notReady": "Chức năng chuyển tiếp chưa được bật. VIA Labs đang hoàn tất thiết lập thư."
+      },
+      "auto": {
+        "title": "Để hộp thư của bạn tự gửi thư của khách hàng và nhà cung cấp về đây",
+        "why": "Chỉ cần thiết lập một lần. Thư từ khách hàng và nhà cung cấp đã lưu sẽ đến đây đầy đủ, kèm tệp đính kèm, và không ai phải lưu hay tải tệp lên. Thư khác của bạn không bao giờ rời khỏi hộp thư.",
+        "on": "Đang hoạt động: thư gần nhất tự đến lúc {time}",
+        "off": "Chưa có thư nào tự đến",
+        "noSenders": "Hãy thêm liên hệ của khách hàng và nhà cung cấp trước: bộ lọc được tạo từ địa chỉ email của họ.",
+        "g1": "Trong Gmail, mở Cài đặt, rồi Chuyển tiếp và POP/IMAP, và nhấn Thêm địa chỉ chuyển tiếp. Dán địa chỉ chuyển tiếp của bạn ở trên.",
+        "g2": "Gmail gửi mã xác nhận đến địa chỉ đó. Mã xuất hiện ở đây trong vòng một phút. Hãy nhập mã vào Gmail.",
+        "code": "Mã cho {account}:",
+        "noCode": "Chưa có mã nào đến.",
+        "check": "Kiểm tra mã",
+        "g3": "Trong ô tìm kiếm của Gmail, dán đoạn văn bản bên dưới, mở tùy chọn tìm kiếm và nhấn Tạo bộ lọc. Chọn Chuyển tiếp tới và chọn địa chỉ chuyển tiếp của bạn.",
+        "many": "Danh sách của bạn dài, vì vậy hãy tạo một bộ lọc cho mỗi đoạn.",
+        "o1": "Trong Outlook, mở Cài đặt, Thư, Quy tắc và thêm quy tắc: khi địa chỉ người gửi chứa bất kỳ tên nào bên dưới, chuyển hướng thư đến địa chỉ chuyển tiếp của bạn.",
+        "later": "Khi bạn thêm khách hàng hoặc nhà cung cấp, hãy sao chép lại đoạn văn bản và thay đoạn cũ."
       }
     },
     "guide": {
