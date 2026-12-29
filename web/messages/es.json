@@ -62,6 +62,10 @@
       "message": "¿Qué le quita hoy más tiempo a su equipo de merchandising?",
       "send": "Enviar solicitud",
       "sent": "Gracias. Le responderemos por correo electrónico en un plazo de dos días hábiles.",
+      "mailSubject": "Hemos recibido su solicitud para VIA Merch",
+      "mailBody": "Gracias. VIA Labs ha recibido su solicitud de acceso a VIA Merch.",
+      "mailNext": "Configuramos cada empresa personalmente y le responderemos por correo electrónico en un plazo de dos días hábiles. Mientras tanto, puede responder a este correo.",
+      "mailFoot": "Si no ha solicitado acceso, ignore este correo.",
       "url": "Sitio web de la empresa"
     },
     "kinds": {

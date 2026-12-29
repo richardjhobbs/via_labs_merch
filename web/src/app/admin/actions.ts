@@ -48,7 +48,7 @@ export async function createTenant(form: FormData) {
   const { data: req } = /^[0-9a-f-]{36}$/i.test(reqId) ? await sb.from('access_requests').select('id, name, company').eq('id', reqId).maybeSingle() : { data: null };
   const mailError = await inviteUser(t.id, d.owner_email, 'owner', req?.name || null, me.user.id, me.user.email || '', req ? { requester: req.name } : undefined);
   if (req) await sb.from('access_requests').update({ status: 'provisioned', tenant_id: t.id }).eq('id', req.id);
-  redirect(`/admin/tenants/${t.id}` + (mailError ? '?error=' + encodeURIComponent(mailError) : ''));
+  redirect(`/admin/tenants/${t.id}` + (mailError ? '?error=' + encodeURIComponent(mailError) : '?sent=' + encodeURIComponent(d.owner_email)));
 }
 
 // Re-send a pending invite (new 14-day expiry, same token).
@@ -96,7 +96,7 @@ export async function updateRequest(form: FormData) {
   const id = String(form.get('id')), status = String(form.get('status'));
   if (!['new', 'provisioned', 'declined'].includes(status)) return;
   const { error } = await supabaseAdmin().from('access_requests').update({ status }).eq('id', id);
-  revalidatePath('/admin/requests');
+  revalidatePath('/admin', 'layout');   // the menu count and the bell are in the console layout
   redirect('/admin/requests?' + (error ? 'error=' + encodeURIComponent(error.message) : 'saved=' + id));
 }
 

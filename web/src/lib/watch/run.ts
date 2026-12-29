@@ -7,10 +7,13 @@
 // 4. once a day at 01:47 UTC (09:47 Singapore) VIA Labs gets one digest email.
 // This file reads and writes watch_* tables, tenants (id, name, slug only) and app_config keys watch_* only;
 // watch-scope.test.ts fails the build otherwise. The model sees no company name, only numbers and findings.
+// The digest also opens with companies waiting for access (lib/access-requests.ts): requests sent to VIA Labs, not
+// any company's content, never stored in watch_* and never given to the model.
 import { z } from 'zod';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { hasDeepseek, hasLlm, jsonCall, type Profile } from '@/lib/llm';
 import { sendMail, brandedHtml } from '@/lib/mail';
+import { waitingLines, waitingRequests } from '@/lib/access-requests';
 import { evaluate, healthOf, type Finding, type Health, type Signals } from './rules';
 
 export const LIVE = ['open', 'acknowledged'] as const;
@@ -101,14 +104,16 @@ export async function digest(force = false): Promise<boolean> {
   const { data: last } = await sb.from('app_config').select('value').eq('key', DIGEST_KEY).maybeSingle();
   if (!force && last?.value && Date.now() - Date.parse(last.value) < 20 * 3600_000) return false;
   const since = last?.value || new Date(Date.now() - 24 * 3600_000).toISOString();
-  const [{ data: tenants }, { data: live }, { data: sig }] = await Promise.all([
+  const [{ data: tenants }, { data: live }, { data: sig }, requests] = await Promise.all([
     sb.from('tenants').select('id, name'),
     sb.from('watch_findings').select(FINDING_COLS).in('status', ['open']).order('severity'),
     sb.from('watch_signals').select('tenant_id, health, summary').eq('day', today()),
+    waitingRequests(),
   ]);
+  const waiting = waitingLines(requests);
   const name = new Map((tenants || []).map((t) => [t.id, t.name as string]));
   const open = (live || []) as FindingRow[];
-  if (!open.length) return false;
+  if (!open.length && !waiting) return false;
   const health = new Map(((sig || []) as { tenant_id: string; health: Health | null; summary: string | null }[]).map((s) => [s.tenant_id, s]));
   const ids = [...new Set(open.map((f) => f.tenant_id))].sort((a, b) => (health.get(a)?.health === 'act' ? 0 : 1) - (health.get(b)?.health === 'act' ? 0 : 1));
   const paragraphs = ids.map((id) => {
@@ -117,9 +122,10 @@ export async function digest(force = false): Promise<boolean> {
     return [`${name.get(id) || 'A company'}${health.get(id)?.summary ? `: ${health.get(id)!.summary}` : ''}`, ...lines.map((l) => `   ${l}`)];
   }).flat();
   const acts = open.filter((f) => f.severity === 'act').length;
-  const subject = `Merch Watch: ${acts} to act on, ${open.length - acts} to watch`;
-  const url = `${process.env.NEXT_PUBLIC_APP_URL || 'https://merch.getvia.xyz'}/admin/watch`;
-  const r = await sendMail({ to, subject, text: `${paragraphs.join('\n')}\n\n${url}`, html: brandedHtml({ title: subject, paragraphs, cta: { label: 'Open Merch Watch', url } }) });
+  if (waiting) paragraphs.unshift(...waiting.lines);
+  const subject = waiting ? waiting.subject : `Merch Watch: ${acts} to act on, ${open.length - acts} to watch`;
+  const url = `${process.env.NEXT_PUBLIC_APP_URL || 'https://merch.getvia.xyz'}/admin/${waiting ? 'requests' : 'watch'}`;
+  const r = await sendMail({ to, subject, text: `${paragraphs.join('\n')}\n\n${url}`, html: brandedHtml({ title: subject, paragraphs, cta: { label: waiting ? 'Open access requests' : 'Open Merch Watch', url } }) });
   if ((r as { skipped?: boolean })?.skipped) return false;
   const at = new Date().toISOString();
   await sb.from('app_config').upsert({ key: DIGEST_KEY, value: at, updated_at: at });

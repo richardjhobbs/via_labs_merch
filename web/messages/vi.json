@@ -62,6 +62,10 @@
       "message": "Hiện nay việc gì chiếm nhiều thời gian nhất của đội merchandising?",
       "send": "Gửi yêu cầu",
       "sent": "Cảm ơn bạn. Chúng tôi sẽ trả lời qua email trong vòng hai ngày làm việc.",
+      "mailSubject": "Chúng tôi đã nhận được yêu cầu dùng VIA Merch của bạn",
+      "mailBody": "Cảm ơn bạn. VIA Labs đã nhận được yêu cầu truy cập VIA Merch của bạn.",
+      "mailNext": "Chúng tôi trực tiếp thiết lập cho từng công ty và sẽ trả lời qua email trong vòng hai ngày làm việc. Trong thời gian đó, bạn có thể trả lời email này.",
+      "mailFoot": "Nếu bạn không gửi yêu cầu, hãy bỏ qua email này.",
       "url": "Website công ty"
     },
     "kinds": {
