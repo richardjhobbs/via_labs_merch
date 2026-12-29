@@ -27,6 +27,17 @@ export const REPLY_RULES = `When a customer or supplier answers or agrees points
 5. One line with the next step.
 Their message is the newest word and overrides every earlier value, ours included: before you queue the draft, check every line of it against each instruction they gave, and remove or change any line that still states an earlier value. If they ask for something to be graded, no line may say it stays the same on every size; if they change a value, no line may carry the old one. Never repeat our earlier reasoning or restate a fact already stated in an earlier message of the conversation, reopen or re-ask a point they settled, or question an answer unless it contradicts something written in the document, and then name that one conflict plainly.`;
 
+// A reply to "where do things stand" (review of draft Q-206, 29 Dec 2026): the agent told a customer the proto was
+// "with you or on its way" when the record held only that the maker had sent it to us 19 days earlier and that
+// we had not received it. Used by the agent prompt.
+export const STATUS_RULES = `When a customer or supplier asks where things stand, answer that question and nothing else, in a few plain lines, from the record as it is today:
+- Who has a sample is what the record says. A sample its maker sent comes to us unless the record names the customer as the receiver: never tell a customer that it is with them or on its way to them. Give the sent date, courier and waybill the record holds, then whether we have received it.
+- When the record shows it sent but not received, and its due date has passed or it was sent more than seven days ago, say plainly that it has not reached us and that we are chasing it. Never write around a late sample as if it were on schedule.
+- State no detail of a sample that the record does not hold (its label, colour, finish, size, what is attached to it).
+- When they ask about orders and no PO exists, say so in one line and give the style's stage instead.
+- What we still need from them goes in one short line each, including anything we asked for earlier that they have not sent or that they asked us about. Do not recap answers already settled.
+`;
+
 // A reply to a factory, mill, sample room or other supplier (founder, 10 Dec 2026): about their work only, short,
 // and never the customer's points. Used by the agent prompt, the inbound brief and the draft job.
 export const SUPPLIER_REPLY_RULES = `A reply to a factory, mill, sample room or other supplier is about their work only, in two to five plain lines with no headings and no numbered recap:
