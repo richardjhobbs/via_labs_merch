@@ -372,7 +372,14 @@
     "waitingManagers": "オーナーとマネージャーの対応待ち",
     "aColleague": "同僚",
     "reasonFor": "{name} の代わりに判断する理由（必須）",
-    "forYouAnd": "あなたと {name} 宛て"
+    "forYouAnd": "あなたと {name} 宛て",
+    "google": {
+      "title": "Google が確認を求めています",
+      "sub": "これらの承認済みメッセージは、AI エージェント用の Google 独自の接続を通じてお使いの Gmail から送信されます。Google はメールボックスの所有者であるあなたに許可を求めています。ボタンは Google の選択肢です。「常に」を選ぶと、その宛先または送信について Google は再度確認しません。",
+      "allowed": "Google に渡しました。メッセージは 1 分以内に送信されます。",
+      "denied": "送信されませんでした。Google の確認でメッセージを止めました。",
+      "errGone": "そのメッセージはもう回答待ちではありません。"
+    }
   },
   "admin": {
     "title": "VIA 管理",

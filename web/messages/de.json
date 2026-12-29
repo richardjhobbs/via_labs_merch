@@ -372,7 +372,14 @@
     "waitingManagers": "Wartet auf Inhaber und Manager",
     "aColleague": "eine Kollegin oder einen Kollegen",
     "reasonFor": "Grund für die Entscheidung anstelle von {name} (Pflicht)",
-    "forYouAnd": "Für Sie und {name}"
+    "forYouAnd": "Für Sie und {name}",
+    "google": {
+      "title": "Google bittet Sie um Bestätigung",
+      "sub": "Diese freigegebenen Nachrichten gehen von Ihrem Gmail über Googles eigene Verbindung für KI-Agenten hinaus. Google bittet Sie als Inhaber des Postfachs, sie zu erlauben. Die Schaltflächen sind Googles Auswahl: Mit einer „Immer“-Auswahl fragt Google für diesen Empfänger oder für das Senden nicht mehr nach.",
+      "allowed": "An Google übergeben. Die Nachricht geht innerhalb einer Minute hinaus.",
+      "denied": "Nicht gesendet. Die Nachricht wurde bei Googles Bestätigung gestoppt.",
+      "errGone": "Diese Nachricht wartet nicht mehr auf eine Antwort."
+    }
   },
   "admin": {
     "title": "VIA-Verwaltung",

@@ -372,7 +372,14 @@
     "waitingManagers": "等待所有者和经理",
     "aColleague": "一位同事",
     "reasonFor": "代 {name} 决定的原因（必填）",
-    "forYouAnd": "给您和 {name}"
+    "forYouAnd": "给您和 {name}",
+    "google": {
+      "title": "Google 请您确认",
+      "sub": "这些已批准的邮件通过 Google 为 AI 代理提供的专用连接从您的 Gmail 发出。Google 请您作为邮箱所有者予以允许。按钮是 Google 给出的选项：选择“始终”后，Google 不会再就该收件人或发送操作询问。",
+      "allowed": "已交给 Google。邮件将在一分钟内发出。",
+      "denied": "未发送。邮件在 Google 的确认步骤被停止。",
+      "errGone": "该邮件已不再等待答复。"
+    }
   },
   "admin": {
     "title": "VIA 管理",

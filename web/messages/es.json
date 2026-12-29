@@ -372,7 +372,14 @@
     "waitingManagers": "Esperando a propietarios y gerentes",
     "aColleague": "un colega",
     "reasonFor": "Motivo para decidir por {name} (obligatorio)",
-    "forYouAnd": "Para usted y {name}"
+    "forYouAnd": "Para usted y {name}",
+    "google": {
+      "title": "Google le pide que confirme",
+      "sub": "Estos mensajes aprobados salen de su Gmail a través de la conexión propia de Google para agentes de IA. Google le pide a usted, como titular del buzón, que los permita. Los botones son las opciones de Google: con una opción «siempre», Google deja de preguntar para ese destinatario o para enviar.",
+      "allowed": "Entregado a Google. El mensaje sale en un minuto.",
+      "denied": "No enviado. El mensaje se detuvo en la confirmación de Google.",
+      "errGone": "Ese mensaje ya no espera respuesta."
+    }
   },
   "admin": {
     "title": "Administración VIA",

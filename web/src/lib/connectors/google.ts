@@ -14,6 +14,8 @@ import { ingestInbound } from '@/lib/agents/inbound';
 import { ReauthError, markReauth, channelToken, knownSenders, newPart, addresses, type Auth, type Channel, type MailConfig, type Reply, type FoundMail, type SearchInput } from './mail';
 export type { Channel } from './mail';
 import { buildMime, type OutFile } from './mime';
+import { syncGmailMcp, sendReplyMcp, searchGmailMcp, findLabelIdMcp } from './google-mcp';
+import type { Confirm } from './google-mcp-wire';
 
 export { sealAuth } from './mail';
 type Client = SupabaseClient<any, 'merch', any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -23,28 +25,42 @@ const API = 'https://gmail.googleapis.com/gmail/v1/users/me';
 
 export type GmailConfig = MailConfig & { connector: 'gmail'; history_id?: string };
 
+// Gmail through Google's MCP server (google-mcp.ts). Google asks for a separate OAuth client marked "Use this
+// client for an AI-powered agent"; a mailbox connected through it carries config.via = 'mcp' and never calls
+// the Gmail REST API. Without these two variables nothing changes: every mailbox stays on REST.
+// The send permission stays gmail.send (the MCP's send_message accepts it with a thread id); the address
+// comes from Google's sign-in service, so the one added permission is the person's email address.
+export const GMAIL_MCP_SCOPES = [...GMAIL_SCOPES, 'https://www.googleapis.com/auth/userinfo.email'];
+export function agentConfigured() { return !!process.env.GOOGLE_AGENT_CLIENT_ID && !!process.env.GOOGLE_AGENT_CLIENT_SECRET && hasTokenKey(); }
+export const viaMcp = (ch: Pick<Channel, 'kind' | 'config'>) => ch.kind === 'email_gmail' && (ch.config as { via?: string } | null)?.via === 'mcp';
+// The MCP counts every call (5,000 a day free for the whole project, then paid), so such a mailbox is read
+// every few minutes, not every minute.
+const MCP_POLL_MS = Math.max(1, Number(process.env.GMAIL_MCP_POLL_MIN) || 5) * 60_000;
+export const mailDue = (ch: Pick<Channel, 'kind' | 'config' | 'last_sync_at'>) => !viaMcp(ch) || !ch.last_sync_at || Date.now() - new Date(ch.last_sync_at).getTime() >= MCP_POLL_MS - 10_000;
+const clientOf = (agent: boolean) => (agent ? { client_id: process.env.GOOGLE_AGENT_CLIENT_ID!, client_secret: process.env.GOOGLE_AGENT_CLIENT_SECRET! } : { client_id: process.env.GOOGLE_CLIENT_ID!, client_secret: process.env.GOOGLE_CLIENT_SECRET! });
+
 export function googleConfigured() { return !!process.env.GOOGLE_CLIENT_ID && !!process.env.GOOGLE_CLIENT_SECRET && hasTokenKey(); }
 
 export const DRIVE_SCOPES = ['https://www.googleapis.com/auth/drive.file'];
 
 // Gmail asks for the mail scopes; Drive asks for drive.file alone, as its own grant, so each connection
 // holds only the permission it uses.
-export function authUrl(o: { state: string; challenge: string; redirectUri: string; loginHint?: string; scopes?: string[] }) {
+export function authUrl(o: { state: string; challenge: string; redirectUri: string; loginHint?: string; scopes?: string[]; agent?: boolean }) {
   const u = new URL('https://accounts.google.com/o/oauth2/v2/auth');
-  u.search = new URLSearchParams({ client_id: process.env.GOOGLE_CLIENT_ID!, redirect_uri: o.redirectUri, response_type: 'code', scope: (o.scopes || GMAIL_SCOPES).join(' '), access_type: 'offline', prompt: 'consent', include_granted_scopes: 'false', state: o.state, code_challenge: o.challenge, code_challenge_method: 'S256', ...(o.loginHint ? { login_hint: o.loginHint } : {}) }).toString();
+  u.search = new URLSearchParams({ client_id: clientOf(!!o.agent).client_id, redirect_uri: o.redirectUri, response_type: 'code', scope: (o.scopes || (o.agent ? GMAIL_MCP_SCOPES : GMAIL_SCOPES)).join(' '), access_type: 'offline', prompt: 'consent', include_granted_scopes: 'false', state: o.state, code_challenge: o.challenge, code_challenge_method: 'S256', ...(o.loginHint ? { login_hint: o.loginHint } : {}) }).toString();
   return u.toString();
 }
 
 export async function googleToken(params: Record<string, string>) { return tokenCall(params); }
-async function tokenCall(params: Record<string, string>) {
-  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: process.env.GOOGLE_CLIENT_ID!, client_secret: process.env.GOOGLE_CLIENT_SECRET!, ...params }) });
+async function tokenCall(params: Record<string, string>, agent = false) {
+  const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ ...clientOf(agent), ...params }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) { if (j.error === 'invalid_grant') throw new ReauthError(j.error_description || 'invalid_grant'); throw new Error(`Google token: ${j.error || r.status} ${j.error_description || ''}`.trim()); }
   return j as { access_token: string; expires_in: number; refresh_token?: string; scope?: string };
 }
 
-export async function exchangeCode(code: string, verifier: string, redirectUri: string) {
-  return tokenCall({ grant_type: 'authorization_code', code, code_verifier: verifier, redirect_uri: redirectUri });
+export async function exchangeCode(code: string, verifier: string, redirectUri: string, agent = false) {
+  return tokenCall({ grant_type: 'authorization_code', code, code_verifier: verifier, redirect_uri: redirectUri }, agent);
 }
 
 export async function revoke(stored: string | null) {
@@ -52,7 +68,8 @@ export async function revoke(stored: string | null) {
   if (a?.refresh_token) await fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ token: a.refresh_token }) }).catch(() => null);
 }
 
-const accessToken = (sb: Client, ch: Channel) => channelToken(sb, ch, (refresh_token) => tokenCall({ grant_type: 'refresh_token', refresh_token }));
+// a token is refreshed by the client that issued it: the agent client for a mailbox on the MCP
+const accessToken = (sb: Client, ch: Channel) => channelToken(sb, ch, (refresh_token) => tokenCall({ grant_type: 'refresh_token', refresh_token }, viaMcp(ch)));
 
 export async function gmail<T = any>(token: string, path: string, init: RequestInit = {}): Promise<T> { // eslint-disable-line @typescript-eslint/no-explicit-any
   const r = await fetch(API + path, { ...init, headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json', ...(init.headers || {}) } });
@@ -66,6 +83,7 @@ export async function profile(token: string) { return gmail<{ emailAddress: stri
 
 export async function findLabelId(sb: Client, ch: Channel, name: string) {
   const token = await accessToken(sb, ch);
+  if (viaMcp(ch)) return findLabelIdMcp(token, name);
   const { labels } = await gmail<{ labels: { id: string; name: string }[] }>(token, '/labels');
   return (labels || []).find((l) => l.name.toLowerCase() === name.trim().toLowerCase())?.id || null;
 }
@@ -103,6 +121,7 @@ function attachmentsOf(p: Part | undefined, out: { name: string; mime: string; b
 }
 
 export async function syncGmail(sb: Client, ch: Channel, deadline: number) {
+  if (viaMcp(ch)) return syncGmailMcp(sb, ch, deadline, () => accessToken(sb, ch));
   const out = { fetched: 0, ingested: 0, skipped: 0 };
   try {
     const token = await accessToken(sb, ch);
@@ -196,8 +215,9 @@ const UPLOAD = 'https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/s
 
 // A reply goes into the thread of the original; a draft that answers nothing (`fresh`) is a new email. With
 // files the message goes through Gmail's upload route, which takes up to 35 MB (the JSON route stops far lower).
-export async function sendReply(sb: Client, ch: Channel, r: Reply, body: string, files: OutFile[] = []) {
+export async function sendReply(sb: Client, ch: Channel, r: Reply, body: string, files: OutFile[] = [], confirm?: Confirm) {
   const token = await accessToken(sb, ch);
+  if (viaMcp(ch)) return sendReplyMcp(token, r, body, files, confirm);
   const subject = r.fresh ? (r.subject || '(no subject)') : r.subject ? (/^re:/i.test(r.subject) ? r.subject : `Re: ${r.subject}`) : 'Re:';
   const raw = buildMime({ from: ch.account || '', to: r.to, cc: r.cc, subject, body, files, inReplyTo: r.fresh ? null : r.message_id, references: r.references });
   if (!files.length) return gmail<{ id: string; threadId: string }>(token, '/messages/send', { method: 'POST', body: JSON.stringify({ raw: b64url(raw), ...(r.thread_id && !r.fresh ? { threadId: r.thread_id } : {}) }) });
@@ -220,6 +240,7 @@ export async function sendReply(sb: Client, ch: Channel, r: Reply, body: string,
 // Gmail search over the member's own mailbox, bounded to the given correspondents. Nothing is stored.
 export async function searchGmail(sb: Client, ch: Channel, s: SearchInput, allowed: (addr: string) => boolean): Promise<FoundMail[]> {
   const token = await accessToken(sb, ch);
+  if (viaMcp(ch)) return searchGmailMcp(token, ch.account || '', s, allowed);
   const who = s.terms.slice(0, 30).flatMap((t) => [`from:${t}`, `to:${t}`, `cc:${t}`]).join(' ');
   const clean = (s.words || '').replace(/[{}()"]/g, ' ').trim();
   const q = [`{${who}}`, clean, s.after ? `after:${s.after.replace(/-/g, '/')}` : '', s.before ? `before:${s.before.replace(/-/g, '/')}` : ''].filter(Boolean).join(' ');

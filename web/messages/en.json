@@ -372,7 +372,14 @@
     "waitingManagers": "Waiting for owners and managers",
     "aColleague": "a colleague",
     "reasonFor": "Reason for deciding for {name} (required)",
-    "forYouAnd": "For you and {name}"
+    "forYouAnd": "For you and {name}",
+    "google": {
+      "title": "Google asks you to confirm",
+      "sub": "These approved messages go out from your Gmail through Google's own connection for AI agents. Google asks you, as the owner of the mailbox, to allow them. The buttons are Google's choices: an \"always\" choice stops Google asking again for that recipient or for sending.",
+      "allowed": "Passed to Google. The message goes out within a minute.",
+      "denied": "Not sent. The message was stopped at Google's confirmation.",
+      "errGone": "That message is no longer waiting for an answer."
+    }
   },
   "admin": {
     "title": "VIA admin",

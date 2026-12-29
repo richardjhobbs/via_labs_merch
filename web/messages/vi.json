@@ -372,7 +372,14 @@
     "waitingManagers": "Đang chờ chủ sở hữu và quản lý",
     "aColleague": "một đồng nghiệp",
     "reasonFor": "Lý do quyết định thay {name} (bắt buộc)",
-    "forYouAnd": "Cho bạn và {name}"
+    "forYouAnd": "Cho bạn và {name}",
+    "google": {
+      "title": "Google yêu cầu bạn xác nhận",
+      "sub": "Các thư đã duyệt này được gửi từ Gmail của bạn qua kết nối riêng của Google dành cho tác nhân AI. Google yêu cầu bạn, với tư cách chủ hộp thư, cho phép gửi. Các nút là lựa chọn của Google: chọn \"luôn luôn\" thì Google không hỏi lại cho người nhận đó hoặc cho việc gửi.",
+      "allowed": "Đã chuyển cho Google. Thư sẽ được gửi trong vòng một phút.",
+      "denied": "Chưa gửi. Thư đã bị dừng ở bước xác nhận của Google.",
+      "errGone": "Thư đó không còn chờ trả lời."
+    }
   },
   "admin": {
     "title": "Quản trị VIA",
