@@ -126,7 +126,7 @@ export async function syncGmail(sb: Client, ch: Channel, deadline: number) {
           for (const id of added) if (!ids.some((x) => x.id === id)) ids.push({ id, hid: h.id });
         }
         latest = r.historyId; pageToken = r.nextPageToken;
-      } while (pageToken && ids.length < 40);
+      } while (pageToken && ids.length < 300 && Date.now() < deadline - 6000);
       if (pageToken) complete = false;
     } catch (e) {
       // history id too old (Gmail keeps about a week): start again from now
@@ -141,11 +141,22 @@ export async function syncGmail(sb: Client, ch: Channel, deadline: number) {
     let lastDone: string | null = null;
     // counts only, never addresses or subjects: skipped mail leaves no trace beyond a reason code
     const reasons: Record<string, number> = {};
+    // the sender of each new message is looked up twelve at a time: one at a time, a mailbox that carries on after
+    // days away (a reconnect) clears about fifteen messages a minute and today's mail waits hours behind the backlog
+    const metas = new Map<string, GMsg | null>();
+    const todo = ids.filter((x) => !done.has(x.id));
+    for (let i = 0; i < todo.length; i += 12) {
+      if (Date.now() > deadline - 4000) break;
+      await Promise.all(todo.slice(i, i + 12).map(async ({ id }) => {
+        metas.set(id, await gmail<GMsg>(token, `/messages/${id}?format=metadata&metadataHeaders=From&metadataHeaders=Reply-To`).catch((e) => { if ((e as { status?: number }).status === 404) return null; throw e; }));
+      }));
+    }
     for (const { id, hid } of ids) {
       if (Date.now() > deadline - 3000) { complete = false; break; }
       if (done.has(id)) { lastDone = hid; continue; }
+      if (!metas.has(id)) { complete = false; break; }
       out.fetched++;
-      const meta = await gmail<GMsg>(token, `/messages/${id}?format=metadata&metadataHeaders=From&metadataHeaders=Reply-To`).catch((e) => { if ((e as { status?: number }).status === 404) return null; throw e; });
+      const meta = metas.get(id) ?? null;
       const labels = meta?.labelIds || [];
       const from = addrOf(hdr(meta?.payload, 'From'));
       const match = byLabel ? { party_id: known(from).party_id, known: true } : known(from);
