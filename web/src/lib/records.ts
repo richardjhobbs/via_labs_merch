@@ -44,7 +44,7 @@ export function recordKindOf(name: string): RecordKind {
 const S = z.string();
 export const TechPackSchema = z.object({
   kind: z.enum(['tech_pack', 'brief', 'spec', 'bom', 'other']).describe('what this document is'),
-  style_code: S, style_name: S, season: S, customer: S, version_label: S.describe('as printed, e.g. "v3", "Rev B", a date'), date: S,
+  style_code: S, style_name: S, season: S, customer: S.describe('the brand, retailer or buyer whose document this is, as written: the name given as customer, brand, buyer or client, or the company name or letterhead that heads the document. Never a supplier, mill, factory, trim maker, designer or software name. Empty when no such company is named'), version_label: S.describe('as printed, e.g. "v3", "Rev B", a date'), date: S,
   category: S.describe('product type, e.g. woven shirt, knit dress, denim jacket'), description: S, gender: S, sizes: S.describe('size range as printed, e.g. XS-XL or 34-44'),
   fabric_summary: S.describe('main fabric in one line: quality, composition, weight, finish'),
   colourways: z.array(z.object({ name: S, code: S.describe('customer colour code or empty'), standard: S.describe('Pantone, Coloro or lab dip reference or empty') })).describe('garment colourways only: the colour versions the finished style is offered in (e.g. Navy, Black, Stone). Usually one when the document shows one garment. Never the colours inside a print, pattern, camo, logo or artwork, and never a trim or binding colour'),
@@ -53,7 +53,7 @@ export const TechPackSchema = z.object({
   poms: z.array(z.object({ code: S, name: S, tol_minus: S.describe('plain number or empty'), tol_plus: S.describe('plain number or empty'), unit: S.describe('cm or in'), base_size: S, base_value: S.describe('measurement of the base or sample size, plain number or empty'), by_size: S.describe('other sizes as "S:50, M:52, L:54" or empty') })),
   construction: z.array(S).describe('construction, make and finishing notes, one per line, as written'),
   labelling: S, packaging: S, testing: S.describe('tests or standards required, or empty'), notes: S,
-  target_price: S.describe('plain number or empty'), currency: S, target_delivery: S.describe('YYYY-MM-DD or empty'),
+  target_price: S.describe('plain number or empty'), currency: S, target_delivery: S.describe('the date the customer wants the goods, when the document prints one (target delivery, delivery to DC, in-DC, in-store or required delivery date), written as YYYY-MM-DD; empty when none is printed'),
   lang: S.describe('ISO 639-1 language of the document text'),
 });
 type Raw = z.infer<typeof TechPackSchema>;

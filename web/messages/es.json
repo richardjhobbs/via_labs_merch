@@ -2327,7 +2327,7 @@
       "asked": "El borrador {ref} está en la cola de aprobación.",
       "openQueue": "Abrir la cola",
       "checking": "Revisando el documento en busca de vacíos y contradicciones…",
-      "confirmNote": "{n} preguntas abiertas en este documento. Puede confirmarlo y preguntar igualmente.",
+      "confirmNote": "{n, plural, one {# pregunta abierta} other {# preguntas abiertas}} en este documento. Puede confirmarlo y preguntar igualmente.",
       "sev": {
         "blocker": "Necesario antes de la muestra",
         "query": "Seguimos así salvo indicación contraria",
@@ -2362,7 +2362,8 @@
         "waiting": "La respuesta del cliente contesta {n} puntos abiertos. Esperan tu revisión.",
         "check": "Revisar las respuestas"
       },
-      "askedHead": "Enviado al cliente, esperando su respuesta"
+      "askedHead": "Enviado al cliente, esperando su respuesta",
+      "askedHeadDraft": "En un borrador para el cliente que espera aprobación. Aún no se ha enviado nada."
     },
     "develop": {
       "button": "Desarrollar en ficha técnica",
@@ -2457,6 +2458,9 @@
       "addTitle": "Siguiente paso: añade el tech pack o el brief del cliente",
       "addNote": "Súbelo abajo. Se lee y se revisa, y confirmas la lectura antes de que nada vaya a la fábrica.",
       "addCta": "Añadir tech pack o brief",
+      "readTitle": "Siguiente paso: revisar lo leído de {file}",
+      "readNote": "El agente ha leído el archivo y ha enumerado lo que falta o no está claro. Compare la lectura con el archivo y confírmela. Nada cuenta hasta que lo haga.",
+      "readCta": "Revisar la lectura",
       "packWaitTitle": "Siguiente paso: envía el tech pack a {party}",
       "packWaitNote": "El paquete para {party} está aprobado y espera envío: todavía no hay buzón ni dirección conectados.",
       "handover": "Pasar a producción"

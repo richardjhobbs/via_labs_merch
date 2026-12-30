@@ -93,3 +93,10 @@ test('a handed-over file is sorted by a clear name: a company document never ope
   assert.equal(sortByName('ST-100 BOM v2.xlsx'), 'style');
   assert.equal(sortByName('scan0042.pdf'), null);
 });
+
+test('a material specification never says the same thing twice', async () => {
+  const { specParts } = await import('./pack');
+  assert.deepEqual(specParts({ description: '2x2 rib', composition: '95% cotton 5% elastane', construction: '2x2 rib', weight: '380 gsm' }), ['2x2 rib', '95% cotton 5% elastane', '380 gsm']);
+  assert.deepEqual(specParts({ description: '100% polyester 40/2', composition: '100% polyester', construction: null, weight: null }), ['100% polyester 40/2']);
+  assert.deepEqual(specParts({ description: 'Brushed back fleece', composition: '80% cotton 20% polyester', construction: null, weight: '300 gsm' }), ['Brushed back fleece', '80% cotton 20% polyester', '300 gsm']);
+});

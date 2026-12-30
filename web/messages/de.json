@@ -2327,7 +2327,7 @@
       "asked": "Entwurf {ref} liegt in der Freigabeliste.",
       "openQueue": "Freigabeliste öffnen",
       "checking": "Das Dokument wird auf Lücken und Widersprüche geprüft…",
-      "confirmNote": "{n} offene Fragen zu diesem Dokument. Sie können es bestätigen und die Fragen trotzdem stellen.",
+      "confirmNote": "{n, plural, one {# offene Frage} other {# offene Fragen}} zu diesem Dokument. Sie können es bestätigen und die Fragen trotzdem stellen.",
       "sev": {
         "blocker": "Vor dem Muster nötig",
         "query": "Wir machen so weiter, sofern nichts anderes kommt",
@@ -2362,7 +2362,8 @@
         "waiting": "Die Antwort des Kunden beantwortet {n} offene Punkte. Sie warten auf Ihre Prüfung.",
         "check": "Antworten prüfen"
       },
-      "askedHead": "An den Kunden gesendet, Antwort steht aus"
+      "askedHead": "An den Kunden gesendet, Antwort steht aus",
+      "askedHeadDraft": "In einem Entwurf an den Kunden, der auf Freigabe wartet. Es wurde noch nichts gesendet."
     },
     "develop": {
       "button": "Zu einem Tech Pack entwickeln",
@@ -2457,6 +2458,9 @@
       "addTitle": "Nächster Schritt: das Tech Pack oder Briefing des Kunden hinzufügen",
       "addNote": "Laden Sie es unten hoch. Es wird gelesen und geprüft, und Sie bestätigen die Auslesung, bevor etwas an die Fabrik geht.",
       "addCta": "Tech Pack oder Briefing hinzufügen",
+      "readTitle": "Nächster Schritt: prüfen, was aus {file} gelesen wurde",
+      "readNote": "Der Agent hat die Datei gelesen und aufgelistet, was fehlt oder unklar ist. Vergleichen Sie das Gelesene mit der Datei und bestätigen Sie es dann. Vorher zählt nichts davon.",
+      "readCta": "Gelesenes prüfen",
       "packWaitTitle": "Nächster Schritt: das Tech Pack an {party} senden",
       "packWaitNote": "Das Paket für {party} ist freigegeben und wartet auf den Versand: Es ist noch kein Postfach und keine Adresse dafür verbunden.",
       "handover": "An die Produktion übergeben"

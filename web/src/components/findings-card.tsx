@@ -10,7 +10,7 @@ import { askFindings, decideFinding, reassessRecord, confirmProposed } from '@/a
 
 const PILL = { blocker: 'pill crit', query: 'pill warn', note: 'pill' } as const;
 
-export async function FindingsCard({ findings, slug, styleId, recordId, canEdit, hasCustomer, assessedAt, tz, threadOf = {} }: { threadOf?: Record<string, string>; findings: FindingRow[]; slug: string; styleId: string; recordId: string; canEdit: boolean; hasCustomer: boolean; assessedAt: string | null; tz: string }) {
+export async function FindingsCard({ unsent = false, findings, slug, styleId, recordId, canEdit, hasCustomer, assessedAt, tz, threadOf = {} }: { unsent?: boolean; threadOf?: Record<string, string>; findings: FindingRow[]; slug: string; styleId: string; recordId: string; canEdit: boolean; hasCustomer: boolean; assessedAt: string | null; tz: string }) {
   const t = await getTranslations('styles.assess');
   const n = findingCounts(findings);
   // points the customer's reply was matched to: a person confirms, corrects or sets aside each proposed answer
@@ -62,7 +62,7 @@ export async function FindingsCard({ findings, slug, styleId, recordId, canEdit,
         </div>
         {canEdit && <div className="mt-3 flex items-center gap-2 flex-wrap"><SubmitButton className="btn primary" form={formId} disabled={!hasCustomer}>{t('ask')}</SubmitButton><span className="muted small">{hasCustomer ? t('askNote') : t('noCustomer')}</span></div>}
       </>}
-      {!!done.filter((f) => f.status === 'asked').length && <div className="mt-4"><b className="small">{t('askedHead')}</b>
+      {!!done.filter((f) => f.status === 'asked').length && <div className="mt-4"><b className="small">{t(unsent ? 'askedHeadDraft' : 'askedHead')}</b>
         {done.filter((f) => f.status === 'asked').map((f) => <div key={f.id} className="small mt-2" style={{ borderTop: '1px solid var(--line2)', paddingTop: 8 }}>
           <span className={f.status === 'answered' ? 'pill ok' : 'pill'}>{t(`status.${f.status}`)}</span> <span className="muted">{t(`area.${f.area}`)}{f.decided_by_name ? ` · ${f.decided_by_name}` : ''}{f.decided_at ? ` · ${new Date(f.decided_at).toLocaleDateString('en-GB', { timeZone: tz, day: '2-digit', month: 'short' })}` : ''}</span>
           <div className="mt-1">{f.status === 'asked' ? f.question : f.detail}</div>

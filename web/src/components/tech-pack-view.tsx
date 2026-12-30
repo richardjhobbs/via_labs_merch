@@ -2,6 +2,7 @@
 // (with a translation beside it when one has been made), labelling, packaging, testing and notes.
 import { getTranslations } from 'next-intl/server';
 import type { TechPack } from '@/lib/records';
+import { specParts } from '@/lib/pack';
 import { LANG_NAMES } from '@/lib/llm';
 
 export async function TechPackView({ tp, lang }: { tp: TechPack; lang?: string | null }) {
@@ -15,7 +16,7 @@ export async function TechPackView({ tp, lang }: { tp: TechPack; lang?: string |
       {!!tp.colourways.length && <div><b>{t('colourways')}</b><div className="flex gap-1 flex-wrap mt-1">{tp.colourways.map((c, i) => <span key={i} className="pill">{c.name}{c.code ? ` ${c.code}` : ''}{c.standard ? ` · ${c.standard}` : ''}</span>)}</div></div>}
       {!!tp.print_colours?.length && <div><b>{t('printColours')}</b><div className="flex gap-1 flex-wrap mt-1">{tp.print_colours.map((c, i) => <span key={i} className="pill">{/^#[0-9a-f]{6}$/i.test(c.code || '') && <span aria-hidden style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: c.code!, marginRight: 5, verticalAlign: -1 }} />}{c.name}{c.code && c.code !== c.name ? ` ${c.code}` : ''}{c.standard ? ` · ${c.standard}` : ''}</span>)}</div></div>}
       {!!tp.bom.length && <div className="tw"><b>{t('bom')}</b><table className="t mt-1" style={{ minWidth: 720 }}><thead><tr><th>{t('bomKind')}</th><th>{t('bomItem')}</th><th>{t('bomSpec')}</th><th>{t('bomColour')}</th><th>{t('bomSupplier')}</th><th>{t('bomQty')}</th></tr></thead><tbody>
-        {tp.bom.map((b, i) => <tr key={i}><td className="muted" style={{ whiteSpace: 'nowrap' }}>{t(`kind.${b.kind}`)}</td><td style={{ minWidth: 140 }}><b>{b.item}</b>{b.placement ? <div className="muted">{b.placement}</div> : null}</td><td style={{ minWidth: 220 }}>{[b.description, b.composition, b.construction, b.weight].filter(Boolean).join(' · ')}</td><td>{b.colour}</td><td style={{ whiteSpace: 'nowrap' }}>{b.supplier}</td><td className="text-right">{b.qty}</td></tr>)}
+        {tp.bom.map((b, i) => <tr key={i}><td className="muted" style={{ whiteSpace: 'nowrap' }}>{t(`kind.${b.kind}`)}</td><td style={{ minWidth: 140 }}><b>{b.item}</b>{b.placement ? <div className="muted">{b.placement}</div> : null}</td><td style={{ minWidth: 220 }}>{specParts(b).join(' · ')}</td><td>{b.colour}</td><td style={{ whiteSpace: 'nowrap' }}>{b.supplier}</td><td className="text-right">{b.qty}</td></tr>)}
       </tbody></table></div>}
       {!!tp.poms.length && <div className="tw"><b>{t('poms')}</b><table className="t mt-1" style={{ minWidth: 640 }}><thead><tr><th>{t('pomCode')}</th><th>{t('pomName')}</th><th className="text-right">{t('pomBase')}</th><th className="text-right">{t('pomTol')}</th><th>{t('pomSizes')}</th></tr></thead><tbody>
         {tp.poms.map((p, i) => <tr key={i}><td className="mono muted" style={{ whiteSpace: 'nowrap' }}>{p.code}</td><td style={{ minWidth: 180 }}>{p.name}</td><td className="text-right" style={{ whiteSpace: 'nowrap' }}>{p.base_value != null ? `${p.base_value}${p.unit ? ` ${p.unit}` : ''}` : ''}{p.base_size ? <span className="muted"> ({p.base_size})</span> : null}</td><td className="text-right" style={{ whiteSpace: 'nowrap' }}>{p.tol_minus != null || p.tol_plus != null ? `−${p.tol_minus ?? '?'} / +${p.tol_plus ?? '?'}` : ''}</td><td className="muted">{p.by_size}</td></tr>)}

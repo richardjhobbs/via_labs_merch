@@ -1,6 +1,7 @@
 'use client';
 // The assistant panel: the company's agent, available on every workspace screen.
 // Conversation lives in sessionStorage per company (gone when the browser closes, like the session).
+import { ChatText } from '@/components/chat-text';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { askAgent, decideFromAssistant, attachedStatus, sortAttached, type ChatTurn, type AskResult } from '@/app/app/[tenant]/assistant-actions';
@@ -321,7 +322,7 @@ export function Assistant({ slug, agentName, who, lang, live, attach = false, st
         {!live && <div className="notice warn">{labels.noKey}</div>}
         {turns.map((m, i) => (
           <div key={i} style={{ display: 'grid', gap: 6 }}>
-            <div className={`msg ${m.role === 'user' ? 'me' : 'ai'}`} style={m.error ? { color: 'var(--crit)' } : m.queued ? { opacity: 0.6 } : undefined}>{m.text}{m.href && <> <a className="btn sm" href={m.href} onClick={(e) => { e.preventDefault(); router.push(m.href!); }} style={{ textDecoration: 'underline' }}>{labels.attachOpen}</a></>}</div>
+            <div className={`msg ${m.role === 'user' ? 'me' : 'ai'}`} style={m.error ? { color: 'var(--crit)' } : m.queued ? { opacity: 0.6 } : undefined}>{m.role === 'user' || m.error ? m.text : <ChatText text={m.text} />}{m.href && <> <a className="btn sm" href={m.href} onClick={(e) => { e.preventDefault(); router.push(m.href!); }} style={{ textDecoration: 'underline' }}>{labels.attachOpen}</a></>}</div>
             {m.queued && !m.hold && <div className="small muted" style={{ justifySelf: 'end', fontSize: 11 }}>{labels.queued.replace('{name}', agentName)}</div>}
             {m.drafts?.map((d) => (
               <div key={d.id} className="card">

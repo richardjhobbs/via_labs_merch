@@ -58,6 +58,8 @@ export default async function StylePage({ params, searchParams }: { params: Prom
   const changes = diffTechPack(prev?.parsed || null, latest?.parsed || null);
   const pending = records.filter((r) => !r.confirmed_at), others = records.filter((r) => r.confirmed_at && r.kind !== 'tech_pack' && r.kind !== 'costing');
   const canEdit = membership.role !== 'viewer' && membership.id !== 'admin';
+  // a tech pack, spec, BOM or brief that is uploaded and read but not yet checked: the next step is to check it, not to upload one
+  const toRead = pending.find((r) => ['tech_pack', 'spec', 'bom', 'brief'].includes(r.kind) && r.read_status !== 'failed') || null;
   const base = `/app/${slug}/styles/${id}`;
   const when = (x: string) => new Date(x).toLocaleString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
   // The next step follows where the style stands (founder, 10 Dec 2026): pack to the factory, the round on its way,
@@ -78,7 +80,8 @@ export default async function StylePage({ params, searchParams }: { params: Prom
   const day = (x: string) => new Date(x.length === 10 ? `${x}T12:00:00Z` : x).toLocaleDateString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short', year: 'numeric' });
   const money = (n: number) => Number(n).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const packParty = ((packDr?.[0]?.parties as { name?: string } | null)?.name) || '';
-  const next: { title: string; note: string; href?: string; cta?: string } | null = !latest ? (canEdit ? { title: t('next.addTitle'), note: t('next.addNote'), href: '#upload', cta: t('next.addCta') } : null)
+  const next: { title: string; note: string; href?: string; cta?: string } | null = !latest && toRead ? (canEdit ? { title: t('next.readTitle', { file: toRead.filename || toRead.title || '' }), note: t('next.readNote'), href: `${base}/records/${toRead.id}`, cta: t('next.readCta') } : null)
+    : !latest ? (canEdit ? { title: t('next.addTitle'), note: t('next.addNote'), href: '#upload', cta: t('next.addCta') } : null)
     : !round && !packDr?.length ? { title: t('pack.nextTitle'), note: t('pack.nextNote'), href: `${base}/pack`, cta: `${t('pack.link')} →` }
     : !round && packDr![0].status !== 'sent' ? { title: t('next.packWaitTitle'), note: t('next.packWaitNote', { party: packParty }), href: `/app/${slug}/queue`, cta: t('next.queue') }
     : !round ? { title: t('next.waitTitle'), note: t('next.waitNote', { party: packParty, date: day((packDr![0].decided_at || packDr![0].created_at) as string) }), href: `${base}?request=1#samples`, cta: t('next.addRound') }

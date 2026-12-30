@@ -58,7 +58,11 @@ export async function updateStyle(form: FormData) {
   const { error } = await sb.from('styles').update(patch).eq('id', id).eq('tenant_id', me.tenant.id);
   if (error) back(path, { error: error.message });
   const changed = (Object.keys(patch) as (keyof typeof patch)[]).filter((k) => String(patch[k] ?? '') !== String(before[k] ?? ''));
-  if (changed.length) await ledger(me, id, 'Design briefs', `Style ${before.code}: ${changed.map((k) => `${k.replace('_', ' ')} ${before[k] ?? '—'} → ${patch[k] ?? '—'}`).join('; ')}`, 'PERSON', { fields: changed });
+  // the ledger names the customer, never its internal id
+  const ids = [before.customer_id, patch.customer_id].filter(Boolean) as string[];
+  const { data: named } = changed.includes('customer_id') && ids.length ? await sb.from('parties').select('id, name').eq('tenant_id', me.tenant.id).in('id', ids) : { data: [] };
+  const shown = (k: keyof typeof patch, v: unknown) => k === 'customer_id' ? (named || []).find((x) => x.id === v)?.name || (v ? 'a customer' : '—') : v ?? '—';
+  if (changed.length) await ledger(me, id, 'Design briefs', `Style ${before.code}: ${changed.map((k) => `${k === 'customer_id' ? 'customer' : k.replace('_', ' ')} ${shown(k, before[k])} → ${shown(k, patch[k])}`).join('; ')}`, 'PERSON', { fields: changed });
   revalidatePath(path); revalidatePath(`/app/${slug}/styles`);
   redirect(`${path}?saved=1`);
 }

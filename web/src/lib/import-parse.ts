@@ -12,6 +12,25 @@ export const COLS = {
   style: ['Style', 'Style no', 'Style number', 'Style code', 'Article', 'Item'], description: ['Description', 'Desc', 'Style description', 'Style name', 'Product'],
   qty: ['Qty', 'Quantity', 'Units', 'Order qty', 'Total qty', 'Pcs', 'Pieces'], fob: ['FOB', 'FOB price', 'FOB USD', 'Price', 'Unit price', 'Cost'],
 };
+// A price column often carries its currency or unit in the heading ("Unit price USD", "FOB (US$)", "Price/pc EUR").
+// The heading is matched with those words taken off, and the currency it names is returned with the value.
+const CUR: Record<string, string> = { usd: 'USD', us: 'USD', eur: 'EUR', euro: 'EUR', gbp: 'GBP', cny: 'CNY', rmb: 'CNY', hkd: 'HKD', sgd: 'SGD', aud: 'AUD', jpy: 'JPY', cad: 'CAD', inr: 'INR', bdt: 'BDT', vnd: 'VND' };
+const UNIT = /(perpiece|perpc|perpcs|perunit|pc|pcs|each|ea)$/;
+export function price(r: Record<string, unknown>): { value: unknown; currency: string | null } {
+  const plain = H(r, ...COLS.fob); if (plain != null) return { value: plain, currency: null };
+  const want = new Set(COLS.fob.map(norm));
+  for (const k of Object.keys(r)) {
+    if (r[k] === '' || r[k] == null) continue;
+    let n = norm(k).replace(UNIT, ''), cur: string | null = null;
+    for (const c of Object.keys(CUR)) { if (n.endsWith(c) && n.length > c.length) { n = n.slice(0, -c.length); cur = CUR[c]; break; } if (n.startsWith(c) && n.length > c.length && want.has(n.slice(c.length).replace(UNIT, ''))) { n = n.slice(c.length); cur = CUR[c]; break; } }
+    n = n.replace(UNIT, '');
+    if (cur && want.has(n)) return { value: r[k], currency: cur };
+    if (want.has(n) && n !== norm(k)) return { value: r[k], currency: null };
+  }
+  return { value: null, currency: null };
+}
+// "Navy / White", "Black, Ecru; Sage": the colours of a PO as a list
+export const colours = (v: unknown): string[] => [...new Set(String(v ?? '').split(/\s*[\/,;|\n]\s*|\s+(?:and|&)\s+/i).map((c) => c.trim()).filter((c) => c && c.length <= 40))].slice(0, 30);
 // "1,200", "$4.50", "4,50" (decimal comma), "1.200,50": numbers as people type them in different countries
 export const num = (v: unknown): number | null => {
   if (v == null || v === '') return null; if (typeof v === 'number') return v;

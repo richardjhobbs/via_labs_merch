@@ -79,7 +79,8 @@ export async function documentContent(file: File): Promise<DocumentInput | null>
 
 // "SHAOXING TIANXIU UMBRELLA CO., LTD." and "Shaoxing Tianxiu Umbrella" are one company.
 const SUFFIX = /\b(co|company|corp|corporation|inc|incorporated|ltd|limited|llc|llp|plc|pte|pvt|private|gmbh|ag|srl|sa|sas|sarl|spa|sl|jsc|bv|nv|oy|ab|aps|kk|pty|sdn|bhd)\b/g;
-const key = (s: string) => s.toLowerCase().replace(/[.,&()'"/-]/g, ' ').replace(SUFFIX, ' ').replace(/\s+/g, ' ').trim();
+// "Joint Stock Company" written out is the same legal form as JSC, so it goes with the suffixes.
+const key = (s: string) => s.toLowerCase().replace(/[.,&()'"/-]/g, ' ').replace(/\bjoint\s+stock\b/g, ' ').replace(SUFFIX, ' ').replace(/\s+/g, ' ').trim();
 export const sameCompany = (a: string, b: string) => { const x = key(a); return !!x && x === key(b); };
 export const findParty = (list: { id: string; name: string }[], name: string | null) => (name && list.find((p) => sameCompany(p.name, name))?.id) || null;
 // A customer named on a tech pack or brief, which is often the trading name only ("NORTHFOLD" for Northfold Supply Co.):

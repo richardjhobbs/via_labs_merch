@@ -105,6 +105,9 @@ table.t tr.click { cursor: pointer; } table.t tr.click:hover td { background: va
 .asst .hd { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
 .asst .log { flex: 1; overflow-y: auto; padding: 12px; display: grid; gap: 10px; align-content: start; background: var(--paper); }
 .asst .msg { max-width: 92%; padding: 9px 12px; border-radius: 10px; font-size: 13.5px; line-height: 1.5; white-space: pre-wrap; }
+.asst .msg .chat-table { border-collapse: collapse; font-size: 12.5px; }
+.asst .msg .chat-table th, .asst .msg .chat-table td { text-align: left; padding: 3px 10px 3px 0; vertical-align: top; border-bottom: 1px solid var(--card-line); }
+.asst .msg .chat-table th { font-weight: 600; white-space: nowrap; }
 .asst .msg.me { margin-left: auto; background: var(--accent); color: var(--on-accent); }
 .asst .msg.ai { background: var(--surface); border: 1px solid var(--line); }
 .asst .card { background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--highlight); border-radius: 10px; padding: 10px 12px; font-size: 13px; }

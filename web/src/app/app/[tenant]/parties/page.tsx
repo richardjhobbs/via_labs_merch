@@ -46,7 +46,7 @@ export default async function Parties({ params, searchParams }: { params: Promis
       {error && <div className="notice crit mt-3">{error}</div>}
       {saved && <div className="notice mt-3">{t('saved')}</div>}
       <div className="split mt-4" style={{ '--side': '280px' } as React.CSSProperties}>
-        <div className="grid gap-5" style={{ minWidth: 0, gridTemplateColumns: 'minmax(0,1fr)' }}>
+        <div className="grid gap-5" style={{ minWidth: 0, gridTemplateColumns: 'minmax(0,1fr)', alignContent: 'start' }}>
           <div><h2 className="mb-2">{t('customers')} <span className="muted">({customers.length})</span></h2><Table rows={customers} /></div>
           <div><h2 className="mb-2">{t('suppliers')} <span className="muted">({suppliers.length})</span></h2><Table rows={suppliers} supplier /><p className="muted small mt-2">{t('tierHelp')}</p></div>
           {archived.length > 0 && <details className="card small"><summary style={{ cursor: 'pointer' }}>{t('remove.archivedList', { n: archived.length })}</summary>

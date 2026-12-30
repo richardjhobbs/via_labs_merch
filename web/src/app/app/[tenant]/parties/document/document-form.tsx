@@ -64,7 +64,9 @@ function Review({ tenant, draft, existing, canBank, onReset }: { tenant: string;
   const [makeOrder, setMakeOrder] = useState(doc.type !== 'company_profile');   // a profile has no order to create
   const money = (n: number | null) => (n == null ? '' : `${doc.currency || ''} ${n.toLocaleString('en', { maximumFractionDigits: 4 })}`.trim());
   const qty = doc.lines.reduce((a, l) => a + (l.qty || 0), 0);
-  const single = doc.lines.length === 1 ? doc.lines[0] : null;
+  // one unit price to offer: a single line, or several lines (colours of one style) that all carry the same price
+  const prices = [...new Set(doc.lines.map((l) => l.unit_price).filter((v): v is number => v != null))];
+  const single = doc.lines.length === 1 ? doc.lines[0] : prices.length === 1 && doc.lines.every((l) => l.unit_price != null) ? { unit_price: prices[0] } : null;
   const meta = { type: doc.type, number: doc.number, date: doc.date, lines: doc.lines, freight: doc.freight, total: doc.total, payment_terms: doc.payment_terms, lead_time_days: doc.lead_time_days, hs_code: doc.hs_code, milestones: doc.milestones, closures: doc.closures, products: doc.products };
   return (
     <form action={action}>
@@ -84,7 +86,7 @@ function Review({ tenant, draft, existing, canBank, onReset }: { tenant: string;
           <div className="grid gap-3 mt-3 md:grid-cols-3">
             <label className="f"><span>{t('po')}</span><input className="input" name="po" required maxLength={60} defaultValue={doc.number || ''} /></label>
             <label className="f"><span>{t('etd')}</span><input className="input" name="etd" type="date" required defaultValue={draft.etd} /></label>
-            <label className="f"><span>{t('incoterm')}</span><input className="input" name="incoterm" maxLength={10} defaultValue={doc.incoterm || ''} /></label>
+            <label className="f"><span>{t('incoterm')}</span><input className="input" name="incoterm" maxLength={60} defaultValue={doc.incoterm || ''} /></label>
             <label className="f"><span>{t('qty')}</span><input className="input" name="qty" inputMode="numeric" maxLength={12} defaultValue={qty || ''} /></label>
             <label className="f"><span>{t('price')}</span><input className="input" name="fob" inputMode="decimal" maxLength={14} defaultValue={single?.unit_price ?? ''} /></label>
             <label className="f"><span>{t('currency')}</span><input className="input" name="currency" maxLength={3} defaultValue={doc.currency || 'USD'} /></label>

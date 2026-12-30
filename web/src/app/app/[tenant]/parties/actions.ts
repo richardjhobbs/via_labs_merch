@@ -1,4 +1,5 @@
 'use server';
+import { shortName } from '@/lib/party-name';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { getTranslations } from 'next-intl/server';
@@ -41,7 +42,7 @@ export async function addParty(form: FormData) {
   const d = p.data, sb = await supabaseServer();
   const taken = await emailTaken(sb, tenant.id, d.contact_email);
   if (taken) redirect(`/app/${slug}/parties?error=${encodeURIComponent(taken)}`);
-  const { data: party, error } = await sb.from('parties').insert({ tenant_id: tenant.id, ...row(d), short: d.name.split(/\s+/)[0], meta: { source: 'manual', ...(d.address ? { address: d.address } : {}) } }).select('id').single();
+  const { data: party, error } = await sb.from('parties').insert({ tenant_id: tenant.id, ...row(d), short: shortName(d.name), meta: { source: 'manual', ...(d.address ? { address: d.address } : {}) } }).select('id').single();
   if (error || !party) redirect(`/app/${slug}/parties?error=${encodeURIComponent(error?.message || 'failed')}`);
   if (contactName(d)) await sb.from('contacts').insert({ tenant_id: tenant.id, party_id: party.id, name: contactName(d), email: d.contact_email || null, phone: d.contact_phone || null, lang: d.lang || null, is_primary: true });
   await sb.rpc('ledger_append', { p_tenant: tenant.id, p_channel: 'Console', p_actor: membership.display_name || user.email, p_actor_user: user.id, p_counterparty: d.name, p_stream: 'Setup', p_order: null, p_what: `Added ${d.kind.replace('_', ' ')} ${d.name}`, p_gate: 'Logged', p_gated: false, p_ref: {} });
@@ -66,7 +67,8 @@ export async function updateParty(form: FormData) {
   const meta = { ...((old.meta as Record<string, unknown>) || {}) };
   if ((meta.address || '') !== (d.address || '')) changed.push('address');
   if (d.address) meta.address = d.address; else delete meta.address;
-  const short = old.short === old.name.split(/\s+/)[0] ? d.name.split(/\s+/)[0] : old.short;
+  // a short name nobody chose follows the name; one a person set stays
+  const short = !old.short || old.short === old.name.split(/\s+/)[0] || old.short === shortName(old.name) ? shortName(d.name) : old.short;
   const { error } = await sb.from('parties').update({ ...next, short, meta }).eq('id', id).eq('tenant_id', tenant.id);
   if (error) redirect(`${back}?error=${encodeURIComponent(error.message)}`);
   const contacts = (old.contacts || []) as { id: string; name: string; email: string | null; phone: string | null; is_primary: boolean }[];
@@ -125,11 +127,21 @@ export async function readDocument(_prev: ReadState, form: FormData): Promise<Re
   const sellerMatch = findParty(list, doc.seller.name);
   const { data: confirmed } = sellerMatch ? await sb.from('party_bank_accounts').select('account_no').eq('party_id', sellerMatch).eq('tenant_id', tenant.id).eq('status', 'confirmed') : { data: [] };
   const days = doc.lead_time_days, from = doc.date && !isNaN(Date.parse(doc.date)) ? doc.date : null;
-  const etd = doc.milestones.etd || (from && days ? new Date(Date.parse(from) + days * 86_400_000).toISOString().slice(0, 10) : '');
+  // a customer's PO often prints the ex-factory date only: it is offered as the ship date for the person to check,
+  // as the orders import does, never left empty
+  const etd = doc.milestones.etd || (from && days ? new Date(Date.parse(from) + days * 86_400_000).toISOString().slice(0, 10) : '') || doc.milestones.exf || '';
   return { draft: { file: file.name, doc, etd, buyerMatch: findParty(list, doc.buyer.name), sellerMatch, buyerIsUs: isUs(doc.buyer.name), sellerIsUs: isUs(doc.seller.name), sellerConfirmed: (confirmed || []).map((c) => c.account_no) } };
 }
 
-const OrderFields = z.object({ po: z.string().trim().max(60), description: z.string().max(2000), qty: z.string().max(12), fob: z.string().max(14), currency: z.string().max(3), etd: z.string().max(10), incoterm: z.string().max(10) });
+// "FOB Hai Phong" is a term and its named place: the term is stored as the three letters, and the place as the port
+// of loading for a term named at origin or the port of discharge for one named at destination.
+function termOf(v: string): { incoterm: string | null; pol?: string; pod?: string } {
+  const m = v.trim().match(/^(EXW|FCA|FAS|FOB|CFR|CIF|CPT|CIP|DAP|DPU|DDP)\b[\s,:-]*(.*)$/i);
+  if (!m) return { incoterm: v.trim().slice(0, 10) || null };
+  const term = m[1].toUpperCase(), place = m[2].trim().slice(0, 60);
+  return { incoterm: term, ...(place ? (['EXW', 'FCA', 'FAS', 'FOB'].includes(term) ? { pol: place } : { pod: place }) : {}) };
+}
+const OrderFields = z.object({ po: z.string().trim().max(60), description: z.string().max(2000), qty: z.string().max(12), fob: z.string().max(14), currency: z.string().max(3), etd: z.string().max(10), incoterm: z.string().max(60) });
 
 // Step 2: a person has checked the draft. Create or link the two parties and, if asked, the order.
 export async function saveDocument(_prev: ReadState, form: FormData): Promise<ReadState> {
@@ -172,7 +184,7 @@ export async function saveDocument(_prev: ReadState, form: FormData): Promise<Re
     if (!p.success) return 'bad';
     const d = p.data;
     const closures = prefix === 's_' ? docClosures : [], products = prefix === 's_' ? docProducts : '';
-    const { data, error } = await sb.from('parties').insert({ tenant_id: tenant.id, ...row(d), short: d.name.split(/\s+/)[0], meta: { source: 'document', file, ...(d.address ? { address: d.address } : {}), ...(closures.length ? { closures } : {}), ...(products ? { products } : {}) } }).select('id, country').single();
+    const { data, error } = await sb.from('parties').insert({ tenant_id: tenant.id, ...row(d), short: shortName(d.name), meta: { source: 'document', file, ...(d.address ? { address: d.address } : {}), ...(closures.length ? { closures } : {}), ...(products ? { products } : {}) } }).select('id, country').single();
     if (error || !data) return 'bad';
     // an address already on file at another company stays there: the contact is saved without it
     const mailFree = !(await emailTaken(sb, tenant.id, d.contact_email, data.id));
@@ -199,7 +211,7 @@ export async function saveDocument(_prev: ReadState, form: FormData): Promise<Re
 
   if (makeOrder && o.success) {
     const d = o.data;
-    const { data: order, error } = await sb.from('orders').insert({ tenant_id: tenant.id, po: d.po, destination: buyer?.country?.toUpperCase() || null, customer_id: buyer?.id || null, factory_id: seller?.id || null, owner_user_id: user.id, description: d.description || null, qty: Math.round(Number(d.qty)) || null, fob: Number(d.fob) || null, currency: (d.currency || 'USD').toUpperCase(), incoterm: d.incoterm || null, source: 'document', meta: { document: { file, ...extra } } }).select('id').single();
+    const { data: order, error } = await sb.from('orders').insert({ tenant_id: tenant.id, po: d.po, destination: buyer?.country?.toUpperCase() || null, customer_id: buyer?.id || null, factory_id: seller?.id || null, owner_user_id: user.id, description: d.description || null, qty: Math.round(Number(d.qty)) || null, fob: Number(d.fob) || null, currency: (d.currency || 'USD').toUpperCase(), ...termOf(d.incoterm), source: 'document', meta: { document: { file, ...extra } } }).select('id').single();
     if (error || !order) return { error: error?.message || t('nothing') };
     await log(null, `Created PO ${d.po} from ${file}`, order.id);
     // the agent drafts the critical path from the PO's own dates, the ETD and the factory's closures; a person confirms it

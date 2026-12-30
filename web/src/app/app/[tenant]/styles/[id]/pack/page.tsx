@@ -8,7 +8,7 @@ import { requireTenant } from '@/lib/tenant';
 import { supabaseServer } from '@/lib/supabase/server';
 import { loadPack, packRoute } from '@/lib/pack-load';
 import { capFor, mb } from '@/lib/connectors/mime';
-import { packCount, type Clarification } from '@/lib/pack';
+import { packCount, specParts, type Clarification } from '@/lib/pack';
 import { LANG_NAMES } from '@/lib/llm';
 import { SubmitButton } from '@/components/submit-button';
 import { PrintButton } from '@/app/app/[tenant]/esg/report/[id]/print-button';
@@ -85,7 +85,7 @@ export default async function PackPage({ params, searchParams }: { params: Promi
         {!!p.printColours.length && <div className="mt-4"><b>{tp('printColours')}</b><div className="flex gap-1 flex-wrap mt-1">{p.printColours.map((c, i) => <span key={i} className="pill">{c.name}{c.code && c.code !== c.name ? ` ${c.code}` : ''}{c.standard ? ` · ${c.standard}` : ''}</span>)}</div></div>}
         {(!!p.bom.length || !!p.clar.materials.length) && <div className="mt-4"><b>{tp('bom')}</b>
           {!!p.bom.length && <div className="tw"><table className="t mt-1" style={{ minWidth: 640 }}><thead><tr><th>{tp('bomKind')}</th><th>{tp('bomItem')}</th><th>{tp('bomSpec')}</th><th>{tp('bomColour')}</th>{!p.extract && <th>{tp('bomSupplier')}</th>}<th>{tp('bomQty')}</th></tr></thead><tbody>
-            {p.bom.map((b, i) => <tr key={i}><td className="muted" style={{ whiteSpace: 'nowrap' }}>{tp(`kind.${b.kind}`)}</td><td style={{ minWidth: 140 }}><b>{b.item}</b>{b.placement ? <div className="muted">{b.placement}</div> : null}</td><td style={{ minWidth: 220 }}>{[b.description, b.composition, b.construction, b.weight].filter(Boolean).join(' · ')}</td><td>{b.colour}</td>{!p.extract && <td style={{ whiteSpace: 'nowrap' }}>{b.supplier}</td>}<td className="text-right">{b.qty}</td></tr>)}
+            {p.bom.map((b, i) => <tr key={i}><td className="muted" style={{ whiteSpace: 'nowrap' }}>{tp(`kind.${b.kind}`)}</td><td style={{ minWidth: 140 }}><b>{b.item}</b>{b.placement ? <div className="muted">{b.placement}</div> : null}</td><td style={{ minWidth: 220 }}>{specParts(b).join(' · ')}</td><td>{b.colour}</td>{!p.extract && <td style={{ whiteSpace: 'nowrap' }}>{b.supplier}</td>}<td className="text-right">{b.qty}</td></tr>)}
           </tbody></table></div>}
           <Clar list={p.clar.materials} /></div>}
         {(!!p.poms.length || !!p.clar.measurements.length) && <div className="mt-4"><b>{tp('poms')}</b>
