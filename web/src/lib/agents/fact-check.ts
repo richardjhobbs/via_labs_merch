@@ -55,9 +55,16 @@ export const UNCHECKED = 'Not checked against the record (the check could not ru
 export async function checkDraftFacts(tenantId: string, evidence: string[], draft: string): Promise<FactCheck> {
   if (!hasLlm() || !draft.trim()) return { ran: false, unsupported: [] };
   try {
-    const r = await jsonCall({ profile: 'standard', size: 'small', system: FACT_SYSTEM, user: `SOURCES\n${sourcesText(evidence)}\n\nDRAFT\n${draft}`, maxTokens: 1200 });
+    // a check that did not answer is tried once more before the draft is let through marked unchecked
+    const ask = () => jsonCall({ profile: 'standard', size: 'small', system: FACT_SYSTEM, user: `SOURCES\n${sourcesText(evidence)}\n\nDRAFT\n${draft}`, maxTokens: 2500 });
+    let r = await ask();
     await recordUsage(tenantId, { tokensIn: r.usage.tokensIn, tokensOut: r.usage.tokensOut, cost: r.usage.cost }, 'factcheck').catch(() => {});
-    if (r.error || r.data == null) return { ran: false, unsupported: [] };
+    if (r.error || r.data == null) {
+      console.error('[factcheck] no answer, trying again:', r.error || 'empty');
+      r = await ask();
+      await recordUsage(tenantId, { tokensIn: r.usage.tokensIn, tokensOut: r.usage.tokensOut, cost: r.usage.cost }, 'factcheck').catch(() => {});
+    }
+    if (r.error || r.data == null) { console.error('[factcheck] could not run:', r.error || 'empty'); return { ran: false, unsupported: [] }; }
     return { ran: true, unsupported: readFactCheck(r.data) };
   } catch (e) { console.error('[factcheck]', e instanceof Error ? e.message : String(e)); return { ran: false, unsupported: [] }; }
 }

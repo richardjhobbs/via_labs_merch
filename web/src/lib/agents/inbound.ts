@@ -13,7 +13,7 @@ import { fileAttachmentAsRecord, fileAttachmentOnOrder } from '@/lib/connectors/
 import { readAttachments } from '@/lib/connectors/read-attachments';
 import { plmOf } from '@/lib/connectors/plm';
 import { recordKindOf, readableRecord } from '@/lib/records';
-import { REPLY_RULES, SUPPLIER_REPLY_RULES, ATTACHED_RULES } from '@/lib/assess';
+import { REPLY_RULES, SUPPLIER_REPLY_RULES, ATTACHED_RULES, RELAY_RULES } from '@/lib/assess';
 import { openAgentDrafts, keepOneOpen } from '@/lib/open-draft';
 import { hasLlm } from '@/lib/llm';
 
@@ -242,7 +242,9 @@ Extracted: PO ${po || 'none matched'}; reported dates ${JSON.stringify(parsed?.r
     if (kept.length) onPo = `\nKept on PO ${ord.po} as ${kept.length === 1 ? 'a file' : 'files'} of the order: ${kept.join(', ')}. Do not tell the approver it is not filed.`;
   }
   const reading = got.note;
-  const brief = reading ? `${brief0}${reading}${onPo}\n\n${ATTACHED_RULES}` : `${brief0}${onPo}`;
+  // a customer's decision is no use until the supplier who acts on it has it
+  const relay = isCustomer && (orderId || styleId) ? `\n\n${RELAY_RULES}` : '';
+  const brief = reading ? `${brief0}${reading}${onPo}\n\n${ATTACHED_RULES}${relay}` : `${brief0}${onPo}${relay}`;
   const r = await runAgent({ tenantId: T, trigger: 'inbound', track, sourceMessageId: messageId, customerId, deadlineAt: opts.deadlineAt, messages: [{ role: 'user', content: brief }] });
   const otherIds = [...new Set((otherDr || []).map((d) => d.party_id as string).filter(Boolean))];
   // the model did not answer (key, credit, busy, down) or the job ran out of time: the run is tried again by the drain

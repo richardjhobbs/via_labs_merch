@@ -38,6 +38,15 @@ export const ATTACHED_RULES = `A file came with this message and what it says is
 - The reply lists only what is wrong or open, most important first, each in one or two lines. Do not repeat the lines that are right.
 - In the impact line say what the file is, what it decides in its own words, that it was read by machine and a person should open it, and what a person has to record or decide.`;
 
+// A customer's message that the factory has to act on (founder, 30 Dec 2026: the agent answered the customer's PP
+// decision and told the factory nothing; "it's no good if it's just having a dialogue with the buyer").
+export const RELAY_RULES = `Pass it on to whoever has to act. When this customer's message decides, approves, corrects or changes something the factory or another supplier on this PO or style must act on (a sample decision and its conditions, a measurement to make to spec, a quantity, colour, date, label or packing change, a go-ahead to cut or to proceed, a hold), also queue ONE message to that supplier with queue_draft, in a second call, on the same PO or style:
+- Each point is an instruction with its figures ("make body length to spec 71.0 cm, the PP sample measured 73.0"), then what stays on hold and why (a colour or step the customer has not approved), then what we need back from them and nothing else.
+- Their work only: never the customer's price, in-store date discussions or points that change nothing for them. Their language with body_en. Two to six lines, no headings.
+- A message of ours to them still waiting for approval is rewritten by queue_draft, so write it complete as it should go now.
+- When the customer's decision is one a person records (a sample approval or rejection), say first in that draft's impact line that the decision is not yet recorded and that approving this message passes it to the supplier.
+- When the message changes nothing for any supplier, write none and say so in your reply here.`;
+
 export const STATUS_RULES = `When a customer or supplier asks where things stand, answer that question and nothing else, in a few plain lines, from the record as it is today:
 - Who has a sample is what the record says. A sample its maker sent comes to us unless the record names the customer as the receiver: never tell a customer that it is with them or on its way to them. Give the sent date, courier and waybill the record holds, then whether we have received it.
 - When the record shows it sent but not received, and its due date has passed or it was sent more than seven days ago, say plainly that it has not reached us and that we are chasing it. Never write around a late sample as if it were on schedule.
