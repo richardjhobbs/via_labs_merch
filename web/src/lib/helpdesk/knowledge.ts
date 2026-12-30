@@ -119,7 +119,7 @@ VIA Merch gives a merchandising team (buying office, brand, factory, trading com
 
 ## Team, working hours, profile
 - Settings, Team: invite people, set role, job title, customers and tracks. Managers cannot make or change an owner; nobody changes their own role; the last owner stays.
-- Working hours: the company's days, hours and time zone. Background agent work runs inside them. Your morning brief arrives at 07:00 in your own time zone on working days.
+- Working hours: the company's days, hours and time zone. Background agent work runs inside them. Your morning brief arrives at 07:00 in your own time zone on working days. VIA Labs can instead set a company to a progress update by email on chosen days (for example Monday and Thursday): what was completed and what is on plan for the week ahead. The brief, alerts and waiting decisions then stay on My day and in the queue and are not emailed.
 - Profile: name, photo, phone, language, day or night view.
 
 ## Privacy and VIA Labs access

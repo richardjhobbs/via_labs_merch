@@ -11,11 +11,12 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { extract, recordUsage, MODEL, SMALL_MODEL } from '@/lib/llm';
 import { listOrders } from '@/lib/orders';
-import { today, isoOf } from '@/lib/core/path';
+import { today, isoOf, dayOf } from '@/lib/core/path';
 import { brandedHtml, sendMail } from '@/lib/mail';
 import { capacityConflicts, defaultPriority, type Conflict, type ConflictOrder } from './manager-rules';
 import { queueBrief, type Brief } from './order-agent';
-import { hoursOf, isWorkingDay, localDay, morningDue, validTz } from '@/lib/work-hours';
+import { hoursOf, isWorkingDay, local, localDay, morningDue, validTz } from '@/lib/work-hours';
+import { daysSinceLast, emailDays, progressUpdate } from '@/lib/email-schedule';
 
 type Client = SupabaseClient<any, 'merch', any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 const APP = process.env.NEXT_PUBLIC_APP_URL || 'https://merch.getvia.xyz';
@@ -187,7 +188,8 @@ export async function morningBrief(tenantId: string) {
 
 // Every minute: email each person their morning brief once, at 07:00 in their own time zone (memberships.tz, else
 // the company's) on the company's working days. Owners and managers get the company brief, a desk's senior
-// merchandiser gets that desk's. Briefs older than 20 hours are not sent.
+// merchandiser gets that desk's. Briefs older than 20 hours are not sent. A company with settings.emails.days gets
+// one progress update per person on those days instead (lib/email-schedule.ts); the brief itself stays on My day.
 export async function deliverBriefs(sb: Client, deadline: number) {
   const since = new Date(Date.now() - 20 * 3600e3).toISOString();
   const { data: fresh } = await sb.from('agent_memory').select('tenant_id, agent_id, brief, created_at').is('order_id', null).gte('created_at', since).order('created_at', { ascending: false }).limit(200);
@@ -202,6 +204,7 @@ export async function deliverBriefs(sb: Client, deadline: number) {
   ]);
   const admin = supabaseAdmin();
   let sent = 0;
+  const books = new Map<string, Awaited<ReturnType<typeof snapshot>>>();
   for (const p of people || []) {
     if (Date.now() > deadline - 3000) break;
     const t = (tenants || []).find((x) => x.id === p.tenant_id); if (!t) continue;
@@ -209,6 +212,8 @@ export async function deliverBriefs(sb: Client, deadline: number) {
     if (!mine.length) continue;
     const tz = validTz(p.tz as string) ? (p.tz as string) : (t.tz as string) || 'UTC';
     if (!morningDue(new Date(), tz, hoursOf(t.tz as string, t.settings))) continue;
+    const days = emailDays(t.settings), dow = local(new Date(), tz).dow;
+    if (days && !days.includes(dow)) continue;
     const key = `brief_sent:${p.id}:${localDay(new Date(), tz)}`;
     const { data: done } = await sb.from('app_config').select('key').eq('key', key).maybeSingle();
     if (done) continue;
@@ -216,6 +221,17 @@ export async function deliverBriefs(sb: Client, deadline: number) {
     const to = (await admin.auth.admin.getUserById(p.user_id as string)).data?.user?.email;
     if (!to) continue;
     const link = `${APP}/app/${t.slug}`;
+    if (days) {
+      if (!books.has(t.id as string)) books.set(t.id as string, await snapshot(sb, t.id as string, ''));
+      const s = books.get(t.id as string)!, whole = mine.some((a) => a.layer === 'manager'), desks = mine.map((a) => a.id as string);
+      const orders = whole ? s.orders : s.orders.filter((o) => desks.includes(s.agentOf.get(o.id)?.parent_agent_id as string));
+      const u = progressUpdate(orders, dayOf(localDay(new Date(), tz)), daysSinceLast(days, dow));
+      if (!u) continue;
+      const title = `Progress at ${t.name}`;
+      await sendMail({ to, subject: `VIA Merch: ${u.subject} at ${t.name}`, text: `${u.paragraphs.join('\n')}\n\n${link}`, html: brandedHtml({ title, paragraphs: u.paragraphs, cta: { label: 'Open My day', url: link } }) }).catch(() => null);
+      sent++;
+      continue;
+    }
     for (const a of mine) {
       const b = latest.get(a.id as string)!.brief;
       const paras = [b.headline, ...(b.top_actions || []).map((x) => `${x.po ? `PO ${x.po}: ` : ''}${x.what.replace(/\.\s*$/, '')}. Who: ${String(x.who || '').replace(/\s*\(([^)]*)\)/g, ', $1')}.`), ...(a.layer === 'desk' ? (b.sections?.[0]?.lines || []).slice(0, 10) : [])];

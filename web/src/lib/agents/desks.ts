@@ -12,6 +12,7 @@ import { recordOutbound } from '@/lib/threads';
 import { brandedHtml, sendMail } from '@/lib/mail';
 import { decide, effectiveLevel, nextUp, type ChainLink, type Gate, type Layer } from './authority';
 import { ensureOrderAgent, parentFor } from './order-agent';
+import { emailDays } from '@/lib/email-schedule';
 import { hoursOf, isWorkingTime, workingMinutesBetween } from '@/lib/work-hours';
 
 type Client = SupabaseClient<any, 'merch', any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -112,7 +113,7 @@ export async function riseStale(sb: Client, tenantId: string) {
     mail.set(key, [...(mail.get(key) || []), `Q-${d.seq}: ${d.title}`]);
     risen++;
   }
-  if (mail.size) {
+  if (mail.size && !emailDays(t?.settings)) { // on scheduled updates the queue shows them, no email
     const admin = supabaseAdmin();
     const { data: tops } = await sb.from('memberships').select('user_id').eq('tenant_id', tenantId).in('role', ['owner', 'manager']);
     const link = `${APP}/app/${t?.slug}/queue`;
