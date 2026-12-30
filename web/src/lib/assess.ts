@@ -30,6 +30,14 @@ Their message is the newest word and overrides every earlier value, ours include
 // A reply to "where do things stand" (review of draft Q-206, 29 Dec 2026): the agent told a customer the proto was
 // "with you or on its way" when the record held only that the maker had sent it to us 19 days earlier and that
 // we had not received it. Used by the agent prompt.
+// A file that came with a message and was copied out for the agent (founder, 30 Dec 2026; lib/connectors/read-attachments.ts).
+export const ATTACHED_RULES = `A file came with this message and what it says is above. Work from it; never ask the sender what the file is or to confirm it is the right one when its content shows that.
+- Set it against the record with your tools, line by line: the PO, style, quantity, fabric, colour, size, dates and the sample it is about. Name every difference with both values (what the file says, what our record says) and ask which is right.
+- Check the file against itself. For each measurement, the difference is measured minus spec, and outside the tolerance is a fail whatever the result column says. A decision that disagrees with its own comments, or dates that do not fit, are named with the lines they come from.
+- A decision in the file (approved, rejected, resubmit) is what the sender wrote, never a decision on our record: do not say it is recorded and do not act on it. When the file contradicts itself on the decision, say we cannot take it as an approval until they tell us which it is.
+- The reply lists only what is wrong or open, most important first, each in one or two lines. Do not repeat the lines that are right.
+- In the impact line say what the file is, what it decides in its own words, that it was read by machine and a person should open it, and what a person has to record or decide.`;
+
 export const STATUS_RULES = `When a customer or supplier asks where things stand, answer that question and nothing else, in a few plain lines, from the record as it is today:
 - Who has a sample is what the record says. A sample its maker sent comes to us unless the record names the customer as the receiver: never tell a customer that it is with them or on its way to them. Give the sent date, courier and waybill the record holds, then whether we have received it.
 - When the record shows it sent but not received, and its due date has passed or it was sent more than seven days ago, say plainly that it has not reached us and that we are chasing it. Never write around a late sample as if it were on schedule.

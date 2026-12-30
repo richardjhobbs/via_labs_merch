@@ -10,9 +10,10 @@ import { findOrCreateThread, threadMessages } from '@/lib/threads';
 import { latestBrief, briefForAgent, queueBrief } from './order-agent';
 import { ALL_STREAMS, streamForTrack, type Track } from '@/lib/tracks';
 import { fileAttachmentAsRecord } from '@/lib/connectors/attachments';
+import { readAttachments } from '@/lib/connectors/read-attachments';
 import { plmOf } from '@/lib/connectors/plm';
 import { recordKindOf, readableRecord } from '@/lib/records';
-import { REPLY_RULES, SUPPLIER_REPLY_RULES } from '@/lib/assess';
+import { REPLY_RULES, SUPPLIER_REPLY_RULES, ATTACHED_RULES } from '@/lib/assess';
 import { openAgentDrafts, keepOneOpen } from '@/lib/open-draft';
 import { hasLlm } from '@/lib/llm';
 
@@ -71,7 +72,9 @@ export async function processInbound(messageId: string, opts: { deadlineAt?: num
   const devOn = !!(tn?.settings as { tracks?: { development?: boolean } } | null)?.tracks?.development;
   const names = (parties || []).map((p) => `${p.name}${p.short ? ` (${p.short})` : ''}`).join('; ');
 
-  const { data: parsed, usage } = await extract(Parsed, `You read inbound messages for a garment merchandising team and extract facts. Known customers and suppliers: ${names || 'none'}. Known PO numbers: ${(orders || []).map((o) => o.po).join(', ') || 'none'}. Known style codes in development: ${(styles || []).slice(0, 80).map((x) => x.code).join(', ') || 'none'}. Today is ${new Date().toISOString().slice(0, 10)}. Dates must be YYYY-MM-DD; only include dates the sender states, never ones they ask for.`, `From: ${m.sender_name || ''} <${m.from_addr || ''}>\nSubject: ${(m.raw as { subject?: string })?.subject || ''}\n\n${m.text}`);
+  // a file's name often carries the PO or style code the message leaves out, so the reader is given the names
+  const { data: attNames } = await sb.from('attachments').select('filename').eq('message_id', messageId);
+  const { data: parsed, usage } = await extract(Parsed, `You read inbound messages for a garment merchandising team and extract facts. Known customers and suppliers: ${names || 'none'}. Known PO numbers: ${(orders || []).map((o) => o.po).join(', ') || 'none'}. Known style codes in development: ${(styles || []).slice(0, 80).map((x) => x.code).join(', ') || 'none'}. Today is ${new Date().toISOString().slice(0, 10)}. Dates must be YYYY-MM-DD; only include dates the sender states, never ones they ask for.`, `From: ${m.sender_name || ''} <${m.from_addr || ''}>\nSubject: ${(m.raw as { subject?: string })?.subject || ''}${(attNames || []).length ? `\nAttached files: ${(attNames || []).map((a) => a.filename).join(', ')}` : ''}\n\n${m.text}`);
   await recordUsage(T, { tokensIn: usage.tokensIn, tokensOut: usage.tokensOut, cost: usage.cost });
 
   // link party and order
@@ -83,7 +86,6 @@ export async function processInbound(messageId: string, opts: { deadlineAt?: num
   // A reference counts only when the message itself carries it: the reader is given the codes on file and can
   // hand one back that the sender never wrote.
   // a file's name counts too: a factory often sends a report with a bare subject and the code only in the file name
-  const { data: attNames } = await sb.from('attachments').select('filename').eq('message_id', messageId);
   const hay = `${(m.raw as { subject?: string })?.subject || ''}\n${m.text || ''}\n${(attNames || []).map((a) => String(a.filename || '').replace(/[_]+/g, ' ')).join('\n')}`.toLowerCase().replace(/\s+/g, ' ');
   const said = (x: string) => !!x && hay.includes(x.toLowerCase().replace(/\s+/g, ' '));
   // The mail conversation it came in on: a reply with no reference belongs to the PO or style of the message it
@@ -196,7 +198,7 @@ export async function processInbound(messageId: string, opts: { deadlineAt?: num
   const otherNote = (otherDr || []).length ? `\nOther replies of ours on this ${orderId ? 'PO' : 'style'} are still waiting for approval, written before this message arrived:\n${(otherDr || []).map((d) => `Q-${d.seq} to ${(d.parties as unknown as { name: string } | null)?.name || 'another party'} ("${d.title}"):\n---\n${String(d.body_en || d.body).slice(0, 1500)}\n---`).join('\n')}\nRead each against this message. Where this message settles, changes or contradicts what one says (an answer it is still waiting for, a hold that is no longer needed, a date or value now different), rewrite it with queue_draft to that same party and style or PO: that rewrites the waiting draft in place. Write it complete as it should go now, under the same rules as before. Leave a waiting draft alone when this message does not touch it.\n` : '';
   // hand to the agent: capture dates, draft the reply; on production it reads the order agent's brief first
   const ob = orderId && track !== 'development' ? briefForAgent(await latestBrief(sb, orderId)) : null;
-  const brief = track === 'development' ? `An inbound message arrived on the DEVELOPMENT track and was logged${styleHit ? ` against style ${styleHit.code} (${why})` : ' with no style matched'}. Handle it:
+  const brief0 = track === 'development' ? `An inbound message arrived on the DEVELOPMENT track and was logged${styleHit ? ` against style ${styleHit.code} (${why})` : ' with no style matched'}. Handle it:
 1. Think before you draft: work out which style this message is about. Read the style with get_style and set what the sender writes beside its record, its open questions and our message they are answering. If their points do not fit (they answer questions we did not ask on this style, or name parts its tech pack does not have), it is about another style: look at this customer's other styles with search_styles and get_style and find the one whose open questions they answer. When another style clearly fits, work and draft against that one and say in the draft's impact line that the message was filed on the wrong style. When you cannot tell which style it is about, answer none of the points: queue a two-line reply that thanks them and asks which style their answers are for, and say why in the impact line. If a tech pack, brief, swatch, lab dip, strike-off or sample is mentioned, say what the record shows about it. Do not record any decision: approvals and rejections are a person's action.
 2. Queue one reply with queue_draft on stream "${stream}"${styleHit ? ` with style "${styleHit.code}"` : ''} to the sender${party ? ` (${party.name})` : ''}, in ${LANG_NAMES[parsed?.lang || 'en'] || 'their language'} with body_en, answering their asks from the record. ${supplier ? `They are a supplier: follow these rules exactly:\n${SUPPLIER_REPLY_RULES}` : `When they answer or agree points we raised, follow these rules exactly:\n${REPLY_RULES}`}
 ${openNote}${otherNote} Price, a sample approval, a promised sample date and anything not on the record need a person: say so in the draft's impact and do not promise it.
@@ -225,6 +227,9 @@ Extracted: PO ${po || 'none matched'}; reported dates ${JSON.stringify(parsed?.r
   // one message, one reply: when the agent answers now, the draft job that runs as other files are read stands down
   if (!reviewing && filed.length) await sb.from('messages').update({ auto_draft_at: new Date().toISOString() }).eq('id', messageId).is('auto_draft_at', null);
   if (reviewing) return { messageId, partyId, orderId, styleId, track, stream, drafts: [], summary: `${reviewing} file${reviewing === 1 ? '' : 's'} being read; the reply is drafted once assessed`, error: undefined };
+  // a file that is not filed and read as a record is copied out for the agent, so it answers from what the file says
+  const reading = (atts || []).some((a) => !filed.includes(a.filename)) ? await readAttachments(sb, T, messageId) : '';
+  const brief = reading ? `${brief0}${reading}\n\n${ATTACHED_RULES}` : brief0;
   const r = await runAgent({ tenantId: T, trigger: 'inbound', track, sourceMessageId: messageId, customerId, deadlineAt: opts.deadlineAt, messages: [{ role: 'user', content: brief }] });
   const otherIds = [...new Set((otherDr || []).map((d) => d.party_id as string).filter(Boolean))];
   // the model did not answer (key, credit, busy, down) or the job ran out of time: the run is tried again by the drain

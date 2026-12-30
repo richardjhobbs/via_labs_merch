@@ -268,7 +268,8 @@ export function toolsFor(ctx: AgentCtx) {
       // agent over MCP, whose sources are not ours to see.
       let flag: string | null = null;
       if (ctx.evidence) {
-        const fc = await checkDraftFacts(T, ctx.evidence, a.body_en || a.body);
+        // the note to the approver is checked with the message: it is what the person decides on
+        const fc = await checkDraftFacts(T, ctx.evidence, `${a.body_en || a.body}${a.impact ? `\n\nNote to the person who approves this message:\n${a.impact}` : ''}`);
         if (!fc.ran) flag = UNCHECKED;
         else if (fc.unsupported.length) {
           if ((ctx.factRefusals || 0) < 2) { ctx.factRefusals = (ctx.factRefusals || 0) + 1; return { error: refusalText(fc.unsupported) }; }
