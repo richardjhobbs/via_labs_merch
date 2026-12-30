@@ -74,6 +74,6 @@ export async function composeUpdateEmail(a: AnnouncementRow, l: string, url: str
   const label = ((await import(`../../../messages/${l}.json`)).default as { help: { readMore: string } }).help.readMore;
   const update = parseUpdate(body);
   const date = new Date(a.published_at || Date.now()).toLocaleDateString(l, { day: 'numeric', month: 'short', year: 'numeric' });
-  const text = [title, update.summary, ...update.sections.filter((s) => s.heading || s.items.length).map((s) => [s.heading, ...s.items.map((i) => `- ${i.lead || i.text}`)].filter(Boolean).join('\n')), `${label}: ${url}#u${a.number}`].filter(Boolean).join('\n\n');
+  const text = [title, update.summary, ...update.sections.filter((s) => s.heading || s.items.length).map((s) => [s.heading, ...s.items.map((i) => `- ${i.lead || i.text}`)].filter(Boolean).join('\n')), ...update.buttons.map((b) => `${b.label}: ${b.url}`), `${label}: ${url}#u${a.number}`].filter(Boolean).join('\n\n');
   return { subject: `VIA Merch: ${title}`, text, html: updateEmailHtml({ title, label: `U${a.number} · ${date}`, update, cta: { label, url: `${url}#u${a.number}` } }) };
 }

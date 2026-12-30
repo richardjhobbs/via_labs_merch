@@ -41,6 +41,10 @@ export function updateEmailHtml({ title, label, update, cta, maxSections = 3, ma
   const img = (u: { url: string; caption: string }, top = 20) => `<div style="margin:${top}px 0 0 0;"><img src="${esc(u.url)}" alt="${esc(u.caption)}" width="456" style="display:block;width:100%;max-width:456px;height:auto;border:1px solid #e3e8e5;border-radius:8px;">${u.caption ? `<div style="${mono}margin-top:8px;color:#6b7772;text-transform:none;letter-spacing:0;font-size:12px;">${esc(u.caption)}</div>` : ''}</div>`;
   const headed = update.sections.filter((s) => s.heading || s.items.length);
   const closing = [...update.sections].reverse().find((s) => !s.heading && !s.items.length && s.paras.length)?.paras[0];
+  // the update's own buttons come first (the first one solid), then the link to the full update on the desk
+  const solid = 'display:inline-block;margin:0 8px 8px 0;background:#0a4a3a;border:1px solid #0a4a3a;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:8px;';
+  const ghost = 'display:inline-block;margin:0 8px 8px 0;background:#ffffff;border:1px solid #0a4a3a;color:#0a4a3a;text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:8px;';
+  const own = (update.buttons || []).slice(0, 2).map((b, i) => `<a href="${esc(b.url)}" style="${i ? ghost : solid}">${esc(b.label)}</a>`).join('');
   let n = 0;
   const blocks = headed.slice(0, maxSections).map((s) => {
     n++;
@@ -67,7 +71,7 @@ export function updateEmailHtml({ title, label, update, cta, maxSections = 3, ma
         ${blocks}
         ${rest ? `<div style="margin-top:26px;">${rest}</div>` : ''}
         ${closing ? `<p style="margin:24px 0 0 0;font-size:15px;line-height:1.55;color:#15201c;">${esc(firstSentence(closing))}</p>` : ''}
-        <div style="margin:22px 0 0 0;"><a href="${esc(cta.url)}" style="display:inline-block;background:#0a4a3a;color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 22px;border-radius:8px;">${esc(cta.label)} &rarr;</a></div>
+        <div style="margin:22px 0 0 0;">${own}<a href="${esc(cta.url)}" style="${own ? ghost : solid}">${esc(cta.label)} &rarr;</a></div>
       </td></tr>
       <tr><td style="padding:28px 32px 28px 32px;"><p style="margin:0;font-size:12.5px;color:#6b7772;">VIA Labs Pte. Ltd. · <a href="https://getvia.xyz" style="color:#0a4a3a;">getvia.xyz</a> · <a href="mailto:contact@getvia.xyz" style="color:#0a4a3a;">contact@getvia.xyz</a></p></td></tr>
     </table>

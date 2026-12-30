@@ -53,3 +53,15 @@ test('image lines survive translation untouched', () => {
 test('first sentence', () => {
   assert.equal(firstSentence('One thing. Two things.'), 'One thing.');
 });
+
+test('a link alone on a line is a button, and keeps its address through translation', () => {
+  const body = 'Summary here.\n\n[Read the full guide](https://x.test/guide)\n\nA section\n- One. Two.\n\n[Open your workspace](https://x.test/app)\n\n[not a button](http://x.test/plain)';
+  const p = parseUpdate(body);
+  assert.deepEqual(p.buttons, [{ label: 'Read the full guide', url: 'https://x.test/guide' }, { label: 'Open your workspace', url: 'https://x.test/app' }]);
+  assert.equal(p.summary, 'Summary here.');
+  const { text, restore } = protectImages(body);
+  assert.ok(!text.includes('https://x.test/guide'));
+  const back = restore(text.replace('[[BTN1]] Read the full guide', '[[BTN1]] Den Leitfaden lesen').replace(/\[\[BTN2\]\].*/, ''));
+  assert.ok(back.includes('[Den Leitfaden lesen](https://x.test/guide)'));
+  assert.ok(back.includes('[Open your workspace](https://x.test/app)'));
+});

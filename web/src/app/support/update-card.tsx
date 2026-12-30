@@ -66,6 +66,11 @@ export function UpdateCard({ u, locale, labels, short = false, href }: { u: Upda
           </section>
         );
       })}
+      {!!p.buttons.length && (
+        <div className="mt-5 flex flex-wrap gap-2" style={{ borderTop: '1px solid var(--line)', paddingTop: 14 }}>
+          {p.buttons.map((b, i) => <a key={i} href={b.url} target="_blank" rel="noopener" className={i ? 'btn' : 'btn primary'}>{b.label}</a>)}
+        </div>
+      )}
       {u.locked && <p className="muted small mt-4">{labels.onRequestNote}</p>}
     </article>
   );

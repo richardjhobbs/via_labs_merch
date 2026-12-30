@@ -30,7 +30,7 @@ export default async function Updates({ searchParams }: { searchParams: Promise<
     <form action={saveUpdate} className="grid grid-cols-[minmax(0,1fr)] gap-2">
       {r && <input type="hidden" name="id" value={r.id} />}
       <input className="input" name="title" maxLength={160} required placeholder="Title, in English" defaultValue={r?.title} />
-      <textarea className="input mono" name="body" rows={r ? 14 : 8} maxLength={6000} required placeholder={'One or two sentences: what changed and what it does for them.\n\nA section headline\n- A short headline. One sentence on what it does.\n- Another headline. One sentence.\n\nOne line on how to start.'} defaultValue={r?.body} />
+      <textarea className="input mono" name="body" rows={r ? 14 : 8} maxLength={6000} required placeholder={'One or two sentences: what changed and what it does for them.\n\nA section headline\n- A short headline. One sentence on what it does.\n- Another headline. One sentence.\n\nOne line on how to start.\n\n[A button](https://merch.getvia.xyz/app)'} defaultValue={r?.body} />
       <p className="muted small">{'The first paragraph is the summary. A line followed by "- " points is a section headline; each point\'s words up to the first full stop are its headline. The email shows the summary, the images and the headlines only, so keep to three or four sections with three or four points each, and add a screenshot.'}</p>
       <div className="flex flex-wrap items-start gap-2">
         <select className="input" name="audience" defaultValue={r ? audienceValue(r.audience) : 'all'} style={{ width: 'auto' }}>
