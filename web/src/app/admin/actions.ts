@@ -34,7 +34,8 @@ export async function createTenant(form: FormData) {
   const agentName = cleanAgentName(form.get('agent_name'));
   if (!agentName) redirect('/admin?error=' + encodeURIComponent('Give the company\'s agent a name: 2 to 24 letters'));
   if (!(await agentNameFree(sb, null, null, agentName!))) redirect('/admin?error=' + encodeURIComponent(`Another company's agent is already called ${agentName}. Choose a different name.`));
-  const { data: t, error } = await sb.from('tenants').insert({ name: d.name, slug: d.slug, kind: d.kind, plan: d.plan, locale: d.locale, tz: d.tz }).select('id').single();
+  // every company starts with both tracks (founder, 30 Dec 2026); its owner and managers decide who works in which
+  const { data: t, error } = await sb.from('tenants').insert({ name: d.name, slug: d.slug, kind: d.kind, plan: d.plan, locale: d.locale, tz: d.tz, settings: { tracks: { development: true } } }).select('id').single();
   if (error || !t) {
     const msg = /invalid api key|jwt/i.test(error?.message || '') ? 'Supabase rejected SUPABASE_SERVICE_ROLE_KEY in the Vercel project. Paste the service_role key from Supabase → Settings → API Keys and redeploy.' : (error?.message || 'failed');
     redirect('/admin?error=' + encodeURIComponent(msg));
@@ -48,7 +49,7 @@ export async function createTenant(form: FormData) {
   const { data: req } = /^[0-9a-f-]{36}$/i.test(reqId) ? await sb.from('access_requests').select('id, name, company').eq('id', reqId).maybeSingle() : { data: null };
   const mailError = await inviteUser(t.id, d.owner_email, 'owner', req?.name || null, me.user.id, me.user.email || '', req ? { requester: req.name } : undefined);
   if (req) await sb.from('access_requests').update({ status: 'provisioned', tenant_id: t.id }).eq('id', req.id);
-  redirect(`/admin/tenants/${t.id}` + (mailError ? '?error=' + encodeURIComponent(mailError) : ''));
+  redirect(`/admin/tenants/${t.id}` + (mailError ? '?error=' + encodeURIComponent(mailError) : '?sent=' + encodeURIComponent(d.owner_email)));
 }
 
 // Re-send a pending invite (new 14-day expiry, same token).
@@ -96,7 +97,7 @@ export async function updateRequest(form: FormData) {
   const id = String(form.get('id')), status = String(form.get('status'));
   if (!['new', 'provisioned', 'declined'].includes(status)) return;
   const { error } = await supabaseAdmin().from('access_requests').update({ status }).eq('id', id);
-  revalidatePath('/admin/requests');
+  revalidatePath('/admin', 'layout');   // the menu count and the bell are in the console layout
   redirect('/admin/requests?' + (error ? 'error=' + encodeURIComponent(error.message) : 'saved=' + id));
 }
 
@@ -191,7 +192,7 @@ export async function setFeature(form: FormData) {
 }
 
 // The development track: a company switch in tenants.settings.tracks (docs/development-merchandising.md).
-// Not an add-on yet: pricing is a later decision, so production-only companies simply never see it.
+// Every company is created with it on (founder, 30 Dec 2026); this switch takes it away from one company or gives it back.
 export async function setDevelopmentTrack(form: FormData) {
   const me = await requireAdmin();
   const tenantId = String(form.get('tenant_id')), on = form.get('on') === '1';
@@ -200,7 +201,7 @@ export async function setDevelopmentTrack(form: FormData) {
   const settings = (t?.settings || {}) as { tracks?: Record<string, boolean> };
   const { error } = await sb.from('tenants').update({ settings: { ...settings, tracks: { ...(settings.tracks || {}), development: on } } }).eq('id', tenantId);
   if (error) redirect(`/admin/tenants/${tenantId}?error=${encodeURIComponent(error.message)}`);
-  // owners and managers get the track at once so someone can hand it out; everyone else is added per person
+  // owners and managers get the track back at once so someone can hand it out; everyone else is ticked per person
   if (on) {
     const { data: leads } = await sb.from('memberships').select('id, tracks').eq('tenant_id', tenantId).in('role', ['owner', 'manager']);
     for (const l of leads || []) if (!(l.tracks || []).includes('development')) await sb.from('memberships').update({ tracks: [...(l.tracks || ['production']), 'development'] }).eq('id', l.id);

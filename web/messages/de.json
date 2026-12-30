@@ -62,6 +62,10 @@
       "message": "Was kostet Ihr Merchandising-Team heute die meiste Zeit?",
       "send": "Anfrage senden",
       "sent": "Vielen Dank. Wir antworten per E-Mail innerhalb von zwei Werktagen.",
+      "mailSubject": "Ihre Anfrage für VIA Merch ist eingegangen",
+      "mailBody": "Vielen Dank. Ihre Anfrage für den Zugang zu VIA Merch ist bei VIA Labs eingegangen.",
+      "mailNext": "Wir richten jedes Unternehmen persönlich ein und antworten innerhalb von zwei Werktagen per E-Mail. Bis dahin können Sie auf diese E-Mail antworten.",
+      "mailFoot": "Wenn Sie keinen Zugang angefragt haben, ignorieren Sie diese E-Mail.",
       "url": "Website des Unternehmens"
     },
     "kinds": {

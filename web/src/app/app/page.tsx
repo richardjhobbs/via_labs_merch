@@ -6,6 +6,7 @@ import { getTranslations } from 'next-intl/server';
 import { requireMe } from '@/lib/tenant';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { JOIN_SOURCE } from '@/lib/join-network';
+import { waitingRequests } from '@/lib/access-requests';
 
 export default async function AppHome() {
   const m = await requireMe();
@@ -22,6 +23,7 @@ export default async function AppHome() {
     if (req?.[0]?.id) redirect(`/join/finish?r=${req[0].id}`);
   }
   const t = await getTranslations();
+  const waiting = m.isAdmin ? await waitingRequests() : [];
   return (
     <main className="min-h-screen p-6" style={{ background: 'var(--paper)' }}>
       <div className="max-w-xl mx-auto">
@@ -33,7 +35,7 @@ export default async function AppHome() {
               <div><b>{x.tenants.name}</b><div className="muted small">{t(`parties.kinds.${x.tenants.kind}`)} · {t(`roles.${x.role}`)}</div></div><span>→</span>
             </Link>
           ))}
-          {m.isAdmin && <Link className="card flex items-center justify-between" href="/admin"><div><b>{t('admin.title')}</b><div className="muted small">{t('admin.tenants')}, {t('admin.requests').toLowerCase()}</div></div><span>→</span></Link>}
+          {m.isAdmin && <Link className="card flex items-center justify-between" href="/admin"><div><b>{t('admin.title')}</b><div className="muted small">{t('admin.tenants')}, {t('admin.requests').toLowerCase()}</div></div><span>{!!waiting.length && <span className="pill warn" style={{ marginRight: 8 }}>{t('admin.requests')}: {waiting.length}</span>}→</span></Link>}
         </div>
         <form action="/auth/signout" method="post" className="mt-6"><SubmitButton className="btn sm">{t('nav.signout')}</SubmitButton></form>
       </div>

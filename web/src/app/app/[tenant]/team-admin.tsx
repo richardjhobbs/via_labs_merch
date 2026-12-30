@@ -99,7 +99,7 @@ export async function TeamAdmin({ slug, tenantId, role, userId, msg }: { slug: s
             <label className="f" style={{ margin: 0 }}><span>{t('team.role')}</span><select className="input" name="role" defaultValue="merchandiser">{roles.map((r) => <option key={r} value={r}>{t(`roles.${r}` as never)}</option>)}</select></label>
             <label className="f" style={{ margin: 0 }}><span>{t('team.jobTitle')}</span><input className="input" name="title" maxLength={80} placeholder={t('team.jobTitlePh')} /></label>
           </div>
-          {access({ role: 'merchandiser', scopes: null, tracks: ['production'] })}
+          {access({ role: 'merchandiser', scopes: null, tracks })}
           <p className="muted small">{t('team.rolesHelp')}</p>
           <div><SubmitButton className="btn primary sm">{t('team.send')}</SubmitButton></div>
         </form>

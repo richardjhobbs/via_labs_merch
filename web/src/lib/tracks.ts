@@ -1,8 +1,8 @@
 // Two tracks in one workspace (docs/development-merchandising.md): 'production' is everything from the PO on,
 // 'development' is briefs, tech packs, materials and sample rounds before a PO exists. Separation is at the
 // level of streams, gates, queue, briefing, agent and navigation; storage, parties, connectors and the
-// ledger are shared. The company's switch is tenants.settings.tracks.development (VIA console); a person's
-// tracks are memberships.tracks; the one on screen is the merch_track_<slug> cookie, set by the switch.
+// ledger are shared. Every company is created with both (founder, 30 Dec 2026); the switch is
+// tenants.settings.tracks.development (VIA console). A person's tracks are memberships.tracks, both by default; the one on screen is the merch_track_<slug> cookie, set by the switch.
 import { cookies } from 'next/headers';
 import type { SupabaseClient } from '@supabase/supabase-js';
 

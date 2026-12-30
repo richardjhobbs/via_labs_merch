@@ -40,7 +40,7 @@ export const GUIDE: GuideSection[] = [
       'Open Settings, Team, and press Invite a person. Enter the person\'s email, name, role and job title and send the invitation.',
       'Choose the role: owner or manager for people who run the account; merchandiser, QC, compliance or logistics for people who do the work and approve drafts; viewer for people who only read.',
       'To limit a person to certain customers, tick those customers. Nothing ticked means all customers.',
-      'If your company runs the development track, tick Develop, Produce or both for each person.',
+      'Every company has Develop and Produce, and a new person starts with both. To limit someone to one, untick the other.',
     ],
     outcome: 'The person receives an email and signs in with a code, no password. They see only the customers and tracks you ticked, and the agent answers them within the same limits.',
   },
@@ -123,9 +123,9 @@ export const GUIDE: GuideSection[] = [
     id: 'development', path: '/styles', needs: 'development',
     title: 'Development track: styles before a PO',
     what: 'Briefs, tech packs, materials and sample rounds before an order exists. The agent reads every tech pack, lists what is missing or unclear, and drafts proposals to the customer for a person to approve.',
-    who: 'VIA Labs switches the track on for a company. Owners and managers get it at once and tick it for other people in Settings, Team.',
+    who: 'Every company has it from the start, beside production. Owners and managers decide in Settings, Team, who works in Develop, Produce or both.',
     steps: [
-      'To have it switched on, ask at the support desk.',
+      'Press Develop on the Develop and Produce switch to open it.',
       'Under Styles, press Start from a tech pack and choose the file, or hand the file to {agent} with the paperclip in the Ask panel.',
       'Check the reading and confirm it. A version counts only once a person confirms it.',
       'Review the open points, edit the wording and send the draft from the approval queue.',
@@ -173,7 +173,7 @@ export const GUIDE: GuideSection[] = [
   {
     id: 'via-access', path: '/settings',
     title: 'VIA Labs access, add-ons and getting help',
-    what: 'VIA Labs staff cannot open your orders, customers, conversations or ledger unless you grant access. Add-ons and the development track are switched on by VIA Labs at your request.',
+    what: 'VIA Labs staff cannot open your orders, customers, conversations or ledger unless you grant access. Add-ons are switched on by VIA Labs at your request.',
     who: 'Owners and managers grant and revoke access.',
     steps: [
       'When VIA Labs asks for access, the request appears in Settings under VIA support access. Grant it or decline it.',

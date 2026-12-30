@@ -62,6 +62,10 @@
       "message": "What takes your merchandising team's time today?",
       "send": "Send request",
       "sent": "Thank you. We will reply by email within two working days.",
+      "mailSubject": "We have your request for VIA Merch",
+      "mailBody": "Thank you. Your request for access to VIA Merch has reached VIA Labs.",
+      "mailNext": "We set each company up by hand and will reply by email within two working days. You can reply to this email in the meantime.",
+      "mailFoot": "If you did not ask for access, ignore this email.",
       "url": "Company website"
     },
     "kinds": {
