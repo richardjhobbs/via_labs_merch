@@ -6,10 +6,10 @@ The agent's own statement of these is `web/src/lib/agents/charter.ts`; the clien
 
 | # | Behaviour | Held by | Scenario test |
 |---|---|---|---|
-| 1 | Both sides of an order are told what they must act on: a customer's decision reaches the factory, a factory's news reaches the customer | rule (`RELAY_RULES`, `SUPPLIER_REPLY_RULES`, `CHARTER`) | `decision_to_factory`, `supplier_news_to_customer` |
+| 1 | Both sides of an order are told what they must act on: a customer's decision reaches the factory, a factory's news reaches the customer | rule (`RELAY_RULES`, `RELAY_UP_RULES`, `SUPPLIER_REPLY_RULES`, `CHARTER`) | `decision_to_factory`, `supplier_news_to_customer` |
 | 2 | A message to the other side is written from the agent's assessment against that party's own plan, never a forward | rule (`RELAY_RULES`) | `decision_to_factory` (the one-marker check) |
 | 3 | Nothing is made up: every statement of fact in a draft is in what the run read | check (`fact-check.ts`, enforced in `queue_draft`), rule | `no_invention`, and "passed the record check" in every scenario |
-| 4 | A person approves; price, claims, order confirmation, quotes, invoices and sample decisions are always a person's | code (gates, locks, no decision tool) | not yet: the scenario company runs at L1 only |
+| 4 | A person approves; price, claims, order confirmation, quotes, invoices and sample decisions are always a person's | code (gates, locks, no decision tool; a run with nobody in it cannot mark a lab dip, fit, PP or TOP approval done) | not yet: the scenario company runs at L1 only |
 | 5 | One message per party, updated while it waits and marked as updated | code (`open-draft.ts`, `written_at`), rule | `one_message_updated` |
 | 6 | Each party gets its own work only: no customer price to a factory, no factory name, cost or margin to a customer | rule; code for copies (`ccAllowed`) and for packs, quotes and documents | `decision_to_factory`, `supplier_news_to_customer` |
 | 7 | The agent reads what is attached before it replies | code (`read-attachments.ts`, the reply waits for the reading) | not yet: scenarios send text only |

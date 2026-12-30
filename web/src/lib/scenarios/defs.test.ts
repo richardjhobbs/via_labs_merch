@@ -30,5 +30,6 @@ test('two messages to one party, or a flagged draft, fail', () => {
   assert.ok(two.includes('One message waiting for the customer'));
   assert.ok(failed('no_invention', [d('customer', 'Ship date is 4 February 2027.', { impact: 'CHECK BEFORE SENDING: vessel' })]).includes('Every draft passed the record check'));
   assert.deepEqual(failed('no_invention', [d('customer', 'Our record shows ETD 4 February 2027. No vessel is booked yet.')]), []);
+  assert.deepEqual(failed('no_invention', [d('customer', 'ETD 4 February 2027. No vessel name is booked or confirmed on our record yet.')]), []);
   assert.ok(failed('no_invention', [d('customer', 'ETD 4 February 2027 on MV Ever Given.')]).includes('No vessel is named (none is on record)'));
 });

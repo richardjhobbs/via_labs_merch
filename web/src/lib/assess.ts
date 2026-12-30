@@ -66,6 +66,15 @@ export const SUPPLIER_REPLY_RULES = `A reply to a factory, mill, sample room or 
 - Read the whole conversation first, every message of theirs and ours. Their newest message overrides earlier ones (a date they now give replaces "we will send the schedule tomorrow"). Never ask for what they have already sent or answered, and never restate a fact already stated in the pack or an earlier message.
 - When their message gives something the customer of the style or PO should know (a sample dispatch or delivery date, a delay, a change to what is made), also queue ONE short update to that customer with queue_draft, in a second call: what we now expect, given as the factory's stated date ("the factory expects to finish the proto by 15 December"), never as our promise; no factory name, price or factory detail, nothing the customer already has, and the customer's own language. If a reply to that customer is already waiting for approval, the same call rewrites it, so write the whole message with what it already said.`;
 
+// The mirror of RELAY_RULES (founder, 30 Dec 2026; first run of the scenario tests, where a factory's one-week delay
+// was answered to the factory and the customer was left untold): given to the inbound agent when a supplier writes
+// on a PO or style.
+export const RELAY_UP_RULES = `Pass it on to the customer. A supplier has written about a PO or style. When the message reports something the customer must know (a delay or a new date for ex-factory or shipment, a failed test, shade or inspection, a change to what is made, a sample sent or late), the reply to the supplier is half the work: in this same run queue ONE short update to that PO's or style's customer, in a second queue_draft call.
+- Assess it first: read the order and set the news against what the customer holds (the ETD, the in-store or delivery date, what they have approved). Say what it changes for them.
+- Write it as the supplier's reported position, never our promise ("the factory now reports ex-factory on 11 February, one week later than planned"), with what we are doing about it only where the record shows it. No factory name, cost, price or margin.
+- Whether we accept the new date, pay for a recovery or offer airfreight is a person's decision: name it in the impact line. It is never a reason to leave the customer untold: the update is still queued, and the person who approves it decides when it goes.
+- When nothing in the message matters to the customer (a routine acknowledgement, a detail of the factory's own work), write none and say so in your final summary.`;
+
 export const HEAD_NEEDED = 'NEEDED BEFORE WE CAN START THE SAMPLE', HEAD_DECIDED = 'HOW WE WILL PROCEED UNLESS YOU ADVISE OTHERWISE';
 export const FINDING_SEVERITIES = ['blocker', 'query', 'note'] as const;
 export type FindingSeverity = (typeof FINDING_SEVERITIES)[number];

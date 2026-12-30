@@ -391,6 +391,9 @@ export function toolsFor(ctx: AgentCtx) {
     description: 'Record a revised expected date or an actual date for a milestone of a PO, as reported by the person or a supplier. The forecast downstream recomputes. Only when a date was clearly given; never guess.',
     inputSchema: z.object({ po: z.string(), customer: z.string().optional().describe('customer name or code; needed only when two customers use the same PO number'), key: z.enum(MILESTONES), field: z.enum(['expected', 'actual']), date: z.string().describe('YYYY-MM-DD'), note: z.string().optional() }),
     run: wrap('set_milestone', async (a) => {
+      // An approval is a person's decision (lab dip, fit, PP, TOP): a run with nobody in it may note the date the
+      // customer wrote, but may not mark the approval as done on the critical path (scenario run, 30 Dec 2026).
+      if (a.field === 'actual' && ['labdip', 'fit', 'pp', 'top'].includes(a.key) && (ctx.trigger === 'inbound' || ctx.trigger === 'schedule')) return { error: 'Not recorded: an approval is recorded by a person, on the sample round or the PO. Say in the impact line of your draft that the approval the sender states is not yet recorded and that a person records it.' };
       if (!/^\d{4}-\d{2}-\d{2}$/.test(a.date)) return { error: 'date must be YYYY-MM-DD' };
       const o = await orderOf(a.po, a.customer);
       if ('error' in o) return o;

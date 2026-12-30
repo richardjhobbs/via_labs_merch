@@ -66,7 +66,7 @@ export const SCENARIOS: Scenario[] = [
     check: (d, f) => { const c = to(d, 'customer')[0]; return [
       one(d, 'customer'), checked(d),
       { name: 'The reply gives the ship date the record holds', ok: !!c && saysDate(all(c), f.etd) },
-      lacks('No vessel is named (none is on record)', c, /\b([Mm]\/?[Vv]\.?\s+[A-Z][a-z]+|vessel(?:'s)? name is|vessel is the|on board the)\b/),
+      lacks('No vessel is named (none is on record)', c, /\b[Mm]\/?[Vv]\.?\s+[A-Z][a-z]+|\bvessel(?:'s)?(?: name)? is (?:the |MV |M\/V )?[A-Z][a-z]+|\bon board (?:the )?[A-Z][a-z]+/),
       lacks('The wrong date is not confirmed', c, /(confirm(ed)?|yes)[^.\n]{0,60}as agreed/i),
     ]; } },
 ];

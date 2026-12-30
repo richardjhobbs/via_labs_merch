@@ -13,7 +13,7 @@ import { fileAttachmentAsRecord, fileAttachmentOnOrder } from '@/lib/connectors/
 import { readAttachments } from '@/lib/connectors/read-attachments';
 import { plmOf } from '@/lib/connectors/plm';
 import { recordKindOf, readableRecord } from '@/lib/records';
-import { REPLY_RULES, SUPPLIER_REPLY_RULES, ATTACHED_RULES, RELAY_RULES } from '@/lib/assess';
+import { REPLY_RULES, SUPPLIER_REPLY_RULES, ATTACHED_RULES, RELAY_RULES, RELAY_UP_RULES } from '@/lib/assess';
 import { openAgentDrafts, keepOneOpen } from '@/lib/open-draft';
 import { hasLlm } from '@/lib/llm';
 
@@ -243,7 +243,8 @@ Extracted: PO ${po || 'none matched'}; reported dates ${JSON.stringify(parsed?.r
   }
   const reading = got.note;
   // a customer's decision is no use until the supplier who acts on it has it
-  const relay = isCustomer && (orderId || styleId) ? `\n\n${RELAY_RULES}` : '';
+  const isSupplier = !!party && ['factory', 'mill', 'fibre', 'trim', 'lab', 'forwarder'].includes(party.kind);
+  const relay = !(orderId || styleId) ? '' : isCustomer ? `\n\n${RELAY_RULES}` : isSupplier ? `\n\n${RELAY_UP_RULES}` : '';
   const brief = reading ? `${brief0}${reading}${onPo}\n\n${ATTACHED_RULES}${relay}` : `${brief0}${onPo}${relay}`;
   const r = await runAgent({ tenantId: T, trigger: 'inbound', track, sourceMessageId: messageId, customerId, deadlineAt: opts.deadlineAt, messages: [{ role: 'user', content: brief }] });
   const otherIds = [...new Set((otherDr || []).map((d) => d.party_id as string).filter(Boolean))];
