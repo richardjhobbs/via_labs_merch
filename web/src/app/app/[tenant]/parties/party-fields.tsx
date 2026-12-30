@@ -7,7 +7,7 @@ import { CountrySelect } from '@/components/country-select';
 import { LANGUAGES, languageName } from '@/lib/countries';
 
 const CUSTOMER_KINDS = ['brand', 'retailer', 'store', 'buying_office', 'trading'];
-const SUPPLIER_KINDS = ['factory', 'mill', 'fibre', 'forwarder', 'carrier', 'lab', 'auditor', 'other'];
+const SUPPLIER_KINDS = ['factory', 'mill', 'trim_supplier', 'fibre', 'forwarder', 'carrier', 'lab', 'auditor', 'other'];
 const FINANCE_KINDS = ['bank', 'funder'];
 const TIER_OF: Record<string, string> = { factory: '1', mill: '2', fibre: '3' };
 const CHANNELS: [string, string][] = [['email_gmail', 'Gmail'], ['email_m365', 'Microsoft 365'], ['whatsapp', 'WhatsApp'], ['wecom', 'WeCom'], ['zalo', 'Zalo'], ['telegram', 'Telegram'], ['via_agent', 'VIA']];

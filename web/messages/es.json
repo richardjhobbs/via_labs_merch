@@ -663,6 +663,7 @@
       "trading": "Empresa comercializadora",
       "factory": "Fábrica",
       "mill": "Tejeduría",
+      "trim_supplier": "Proveedor de avíos",
       "fibre": "Fibra",
       "forwarder": "Agente de carga",
       "carrier": "Transportista",
@@ -1344,6 +1345,7 @@
     "kind": {
       "factory": "Fábrica",
       "mill": "Tejeduría",
+      "trim_supplier": "Proveedor de avíos",
       "fibre": "Fibra",
       "forwarder": "Agente de carga",
       "carrier": "Transportista",

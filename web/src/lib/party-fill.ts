@@ -3,11 +3,11 @@
 // is written until the person checks the form and presses Save (addParty, a ledger row as for any typed entry).
 import { z } from 'zod';
 
-export const PARTY_KINDS = ['brand', 'retailer', 'store', 'buying_office', 'trading', 'factory', 'mill', 'fibre', 'forwarder', 'carrier', 'lab', 'auditor', 'other', 'bank', 'funder'] as const;
+export const PARTY_KINDS = ['brand', 'retailer', 'store', 'buying_office', 'trading', 'factory', 'mill', 'trim_supplier', 'fibre', 'forwarder', 'carrier', 'lab', 'auditor', 'other', 'bank', 'funder'] as const;
 
 export const PartyFillSchema = z.object({
   name: z.string().max(120).describe('the company name, not the contact person'),
-  kind: z.enum(PARTY_KINDS).optional().describe('customer side: brand, retailer, store, buying_office, trading; supplier side: factory, mill, fibre, forwarder, carrier, lab, auditor, other'),
+  kind: z.enum(PARTY_KINDS).optional().describe('customer side: brand, retailer, store, buying_office, trading; supplier side: factory, mill, trim_supplier, fibre, forwarder, carrier, lab, auditor, other'),
   country: z.string().optional().describe('ISO two-letter code, e.g. US, VN'),
   city: z.string().max(60).optional(),
   address: z.string().max(200).optional(),

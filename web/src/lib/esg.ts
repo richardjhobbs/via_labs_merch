@@ -129,7 +129,7 @@ export const RequirementsSchema = z.object({
     milestone: z.string().describe('one of fabric, labdip, fit, pp, cut, inline, final, exf, etd, eta, none. per_order only: the production milestone it is tied to (pp sample, cut, inline, final inspection, exf ex-factory, etd shipment, eta arrival); none otherwise'),
     milestone_offset: T('per_order only: days after the milestone it is due, negative for before, as a plain number'),
     applies_to: z.string().describe('one of company, suppliers. company when we report it once; suppliers when each of our suppliers or factories must provide it'),
-    supplier_kinds: z.array(z.string()).describe('each one of factory, mill, fibre, forwarder, carrier, lab, auditor, other. applies_to suppliers: which kinds (factory, mill, fibre...); empty otherwise'),
+    supplier_kinds: z.array(z.string()).describe('each one of factory, mill, trim_supplier, fibre, forwarder, carrier, lab, auditor, other. applies_to suppliers: which kinds (factory, mill, fibre...); empty otherwise'),
     severity: z.string().describe('one of critical, major, minor, none. for audit findings, corrective actions and graded checklist items; none otherwise'),
     owner_role: z.string().describe(`one of ${OWNER_ROLES.join(', ')}`),
     evidence: T('what proves it'),

@@ -9,7 +9,7 @@ import { DISCIPLINES, FREQUENCIES, MEASURES, ORDER_MILESTONES, OWNER_ROLES, PROG
 
 type Party = { id: string; name: string; kind: string };
 type Draft = NonNullable<ReadReqState['draft']>;
-const SUPPLIER = ['factory', 'mill', 'fibre', 'forwarder', 'carrier', 'lab', 'auditor', 'other'];
+const SUPPLIER = ['factory', 'mill', 'trim_supplier', 'fibre', 'forwarder', 'carrier', 'lab', 'auditor', 'other'];
 
 function Review({ tenant, draft, parties, onReset }: { tenant: string; draft: Draft; parties: Party[]; onReset: () => void }) {
   const t = useTranslations('esg'), tr = useTranslations('roles'), tp = useTranslations('parties');
