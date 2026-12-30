@@ -1,5 +1,7 @@
-// A chain of messages: theirs on the left, ours on the right, original text with the English rendering.
-export type ChainMsg = { id: string; direction: 'in' | 'out'; sender_name: string | null; role?: string | null; lang: string | null; text: string; text_en: string | null; stream: string | null; received_at: string; sent_at: string | null };
+// A chain of messages, newest first (founder, 30 Dec 2026: the latest message is at the top, where a person reads
+// and acts): theirs on the left, ours on the right, original text with the English rendering, and the files that
+// came with each message under it.
+export type ChainMsg = { id: string; direction: 'in' | 'out'; sender_name: string | null; role?: string | null; lang: string | null; text: string; text_en: string | null; stream: string | null; received_at: string; sent_at: string | null; files?: { id: string; filename: string }[] };
 
 export function Chain({ messages, tz, labels }: { messages: ChainMsg[]; tz: string; labels: { original: string; awaiting: string; us: string } }) {
   return (
@@ -13,6 +15,7 @@ export function Chain({ messages, tz, labels }: { messages: ChainMsg[]; tz: stri
               {en ? m.text_en : m.text}
               {en && <details className="mt-2" style={{ opacity: .85 }}><summary style={{ cursor: 'pointer', fontSize: 11 }}>{labels.original} ({m.lang})</summary><div className="mt-1" style={{ whiteSpace: 'pre-wrap' }}>{m.text}</div></details>}
             </div>
+            {!!m.files?.length && <div className="flex gap-2 flex-wrap mt-1" style={{ justifyContent: out ? 'flex-end' : 'flex-start' }}>{m.files.map((f) => <a key={f.id} className="btn sm" href={`/api/attachments/file?id=${f.id}`} target="_blank" rel="noopener">{f.filename}</a>)}</div>}
           </div>
         );
       })}

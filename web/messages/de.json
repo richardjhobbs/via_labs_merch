@@ -1391,7 +1391,8 @@
     "unsureLong": "Der Agent konnte nicht erkennen, ob dies Entwicklung oder Produktion ist.",
     "keepOn": "Bei {track} lassen",
     "reading": "Wird gelesen",
-    "moveNotAllowed": "Sie können ein Gespräch nur in einen Bereich verschieben, in dem Sie arbeiten."
+    "moveNotAllowed": "Sie können ein Gespräch nur in einen Bereich verschieben, in dem Sie arbeiten.",
+    "filedPo": "Bei der PO abgelegt"
   },
   "settings": {
     "support": "VIA-Support-Zugang",

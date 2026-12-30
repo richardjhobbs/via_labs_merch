@@ -1391,7 +1391,8 @@
     "unsureLong": "El agente no pudo saber si esto es desarrollo o producción.",
     "keepOn": "Mantener en {track}",
     "reading": "Leyéndose",
-    "moveNotAllowed": "Solo puedes mover una conversación a un ámbito en el que trabajas."
+    "moveNotAllowed": "Solo puedes mover una conversación a un ámbito en el que trabajas.",
+    "filedPo": "Guardado en la PO"
   },
   "settings": {
     "support": "Acceso de soporte de VIA",

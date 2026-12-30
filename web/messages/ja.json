@@ -1391,7 +1391,8 @@
     "unsureLong": "エージェントは開発か生産かを判断できませんでした。",
     "keepOn": "{track}のままにする",
     "reading": "読み取り中",
-    "moveNotAllowed": "会話は自分が担当するトラックにしか移せません。"
+    "moveNotAllowed": "会話は自分が担当するトラックにしか移せません。",
+    "filedPo": "PO に保存済み"
   },
   "settings": {
     "support": "VIA サポートアクセス",

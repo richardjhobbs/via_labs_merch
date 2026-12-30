@@ -1391,7 +1391,8 @@
     "unsureLong": "代理无法判断这是开发还是生产。",
     "keepOn": "保留在{track}",
     "reading": "正在读取",
-    "moveNotAllowed": "您只能把对话移到自己负责的业务线。"
+    "moveNotAllowed": "您只能把对话移到自己负责的业务线。",
+    "filedPo": "已存入该 PO"
   },
   "settings": {
     "support": "VIA 支持访问",
