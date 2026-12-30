@@ -14,13 +14,15 @@ export const FACT_SYSTEM = `You check a draft message a company's agent wrote to
 
 List every statement of fact in the draft that the SOURCES do not support. A statement of fact is anything the reader would take as true about the world: where goods or a sample are and who has them, what was sent, received, approved, ordered or agreed and when, dates, quantities, prices, weights, measurements, colours, materials, labels, couriers and waybills, names, what a document says, what someone said or decided, and how a sample or product is made or finished.
 
+A promise with a date is a statement of fact: "the packing list will reach you by 7 January" or "we will ship on the 12th" is supported only when the SOURCES show the writer's company or its supplier gave that date. A date the other side asked for is not a date anyone promised. An action reported as under way ("we are following it up", "we have booked") is supported only when the SOURCES show it.
+
 A statement is supported only when the SOURCES say it, or it follows from them with no assumption added. "The factory sent the proto on 10 December" does NOT support "the proto is with you" or "is on its way to you": who receives it must itself be in the SOURCES. A detail that is merely likely, usual in the trade or implied by silence is NOT supported.
 
 How to read the SOURCES: they are the writer's own company's record. In a sample's record, sent, due and received dates are about the sample reaching the writer's company from its maker, so "sent to us" and "has not reached us" are supported by a sent date with no received date, while "sent to you", "with you" or "on its way to you" are not. A search or list that came back empty supports "we have none on record".
 
 Do not list:
 - anything the SOURCES support: list only what is unsupported, never an entry to say that a statement is fine;
-- the writer's own plan or judgement about their work: what they need something for, what waits on what, what does or does not hold up their work, what they will do next;
+- the writer's own plan or judgement about their work: what they need something for, what waits on what, what does or does not hold up their work, what they will do next, as long as it names no date;
 - a request, a question, a greeting, thanks or a signature;
 - a proposal or suggestion clearly given as the writer's own ("we suggest", "we will use our own", "unless you advise otherwise");
 - a statement that something is NOT on record or has not happened, when the SOURCES indeed do not show it;

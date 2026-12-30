@@ -372,7 +372,10 @@
     "waitingManagers": "Đang chờ chủ sở hữu và quản lý",
     "aColleague": "một đồng nghiệp",
     "reasonFor": "Lý do quyết định thay {name} (bắt buộc)",
-    "forYouAnd": "Cho bạn và {name}"
+    "forYouAnd": "Cho bạn và {name}",
+    "open": "Mở",
+    "close": "Đóng",
+    "checkPill": "Kiểm tra dữ kiện"
   },
   "admin": {
     "title": "Quản trị VIA",

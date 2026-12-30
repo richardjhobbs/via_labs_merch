@@ -372,7 +372,10 @@
     "waitingManagers": "オーナーとマネージャーの対応待ち",
     "aColleague": "同僚",
     "reasonFor": "{name} の代わりに判断する理由（必須）",
-    "forYouAnd": "あなたと {name} 宛て"
+    "forYouAnd": "あなたと {name} 宛て",
+    "open": "開く",
+    "close": "閉じる",
+    "checkPill": "事実を確認"
   },
   "admin": {
     "title": "VIA 管理",

@@ -372,7 +372,10 @@
     "waitingManagers": "Wartet auf Inhaber und Manager",
     "aColleague": "eine Kollegin oder einen Kollegen",
     "reasonFor": "Grund für die Entscheidung anstelle von {name} (Pflicht)",
-    "forYouAnd": "Für Sie und {name}"
+    "forYouAnd": "Für Sie und {name}",
+    "open": "Öffnen",
+    "close": "Schließen",
+    "checkPill": "Fakten prüfen"
   },
   "admin": {
     "title": "VIA-Verwaltung",

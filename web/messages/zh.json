@@ -372,7 +372,10 @@
     "waitingManagers": "等待所有者和经理",
     "aColleague": "一位同事",
     "reasonFor": "代 {name} 决定的原因（必填）",
-    "forYouAnd": "给您和 {name}"
+    "forYouAnd": "给您和 {name}",
+    "open": "打开",
+    "close": "收起",
+    "checkPill": "核对事实"
   },
   "admin": {
     "title": "VIA 管理",

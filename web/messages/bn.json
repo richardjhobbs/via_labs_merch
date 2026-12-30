@@ -372,7 +372,10 @@
     "waitingManagers": "মালিক ও ম্যানেজারদের অপেক্ষায়",
     "aColleague": "একজন সহকর্মী",
     "reasonFor": "{name}-এর পক্ষে সিদ্ধান্তের কারণ (আবশ্যক)",
-    "forYouAnd": "আপনার ও {name}-এর জন্য"
+    "forYouAnd": "আপনার ও {name}-এর জন্য",
+    "open": "খুলুন",
+    "close": "বন্ধ করুন",
+    "checkPill": "তথ্য যাচাই করুন"
   },
   "admin": {
     "title": "VIA অ্যাডমিন",

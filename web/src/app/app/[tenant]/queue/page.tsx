@@ -13,8 +13,9 @@ import { seesTeam, tenantSettings } from '@/lib/private-members';
 import { approveDraft, rejectDraft, saveDraft, setRecipients } from './actions';
 import { ccFor, validEmail, type RouteContact } from '@/lib/contact-route';
 import { trackFor, inboxView } from '@/lib/tracks';
+import { OpenHash } from '@/components/open-hash';
 
-export default async function Queue({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ saved?: string; error?: string; mine?: string; drafted?: string; view?: string }> }) {
+export default async function Queue({ params, searchParams }: { params: Promise<{ tenant: string }>; searchParams: Promise<{ saved?: string; error?: string; mine?: string; drafted?: string; view?: string; open?: string }> }) {
   const { tenant: slug } = await params; const q = await searchParams;
   const ctx = await requireTenant(slug), { tenant, membership } = ctx;
   const me = viewerOf(ctx), user = { id: me.userId }; // the person whose view this is (View as included)
@@ -61,7 +62,8 @@ export default async function Queue({ params, searchParams }: { params: Promise<
       {q.drafted && <div className="notice ok mt-4"><b>{t('draftedTitle', { ref: `Q-${q.drafted}` })}</b> {t('draftedNote')}</div>}
       {both && <div className="flex gap-2 mt-4 flex-wrap">{(['all', 'development', 'production'] as const).map((v) => <Link key={v} className={`btn sm ${view === v ? 'primary' : ''}`} href={`/app/${slug}/queue${v === 'all' ? '' : `?view=${v}`}`}>{v === 'all' ? t('viewAll') : tl(v)}</Link>)}</div>}
       {((mineCount > 0 && mineCount < drafts.length) || q.mine) && <div className="flex gap-2 mt-4 flex-wrap"><Link className={`btn sm ${q.mine ? '' : 'primary'}`} href={`/app/${slug}/queue`}>{t('all', { n: drafts.length })}</Link><Link className={`btn sm ${q.mine ? 'primary' : ''}`} href={`/app/${slug}/queue?mine=1`}>{t('mine', { n: mineCount })}</Link></div>}
-      <div className="grid gap-4 mt-6">
+      <OpenHash />
+      <div className="mailbox mt-6">
         {!shown.length && <div className="card muted">{t('empty')}</div>}
         {shown.map((d) => {
           const po = (d.orders as unknown as { po: string; customer_id: string } | null)?.po, st = d.styles as unknown as { id: string; code: string } | null, party = d.parties as unknown as { name: string; short: string | null; channel_pref: string | null } | null, src = d.source as unknown as { sender_name: string | null; from_addr: string | null; text_en: string | null; text: string; thread_id: string | null; raw: { gmail?: { reply_to?: string | null }; m365?: { reply_to?: string | null } } | null; channel: { kind: string; account: string | null; status: string } | null } | null;
@@ -71,7 +73,20 @@ export default async function Queue({ params, searchParams }: { params: Promise<
           const fresh = !src && d.to_addr ? (d.out as unknown as { kind: string; account: string | null; status: string } | null) : null, files = (d.files as unknown as { id: string; filename: string; bytes: number }[] | null) || [];
           const replyTo = (src?.raw?.gmail || src?.raw?.m365)?.reply_to || src?.from_addr || '';
           return (
-            <div key={d.id} id={`q-${d.seq}`} className="card" style={{ ...(String(d.seq) === q.drafted ? { outline: '2px solid var(--accent)', outlineOffset: 2 } : {}), borderLeft: `3px solid ${d.priority === 1 ? 'var(--crit)' : d.priority === 2 ? '#c9a24a' : 'var(--line)'}` }}>
+            <details key={d.id} id={`q-${d.seq}`} name="queue-row" className="mail" open={String(d.seq) === q.drafted || String(d.seq) === q.open || shown.length === 1} style={{ borderLeft: `3px solid ${d.priority === 1 ? 'var(--crit)' : d.priority === 2 ? '#c9a24a' : 'var(--card-line)'}` }}>
+              <summary>
+                <span className="mail-who">{party?.short || party?.name || '—'}</span>
+                <span className="mail-what"><b>{d.title}</b><span className="mail-snip"> · {(d.body_en || d.body).replace(/\s+/g, ' ').slice(0, 160)}</span></span>
+                <span className="mail-tags">
+                  {/^(CHECK BEFORE SENDING|Not checked against the record)/.test(d.impact || '') && <span className="pill crit">{t('checkPill')}</span>}
+                  {!!files.length && <span className="pill">{t('files', { n: files.length })}</span>}
+                  <span className="pill">{po ? `PO ${po}` : st?.code || d.stream}</span>
+                  <WaitingPill d={d} members={members} me={user.id} labels={wl} />
+                </span>
+                <span className="mail-when small muted">{new Date(d.created_at).toLocaleString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+                <span className="btn sm mail-open"><span className="when-shut">{t('open')}</span><span className="when-open">{t('close')}</span></span>
+              </summary>
+              <div className="mail-body">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="mono small muted">Q-{d.seq}</span>
                 <span className={`pill ${P[d.priority] || ''}`}>{t(`prio.${d.priority === 1 ? 1 : d.priority === 2 ? 2 : 3}`)}</span>
@@ -137,7 +152,8 @@ export default async function Queue({ params, searchParams }: { params: Promise<
                   {onBehalf(d, members, ctx.user.id).length ? <BehalfNote d={d} members={members} me={ctx.user.id} label={t.raw('reasonFor') as string} /> : <input name="note" className="input sm" placeholder={t('note')} style={{ maxWidth: 320, flex: '1 1 180px' }} />}
                 </div>
               </form>
-            </div>
+              </div>
+            </details>
           );
         })}
       </div>

@@ -372,7 +372,10 @@
     "waitingManagers": "Waiting for owners and managers",
     "aColleague": "a colleague",
     "reasonFor": "Reason for deciding for {name} (required)",
-    "forYouAnd": "For you and {name}"
+    "forYouAnd": "For you and {name}",
+    "open": "Open",
+    "close": "Close",
+    "checkPill": "Check facts"
   },
   "admin": {
     "title": "VIA admin",

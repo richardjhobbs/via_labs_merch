@@ -566,3 +566,31 @@ html:is([lang=bn], [lang=zh], [lang=ja]) .ws h1 { font-family: var(--sans); font
 :is(.fold-group > .card, .fold-group > div:not(.card) > .card):not([data-nofold]) > :first-child:hover::after { opacity: 1; }
 :is(.fold-group > .card, .fold-group > div:not(.card) > .card):not([data-nofold]) > :first-child:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
 .fold-group[data-ready] :is(.fold-group > .card, .fold-group > div:not(.card) > .card):not([data-nofold]):not([data-open]) > :not(:first-child) { display: none; }
+
+/* Mailbox (founder, 30 Dec 2026): the approval queue is a list, one row per draft, like a mailbox. A row shows who
+   it goes to, the title and the start of the text; pressing it opens the draft for approval or editing, and the
+   row that was open closes (details with one name). */
+.mailbox { border: 1px solid var(--card-line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.mailbox > .card { border: 0; border-radius: 0; }
+.mail + .mail { border-top: 1px solid var(--card-line); }
+.mail > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 11px 14px; cursor: pointer; min-width: 0; }
+.mail > summary::-webkit-details-marker { display: none; }
+.mail > summary:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.mail > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mail[open] > summary { background: color-mix(in srgb, var(--accent) 9%, transparent); border-bottom: 1px solid var(--card-line); }
+.mail-who { flex: 0 0 150px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mail-what { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mail-snip { color: var(--fg2); font-weight: 400; }
+.mail-tags { display: flex; gap: 6px; flex: 0 0 auto; align-items: center; }
+.mail-when { flex: 0 0 auto; white-space: nowrap; }
+.mail-open { flex: 0 0 auto; }
+.mail .when-open, .mail[open] .when-shut { display: none; }
+.mail[open] .when-open { display: inline; }
+.mail-body { padding: 14px 16px 16px; }
+@media (max-width: 860px) {
+  .mail > summary { flex-wrap: wrap; row-gap: 4px; }
+  .mail-who { flex: 1 1 auto; }
+  .mail-what { flex: 1 1 100%; order: 3; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .mail-tags { order: 4; flex-wrap: wrap; flex: 1 1 auto; }
+  .mail-open { order: 5; margin-left: auto; }
+}
