@@ -426,7 +426,8 @@
     "fixerGone": "kết quả đã hết hạn",
     "fixerConsent": "muốn xem demo",
     "trust": "Bảo mật",
-    "market": "Tham chiếu thị trường"
+    "market": "Tham chiếu thị trường",
+    "scenarios": "Kiểm thử hành vi"
   },
   "roles": {
     "owner": "Chủ sở hữu",

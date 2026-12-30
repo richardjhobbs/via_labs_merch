@@ -426,7 +426,8 @@
     "fixerGone": "Ergebnis abgelaufen",
     "fixerConsent": "möchte eine Demo",
     "trust": "Vertraulichkeit",
-    "market": "Marktreferenzen"
+    "market": "Marktreferenzen",
+    "scenarios": "Verhaltenstests"
   },
   "roles": {
     "owner": "Inhaber",

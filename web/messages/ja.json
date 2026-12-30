@@ -426,7 +426,8 @@
     "fixerGone": "結果は期限切れ",
     "fixerConsent": "デモを希望",
     "trust": "機密保持",
-    "market": "市場参考データ"
+    "market": "市場参考データ",
+    "scenarios": "動作テスト"
   },
   "roles": {
     "owner": "オーナー",

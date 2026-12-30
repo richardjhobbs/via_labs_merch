@@ -426,7 +426,8 @@
     "fixerGone": "resultado caducado",
     "fixerConsent": "pidió una demo",
     "trust": "Confianza",
-    "market": "Referencias de mercado"
+    "market": "Referencias de mercado",
+    "scenarios": "Pruebas de comportamiento"
   },
   "roles": {
     "owner": "Propietario",

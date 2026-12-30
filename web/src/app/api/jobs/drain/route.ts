@@ -1,6 +1,7 @@
 // Called every minute by Supabase pg_cron (merch.tick) with the shared secret.
 // Drains the pgmq queues in small batches so each call stays well under the function limit,
 // then gives one company its hourly proactive pass and one its compliance pass.
+import { startBatch, startOnNewBuild, advance, reportBatch, isScenarioCompany } from '@/lib/scenarios/run';
 import { NextResponse, type NextRequest } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { processInbound, retryInbound, RETRY_HOURS, type InboundRetry } from '@/lib/agents/inbound';
@@ -105,6 +106,8 @@ export async function POST(req: NextRequest) {
         if (item.read_ct >= 3) { await sb.rpc('q_delete', { p_queue: 'merch_inbound', p_id: item.msg_id }); await sb.from('messages').update({ processed_at: new Date().toISOString() }).eq('id', item.message.message_id).is('processed_at', null); }
       }
     }
+    // 1b. scenario tests: one batch per new build, then judge what the agent wrote (one query when none is running)
+    try { if (await startOnNewBuild(sb)) done.scenarios = 1; if (await advance(sb)) await reportBatch(sb); } catch (e) { errors.push(`scenarios: ${e instanceof Error ? e.message : String(e)}`); }
     // 2. explicit agent jobs: a proactive pass (sample loader, console) or an order agent's brief update after an event
     const { data: jobs } = await sb.rpc('q_read', { p_queue: 'merch_agent_runs', p_n: 4 });
     const briefed = new Set<string>();
@@ -117,6 +120,8 @@ export async function POST(req: NextRequest) {
         continue;
       }
       // the reply to a message whose run failed on the model or ran out of time: tried again each pass for RETRY_HOURS
+      // the scenario tests, started from the console (lib/scenarios)
+      if (job.message.type === 'scenarios') { try { await startBatch(sb); done.scenarios = 1; } catch (e) { done.failed++; errors.push(`scenarios: ${e instanceof Error ? e.message : String(e)}`); } await sb.rpc('q_delete', { p_queue: 'merch_agent_runs', p_id: job.msg_id }); continue; }
       if (job.message.type === 'inbound_retry') {
         const j = job.message as unknown as InboundRetry;
         try { await retryInbound(j, HARD); await sb.rpc('q_delete', { p_queue: 'merch_agent_runs', p_id: job.msg_id }); done.inbound_retried = (done.inbound_retried || 0) + 1; }
@@ -152,7 +157,8 @@ export async function POST(req: NextRequest) {
     }
     // 3. hourly pass for the company that has waited longest
     if (left() > 25_000 && done.proactive === 0) {
-      const { data: tenants } = await sb.from('tenants').select('id').order('created_at');
+      const { data: all } = await sb.from('tenants').select('id, settings').order('created_at');
+      const tenants = (all || []).filter((t) => !isScenarioCompany(t.settings));
       // the company that has waited longest and may run now: one outside its hours, over its cap or paused is passed
       // over, so it cannot hold up the others (review of 28 Dec 2026)
       const waiting: { id: string; age: number }[] = [];

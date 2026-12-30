@@ -10,7 +10,7 @@ import { inviteUser, mailInvite } from '@/lib/invites';
 import { loadSample } from '@/lib/sample/load';
 import { loadSampleThreads } from '@/lib/sample/threads-load';
 import { SUPPORT_HOURS, activeSupportGrant } from '@/lib/support';
-import { DEV_GATES, isTrack } from '@/lib/tracks';
+import { DEV_GATES, PROD_GATES as GATES, isTrack } from '@/lib/tracks';
 import { cleanSoul, cleanAgentName, sameName } from '@/lib/agents/soul';
 import { agentNameFree } from '@/lib/agents/naming';
 import { randomUUID } from 'crypto';
@@ -23,7 +23,6 @@ const ROLES = ['owner', 'manager', 'merchandiser', 'qc', 'compliance', 'logistic
 
 // Default autonomy per stream for a new tenant (from the demo): price, claims and
 // order confirmation are locked at L1 so the agent can never send those alone.
-const GATES: [string, number, number | null][] = [['General enquiries', 2, null], ['RFQ and quotes', 1, null], ['Tech pack forwarding', 2, null], ['Approvals', 2, null], ['Order confirmation', 1, 1], ['WIP reports', 1, null], ['Amendments', 1, null], ['Price clarification', 1, 1], ['Production status', 1, null], ['QC', 2, null], ['Compliance and CSR', 2, null], ['Logistics', 1, null], ['Claims', 1, 1], ['Material sourcing', 0, null], ['Invoices and shipping documents', 1, 1]];
 
 export async function createTenant(form: FormData) {
   const me = await requireAdmin();

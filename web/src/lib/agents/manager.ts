@@ -129,6 +129,7 @@ const localDate = (tz: string) => new Date().toLocaleDateString('en-CA', { timeZ
 export async function dueMorningBrief(sb: Client, ok?: (tenantId: string) => Promise<boolean>) {
   const { data: tenants } = await sb.from('tenants').select('id, tz, settings');
   for (const t of tenants || []) {
+    if ((t.settings as { scenario?: boolean } | null)?.scenario) continue; // VIA's own test company (lib/scenarios)
     if (localHour(t.tz) < 5 || !isWorkingDay(new Date(), hoursOf(t.tz, t.settings))) continue;
     const mira = await managerOf(sb, t.id); if (!mira || mira.status === 'paused') continue;
     const { data: last } = await sb.from('agent_memory').select('created_at').eq('agent_id', mira.id).order('version', { ascending: false }).limit(1).maybeSingle();

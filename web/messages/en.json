@@ -426,7 +426,8 @@
     "fixerGone": "result expired",
     "fixerConsent": "asked for a demo",
     "trust": "Trust",
-    "market": "Market references"
+    "market": "Market references",
+    "scenarios": "Behaviour tests"
   },
   "roles": {
     "owner": "Owner",

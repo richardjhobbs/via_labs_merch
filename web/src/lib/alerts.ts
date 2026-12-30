@@ -185,7 +185,8 @@ export function lineOf(a: Line, T = today()) {
 
 // Hourly, for every company, within the drain's time budget.
 export async function runAllAlerts(sb: Client, deadline: number) {
-  const { data: tenants } = await sb.from('tenants').select('id');
+  const { data: every } = await sb.from('tenants').select('id, settings');
+  const tenants = (every || []).filter((t) => !(t.settings as { scenario?: boolean } | null)?.scenario); // not VIA's own test company
   const total = { raised: 0, resolved: 0, notified: 0, escalated: 0 };
   for (const t of tenants || []) {
     if (Date.now() > deadline - 6000) break;

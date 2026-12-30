@@ -426,7 +426,8 @@
     "fixerGone": "结果已过期",
     "fixerConsent": "希望看演示",
     "trust": "保密",
-    "market": "市场参考"
+    "market": "市场参考",
+    "scenarios": "行为测试"
   },
   "roles": {
     "owner": "所有者",
