@@ -608,7 +608,12 @@
       "late": "Verspätet",
       "risk": "Gefährdet",
       "ok": "Im Plan"
-    }
+    },
+    "filesTitle": "Dateien zu dieser PO",
+    "filesFrom": "Von {who}, {date}",
+    "filesRead": "Was darin steht",
+    "filesNote": "Maschinell abgeschrieben und nicht geprüft. Öffnen Sie die Datei, bevor Sie sich darauf verlassen.",
+    "filesNotRead": "Nicht gelesen. Öffnen Sie die Datei."
   },
   "parties": {
     "title": "Kunden & Lieferanten",

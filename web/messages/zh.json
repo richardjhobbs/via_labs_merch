@@ -608,7 +608,12 @@
       "late": "延误",
       "risk": "有风险",
       "ok": "按计划"
-    }
+    },
+    "filesTitle": "此 PO 的文件",
+    "filesFrom": "来自 {who}，{date}",
+    "filesRead": "文件内容",
+    "filesNote": "由机器抄录，未经核对。使用前请打开文件确认。",
+    "filesNotRead": "未读取。请打开文件。"
   },
   "parties": {
     "title": "客户与供应商",

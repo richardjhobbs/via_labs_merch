@@ -18,3 +18,10 @@ test('readingNote: a long file is cut and says so', () => {
   assert.match(n, /\[cut here: the rest was not read\]/);
   assert.match(n, /WHAT THE ATTACHED FILE SAYS/);
 });
+
+test('recordKindOf: a sample review is comments on a round, not a tech pack', async () => {
+  const { recordKindOf } = await import('@/lib/records');
+  assert.equal(recordKindOf('RHTH-PP-sample-review-RH-26-0121-Navy.pdf'), 'fit_comment');
+  assert.equal(recordKindOf('SS27-001 tech pack v2.pdf'), 'tech_pack');
+  assert.equal(recordKindOf('measurement report proto 1.xlsx'), 'measurement_sheet');
+});

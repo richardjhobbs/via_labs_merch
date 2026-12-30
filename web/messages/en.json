@@ -608,7 +608,12 @@
       "late": "Late",
       "risk": "At risk",
       "ok": "On plan"
-    }
+    },
+    "filesTitle": "Files on this PO",
+    "filesFrom": "From {who}, {date}",
+    "filesRead": "What it says",
+    "filesNote": "Copied out by machine and not checked. Open the file before you rely on it.",
+    "filesNotRead": "Not read. Open the file."
   },
   "parties": {
     "title": "Customers & suppliers",

@@ -20,6 +20,7 @@ import type { FactoryProposal } from '@/lib/path-draft';
 import { SplitTable } from '@/components/split-table';
 import { splitOf } from '@/lib/split';
 import { OrderDocs } from '@/components/order-docs';
+import { OrderFiles } from '@/components/order-files';
 import { OrderSamples } from '@/components/order-samples';
 
 export default async function OrderDetail({ params, searchParams }: { params: Promise<{ tenant: string; po: string }>; searchParams: Promise<{ saved?: string; error?: string }> }) {
@@ -95,6 +96,7 @@ export default async function OrderDetail({ params, searchParams }: { params: Pr
           <div className="card small"><h3>{t('sizes')}</h3>{split ? <SplitTable split={split} colour={t('splitColour')} total={t('splitTotal')} /> : <><div className="mt-2 flex gap-3 flex-wrap">{Object.entries(o.sizes || {}).map(([s, n]) => <span key={s}><b>{s}</b> {n}</span>)}</div><div className="mt-2">{o.colours.map((c) => <span key={c} className="pill mr-1">{c}</span>)}</div></>}</div>
           <OrderBrief slug={slug} tenantId={tenant.id} orderId={o.id} tz={tenant.tz} />
           <OrderDocs slug={slug} tenantId={tenant.id} orderId={o.id} canWrite={['owner', 'manager', 'merchandiser', 'logistics'].includes(membership.role) && membership.id !== 'admin'} />
+          <OrderFiles tenantId={tenant.id} orderId={o.id} tz={tenant.tz} />
           <DevHistory slug={slug} tenantId={tenant.id} order={{ id: o.id, po: o.po, style: o.style, style_id: o.style_id, meta: o.meta, dev_style: o.dev_style }} canEdit={canEdit} tz={tenant.tz} />
           <ComplianceCard slug={slug} tenantId={tenant.id} orderId={o.id} />
         </div>

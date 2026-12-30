@@ -608,7 +608,12 @@
       "late": "Retrasado",
       "risk": "En riesgo",
       "ok": "Según el plan"
-    }
+    },
+    "filesTitle": "Archivos de esta PO",
+    "filesFrom": "De {who}, {date}",
+    "filesRead": "Lo que dice",
+    "filesNote": "Copiado por máquina y sin revisar. Abra el archivo antes de fiarse de él.",
+    "filesNotRead": "No leído. Abra el archivo."
   },
   "parties": {
     "title": "Clientes y proveedores",

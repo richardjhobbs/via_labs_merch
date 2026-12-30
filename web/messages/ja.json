@@ -608,7 +608,12 @@
       "late": "遅延",
       "risk": "リスクあり",
       "ok": "計画どおり"
-    }
+    },
+    "filesTitle": "この PO のファイル",
+    "filesFrom": "{who} より、{date}",
+    "filesRead": "記載内容",
+    "filesNote": "機械による書き起こしで、未確認です。使う前にファイルを開いて確認してください。",
+    "filesNotRead": "未読です。ファイルを開いてください。"
   },
   "parties": {
     "title": "顧客とサプライヤー",

@@ -27,6 +27,8 @@ export function recordKindOf(name: string): RecordKind {
   if (/cost|costing|quot|cbd|price|fob/.test(n)) return 'costing';
   if (/\.(png|jpe?g|webp)$/.test(n)) return /scan/.test(n) ? 'scan' : 'photo';
   if (/bom|bill.?of.?material/.test(n)) return 'bom';
+  // a review of a sample is the reviewer's comments on a round, never a tech pack
+  if (/sample.?review|review.?(report|form|sheet)|(pp|top|fit|proto|sms).?review/.test(n)) return 'fit_comment';
   // a report of what was measured or inspected is evidence on a round, never the specification
   if (/inspection|aql|qc.?report|sample.?report/.test(n)) return 'inspection_report';
   if (/meas\w*.?(report|sheet|result)|(report|sheet|result).{0,3}meas/.test(n)) return 'measurement_sheet';
@@ -148,7 +150,9 @@ export const READ_MEASUREMENT_SYSTEM = `You read one garment sample measurement 
 
 // A comment a partner posted from the shared portal (records of kind fit_comment, source portal, typed, no file).
 export type PortalComment = { doc: 'comment'; text: string; by: string; party: string | null };
-export type RecordParsed = TechPack | Costing | PortalComment | MeasurementReport;
+// a mail attachment filed on a PO: what it says, copied out as printed (lib/connectors/read-attachments.ts)
+export type Transcript = { doc: 'transcript'; what: string; text: string; unclear: string };
+export type RecordParsed = TechPack | Costing | PortalComment | MeasurementReport | Transcript;
 export const isTechPack = (p: RecordParsed | null | undefined): p is TechPack => !!p && !('doc' in p);
 export const isCosting = (p: RecordParsed | null | undefined): p is Costing => !!p && 'doc' in p && p.doc === 'costing';
 export const isComment = (p: RecordParsed | null | undefined): p is PortalComment => !!p && 'doc' in p && p.doc === 'comment';

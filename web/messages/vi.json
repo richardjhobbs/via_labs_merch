@@ -608,7 +608,12 @@
       "late": "Trễ",
       "risk": "Có rủi ro",
       "ok": "Đúng kế hoạch"
-    }
+    },
+    "filesTitle": "Tệp của PO này",
+    "filesFrom": "Từ {who}, {date}",
+    "filesRead": "Nội dung tệp",
+    "filesNote": "Do máy chép lại và chưa được kiểm tra. Hãy mở tệp trước khi dựa vào đó.",
+    "filesNotRead": "Chưa đọc. Hãy mở tệp."
   },
   "parties": {
     "title": "Khách hàng & nhà cung cấp",

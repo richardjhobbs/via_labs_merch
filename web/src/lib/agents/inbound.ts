@@ -9,7 +9,7 @@ import { runAgent } from './run';
 import { findOrCreateThread, threadMessages } from '@/lib/threads';
 import { latestBrief, briefForAgent, queueBrief } from './order-agent';
 import { ALL_STREAMS, streamForTrack, type Track } from '@/lib/tracks';
-import { fileAttachmentAsRecord } from '@/lib/connectors/attachments';
+import { fileAttachmentAsRecord, fileAttachmentOnOrder } from '@/lib/connectors/attachments';
 import { readAttachments } from '@/lib/connectors/read-attachments';
 import { plmOf } from '@/lib/connectors/plm';
 import { recordKindOf, readableRecord } from '@/lib/records';
@@ -182,7 +182,7 @@ export async function processInbound(messageId: string, opts: { deadlineAt?: num
     const plm = plmOf(m.from_addr as string | null);
     for (const a of atts || []) { try { const kind = opened ? intakeKind(a) : recordKindOf(a.filename); if (opened && !kind) continue; await fileAttachmentAsRecord(sb, a, styleOfAtt.get(a.id as string) || styleId, { source: plm ? 'plm' : 'email', actor: plm || party?.name || m.sender_name || 'Inbound', sourceRef: plm ? `${plm} notification` : null, ...(opened && kind ? { kind } : {}) }); filed.push(a.filename); const rk = kind || recordKindOf(a.filename); if ([...DOC_KINDS, 'measurement_sheet'].includes(rk) && readableRecord(a.filename, rk) && hasLlm()) reviewing++; } catch (e) { console.error('[inbound] file attachment', a.filename, e instanceof Error ? e.message : String(e)); } }
   }
-  const attNote = (atts || []).length ? `\nAttachments: ${(atts || []).map((a) => a.filename).join(', ')}${filed.length ? ` (filed on the style as records, being read; a person confirms them)` : styleId ? '' : ' (not filed: no style matched; a person can file them from the conversation)'}.` : '';
+  const attNote = (atts || []).length ? `\nAttachments: ${(atts || []).map((a) => a.filename).join(', ')}${filed.length ? ` (filed on the style as records, being read; a person confirms them)` : styleId ? '' : orderId ? '' : ' (not filed: no style matched; a person can file them from the conversation)'}.` : '';
   await sb.rpc('ledger_append', { p_tenant: T, p_channel: (m.raw as { channel?: string })?.channel || 'Inbound', p_actor: party?.name || m.sender_name || m.from_addr || 'Unknown sender', p_actor_user: null, p_counterparty: null, p_stream: stream, p_order: orderId, p_what: `Inbound${unsure ? ' (track unsure)' : ''}: ${(parsed?.text_en || m.text).slice(0, 140)}`, p_gate: 'Logged', p_gated: false, p_ref: { message_id: messageId }, p_track: track, p_style: styleId });
 
   // one open reply per conversation: a reply still waiting for approval is rewritten, never joined by a second
@@ -228,8 +228,21 @@ Extracted: PO ${po || 'none matched'}; reported dates ${JSON.stringify(parsed?.r
   if (!reviewing && filed.length) await sb.from('messages').update({ auto_draft_at: new Date().toISOString() }).eq('id', messageId).is('auto_draft_at', null);
   if (reviewing) return { messageId, partyId, orderId, styleId, track, stream, drafts: [], summary: `${reviewing} file${reviewing === 1 ? '' : 's'} being read; the reply is drafted once assessed`, error: undefined };
   // a file that is not filed and read as a record is copied out for the agent, so it answers from what the file says
-  const reading = (atts || []).some((a) => !filed.includes(a.filename)) ? await readAttachments(sb, T, messageId) : '';
-  const brief = reading ? `${brief0}${reading}\n\n${ATTACHED_RULES}` : brief0;
+  const got = (atts || []).some((a) => !filed.includes(a.filename)) ? await readAttachments(sb, T, messageId) : { note: '', read: [] };
+  // on a PO the file is kept with the order, with what it says; a sample review goes on the one round still waiting
+  let onPo = '';
+  if (orderId && track !== 'development') {
+    const ord = (orders || []).find((o) => o.id === orderId)!;
+    const { data: open } = await sb.from('samples').select('id').eq('tenant_id', T).eq('order_id', orderId).is('decision', null);
+    const kept: string[] = [];
+    for (const a of (atts || []).filter((x) => !x.record_id)) {
+      try { await fileAttachmentOnOrder(sb, a, { id: ord.id, po: ord.po }, { actor: party?.name || m.sender_name || 'Inbound', stream, read: got.read.find((f) => f.filename === a.filename) || null, sampleId: recordKindOf(a.filename) === 'fit_comment' && (open || []).length === 1 ? open![0].id as string : null }); kept.push(a.filename); }
+      catch (e) { console.error('[inbound] file on PO', a.filename, e instanceof Error ? e.message : String(e)); }
+    }
+    if (kept.length) onPo = `\nKept on PO ${ord.po} as ${kept.length === 1 ? 'a file' : 'files'} of the order: ${kept.join(', ')}. Do not tell the approver it is not filed.`;
+  }
+  const reading = got.note;
+  const brief = reading ? `${brief0}${reading}${onPo}\n\n${ATTACHED_RULES}` : `${brief0}${onPo}`;
   const r = await runAgent({ tenantId: T, trigger: 'inbound', track, sourceMessageId: messageId, customerId, deadlineAt: opts.deadlineAt, messages: [{ role: 'user', content: brief }] });
   const otherIds = [...new Set((otherDr || []).map((d) => d.party_id as string).filter(Boolean))];
   // the model did not answer (key, credit, busy, down) or the job ran out of time: the run is tried again by the drain
