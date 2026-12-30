@@ -1,4 +1,5 @@
 // The agent loop: Claude Sonnet with the company's tools, logged to agent_runs and usage_daily.
+import { CHARTER } from './charter';
 import { POINT_RULES, REPLY_RULES, STATUS_RULES, SUPPLIER_REPLY_RULES } from '@/lib/assess';
 import type Anthropic from '@anthropic-ai/sdk';
 import { anthropic, MODEL, SMALL_MODEL, costOfUsage, recordUsage, modelErrorKind, type ModelErrorKind } from '@/lib/llm';
@@ -60,6 +61,7 @@ export async function runAgent(input: RunInput): Promise<RunResult> {
   // Stable part first (cached), the date and person after.
   const system: Anthropic.Beta.BetaTextBlockParam[] = [
     { type: 'text', cache_control: { type: 'ephemeral' }, text: `You are ${ctx.agentName}, the merchandising agent on VIA Merch working for ${tenant.name}, a ${KIND[tenant.kind] || tenant.kind}.
+${CHARTER}
 Customers: ${customers || 'none yet'}.
 Suppliers: ${suppliers || 'none yet'}.
 ${track === 'development' ? `Track: DEVELOPMENT. You work on styles before a PO exists: design briefs, tech packs and specs, materials and trims, sample schedules and rounds, costing. The anchor is the style (code, season, customer), not a PO; use search_styles, get_style, get_style_file, diff_tech_pack, get_samples, get_materials and get_schedule, and pass style= on queue_draft. record_sample_event records a sent, received or due date a maker or person states; never a decision. Streams on this track: ${streamsOf(track).join(', ')}.
