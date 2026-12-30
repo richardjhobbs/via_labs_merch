@@ -663,6 +663,7 @@
       "trading": "贸易公司",
       "factory": "工厂",
       "mill": "面料厂",
+      "trim_supplier": "辅料厂",
       "fibre": "纤维",
       "forwarder": "货代",
       "carrier": "承运人",
@@ -1344,6 +1345,7 @@
     "kind": {
       "factory": "工厂",
       "mill": "面料厂",
+      "trim_supplier": "辅料厂",
       "fibre": "纤维供应商",
       "forwarder": "货代",
       "carrier": "承运人",

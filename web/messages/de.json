@@ -663,6 +663,7 @@
       "trading": "Handelsunternehmen",
       "factory": "Fabrik",
       "mill": "Weberei",
+      "trim_supplier": "Zutatenlieferant",
       "fibre": "Faser",
       "forwarder": "Spediteur",
       "carrier": "Reederei",
@@ -1344,6 +1345,7 @@
     "kind": {
       "factory": "Fabrik",
       "mill": "Weberei",
+      "trim_supplier": "Zutatenlieferant",
       "fibre": "Faser",
       "forwarder": "Spediteur",
       "carrier": "Reederei",

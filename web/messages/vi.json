@@ -663,6 +663,7 @@
       "trading": "Công ty thương mại",
       "factory": "Nhà máy",
       "mill": "Nhà máy dệt",
+      "trim_supplier": "Nhà cung cấp phụ liệu",
       "fibre": "Xơ sợi",
       "forwarder": "Forwarder",
       "carrier": "Hãng vận chuyển",
@@ -1344,6 +1345,7 @@
     "kind": {
       "factory": "Nhà máy may",
       "mill": "Nhà máy dệt",
+      "trim_supplier": "Nhà cung cấp phụ liệu",
       "fibre": "Xơ sợi",
       "forwarder": "Forwarder",
       "carrier": "Hãng vận tải",

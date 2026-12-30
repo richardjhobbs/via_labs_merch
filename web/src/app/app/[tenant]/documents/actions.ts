@@ -27,7 +27,7 @@ import { ensureSecond } from '@/lib/tradedocs/second-job';
 import { PAPER_BYTES, PAPER_MAX, guessPaper, listPapers, paperFixed, paperKey, paperKind, paperMime, type Paper } from '@/lib/tradedocs/papers';
 
 const UUID = /^[0-9a-f-]{36}$/i, DAY = /^\d{4}-\d{2}-\d{2}$/;
-const SUPPLIERS = ['factory', 'mill', 'fibre', 'forwarder', 'carrier', 'lab', 'auditor', 'other'];
+const SUPPLIERS = ['factory', 'mill', 'trim_supplier', 'fibre', 'forwarder', 'carrier', 'lab', 'auditor', 'other'];
 
 async function ctx(slug: string) {
   const me = await requireTenant(slug);
