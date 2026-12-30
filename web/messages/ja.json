@@ -663,6 +663,7 @@
       "trading": "商社",
       "factory": "工場",
       "mill": "生地メーカー",
+      "trim_supplier": "付属サプライヤー",
       "fibre": "繊維",
       "forwarder": "フォワーダー",
       "carrier": "運送会社",
@@ -1344,6 +1345,7 @@
     "kind": {
       "factory": "工場",
       "mill": "生地メーカー",
+      "trim_supplier": "付属サプライヤー",
       "fibre": "繊維",
       "forwarder": "フォワーダー",
       "carrier": "運送会社",

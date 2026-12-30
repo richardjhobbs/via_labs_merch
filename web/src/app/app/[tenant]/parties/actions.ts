@@ -14,7 +14,7 @@ import { pickedFile } from '@/lib/connectors/drive';
 import { activityOf, deleteParty, purgeDate } from '@/lib/party-lifecycle';
 import { DocSchema, documentContent, findParty, normalizeDoc, sameCompany, type DocDraft } from '@/lib/documents';
 
-const KINDS = ['brand', 'retailer', 'store', 'buying_office', 'trading', 'factory', 'mill', 'fibre', 'forwarder', 'carrier', 'lab', 'auditor', 'other', 'bank', 'funder'] as const;
+const KINDS = ['brand', 'retailer', 'store', 'buying_office', 'trading', 'factory', 'mill', 'trim_supplier', 'fibre', 'forwarder', 'carrier', 'lab', 'auditor', 'other', 'bank', 'funder'] as const;
 const Party = z.object({ name: z.string().trim().min(2).max(120), kind: z.enum(KINDS), country: z.string().max(2).optional(), city: z.string().max(60).optional(), address: z.string().max(200).optional(), lang: z.string().max(5).optional(), tier: z.string().optional(), channel_pref: z.string().max(20).optional(), contact_name: z.string().max(80).optional(), contact_email: z.string().max(120).optional(), contact_phone: z.string().max(30).optional() });
 type PartyInput = z.infer<typeof Party>;
 

@@ -57,7 +57,7 @@ export async function threadSummary(tenantId: string, threadId: string, opts: { 
 }
 
 // An approved draft becomes an outbound message on the thread (sent when a channel is connected).
-const BILINGUAL_KINDS = ['factory', 'mill', 'fibre', 'sample_room', 'trading', 'lab'];
+const BILINGUAL_KINDS = ['factory', 'mill', 'trim_supplier', 'fibre', 'sample_room', 'trading', 'lab'];
 export const bilingual = (local: string, english: string) => `${local.trimEnd()}\n\n------------------------------\nEnglish\n\n${english.trim()}`;
 
 export async function recordOutbound(tenantId: string, draft: { id: string; body: string; body_en: string | null; lang: string | null; stream: string; party_id: string | null; order_id: string | null; source_message_id: string | null; track?: string | null; style_id?: string | null }, who: string) {

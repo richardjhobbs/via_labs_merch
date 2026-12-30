@@ -663,6 +663,7 @@
       "trading": "Trading company",
       "factory": "Factory",
       "mill": "Mill",
+      "trim_supplier": "Trim supplier",
       "fibre": "Fibre",
       "forwarder": "Forwarder",
       "carrier": "Carrier",
@@ -1344,6 +1345,7 @@
     "kind": {
       "factory": "Factory",
       "mill": "Mill",
+      "trim_supplier": "Trim supplier",
       "fibre": "Fibre",
       "forwarder": "Forwarder",
       "carrier": "Carrier",

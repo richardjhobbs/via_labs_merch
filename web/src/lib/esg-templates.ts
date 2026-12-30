@@ -95,7 +95,7 @@ export const TEMPLATES: Template[] = [
     summary: 'Certificates in date for each article group, from your own site and from the mills and trim suppliers whose materials go into certified products.',
     reqs: [
       { ...EXP(90), title: 'OEKO-TEX certificate in date', instruction: 'Renew the certificate for each article group before it expires.', discipline: 'chemicals', measure: 'evidence', owner_role: 'compliance', evidence: 'OEKO-TEX certificate', site: true },
-      { ...EXP(60), title: 'Supplier OEKO-TEX certificates', instruction: 'Hold a valid certificate from each mill and trim supplier used in certified products.', discipline: 'chemicals', measure: 'evidence', owner_role: 'merchandiser', evidence: 'Supplier certificate', suppliers: ['mill'] },
+      { ...EXP(60), title: 'Supplier OEKO-TEX certificates', instruction: 'Hold a valid certificate from each mill and trim supplier used in certified products.', discipline: 'chemicals', measure: 'evidence', owner_role: 'merchandiser', evidence: 'Supplier certificate', suppliers: ['mill', 'trim_supplier'] },
     ] },
   { id: 'gots', group: 'certification', kind: 'certification', name: 'GOTS', framework: 'Global Organic Textile Standard', status: 'Version 8.0 mandatory from 1 March 2027. Transaction certificates are per shipment.', perOrder: true,
     summary: 'A scope certificate in date across the chain, and a transaction certificate for every shipment of certified goods.',
