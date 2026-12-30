@@ -95,16 +95,13 @@ It was then built and tested as one system, so the agent, your mailboxes, your f
 
 ### The scale of it
 
-| What | How much |
-|---|---|
-| Build phases, each logged and reviewed | 132 since October 2026 |
-| Application code | About 37,000 lines |
-| Database tables, every one separated by company | 73 |
-| Access rules enforced in the database | 147 |
-| Database guards that refuse a forbidden change | 39 |
-| Automated checks on every change | 258 |
-| Tools the agent works through, each with its own limits | 34 |
-| Working languages | 7 |
+- Over 125 build phases, each logged and reviewed.
+- Over 35,000 lines of code, reviewed and debugged against real merchandising work.
+- 70 plus database tables, every one separated by company.
+- 175 plus access rules and database guards.
+- 250 plus automated checks on every change.
+- 35 plus tools available to every agent, each with its own limits.
+- 7 working languages today, with more to come.
 
 ### What sits around the model
 
