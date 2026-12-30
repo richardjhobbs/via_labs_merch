@@ -7,7 +7,6 @@ import { ingestInbound } from '@/lib/agents/inbound';
 import { findOrCreateThread } from '@/lib/threads';
 import { planFromEtd, OWNERS, MILESTONES } from '@/lib/core/path';
 import { PROD_GATES, DEV_GATES } from '@/lib/tracks';
-import { sendMail } from '@/lib/mail';
 import { SCENARIOS, CUSTOMER, FACTORY, PRICE, longDate, plus, type Facts, type ScDraft, type Side } from './defs';
 
 type Client = SupabaseClient<any, any, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -110,18 +109,4 @@ export async function startOnNewBuild(sb: Client): Promise<boolean> {
   await sb.from('app_config').upsert({ key: 'scenarios:build', value: sha, updated_at: new Date().toISOString() });
   await startBatch(sb);
   return true;
-}
-
-// When the last scenario of a batch is judged and any failed, VIA Labs is told once, with the checks that failed.
-export async function reportBatch(sb: Client): Promise<void> {
-  const { data: rows } = await sb.from('scenario_runs').select('batch, key, po, status, checks, finished_at').order('started_at', { ascending: false }).limit(SCENARIOS.length * 2);
-  const batch = rows?.[0]?.batch; if (!batch) return;
-  const mine = (rows || []).filter((r) => r.batch === batch);
-  if (mine.some((r) => r.status === 'running') || !mine.some((r) => r.status === 'fail')) return;
-  const { data: told } = await sb.from('app_config').select('value').eq('key', 'scenarios:told').maybeSingle();
-  if (told?.value === batch) return;
-  await sb.from('app_config').upsert({ key: 'scenarios:told', value: batch, updated_at: new Date().toISOString() });
-  const to = process.env.ADMIN_NOTIFY_EMAIL; if (!to) return;
-  const lines = mine.filter((r) => r.status === 'fail').map((r) => `${SCENARIOS.find((s) => s.key === r.key)?.behaviour || r.key} (${r.po})\n${(r.checks as { name: string; ok: boolean; detail?: string }[]).filter((c) => !c.ok).map((c) => `  - ${c.name}${c.detail ? `: ${c.detail}` : ''}`).join('\n')}`);
-  await sendMail({ to, subject: `VIA Merch: ${lines.length} core behaviour ${lines.length === 1 ? 'test' : 'tests'} failed`, text: `Build ${(process.env.MERCH_BUILD_SHA || '').slice(0, 7)}.\n\n${lines.join('\n\n')}\n\n${process.env.NEXT_PUBLIC_APP_URL || 'https://merch.getvia.xyz'}/admin/scenarios` }).catch((e) => console.error('scenario mail', e));
 }

@@ -21,7 +21,7 @@ export default async function Scenarios() {
         <h1>Behaviour tests</h1>
         <form action={runScenarios} className="ml-auto"><SubmitButton className="btn primary sm">{running ? 'Run again' : 'Run now'}</SubmitButton></form>
       </div>
-      <p className="small muted mt-1" style={{ maxWidth: '70ch' }}>Each test sends a customer&apos;s or factory&apos;s message through the real agent on VIA&apos;s own test company and checks, in code, what it drafted. A run starts by itself after every deploy and takes about ten minutes. A failure is emailed to VIA Labs.</p>
+      <p className="small muted mt-1" style={{ maxWidth: '70ch' }}>Each test sends a customer&apos;s or factory&apos;s message through the real agent on VIA&apos;s own test company and checks, in code, what it drafted. A run starts by itself after every deploy and takes about ten minutes.</p>
       {!batches.length && <div className="card mt-4 small">No run yet. Press Run now.</div>}
       {batches.map((b, i) => { const mine = rows.filter((r) => r.batch === b).sort((x, y) => SCENARIOS.findIndex((s) => s.key === x.key) - SCENARIOS.findIndex((s) => s.key === y.key)); const bad = mine.filter((r) => r.status === 'fail').length, going = mine.some((r) => r.status === 'running'); return (
         <details key={b} className="card mt-4" open={i === 0}>

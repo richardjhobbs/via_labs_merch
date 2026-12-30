@@ -1,7 +1,7 @@
 // Called every minute by Supabase pg_cron (merch.tick) with the shared secret.
 // Drains the pgmq queues in small batches so each call stays well under the function limit,
 // then gives one company its hourly proactive pass and one its compliance pass.
-import { startBatch, startOnNewBuild, advance, reportBatch, isScenarioCompany } from '@/lib/scenarios/run';
+import { startBatch, startOnNewBuild, advance, isScenarioCompany } from '@/lib/scenarios/run';
 import { NextResponse, type NextRequest } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { processInbound, retryInbound, RETRY_HOURS, type InboundRetry } from '@/lib/agents/inbound';
@@ -107,7 +107,7 @@ export async function POST(req: NextRequest) {
       }
     }
     // 1b. scenario tests: one batch per new build, then judge what the agent wrote (one query when none is running)
-    try { if (await startOnNewBuild(sb)) done.scenarios = 1; if (await advance(sb)) await reportBatch(sb); } catch (e) { errors.push(`scenarios: ${e instanceof Error ? e.message : String(e)}`); }
+    try { if (await startOnNewBuild(sb)) done.scenarios = 1; await advance(sb); } catch (e) { errors.push(`scenarios: ${e instanceof Error ? e.message : String(e)}`); }
     // 2. explicit agent jobs: a proactive pass (sample loader, console) or an order agent's brief update after an event
     const { data: jobs } = await sb.rpc('q_read', { p_queue: 'merch_agent_runs', p_n: 4 });
     const briefed = new Set<string>();
