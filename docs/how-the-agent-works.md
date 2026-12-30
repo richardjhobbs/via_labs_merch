@@ -87,11 +87,28 @@ Your agent has its own name and works only with your company's information. What
 
 **Across both.** One inbox and one approval queue, a morning brief, and an assistant your people can ask in plain words.
 
-## Why this is hard to build yourself
+## What is already built
 
-Connecting a general AI assistant to a mailbox takes an afternoon. It will write fluent replies, and some of them will be wrong in ways nobody notices until a factory cuts the wrong quantity.
+VIA Merch comes from merchandising, not from software. Every rule the agent follows was written from the daily work of buying offices, brands, factories and trading companies: how a tech pack is really read, what a factory needs to hear after a customer's decision, which mistakes cost a season. That knowledge is in the product, and it is the part that takes longest to gather.
 
-What makes an agent safe to put between your customers and your suppliers is everything around the model:
+It was then built and tested as one system, so the agent, your mailboxes, your files and your approvals work together from the first day.
+
+### The scale of it
+
+| What | How much |
+|---|---|
+| Build phases, each logged and reviewed | 132 since October 2026 |
+| Application code | About 37,000 lines |
+| Database tables, every one separated by company | 73 |
+| Access rules enforced in the database | 147 |
+| Database guards that refuse a forbidden change | 39 |
+| Automated checks on every change | 258 |
+| Tools the agent works through, each with its own limits | 34 |
+| Working languages | 7 |
+
+### What sits around the model
+
+Connecting a general AI assistant to a mailbox takes an afternoon. It will write fluent replies, and some will be wrong in ways nobody notices until a factory cuts the wrong quantity. What makes an agent safe to put between your customers and your suppliers is everything around it:
 
 - Linking each message to the right order or style, including a reply that names neither.
 - Reading attachments and setting them against the spec and against themselves.
@@ -104,13 +121,15 @@ What makes an agent safe to put between your customers and your suppliers is eve
 - Sending from each person's own mailbox, threaded under the original, in two languages.
 - Roles, private member lists, partner access, and sign-in rules.
 
-Each of these came from real merchandising work and was tested against it. Together they are the product.
+### Tested as a whole
+
+After every release, the agent is run through set situations on our own test company: a customer's decision that a factory must act on, a factory's delay that a customer must hear, a request for a fact that is not on record. The release is judged on what the agent wrote.
 
 ## Ready from day one, and improving
 
 - **Every agent starts fully formed.** A new company's agent begins with the same working rules as every other, including every correction made so far.
 - **Then it learns you.** Your profile, your customers' manuals, your team's confirmed lessons and the way you ask it to work.
 - **A fault found once is fixed for everyone.** When a mistake shows a gap in the rules, VIA Labs closes it in the platform, without any company's detail, and every agent has the fix at the next release.
-- **Changes are tested before release.** More than 250 automated checks run on every change, including checks that fail the build if one company's data could reach another.
+- **Changes are tested before release.** The automated checks include ones that fail the build if one company's data could reach another.
 
 No software is free of faults. What we commit to is that the agent does not send without approval under your rules, does not state what it cannot point to, and shows its approver what it is unsure of.
