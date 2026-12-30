@@ -379,7 +379,10 @@
     "forYouAnd": "Cho bạn và {name}",
     "open": "Mở",
     "close": "Đóng",
-    "checkPill": "Kiểm tra dữ kiện"
+    "checkPill": "Kiểm tra dữ kiện",
+    "approveSend": "Duyệt và gửi",
+    "sendsNow": "Sẽ gửi tới {to} ngay khi bạn duyệt. Muốn chờ thêm thì cứ để ở đây: thư được cập nhật khi có tin nhắn mới.",
+    "updatedPill": "Đã cập nhật {when}"
   },
   "admin": {
     "title": "Quản trị VIA",

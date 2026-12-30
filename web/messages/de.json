@@ -379,7 +379,10 @@
     "forYouAnd": "Für Sie und {name}",
     "open": "Öffnen",
     "close": "Schließen",
-    "checkPill": "Fakten prüfen"
+    "checkPill": "Fakten prüfen",
+    "approveSend": "Freigeben und senden",
+    "sendsNow": "Geht an {to}, sobald Sie freigeben. Wenn Sie abwarten möchten, lassen Sie es hier: Es wird aktualisiert, wenn neue Nachrichten eingehen.",
+    "updatedPill": "Aktualisiert {when}"
   },
   "admin": {
     "title": "VIA-Verwaltung",

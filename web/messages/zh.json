@@ -379,7 +379,10 @@
     "forYouAnd": "给您和 {name}",
     "open": "打开",
     "close": "收起",
-    "checkPill": "核对事实"
+    "checkPill": "核对事实",
+    "approveSend": "批准并发送",
+    "sendsNow": "一经批准即发送给 {to}。如需等待更多信息，请先留在这里：有新消息时会自动更新。",
+    "updatedPill": "已更新 {when}"
   },
   "admin": {
     "title": "VIA 管理",

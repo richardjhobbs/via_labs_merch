@@ -379,7 +379,10 @@
     "forYouAnd": "Para usted y {name}",
     "open": "Abrir",
     "close": "Cerrar",
-    "checkPill": "Comprobar datos"
+    "checkPill": "Comprobar datos",
+    "approveSend": "Aprobar y enviar",
+    "sendsNow": "Se envía a {to} en cuanto lo apruebe. Si prefiere esperar, déjelo aquí: se actualiza a medida que llegan mensajes nuevos.",
+    "updatedPill": "Actualizado {when}"
   },
   "admin": {
     "title": "Administración VIA",

@@ -379,7 +379,10 @@
     "forYouAnd": "あなたと {name} 宛て",
     "open": "開く",
     "close": "閉じる",
-    "checkPill": "事実を確認"
+    "checkPill": "事実を確認",
+    "approveSend": "承認して送信",
+    "sendsNow": "承認するとすぐ {to} に送信されます。様子を見る場合はこのままにしてください。新しいメッセージが届くと更新されます。",
+    "updatedPill": "更新 {when}"
   },
   "admin": {
     "title": "VIA 管理",

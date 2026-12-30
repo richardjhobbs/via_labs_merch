@@ -79,6 +79,7 @@ export default async function Queue({ params, searchParams }: { params: Promise<
                 <span className="mail-what"><b>{d.title}</b><span className="mail-snip"> · {(d.body_en || d.body).replace(/\s+/g, ' ').slice(0, 160)}</span></span>
                 <span className="mail-tags">
                   {/^(CHECK BEFORE SENDING|Not checked against the record)/.test(d.impact || '') && <span className="pill crit">{t('checkPill')}</span>}
+                  {new Date(d.written_at).getTime() - new Date(d.created_at).getTime() > 60_000 && <span className="pill warn">{t('updatedPill', { when: new Date(d.written_at).toLocaleTimeString('en-GB', { timeZone: tenant.tz, hour: '2-digit', minute: '2-digit' }) })}</span>}
                   {!!files.length && <span className="pill">{t('files', { n: files.length })}</span>}
                   <span className="pill">{po ? `PO ${po}` : st?.code || d.stream}</span>
                   <WaitingPill d={d} members={members} me={user.id} labels={wl} />
@@ -145,8 +146,9 @@ export default async function Queue({ params, searchParams }: { params: Promise<
                       <div className="grid gap-1 mt-2"><span className="muted">{t('editNote')}</span>{box}</div></details>
                   </>;
                 })()}
+                {(fresh || box) && <p className="small muted" style={{ margin: 0 }}>{t('sendsNow', { to: (fresh ? d.to_addr : replyTo) || party?.name || '' })}</p>}
                 <div className="flex gap-2 flex-wrap items-center">
-                  <SubmitButton className="btn primary sm" name="intent" value="approve">{t('approve')}</SubmitButton>
+                  <SubmitButton className="btn primary sm" name="intent" value="approve">{fresh || box ? t('approveSend') : t('approve')}</SubmitButton>
                   {!docDrafts.has(d.id) && <SubmitButton className="btn sm" formAction={saveDraft}>{t('keep')}</SubmitButton>}
                   <SubmitButton className="btn sm" formAction={rejectDraft}>{t('reject')}</SubmitButton>
                   {onBehalf(d, members, ctx.user.id).length ? <BehalfNote d={d} members={members} me={ctx.user.id} label={t.raw('reasonFor') as string} /> : <input name="note" className="input sm" placeholder={t('note')} style={{ maxWidth: 320, flex: '1 1 180px' }} />}

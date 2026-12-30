@@ -379,7 +379,10 @@
     "forYouAnd": "For you and {name}",
     "open": "Open",
     "close": "Close",
-    "checkPill": "Check facts"
+    "checkPill": "Check facts",
+    "approveSend": "Approve and send",
+    "sendsNow": "Goes to {to} as soon as you approve. To wait for more, leave it here: it is updated as new messages come in.",
+    "updatedPill": "Updated {when}"
   },
   "admin": {
     "title": "VIA admin",
