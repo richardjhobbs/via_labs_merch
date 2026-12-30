@@ -24,9 +24,9 @@ const NEXT: Record<MilestoneKey, string> = { fabric: 'fabric in', labdip: 'lab d
 const MAX = 6;
 const fmt = (day: number) => new Date(isoOf(day) + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
-export type UpdateOrder = { po: string; customer: { name: string } | null; health: Pick<Health, 'p'> };
+export type UpdateOrder = { po: string; customer: { name: string } | null; health: Pick<Health, 'p' | 'state'> };
 
-// Only what the record says: completed milestones by their actual date, and coming ones only while they are on plan.
+// Only what the record says: completed milestones by their actual date, and coming ones only while the order is on plan.
 // Null when there is nothing to report, and then no email goes out.
 export function progressUpdate(orders: UpdateOrder[], T: number, since: number): { subject: string; paragraphs: string[] } | null {
   const name = (o: UpdateOrder) => `PO ${o.po}${o.customer ? ` for ${o.customer.name}` : ''}`;
@@ -39,6 +39,7 @@ export function progressUpdate(orders: UpdateOrder[], T: number, since: number):
       const steps = d.map((m) => `${DONE[m.key]} ${fmt(m.actual!)}${m.plan - m.actual! > 0 ? `, ${m.plan - m.actual!} day${m.plan - m.actual! === 1 ? '' : 's'} early` : ''}`);
       done.push({ day: Math.max(...d.map((m) => m.actual!)), line: `${name(o)}: ${steps.join('; ')}.` });
     }
+    if (o.health.state === 'red') continue; // an order with a late step or a slipped ETD is never called on plan
     const n = pts.filter((m) => m.status !== 'done' && m.plan >= T && m.slip <= 0 && m.f >= T && m.f <= T + 7).sort((a, b) => a.f - b.f)[0];
     if (n) next.push({ day: n.f, line: `${name(o)}: ${NEXT[n.key]} ${fmt(n.f)}, on plan.` });
   }

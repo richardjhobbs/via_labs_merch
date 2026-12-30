@@ -36,6 +36,10 @@ test('a step completed today waits for the next update, so none is told twice or
   assert.ok(progressUpdate(o, T + 4, 4));
 });
 
+test('an order with a late step is not called on plan for a later step that has not moved yet', () => {
+  assert.equal(progressUpdate([order('4', [{ key: 'exf', plan_date: '2026-12-30' }, { key: 'etd', plan_date: '2027-01-03' }])], T, 3), null);
+});
+
 test('nothing to report means no email', () => {
   assert.equal(progressUpdate([order('2', [{ key: 'cut', plan_date: '2026-12-20' }])], T, 3), null);
 });
