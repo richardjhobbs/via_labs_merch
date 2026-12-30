@@ -18,7 +18,7 @@
       "Abre Configuración, Equipo, y pulsa Invitar a una persona. Escribe el correo, el nombre, el rol y el puesto de la persona y envía la invitación.",
       "Elige el rol: propietario o responsable para quienes dirigen la cuenta; merchandiser, QC, cumplimiento o logística para quienes hacen el trabajo y aprueban borradores; lector para quienes solo leen.",
       "Para limitar a una persona a ciertos clientes, marca esos clientes. Si no marcas ninguno, ve todos los clientes.",
-      "Si tu empresa usa la línea de desarrollo, marca Desarrollar, Producir o ambas para cada persona."
+      "Todas las empresas tienen Desarrollar y Producir, y una persona nueva empieza con ambas. Para limitar a alguien a una, desmarca la otra."
     ],
     "outcome": "La persona recibe un correo e inicia sesión con un código, sin contraseña. Solo ve los clientes y las líneas que marcaste, y el agente le responde dentro de los mismos límites."
   },
@@ -94,9 +94,9 @@
   "development": {
     "title": "Línea de desarrollo: estilos antes de un PO",
     "what": "Briefs, tech packs, materiales y rondas de muestras antes de que exista un pedido. El agente lee cada tech pack, enumera lo que falta o no está claro y redacta propuestas al cliente para que una persona las apruebe.",
-    "who": "VIA Labs activa la línea para una empresa. Los propietarios y responsables la reciben enseguida y la marcan para otras personas en Configuración, Equipo.",
+    "who": "Todas las empresas la tienen desde el principio, junto a producción. Los propietarios y responsables deciden en Configuración, Equipo, quién trabaja en Desarrollar, Producir o ambas.",
     "steps": [
-      "Para que se active, pídela en el servicio de soporte.",
+      "Pulsa Desarrollar en el selector Desarrollar y Producir para abrirla.",
       "En Estilos, pulsa Empezar desde un tech pack y elige el archivo, o entrega el archivo a {agent} con el clip del panel Ask.",
       "Revisa la lectura y confírmala. Una versión solo cuenta cuando una persona la confirma.",
       "Revisa los puntos abiertos, edita el texto y envía el borrador desde la Cola de aprobación."
@@ -140,7 +140,7 @@
   },
   "via-access": {
     "title": "Acceso de VIA Labs, complementos y ayuda",
-    "what": "El personal de VIA Labs no puede abrir tus pedidos, clientes, conversaciones ni registro salvo que concedas acceso. Los complementos y la línea de desarrollo los activa VIA Labs a petición tuya.",
+    "what": "El personal de VIA Labs no puede abrir tus pedidos, clientes, conversaciones ni registro salvo que concedas acceso. Los complementos los activa VIA Labs a petición tuya.",
     "who": "Los propietarios y responsables conceden y revocan el acceso.",
     "steps": [
       "Cuando VIA Labs pide acceso, la solicitud aparece en Configuración, en Acceso de soporte de VIA. Concédelo o recházalo.",

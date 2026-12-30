@@ -18,7 +18,7 @@
       "Mở Cài đặt, mục Đội ngũ, rồi bấm Mời một người. Nhập email, tên, vai trò và chức danh của người đó rồi gửi lời mời.",
       "Chọn vai trò: chủ sở hữu hoặc quản lý cho người điều hành tài khoản; merchandiser, QC, tuân thủ hoặc logistics cho người làm việc và duyệt bản nháp; người xem cho người chỉ đọc.",
       "Để giới hạn một người vào một số khách hàng, tích chọn các khách hàng đó. Không tích gì nghĩa là tất cả khách hàng.",
-      "Nếu công ty bạn chạy tuyến phát triển, tích Phát triển, Sản xuất hoặc cả hai cho từng người."
+      "Mọi công ty đều có Phát triển và Sản xuất, và người mới bắt đầu với cả hai. Để giới hạn ai đó ở một tuyến, bỏ tích tuyến còn lại."
     ],
     "outcome": "Người đó nhận email và đăng nhập bằng mã, không cần mật khẩu. Họ chỉ thấy khách hàng và tuyến bạn đã tích, và agent trả lời họ trong cùng giới hạn đó."
   },
@@ -94,9 +94,9 @@
   "development": {
     "title": "Tuyến phát triển: mã hàng trước khi có PO",
     "what": "Brief, tech pack, nguyên phụ liệu và các vòng mẫu trước khi có đơn hàng. Agent đọc mọi tech pack, liệt kê những gì thiếu hoặc chưa rõ, và soạn đề xuất gửi khách hàng để người duyệt.",
-    "who": "VIA Labs bật tuyến này cho một công ty. Chủ sở hữu và quản lý có ngay, và tích cho người khác trong Cài đặt, mục Đội ngũ.",
+    "who": "Mọi công ty đều có tuyến này ngay từ đầu, song song với sản xuất. Chủ sở hữu và quản lý quyết định trong Cài đặt, mục Đội ngũ, ai làm Phát triển, Sản xuất hoặc cả hai.",
     "steps": [
-      "Để được bật, hãy hỏi tại bộ phận hỗ trợ.",
+      "Bấm Phát triển trên nút chuyển Phát triển và Sản xuất để mở.",
       "Trong Mã hàng & phát triển, bấm Bắt đầu từ tech pack và chọn tệp, hoặc đưa tệp cho {agent} bằng kẹp giấy trong bảng Ask.",
       "Kiểm tra phần đọc và xác nhận. Một phiên bản chỉ được tính khi có người xác nhận.",
       "Xem lại các điểm còn mở, sửa câu chữ và gửi bản nháp từ Hàng chờ duyệt."
@@ -140,7 +140,7 @@
   },
   "via-access": {
     "title": "Quyền truy cập của VIA Labs, tiện ích bổ sung và cách nhận trợ giúp",
-    "what": "Nhân viên VIA Labs không mở được đơn hàng, khách hàng, hội thoại hay sổ ghi của bạn trừ khi bạn cấp quyền. Tiện ích bổ sung và tuyến phát triển do VIA Labs bật theo yêu cầu của bạn.",
+    "what": "Nhân viên VIA Labs không mở được đơn hàng, khách hàng, hội thoại hay sổ ghi của bạn trừ khi bạn cấp quyền. Tiện ích bổ sung do VIA Labs bật theo yêu cầu của bạn.",
     "who": "Chủ sở hữu và quản lý cấp và thu hồi quyền truy cập.",
     "steps": [
       "Khi VIA Labs xin quyền truy cập, yêu cầu hiện ra trong Cài đặt ở mục Quyền hỗ trợ của VIA. Cấp hoặc từ chối.",

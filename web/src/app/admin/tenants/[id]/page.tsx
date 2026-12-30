@@ -110,7 +110,7 @@ export default async function TenantAdmin({ params, searchParams }: { params: Pr
           <div className="card">
             <div className="flex items-baseline gap-3"><h2>Tracks</h2></div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2 mt-3 small"><b>Development</b>{(tenant.settings as { tracks?: { development?: boolean } })?.tracks?.development ? <span className="pill ok">on</span> : <span className="pill">off</span>}
-              <span className="muted" style={{ flex: '1 1 320px' }}>Briefs, tech packs, materials and sample rounds before a PO exists, as a second track beside production. Owners and managers get it at once; tick it per person below for everyone else.</span>
+              <span className="muted" style={{ flex: '1 1 320px' }}>Briefs, tech packs, materials and sample rounds before a PO exists, as a second track beside production. Every company starts with both; its owner and managers decide in Settings, Team, who works in one or both.</span>
               <form action={setDevelopmentTrack} className="ml-auto"><input type="hidden" name="tenant_id" value={id} /><input type="hidden" name="on" value={(tenant.settings as { tracks?: { development?: boolean } })?.tracks?.development ? '0' : '1'} /><SubmitButton className="btn sm">{(tenant.settings as { tracks?: { development?: boolean } })?.tracks?.development ? 'Switch off' : 'Switch on'}</SubmitButton></form></div>
           </div>
           <div className="card">

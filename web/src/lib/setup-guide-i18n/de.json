@@ -18,7 +18,7 @@
       "Öffnen Sie Einstellungen, Team, und drücken Sie Person einladen. Geben Sie E-Mail, Name, Rolle und Position der Person ein und senden Sie die Einladung.",
       "Wählen Sie die Rolle: Inhaber oder Leitung für Personen, die das Konto führen; Merchandiser, QC, Compliance oder Logistik für Personen, die die Arbeit tun und Entwürfe freigeben; Leser für Personen, die nur lesen.",
       "Um eine Person auf bestimmte Kunden zu beschränken, haken Sie diese Kunden an. Nichts angehakt bedeutet alle Kunden.",
-      "Wenn Ihr Unternehmen den Entwicklungs-Track nutzt, haken Sie für jede Person Entwickeln, Produzieren oder beides an."
+      "Jedes Unternehmen hat Entwickeln und Produzieren, und eine neue Person beginnt mit beidem. Um jemanden auf eines zu beschränken, entfernen Sie das Häkchen beim anderen."
     ],
     "outcome": "Die Person erhält eine E-Mail und meldet sich mit einem Code an, ohne Passwort. Sie sieht nur die Kunden und Tracks, die Sie angehakt haben, und der Agent antwortet ihr innerhalb derselben Grenzen."
   },
@@ -94,9 +94,9 @@
   "development": {
     "title": "Entwicklungs-Track: Styles vor einer PO",
     "what": "Briefings, Tech Packs, Materialien und Musterrunden, bevor ein Auftrag existiert. Der Agent liest jedes Tech Pack, listet auf, was fehlt oder unklar ist, und entwirft Vorschläge an den Kunden zur Freigabe durch eine Person.",
-    "who": "VIA Labs schaltet den Track für ein Unternehmen ein. Inhaber und Leitung erhalten ihn sofort und haken ihn für andere Personen in Einstellungen, Team an.",
+    "who": "Jedes Unternehmen hat ihn von Anfang an, neben der Produktion. Inhaber und Leitung entscheiden in Einstellungen, Team, wer in Entwickeln, Produzieren oder beidem arbeitet.",
     "steps": [
-      "Um ihn einschalten zu lassen, fragen Sie beim Support.",
+      "Drücken Sie im Umschalter Entwickeln und Produzieren auf Entwickeln, um ihn zu öffnen.",
       "Drücken Sie unter Styles auf Aus Tech Pack starten und wählen Sie die Datei, oder geben Sie die Datei mit der Büroklammer im Ask-Bereich an {agent}.",
       "Prüfen Sie das Lesen und bestätigen Sie es. Eine Version zählt erst, wenn eine Person sie bestätigt.",
       "Prüfen Sie die offenen Punkte, bearbeiten Sie den Wortlaut und senden Sie den Entwurf aus Freigaben."
@@ -140,7 +140,7 @@
   },
   "via-access": {
     "title": "VIA Labs Zugang, Zusatzmodule und Hilfe",
-    "what": "Mitarbeiter von VIA Labs können Ihre Aufträge, Kunden, Unterhaltungen oder das Protokoll nicht öffnen, es sei denn, Sie gewähren Zugang. Zusatzmodule und der Entwicklungs-Track werden von VIA Labs auf Ihre Anfrage eingeschaltet.",
+    "what": "Mitarbeiter von VIA Labs können Ihre Aufträge, Kunden, Unterhaltungen oder das Protokoll nicht öffnen, es sei denn, Sie gewähren Zugang. Zusatzmodule werden von VIA Labs auf Ihre Anfrage eingeschaltet.",
     "who": "Inhaber und Leitung gewähren und widerrufen Zugang.",
     "steps": [
       "Wenn VIA Labs um Zugang bittet, erscheint die Anfrage in Einstellungen unter VIA-Support-Zugang. Gewähren oder lehnen Sie sie ab.",
