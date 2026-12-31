@@ -8,7 +8,11 @@ import { esgEnabled } from '@/lib/esg';
 import { tenantTracks } from '@/lib/tracks';
 import { invitePartner, removePartner } from '@/app/app/[tenant]/shared/actions';
 
-export async function PartnerAccess({ slug, tenantId, partyId, role }: { slug: string; tenantId: string; partyId: string; role: string }) {
+// a partner follows styles only where their company is the style's customer, so a supplier's page offers
+// partner access for compliance records alone, and none when the company has no ESG add-on
+const CUSTOMER_KINDS = ['brand', 'retailer', 'store', 'buying_office', 'trading'];
+
+export async function PartnerAccess({ slug, tenantId, partyId, role, kind }: { slug: string; tenantId: string; partyId: string; role: string; kind: string }) {
   if (!['owner', 'manager'].includes(role)) return null;
   const sb = await supabaseServer();
   const [{ data: tn }, { data: members }, { data: invites }, t] = await Promise.all([
@@ -17,7 +21,7 @@ export async function PartnerAccess({ slug, tenantId, partyId, role }: { slug: s
     sb.from('invites').select('id, email, display_name, scopes, expires_at').eq('tenant_id', tenantId).eq('role', 'partner').is('accepted_at', null),
     getTranslations('partners'),
   ]);
-  const esg = esgEnabled(tn?.settings), dev = tenantTracks(tn?.settings as never).includes('development');
+  const esg = esgEnabled(tn?.settings), dev = tenantTracks(tn?.settings as never).includes('development') && CUSTOMER_KINDS.includes(kind);
   if (!esg && !dev) return null;
   const forParty = (s: unknown) => ((s as { parties?: string[] })?.parties || []).includes(partyId);
   const people = (members || []).filter((m) => forParty(m.scopes)), pending = (invites || []).filter((i) => forParty(i.scopes) && new Date(i.expires_at) > new Date());

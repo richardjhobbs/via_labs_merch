@@ -9,3 +9,16 @@ const display = (locale: string, type: 'region' | 'language', code: string) => {
 export const countryName = (code: string, locale: string) => display(locale, 'region', code.toUpperCase());
 export const languageName = (code: string, locale: string) => display(locale, 'language', code);
 export const flagSrc = (code: string) => `/flags/${code.toLowerCase()}.svg`;
+
+// A country as people type it in an order book ("Vietnam", "UK", "P.R. China", "VN") to its ISO code, or null.
+// Never the first two letters of a name: "China" is not CH and "Vietnam" is not VI.
+const ALIAS: Record<string, string> = { uk: 'GB', greatbritain: 'GB', britain: 'GB', england: 'GB', usa: 'US', unitedstatesofamerica: 'US', america: 'US', uae: 'AE', prc: 'CN', prchina: 'CN', mainlandchina: 'CN', peoplesrepublicofchina: 'CN', hongkong: 'HK', hongkongsar: 'HK', macau: 'MO', macao: 'MO', korea: 'KR', southkorea: 'KR', republicofkorea: 'KR', vietnam: 'VN', russia: 'RU', turkey: 'TR', turkiye: 'TR', holland: 'NL', czechrepublic: 'CZ', laos: 'LA', burma: 'MM', taiwan: 'TW', ivorycoast: 'CI' };
+const flat = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+let BY_NAME: Map<string, string> | null = null;
+export function countryCode(v: unknown): string | null {
+  const s = String(v ?? '').trim(); if (!s) return null;
+  if (/^[A-Za-z]{2}$/.test(s)) { const c = s.toUpperCase(); return c === 'UK' ? 'GB' : COUNTRIES.includes(c) ? c : null; }
+  if (!BY_NAME) { BY_NAME = new Map(); for (const c of COUNTRIES) { const n = flat(countryName(c, 'en')); if (n && n !== flat(c)) BY_NAME.set(n, c); } }
+  const f = flat(s);
+  return ALIAS[f] || BY_NAME.get(f) || null;
+}

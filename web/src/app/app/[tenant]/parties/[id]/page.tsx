@@ -48,7 +48,7 @@ export default async function EditParty({ params, searchParams }: { params: Prom
       {saved === 'contact' && <div className="notice mt-4">{t('saved')}</div>}
       <ContactsSection slug={slug} partyId={p.id} contacts={contacts} canWrite={membership.role !== 'partner'} dev={dev} />
       <div className="mt-4"><ComplianceCard slug={slug} tenantId={tenant.id} partyId={p.id} /></div>
-      <PartnerAccess slug={slug} tenantId={tenant.id} partyId={p.id} role={membership.id === 'admin' ? 'viewer' : membership.role} />
+      <PartnerAccess slug={slug} tenantId={tenant.id} partyId={p.id} kind={p.kind} role={membership.id === 'admin' ? 'viewer' : membership.role} />
       <BankSection slug={slug} partyId={p.id} role={membership.id === 'admin' ? 'viewer' : membership.role} accounts={(accounts || []) as unknown as BankRow[]} />
       {canRemove && act && (
         <div className="card mt-4">

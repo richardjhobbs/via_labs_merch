@@ -90,7 +90,7 @@ export async function partyByRef(tenantId: string, ref: string) {
 
 function orderBrief(o: Awaited<ReturnType<typeof listOrders>>[number]) {
   const h = o.health;
-  return { po: o.po, style: o.style, description: o.description, customer: o.customer?.name, factory: o.factory?.name, factory_country: o.factory?.country, qty: o.qty, fob: o.fob, currency: o.currency, status: o.status, health: h.state, etd_plan: d(h.p.etd?.plan), etd_forecast: d(h.p.etd?.f), etd_slip_days: h.etdSlip, late_milestones: Object.values(h.p).filter((m) => m.status === 'late').map((m) => LABELS[m.key]) };
+  return { po: o.po, style: o.style, description: o.description, customer: o.customer?.name, factory: o.factory?.name, factory_country: o.factory?.country, qty: o.qty, fob: o.fob, currency: o.currency, status: o.status, health: h.state, critical_path_state: pathStatus(o.meta)?.status || null, etd_plan: d(h.p.etd?.plan), etd_forecast: d(h.p.etd?.f), etd_slip_days: h.etdSlip, late_milestones: Object.values(h.p).filter((m) => m.status === 'late').map((m) => LABELS[m.key]) };
 }
 
 export function toolsFor(ctx: AgentCtx) {
@@ -122,7 +122,7 @@ export function toolsFor(ctx: AgentCtx) {
         listOrders(T, { status: 'open', customers: ctx.scope }, sb),
       ]);
       const ex = exceptionsOf(orders);
-      return { today: isoOf(Math.floor(Date.now() / 864e5)), track: ctx.track, open_drafts: (drafts || []).filter((x) => mine(x as unknown as DraftScopeRow)).slice(0, 12).map((x) => ({ id: x.id, ref: `Q-${x.seq}`, priority: x.priority, stream: x.stream, po: (x.orders as unknown as { po: string } | null)?.po, style: (x.styles as unknown as { code: string } | null)?.code, party: (x.parties as unknown as { name: string } | null)?.name, title: x.title, impact: x.impact, autonomy: `L${x.gate_level}` })), exceptions: ex.slice(0, 6).map((e) => ({ severity: e.sev, po: e.po, title: e.title, exposure_usd: e.exposure })), off_plan_pos: orders.filter((o) => o.health.state === 'red').map((o) => o.po), counts: { open_pos: orders.length, off_plan: orders.filter((o) => o.health.state !== 'green').length } };
+      return { today: isoOf(Math.floor(Date.now() / 864e5)), track: ctx.track, open_drafts: (drafts || []).filter((x) => mine(x as unknown as DraftScopeRow)).slice(0, 12).map((x) => ({ id: x.id, ref: `Q-${x.seq}`, priority: x.priority, stream: x.stream, po: (x.orders as unknown as { po: string } | null)?.po, style: (x.styles as unknown as { code: string } | null)?.code, party: (x.parties as unknown as { name: string } | null)?.name, title: x.title, impact: x.impact, autonomy: `L${x.gate_level}` })), exceptions: ex.slice(0, 6).map((e) => ({ severity: e.sev, po: e.po, title: e.title, exposure_usd: e.exposure })), off_plan_pos: orders.filter((o) => o.health.state === 'red').map((o) => o.po), critical_paths_awaiting_confirmation: { note: 'These POs run on a provisional critical path the agent drafted. A person checks the plan dates on the PO page and presses Confirm critical path; until then say so when asked what is waiting.', pos: orders.filter((o) => pathStatus(o.meta)?.status === 'provisional').map((o) => o.po).slice(0, 40) }, counts: { open_pos: orders.length, off_plan: orders.filter((o) => o.health.state !== 'green').length } };
     }),
   });
 

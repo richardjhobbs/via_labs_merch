@@ -11,6 +11,7 @@ test('a customer named by its trading name on a tech pack', async () => {
   const { findParty, findPartyLoose } = await import('./documents');
   const list = [{ id: 'a', name: 'Maison Corvelle SAS' }, { id: 'b', name: 'Northfold Supply Co.' }, { id: 'c', name: 'North Star Apparel Ltd' }, { id: 'd', name: 'North Star Kids Ltd' }];
   assert.equal(findParty(list, 'MAISON CORVELLE'), 'a');
+  assert.equal(findParty([{ id: 'd', name: 'Dong Nam Garment Joint Stock Company' }], 'Dong Nam Garment JSC'), 'd');
   assert.equal(findParty(list, 'NORTHFOLD'), null);
   assert.equal(findPartyLoose(list, 'NORTHFOLD'), 'b');
   assert.equal(findPartyLoose(list, 'Northfold Supply Company Limited'), 'b');

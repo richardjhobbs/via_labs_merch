@@ -1,9 +1,12 @@
 'use server';
+import { shortName } from '@/lib/party-name';
 import { redirect } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import { revalidatePath } from 'next/cache';
 import * as XLSX from 'xlsx';
-import { COLS, H, num, toIso } from '@/lib/import-parse';
+import { COLS, H, colours, num, price, toIso } from '@/lib/import-parse';
+import { countryCode } from '@/lib/countries';
+import { findParty } from '@/lib/documents';
 import { supabaseServer, supabaseAdmin } from '@/lib/supabase/server';
 import { pickedFile } from '@/lib/connectors/drive';
 import { requireTenant, scopeOf } from '@/lib/tenant';
@@ -116,12 +119,15 @@ export async function importOrders(_prev: ImportState, form: FormData): Promise<
   if (missing.length) return { ok: false, message: `${t('importMissingCols', { missing: missing.join(', '), found: heads.slice(0, 20).join(', ') || '—' })} ${t('importUnchanged')}` };
   const sb = await supabaseServer();
   const { data: existing } = await sb.from('parties').select('id, name, kind, country').eq('tenant_id', tenant.id);
-  const byName = new Map((existing || []).map((p) => [p.name.trim().toLowerCase(), p]));
+  // a company on file under its full name ("Dong Nam Garment Joint Stock Company") is the one the order book calls
+  // "Dong Nam Garment JSC": the same name without its legal form is the same company, never a second row
+  const list = [...(existing || [])];
   const party = async (name: unknown, kind: string, country?: unknown) => {
     const n = String(name || '').trim(); if (!n) return null;
-    const hit = byName.get(n.toLowerCase()); if (hit) return hit;
-    const { data } = await sb.from('parties').insert({ tenant_id: tenant.id, kind, name: n, short: n.split(/\s+/)[0], country: country ? String(country).trim().toUpperCase().slice(0, 2) : null, meta: { source: 'import' } }).select('id, name, kind, country').single();
-    if (data) byName.set(n.toLowerCase(), data); return data;
+    const exact = list.find((p) => p.name.trim().toLowerCase() === n.toLowerCase()); if (exact) return exact;
+    const same = findParty(list, n); if (same) return list.find((p) => p.id === same)!;
+    const { data } = await sb.from('parties').insert({ tenant_id: tenant.id, kind, name: n, short: shortName(n), country: countryCode(country), meta: { source: 'import' } }).select('id, name, kind, country').single();
+    if (data) list.push(data); return data;
   };
   let created = 0, skipped = 0; const problems: string[] = []; const dups: string[] = [];
   for (const [i, r] of rows.entries()) {
@@ -131,10 +137,13 @@ export async function importOrders(_prev: ImportState, form: FormData): Promise<
     const customer = await party(H(r, ...COLS.customer), 'brand', H(r, 'Customer country'));
     const factory = await party(H(r, ...COLS.factory), 'factory', H(r, 'Factory country', 'Country'));
     const mill = await party(H(r, 'Mill', 'Fabric mill'), 'mill'); const fibre = await party(H(r, 'Fibre', 'Fiber', 'Yarn'), 'fibre');
-    const dest = String(H(r, 'Destination', 'Destination country', 'Ship to country', 'Country of destination') || '').trim().toUpperCase();
-    const destination = /^[A-Z]{2}$/.test(dest) ? dest : (customer as { country?: string | null } | null)?.country?.toUpperCase() || null;
-    const qty = num(H(r, ...COLS.qty)), fob = num(H(r, ...COLS.fob));
-    const { data: o, error } = await sb.from('orders').insert({ tenant_id: tenant.id, po, destination, customer_id: customer?.id || null, factory_id: factory?.id || null, mill_id: mill?.id || null, fibre_id: fibre?.id || null, owner_user_id: user.id, style: String(H(r, ...COLS.style) || '') || null, description: String(H(r, ...COLS.description) || '') || null, category: String(H(r, 'Category') || '') || null, composition: String(H(r, 'Composition', 'Fabric') || '') || null, qty, fob, currency: String(H(r, 'Currency') || 'USD').toUpperCase().slice(0, 3), incoterm: String(H(r, 'Incoterm') || 'FOB'), pol: String(H(r, 'POL', 'Port of loading') || '') || null, pod: String(H(r, 'POD', 'Port of discharge', 'Destination') || '') || null, instore_date: toIso(H(r, 'In-store', 'Instore', 'In store')), season: String(H(r, 'Season') || '') || null, source: 'import' }).select('id').single();
+    // "Destination" is the country the goods go to when it names one ("United Kingdom", "GB"), else a port
+    const destRaw = H(r, 'Destination', 'Destination country', 'Ship to country', 'Country of destination');
+    const destCode = countryCode(destRaw);
+    const destination = destCode || (customer as { country?: string | null } | null)?.country?.toUpperCase() || null;
+    const p = price(r);
+    const qty = num(H(r, ...COLS.qty)), fob = num(p.value);
+    const { data: o, error } = await sb.from('orders').insert({ tenant_id: tenant.id, po, destination, customer_id: customer?.id || null, factory_id: factory?.id || null, mill_id: mill?.id || null, fibre_id: fibre?.id || null, owner_user_id: user.id, style: String(H(r, ...COLS.style) || '') || null, description: String(H(r, ...COLS.description) || '') || null, category: String(H(r, 'Category') || '') || null, composition: String(H(r, 'Composition', 'Fabric') || '') || null, qty, fob, currency: String(H(r, 'Currency') || p.currency || 'USD').toUpperCase().slice(0, 3), colours: colours(H(r, 'Colour', 'Colours', 'Color', 'Colors', 'Colourway', 'Colorway')), incoterm: String(H(r, 'Incoterm') || 'FOB'), pol: String(H(r, 'POL', 'Port of loading') || '') || null, pod: String(H(r, 'POD', 'Port of discharge', 'Discharge port') || (destCode ? '' : destRaw) || '') || null, instore_date: toIso(H(r, 'In-store', 'Instore', 'In store')), season: String(H(r, 'Season') || '') || null, source: 'import' }).select('id').single();
     if (error || !o) { const dup = !!error?.message.includes('duplicate'); if (dup) dups.push(po); problems.push(dup ? t('rowDup', { row: i + 2, po }) : `${i + 2} (${po}): ${error?.message}`); skipped++; continue; }
     // dates the file gives are kept as stated; the agent drafts the rest from the ETD and the factory's closures
     const stated = Object.fromEntries(MILESTONES.map((k) => [k, toIso(H(r, LABELS[k], k))]).filter(([, v]) => v)) as Partial<Record<MilestoneKey, string>>;

@@ -44,6 +44,10 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
   const prevCost = r.kind === 'costing' ? (r.confirmed_at ? costs.find((x) => x.id === r.supersedes_id) : costs[0]) || null : null;
   const versionsOfKind = r.kind === 'costing' ? costs : r.kind === 'tech_pack' ? tps : records.filter((x) => x.kind === r.kind && x.confirmed_at && x.id !== r.id).sort((a, b) => b.version - a.version);
   const canEdit = membership.role !== 'viewer' && membership.id !== 'admin';
+  // points asked in a draft that still waits for approval have not reached the customer: the card says so
+  const askedIn = [...new Set(findings.filter((f) => f.status === 'asked' && f.draft_id).map((f) => f.draft_id as string))];
+  const { data: waitingDr } = askedIn.length ? await sb.from('drafts').select('id').eq('tenant_id', tenant.id).in('id', askedIn).in('status', ['queued', 'escalated']) : { data: [] };
+  const unsent = !!waitingDr?.length;
   // the assessment follows the reading by a few seconds; the page waits for it only while it can still be on its way
   const assessedAt = (meta?.assessment as { at?: string } | null)?.at || null;
   const showFindings = assessable(tp) && r.read_status === 'done';
@@ -69,7 +73,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
       <div className="flex items-baseline gap-3 mt-2 flex-wrap"><h1>{r.confirmed_at ? `${t(`kinds.${r.kind}`)} v${r.version}` : t('checkTitle')}</h1>{r.confirmed_at ? <span className="pill ok">{t('confirmedOn', { date: new Date(r.confirmed_at).toLocaleDateString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short' }) })}</span> : <span className="pill warn">{t('unconfirmed')}</span>}
         {tp && <span className="ml-auto no-print"><PrintButton label={t('develop.print')} /></span>}
         {r.storage_path && <a className="btn sm no-print" href={`/api/records/file?id=${r.id}`} target="_blank" rel="noopener">{t('openFile')}</a>}</div>
-      <p className="muted small mt-1">{r.filename}{r.bytes ? ` · ${(r.bytes / 1048576).toFixed(1)} MB` : ''} · {t(`sources.${r.source}`)} · {r.created_by_name} · {new Date(r.created_at).toLocaleString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
+      <p className="muted small mt-1">{r.filename}{r.bytes ? ` · ${r.bytes < 104858 ? `${Math.max(1, Math.round(r.bytes / 1024))} KB` : `${(r.bytes / 1048576).toFixed(1)} MB`}` : ''} · {t(`sources.${r.source}`)} · {r.created_by_name} · {new Date(r.created_at).toLocaleString('en-GB', { timeZone: tenant.tz, day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>
       {q.saved && <div className="notice mt-3">{t('saved')}</div>}{q.asked && <div className="notice mt-3">{t('assess.asked', { ref: `Q-${q.asked}` })} <Link className="btn sm" href={`/app/${slug}/queue`}>{t('assess.openQueue')}</Link></div>}
       {awaiting && r.read_status !== 'pending' && <><meta httpEquiv="refresh" content={`8;url=${base}/records/${r.id}`} /><div className="notice mt-3 small">{t('assess.checking')}</div></>}{q.error && <div className="notice crit mt-3">{q.error}</div>}
       {r.read_status === 'pending' && <><meta httpEquiv="refresh" content="6" /><div className="notice mt-3 small">{t('reading')}</div></>}
@@ -84,7 +88,7 @@ export default async function RecordPage({ params, searchParams }: { params: Pro
           {!!changes.length && <div className="card" style={{ background: 'var(--accent-soft)' }}><b className="small" style={{ color: 'var(--accent)' }}>{r.confirmed_at ? t('changedSince', { v: against!.version }) : t('changesVsLatest', { v: against!.version })}</b><ul className="mt-1 grid gap-1 small" style={{ paddingLeft: 18 }}>{changes.map((c, i) => <li key={i}><span className="muted">{t(`area.${c.area}`)}:</span> {c.what}</li>)}</ul></div>}
           {against && !changes.length && tp && <div className="notice small">{t('noChanges', { v: against.version })}</div>}
           {cost && prevCost?.parsed && prevCost.parsed.price != null && cost.price != null && <div className="card small" style={{ background: 'var(--accent-soft)' }}><b style={{ color: 'var(--accent)' }}>{t('costing.vsPrevious', { v: prevCost.version })}</b> {prevCost.parsed.currency || ''} {prevCost.parsed.price} → {cost.currency || ''} {cost.price}</div>}
-          {showFindings && <FindingsCard findings={findings} slug={slug} styleId={id} recordId={r.id} canEdit={canEdit} hasCustomer={!!s.customer} assessedAt={assessedAt} tz={tenant.tz} threadOf={threadOf} />}
+          {showFindings && <FindingsCard unsent={unsent} findings={findings} slug={slug} styleId={id} recordId={r.id} canEdit={canEdit} hasCustomer={!!s.customer} assessedAt={assessedAt} tz={tenant.tz} threadOf={threadOf} />}
           {is3d && r.storage_path && <div className="card"><ModelViewer recordId={r.id} filename={r.filename || ''} labels={{ loading: t('model.loading'), openIn: t('model.openIn', { tool: '{tool}' }), download: t('openFile') }} /></div>}
           {!tp && !cost && !is3d && <div className="card"><p className="muted small">{r.read_status === 'pending' ? t('reading') : t('notRead')}</p></div>}
         </div>

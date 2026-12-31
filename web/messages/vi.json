@@ -2362,7 +2362,8 @@
         "waiting": "Trả lời của khách hàng giải đáp {n} điểm còn mở. Các câu trả lời chờ bạn kiểm tra.",
         "check": "Kiểm tra các câu trả lời"
       },
-      "askedHead": "Đã gửi khách hàng, đang chờ trả lời"
+      "askedHead": "Đã gửi khách hàng, đang chờ trả lời",
+      "askedHeadDraft": "Nằm trong bản nháp gửi khách hàng đang chờ phê duyệt. Chưa có gì được gửi."
     },
     "develop": {
       "button": "Phát triển thành tech pack",
@@ -2457,6 +2458,9 @@
       "addTitle": "Bước tiếp theo: thêm tech pack hoặc brief của khách hàng",
       "addNote": "Tải lên bên dưới. Tệp được đọc và kiểm tra, và bạn xác nhận kết quả đọc trước khi gửi gì cho nhà máy.",
       "addCta": "Thêm tech pack hoặc brief",
+      "readTitle": "Bước tiếp theo: kiểm tra nội dung đã đọc từ {file}",
+      "readNote": "Agent đã đọc tệp và liệt kê những gì còn thiếu hoặc chưa rõ. Hãy so sánh nội dung đã đọc với tệp rồi xác nhận. Chưa có gì được tính cho đến khi bạn xác nhận.",
+      "readCta": "Kiểm tra nội dung đã đọc",
       "packWaitTitle": "Bước tiếp theo: gửi tech pack cho {party}",
       "packWaitNote": "Gói cho {party} đã được duyệt và đang chờ gửi: chưa có hộp thư hoặc địa chỉ nào được kết nối.",
       "handover": "Bàn giao cho sản xuất"

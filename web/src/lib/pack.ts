@@ -9,6 +9,18 @@ import type { TechPack } from './records';
 export type Clarification = { area: 'header' | 'bom' | 'pom' | 'colour' | 'artwork' | 'construction' | 'other'; ref: string | null; detail: string; answer: string; decided_at: string | null };
 export type PackSection = 'general' | 'materials' | 'measurements' | 'construction';
 export const SECTION_OF: Record<Clarification['area'], PackSection> = { header: 'general', other: 'general', bom: 'materials', colour: 'materials', artwork: 'materials', pom: 'measurements', construction: 'construction' };
+// The parts of a material's specification, in order, without saying the same thing twice: a reading often
+// repeats the construction or the composition inside the description ("2x2 rib" and "2x2 rib").
+export function specParts(b: { description?: string | null; composition?: string | null; construction?: string | null; weight?: string | null }): string[] {
+  const flat = (v: string) => v.toLowerCase().replace(/[^a-z0-9%]+/g, ' ').trim();
+  const out: string[] = [];
+  for (const v of [b.description, b.composition, b.construction, b.weight]) {
+    const x = (v || '').trim(); if (!x) continue;
+    const f = ` ${flat(x)} `; if (out.some((o) => ` ${flat(o)} `.includes(f))) continue;
+    out.push(x);
+  }
+  return out;
+}
 export type MaterialLine = { kind: string; item: string; description: string | null; composition: string | null; construction: string | null; weight: string | null; colour: string | null; placement: string | null; qty: string | null; supplier?: string | null };
 export type Pack = {
   extract: boolean; style: { code: string; name: string | null }; version: number | null; customer: string | null;
@@ -75,7 +87,7 @@ export function packText(p: Pack, sender: string | null, marks = false) {
   if (p.clar.general.length) out.push(cl(`${H}CONFIRMED BY THE CUSTOMER, GENERAL`, p.clar.general).trim());
   if (p.colourways.length) out.push(`${H}COLOURWAYS\n${p.colourways.map((c) => `- ${[c.name, c.code, c.standard].filter(Boolean).join(', ')}`).join('\n')}`);
   if (p.printColours.length) out.push(`${H}PRINT COLOURS\n${p.printColours.map((c) => `- ${[c.name, c.code, c.standard].filter(Boolean).join(', ')}`).join('\n')}`);
-  if (p.bom.length || p.clar.materials.length) out.push(`${H}MATERIALS\n${p.bom.map((b) => `- ${b.item}: ${[b.description, b.composition, b.construction, b.weight, b.colour && `colour ${b.colour}`, b.placement && `at ${b.placement}`, b.qty && `qty ${b.qty}`, !p.extract && b.supplier && `supplier ${b.supplier}`].filter(Boolean).join('; ') || 'as per tech pack'}`).join('\n')}${cl(`${H3}Confirmed by the customer:`, p.clar.materials)}`);
+  if (p.bom.length || p.clar.materials.length) out.push(`${H}MATERIALS\n${p.bom.map((b) => `- ${b.item}: ${[...specParts(b), b.colour && `colour ${b.colour}`, b.placement && `at ${b.placement}`, b.qty && `qty ${b.qty}`, !p.extract && b.supplier && `supplier ${b.supplier}`].filter(Boolean).join('; ') || 'as per tech pack'}`).join('\n')}${cl(`${H3}Confirmed by the customer:`, p.clar.materials)}`);
   if (p.poms.length || p.clar.measurements.length) out.push(`${H}MEASUREMENTS\n${p.poms.map((m) => `- ${[m.code, m.name].filter(Boolean).join(' ')}: ${m.base_value != null ? `${m.base_value}${m.unit ? ` ${m.unit}` : ''}` : 'not stated'}${m.base_size ? ` in ${m.base_size}` : ''}${m.tol_minus != null || m.tol_plus != null ? `, tolerance -${m.tol_minus ?? '?'} / +${m.tol_plus ?? '?'}` : ''}${m.by_size ? `; ${m.by_size}` : ''}`).join('\n')}${cl(`${H3}Confirmed by the customer:`, p.clar.measurements)}`);
   if (p.construction.length || p.clar.construction.length) out.push(`${H}CONSTRUCTION\n${p.construction.map((l, i) => `${i + 1}. ${l}`).join('\n')}${cl(`${H3}Confirmed by the customer:`, p.clar.construction)}`);
   const tail = [p.labelling && `Labelling: ${p.labelling}`, p.packaging && `Packaging: ${p.packaging}`, p.testing && `Testing: ${p.testing}`, p.notes && `Notes: ${p.notes}`].filter(Boolean);

@@ -564,7 +564,7 @@
       "late": "Late",
       "risk": "At risk",
       "due": "Due this week",
-      "pending": "Ahead"
+      "pending": "Not due yet"
     },
     "msOwner": {
       "mill": "Mill",
@@ -2327,7 +2327,7 @@
       "asked": "Draft {ref} is in the approval queue.",
       "openQueue": "Open the queue",
       "checking": "Checking the document for gaps and contradictions…",
-      "confirmNote": "{n} open questions on this document. You can confirm it and still ask them.",
+      "confirmNote": "{n, plural, one {# open question} other {# open questions}} on this document. You can confirm it and still ask them.",
       "sev": {
         "blocker": "Needed before the sample",
         "query": "We proceed unless told otherwise",
@@ -2362,7 +2362,8 @@
         "waiting": "The customer's reply answers {n} open points. They wait for your check.",
         "check": "Check the answers"
       },
-      "askedHead": "Sent to the customer, waiting for their answer"
+      "askedHead": "Sent to the customer, waiting for their answer",
+      "askedHeadDraft": "In a draft to the customer that waits for approval. Nothing has been sent yet."
     },
     "develop": {
       "button": "Develop into a tech pack",
@@ -2457,6 +2458,9 @@
       "addTitle": "Next step: add the customer's tech pack or brief",
       "addNote": "Upload it below. It is read and checked, and you confirm the reading before anything goes to the factory.",
       "addCta": "Add the tech pack or brief",
+      "readTitle": "Next step: check what was read from {file}",
+      "readNote": "The agent has read the file and listed what is missing or unclear. Compare the reading with the file, then confirm it. Nothing counts until you do.",
+      "readCta": "Check the reading",
       "packWaitTitle": "Next step: send the tech pack to {party}",
       "packWaitNote": "The pack for {party} is approved and waits to be sent: no mailbox or address is connected for it yet.",
       "handover": "Hand over to production"

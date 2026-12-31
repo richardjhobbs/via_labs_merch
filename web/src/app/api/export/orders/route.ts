@@ -6,7 +6,7 @@ import { me } from '@/lib/tenant';
 import { listOrders } from '@/lib/orders';
 import { LABELS, MILESTONES, isoOf } from '@/lib/core/path';
 
-const TEMPLATE_HEADERS = ['PO', 'Customer', 'Factory', 'Factory country', 'Mill', 'Fibre', 'Style', 'Description', 'Category', 'Composition', 'Qty', 'FOB', 'Currency', 'Incoterm', 'POL', 'Destination', 'POD', 'ETD', 'In-store', 'Season'];
+const TEMPLATE_HEADERS = ['PO', 'Customer', 'Factory', 'Factory country', 'Mill', 'Fibre', 'Style', 'Description', 'Category', 'Composition', 'Qty', 'FOB', 'Currency', 'Incoterm', 'POL', 'Destination', 'POD', 'ETD', 'In-store', 'Season', 'Colours'];
 
 export async function GET(req: NextRequest) {
   const slug = req.nextUrl.searchParams.get('tenant') || '', fmt = req.nextUrl.searchParams.get('fmt') || 'json';
@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
   if (!membership && !m.isAdmin) return NextResponse.json({ error: 'no access' }, { status: 403 });
   const stamp = new Date().toISOString().slice(0, 10);
   if (fmt === 'template') {
-    const ws = XLSX.utils.aoa_to_sheet([TEMPLATE_HEADERS, ['48812', 'Northline', 'Dongguan Huaxin Garment', 'CN', 'Shaoxing Yongli Textiles', '', 'SS27-TEE-014', 'Organic jersey tee', 'Tops', '100% cotton jersey 160gsm', 12000, 4.1, 'USD', 'FOB', 'Yantian', 'GB', 'Felixstowe', stamp, '', 'SS27']]);
+    const ws = XLSX.utils.aoa_to_sheet([TEMPLATE_HEADERS, ['48812', 'Northline', 'Dongguan Huaxin Garment', 'CN', 'Shaoxing Yongli Textiles', '', 'SS27-TEE-014', 'Organic jersey tee', 'Tops', '100% cotton jersey 160gsm', 12000, 4.1, 'USD', 'FOB', 'Yantian', 'GB', 'Felixstowe', stamp, '', 'SS27', 'Navy / White']]);
     return file(XLSX.write(bookOf(ws), { type: 'buffer', bookType: 'xlsx' }), `via-merch-import-template.xlsx`, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   }
   const tenantId = membership?.tenant_id;
