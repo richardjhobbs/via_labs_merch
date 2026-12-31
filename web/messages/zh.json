@@ -3072,13 +3072,13 @@
     }
   },
   "systemSync": {
-    "syncStyle": "同时在公司的 PLM 或 ERP 中建立此款式",
-    "syncPo": "同时在公司的 ERP 或 PLM 中建立此 PO",
-    "demo": "演示",
+    "syncStyle": "同时在您的 PLM 或 ERP 中建立此款式",
+    "syncPo": "同时在您的 ERP 或 PLM 中建立此 PO",
+    "demo": "即将推出",
     "syncNote": "尚未连接 PLM 或 ERP，因此不会发送任何内容。连接后，VIA 会在其中建立记录并保持两边同步。",
-    "importStyles": "从客户的 PLM 导入",
-    "importOrders": "从客户的 ERP 导入",
-    "importNote": "尚未连接。客户的 PLM 或 ERP 在这里接入，款式和 PO 无需重复录入即可进入。请联系 VIA Labs 进行连接。"
+    "importStyles": "从您的 PLM 导入",
+    "importOrders": "从您的 ERP 导入",
+    "importNote": "尚未连接。您的 PLM 或 ERP 在这里接入，款式和 PO 无需重复录入即可进入。请联系 VIA Labs 进行连接。"
   },
   "costing": {
     "title": "成本核算",

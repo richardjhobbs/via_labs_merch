@@ -3072,13 +3072,13 @@
     }
   },
   "systemSync": {
-    "syncStyle": "Also create this style in the company's PLM or ERP",
-    "syncPo": "Also create this PO in the company's ERP or PLM",
-    "demo": "Demo",
+    "syncStyle": "Also create this style in your PLM or ERP",
+    "syncPo": "Also create this PO in your ERP or PLM",
+    "demo": "Coming soon",
     "syncNote": "No PLM or ERP is connected yet, so nothing is sent. Once one is connected, VIA creates the record there and keeps both in step.",
-    "importStyles": "Import from the client's PLM",
-    "importOrders": "Import from the client's ERP",
-    "importNote": "Not connected yet. This is where a client's PLM or ERP plugs in, so styles and POs arrive without double data entry. Ask VIA Labs to connect one."
+    "importStyles": "Import from your PLM",
+    "importOrders": "Import from your ERP",
+    "importNote": "Not connected yet. This is where your PLM or ERP plugs in, so styles and POs arrive without double data entry. Ask VIA Labs to connect yours."
   },
   "costing": {
     "title": "Costing",

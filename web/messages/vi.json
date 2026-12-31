@@ -3072,13 +3072,13 @@
     }
   },
   "systemSync": {
-    "syncStyle": "Đồng thời tạo mã hàng này trong PLM hoặc ERP của công ty",
-    "syncPo": "Đồng thời tạo PO này trong ERP hoặc PLM của công ty",
-    "demo": "Demo",
+    "syncStyle": "Đồng thời tạo mã hàng này trong PLM hoặc ERP của bạn",
+    "syncPo": "Đồng thời tạo PO này trong ERP hoặc PLM của bạn",
+    "demo": "Sắp có",
     "syncNote": "Chưa có PLM hoặc ERP nào được kết nối nên không có gì được gửi. Khi đã kết nối, VIA sẽ tạo bản ghi ở đó và giữ hai bên đồng bộ.",
-    "importStyles": "Nhập từ PLM của khách hàng",
-    "importOrders": "Nhập từ ERP của khách hàng",
-    "importNote": "Chưa kết nối. Đây là nơi PLM hoặc ERP của khách hàng được nối vào, để mã hàng và PO đến mà không phải nhập liệu hai lần. Hãy nhờ VIA Labs kết nối."
+    "importStyles": "Nhập từ PLM của bạn",
+    "importOrders": "Nhập từ ERP của bạn",
+    "importNote": "Chưa kết nối. Đây là nơi PLM hoặc ERP của bạn được nối vào, để mã hàng và PO đến mà không phải nhập liệu hai lần. Hãy nhờ VIA Labs kết nối."
   },
   "costing": {
     "title": "Tính giá thành",

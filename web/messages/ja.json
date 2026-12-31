@@ -3072,13 +3072,13 @@
     }
   },
   "systemSync": {
-    "syncStyle": "会社の PLM または ERP にもこのスタイルを作成",
-    "syncPo": "会社の ERP または PLM にもこの PO を作成",
-    "demo": "デモ",
+    "syncStyle": "お使いの PLM または ERP にもこのスタイルを作成",
+    "syncPo": "お使いの ERP または PLM にもこの PO を作成",
+    "demo": "近日対応",
     "syncNote": "PLM や ERP はまだ接続されていないため、何も送信されません。接続後は VIA がそこに記録を作成し、両方を同期します。",
-    "importStyles": "顧客の PLM から取り込む",
-    "importOrders": "顧客の ERP から取り込む",
-    "importNote": "未接続です。ここに顧客の PLM や ERP がつながり、スタイルや PO が二重入力なしで届きます。接続は VIA Labs にご依頼ください。"
+    "importStyles": "お使いの PLM から取り込む",
+    "importOrders": "お使いの ERP から取り込む",
+    "importNote": "未接続です。ここにお使いの PLM や ERP がつながり、スタイルや PO が二重入力なしで届きます。接続は VIA Labs にご依頼ください。"
   },
   "costing": {
     "title": "原価計算",
