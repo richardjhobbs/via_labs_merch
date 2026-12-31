@@ -9,6 +9,7 @@ import { supabaseAdmin } from '@/lib/supabase/server';
 import { sendMail, brandedHtml } from '@/lib/mail';
 import { hasLlm } from '@/lib/llm';
 import { esgEnabled, esgSnapshot, generateTasks, reminderStage } from '@/lib/esg';
+import { emailDays } from '@/lib/email-schedule';
 import { runAgent } from './run';
 
 const PASS_KEY = (t: string) => `esg:${t}`;
@@ -51,6 +52,7 @@ export async function runEsgPass(tenantId: string, opts: { force?: boolean; dead
   const stageOf = new Map((staged || []).map((s) => [s.id, s.reminded_stage as number]));
   const fresh = toRemind.filter((x) => x.stage > (stageOf.get(x.t.id) || 0));
   let emailed = 0;
+  const quiet = !!emailDays(tenant.settings); // on scheduled updates members see their tasks in the workspace, no email
   if (fresh.length) {
     const { data: members } = await sb.from('memberships').select('user_id, role, display_name').eq('tenant_id', tenantId).neq('role', 'partner');
     const people = new Map<string, { name: string; items: (typeof fresh)[number][] }>();
@@ -60,7 +62,7 @@ export async function runEsgPass(tenantId: string, opts: { force?: boolean; dead
       const to = who.length ? who : (members || []).filter((m) => ['owner', 'manager'].includes(m.role));
       for (const m of to) { const p = people.get(m.user_id) || { name: m.display_name || '', items: [] as (typeof fresh)[number][] }; p.items.push(x); people.set(m.user_id, p); }
     }
-    for (const [uid, p] of people) {
+    for (const [uid, p] of quiet ? [] : people) {
       const { data: u } = await sb.auth.admin.getUserById(uid);
       const email = u?.user?.email;
       if (!email) continue;
@@ -86,7 +88,7 @@ export async function runEsgPass(tenantId: string, opts: { force?: boolean; dead
     }
     for (const x of fresh) {
       await sb.from('esg_tasks').update({ reminded_stage: x.stage, reminded_at: new Date().toISOString() }).eq('id', x.t.id);
-      await sb.rpc('ledger_append', { p_tenant: tenantId, p_channel: 'Email', p_actor: 'VIA Merch', p_actor_user: null, p_counterparty: x.t.owner_role, p_stream: 'Compliance and CSR', p_order: null, p_what: `Reminder (${x.stage === 1 ? 'lead time' : x.stage === 2 ? 'one week' : x.t.days_left < 0 ? 'overdue' : 'due tomorrow'}): ${x.t.code ? `${x.t.code} ` : ''}${x.t.title}, ${x.t.po ? `PO ${x.t.po}` : x.t.period}${x.t.party ? ` (${x.t.party})` : ''}, due ${x.t.due} · ${x.t.programme}`, p_gate: 'Logged', p_gated: false, p_ref: { esg_task: x.t.id } });
+      await sb.rpc('ledger_append', { p_tenant: tenantId, p_channel: quiet ? 'Workspace' : 'Email', p_actor: 'VIA Merch', p_actor_user: null, p_counterparty: x.t.owner_role, p_stream: 'Compliance and CSR', p_order: null, p_what: `Reminder (${x.stage === 1 ? 'lead time' : x.stage === 2 ? 'one week' : x.t.days_left < 0 ? 'overdue' : 'due tomorrow'}): ${x.t.code ? `${x.t.code} ` : ''}${x.t.title}, ${x.t.po ? `PO ${x.t.po}` : x.t.period}${x.t.party ? ` (${x.t.party})` : ''}, due ${x.t.due} · ${x.t.programme}`, p_gate: 'Logged', p_gated: false, p_ref: { esg_task: x.t.id } });
     }
   }
 

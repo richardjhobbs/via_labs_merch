@@ -12,6 +12,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { listOrders } from '@/lib/orders';
 import { LABELS, isoOf, dayOf, today, type MilestoneKey } from '@/lib/core/path';
 import { brandedHtml, sendMail } from '@/lib/mail';
+import { emailDays } from '@/lib/email-schedule';
 
 type Client = SupabaseClient<any, 'merch', any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -25,7 +26,7 @@ export async function runAlerts(sb: Client, tenantId: string) {
   const now = Date.now(), T = today();
   const out = { raised: 0, resolved: 0, notified: 0, escalated: 0 };
   const [{ data: tenant }, orders, { data: owners }, { data: heard }, { data: touched }, { data: unsent }, { data: open }] = await Promise.all([
-    sb.from('tenants').select('slug, name').eq('id', tenantId).single(),
+    sb.from('tenants').select('slug, name, settings').eq('id', tenantId).single(),
     listOrders(tenantId, { status: 'open' }, sb),
     sb.from('orders').select('id, owner_user_id').eq('tenant_id', tenantId).eq('status', 'open'),
     sb.from('messages').select('party_id, received_at').eq('tenant_id', tenantId).eq('direction', 'in').not('party_id', 'is', null).gte('received_at', new Date(now - 30 * DAY).toISOString()),
@@ -117,6 +118,14 @@ export async function runAlerts(sb: Client, tenantId: string) {
   const { data: pending } = await sb.from('alerts').select('id, kind, detail, assignee_user_id, due_date, created_at, notified_at, escalated_at').eq('tenant_id', tenantId).eq('status', 'open');
   const toNotify = (pending || []).filter((a) => !a.notified_at);
   const toEscalate = (pending || []).filter((a) => !a.escalated_at && now - Date.parse(a.created_at) > ESCALATE_HOURS * 3_600_000);
+  // a company on scheduled updates (lib/email-schedule.ts) sees its alerts on My day only; they are marked as told, so
+  // going back to daily emails does not send the backlog
+  if (emailDays(tenant?.settings)) {
+    const at = new Date().toISOString();
+    if (toNotify.length) await sb.from('alerts').update({ notified_at: at }).in('id', toNotify.map((a) => a.id));
+    if (toEscalate.length) await sb.from('alerts').update({ escalated_at: at }).in('id', toEscalate.map((a) => a.id));
+    return out;
+  }
   if (toNotify.length || toEscalate.length) {
     const { data: members } = await sb.from('memberships').select('user_id, role').eq('tenant_id', tenantId);
     const managers = (members || []).filter((m) => ['owner', 'manager'].includes(m.role)).map((m) => m.user_id);
